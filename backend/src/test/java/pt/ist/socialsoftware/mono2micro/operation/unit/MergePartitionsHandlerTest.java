@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
 import pt.ist.socialsoftware.mono2micro.operation.DecompositionSnapshot;
@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <li><b>The merged cluster loses its outgoing coupling dependencies.</b> {@code merge}
  * rewrites dependencies in a loop over {@code getClusters().values()} and only then adds
  * the merged cluster ({@code MergePartitionsHandler.merge}), which is besides a
- * fresh {@code Partition}. Dependencies the two inputs held are therefore
+ * fresh {@code PartitionCluster}. Dependencies the two inputs held are therefore
  * dropped rather than carried over, and {@code undo} cannot bring them back. Since the
  * thesis minimizes exactly this quantity, it is recorded as a defect — see
  * {@link CouplingDependencies#mergePreservesOutgoingDependencies()}.
@@ -89,7 +89,7 @@ class MergePartitionsHandlerTest {
 		}
 
 		/**
-		 * {@code merge} builds a fresh {@code Partition} rather than growing one of the inputs,
+		 * {@code merge} builds a fresh {@code PartitionCluster} rather than growing one of the inputs,
 		 * so any metrics already computed for either input are discarded. Recorded in the gap
 		 * analysis; {@link DecompositionSnapshot} deliberately ignores metrics so that this does
 		 * not fail every merge round-trip for an unrelated reason.
@@ -158,7 +158,7 @@ class MergePartitionsHandlerTest {
 		 *
 		 * <p>C1 reaches entity 9 in the untouched cluster C4. After merging C1 and C2 into M,
 		 * M ought to inherit that reach — the entity is still in another cluster, so it is still
-		 * a distributed transaction. Instead {@code merge} constructs a fresh {@code Partition}
+		 * a distributed transaction. Instead {@code merge} constructs a fresh {@code PartitionCluster}
 		 * and runs its transfer loop before adding it to the decomposition, so the dependency is
 		 * silently dropped and the decomposition under-reports its own coupling.
 		 *
@@ -203,7 +203,7 @@ class MergePartitionsHandlerTest {
 		 * The same loss, for a dependency between the two clusters being merged. Here it is
 		 * arguably the right outcome — an intra-cluster reach is no longer a distributed
 		 * transaction — but it is reached by accident rather than by the self-edge suppression
-		 * in {@code Partition.transferCouplingDependencies}, which never gets to run for the
+		 * in {@code PartitionCluster.transferCouplingDependencies}, which never gets to run for the
 		 * merged cluster.
 		 */
 		@Test
@@ -392,7 +392,7 @@ class MergePartitionsHandlerTest {
 
 	private static Map<String, Set<Short>> dependenciesOf(
 			PartitionsClusterRepresentation decomposition, String clusterName) {
-		return ((Partition) decomposition.getCluster(clusterName)).getCouplingDependencies();
+		return ((PartitionCluster) decomposition.getCluster(clusterName)).getCouplingDependencies();
 	}
 
 	private static Set<Short> setOf(short... ids) {

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
 import pt.ist.socialsoftware.mono2micro.operation.DecompositionSnapshot;
@@ -56,7 +56,7 @@ class RenamePartitionsHandlerTest {
 
 			// rename() re-inserts the very object it removed rather than rebuilding it, so the
 			// map key and cluster.getName() stay in step. Unlike merge, which builds a fresh
-			// Partition and drops the metrics of both inputs.
+			// PartitionCluster and drops the metrics of both inputs.
 			assertThat(decomposition.getCluster("Renamed")).isSameAs(original);
 			assertThat(original.getName()).isEqualTo("Renamed");
 		}
@@ -333,6 +333,6 @@ class RenamePartitionsHandlerTest {
 
 	private static java.util.Map<String, java.util.Set<Short>> dependenciesOf(
 			PartitionsClusterRepresentation decomposition, String clusterName) {
-		return ((Partition) decomposition.getCluster(clusterName)).getCouplingDependencies();
+		return ((PartitionCluster) decomposition.getCluster(clusterName)).getCouplingDependencies();
 	}
 }

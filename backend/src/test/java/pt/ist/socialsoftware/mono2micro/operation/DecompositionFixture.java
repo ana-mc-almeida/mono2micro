@@ -1,6 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.operation;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
@@ -31,7 +31,7 @@ import java.util.Map;
  * {@link #noHistory()}.
  *
  * <p>The production types are used directly rather than wrapped: the point is to exercise
- * {@code Partition} and {@code DomainEntity} as the operations see them.
+ * {@code PartitionCluster} and {@code DomainEntity} as the operations see them.
  */
 public final class DecompositionFixture {
 
@@ -59,7 +59,7 @@ public final class DecompositionFixture {
 
 	/** A cluster holding the given entity IDs. {@code int} to spare every call site a cast. */
 	public DecompositionFixture cluster(String name, int... entityIDs) {
-		Partition partition = new Partition(name);
+		PartitionCluster partition = new PartitionCluster(name);
 		for (int entityID : entityIDs)
 			partition.addElement(entity((short) entityID));
 		decomposition.addCluster(partition);
@@ -68,7 +68,7 @@ public final class DecompositionFixture {
 
 	/** A cluster with no entities — the state {@code split} leaves behind. */
 	public DecompositionFixture emptyCluster(String name) {
-		decomposition.addCluster(new Partition(name));
+		decomposition.addCluster(new PartitionCluster(name));
 		return this;
 	}
 
@@ -81,7 +81,7 @@ public final class DecompositionFixture {
 	 * clusters' dependency sets and make an unrelated test fail in a baffling way.
 	 */
 	public DecompositionFixture dependency(String from, String to, int... entityIDs) {
-		Partition partition = (Partition) decomposition.getCluster(from);
+		PartitionCluster partition = (PartitionCluster) decomposition.getCluster(from);
 		for (int entityID : entityIDs)
 			partition.addCouplingDependency(to, (short) entityID);
 		return this;

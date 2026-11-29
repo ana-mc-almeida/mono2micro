@@ -8,7 +8,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
@@ -184,7 +184,7 @@ public class AccessesInformation extends RepresentationInformation {
 			// ClusterDependencies
 			String clusterName = lt.getClusterName();
 			if (!clusterName.equals("-1")) { // not root node
-				Partition fromCluster = (Partition) decomposition.getCluster(clusterName);
+				PartitionCluster fromCluster = (PartitionCluster) decomposition.getCluster(clusterName);
 
 				List<LocalTransaction> nextLocalTransactions = successorListOf(localTransactionsGraph, lt);
 

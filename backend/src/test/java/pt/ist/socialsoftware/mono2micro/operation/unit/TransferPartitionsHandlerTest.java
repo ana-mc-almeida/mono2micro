@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@code TransferPartitionsHandler} — moving entities between two existing clusters.
  *
  * <p>The simplest operation by membership arithmetic, and the one with the sharpest
- * dependency-bookkeeping problem. {@code Partition.transferCouplingDependencies} suppresses a
+ * dependency-bookkeeping problem. {@code PartitionCluster.transferCouplingDependencies} suppresses a
  * dependency that would point at the partition itself, which is
  * right going forward — once the entity lives in the cluster that reached for it, there is no
  * distributed transaction left. But nothing records that the dependency <em>was</em> there, so
@@ -137,7 +137,7 @@ class TransferPartitionsHandlerTest {
 		}
 
 		/**
-		 * The self-edge suppression in {@code Partition.transferCouplingDependencies}. C2 reached entity 1 while it
+		 * The self-edge suppression in {@code PartitionCluster.transferCouplingDependencies}. C2 reached entity 1 while it
 		 * lived in C1; once the entity moves into C2, the reach is internal and is dropped
 		 * rather than becoming {@code C2 -> C2}.
 		 */
@@ -350,6 +350,6 @@ class TransferPartitionsHandlerTest {
 
 	private static Map<String, Set<Short>> dependenciesOf(
 			PartitionsClusterRepresentation decomposition, String clusterName) {
-		return ((Partition) decomposition.getCluster(clusterName)).getCouplingDependencies();
+		return ((PartitionCluster) decomposition.getCluster(clusterName)).getCouplingDependencies();
 	}
 }

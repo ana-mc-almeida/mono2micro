@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.split;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
@@ -46,7 +46,7 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 			throw new KeyAlreadyExistsException("Cluster with name: " + operation.getNewCluster() + " already exists");
 
 		Cluster currentCluster = decomposition.getCluster(operation.getOriginalCluster());
-		Cluster createdCluster = new Partition(operation.getNewCluster());
+		Cluster createdCluster = new PartitionCluster(operation.getNewCluster());
 
 		for (String stringifiedEntityID : entitiesList) {
 			Element entity = currentCluster.getElementByID(Short.parseShort(stringifiedEntityID));
@@ -57,7 +57,7 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 			}
 		}
 		for (Cluster cluster : decomposition.getClusters().values()) {
-			Partition partition = (Partition) cluster;
+			PartitionCluster partition = (PartitionCluster) cluster;
 			partition.transferCouplingDependencies(createdCluster.getElementsIDs(), currentCluster.getName(), createdCluster.getName());
 		}
 

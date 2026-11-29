@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.formCluster;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
@@ -66,7 +66,7 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 				throw new KeyAlreadyExistsException("Cluster with name: " + newCluster + " already exists");
 		}
 
-		Cluster createdCluster = new Partition(newCluster);
+		Cluster createdCluster = new PartitionCluster(newCluster);
 
 		for (Short entityID : entitiesIDs) {
 			Cluster currentCluster = decomposition.getClusters().values().stream()
@@ -77,7 +77,7 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 			createdCluster.addElement(entity);
 			currentCluster.removeElement(entityID);
 			for (Cluster cluster : decomposition.getClusters().values()) {
-				Partition partition = (Partition) cluster;
+				PartitionCluster partition = (PartitionCluster) cluster;
 				partition.transferCouplingDependencies(Collections.singleton(entityID), currentCluster.getName(), createdCluster.getName());
 			}
 

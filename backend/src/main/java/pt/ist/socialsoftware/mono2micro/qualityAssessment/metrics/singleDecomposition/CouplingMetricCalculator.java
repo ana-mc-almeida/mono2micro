@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 
 import java.math.BigDecimal;
@@ -23,7 +23,7 @@ public class CouplingMetricCalculator extends DecompositionMetricCalculator {
 		double coupling = 0;
 
 		for (Cluster cluster1 : decomposition.getClusters().values()) {
-			Partition partition1 = (Partition) cluster1;
+			PartitionCluster partition1 = (PartitionCluster) cluster1;
 			double clusterCoupling = 0;
 			Map<String, Set<Short>> couplingDependencies = partition1.getCouplingDependencies();
 

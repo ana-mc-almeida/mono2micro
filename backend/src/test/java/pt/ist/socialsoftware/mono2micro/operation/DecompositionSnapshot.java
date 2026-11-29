@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
  * noise that has nothing to do with the operation under test.
  *
  * <p><b>Deliberately not compared.</b> {@code Cluster.metrics}, because {@code merge} builds a
- * fresh {@code Partition} and so drops the metrics of both inputs — real lossiness, but a
+ * fresh {@code PartitionCluster} and so drops the metrics of both inputs — real lossiness, but a
  * separate finding, and including it here would make every merge round-trip fail for a reason
  * unrelated to the cluster arithmetic being tested. Also {@code ClusterRepresentation.outdated}, which
  * only {@code AccessesInformation} sets and which no operation restores on undo.
@@ -59,7 +59,7 @@ public final class DecompositionSnapshot {
 			// Deep-copied: the maps and sets below are live in the decomposition, and an
 			// operation run after the snapshot would otherwise mutate it retroactively.
 			Map<String, Set<Short>> copied = new TreeMap<>();
-			((Partition) cluster).getCouplingDependencies()
+			((PartitionCluster) cluster).getCouplingDependencies()
 					.forEach((toCluster, entityIDs) -> copied.put(toCluster, new TreeSet<>(entityIDs)));
 			dependencies.put(entry.getKey(), copied);
 		}

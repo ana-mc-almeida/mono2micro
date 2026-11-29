@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecomp
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 
@@ -216,22 +216,22 @@ class PurityTest {
 	 * needed here is also narrower: purity reads only names and entity IDs, never dependencies or
 	 * history.
 	 */
-	private static PartitionsClusterRepresentation decomposition(Partition... clusters) {
+	private static PartitionsClusterRepresentation decomposition(PartitionCluster... clusters) {
 		PartitionsClusterRepresentation decomposition = new PartitionsClusterRepresentation();
-		for (Partition cluster : clusters)
+		for (PartitionCluster cluster : clusters)
 			decomposition.addCluster(cluster);
 		return decomposition;
 	}
 
 	/** A cluster holding the given entity IDs. {@code int} to spare every call site a cast. */
-	private static Partition cluster(String name, int... entityIDs) {
-		Partition partition = new Partition(name);
+	private static PartitionCluster cluster(String name, int... entityIDs) {
+		PartitionCluster partition = new PartitionCluster(name);
 		for (int entityID : entityIDs)
 			partition.addElement(new DomainEntity((short) entityID, "E" + entityID));
 		return partition;
 	}
 
-	private static Partition emptyCluster(String name) {
-		return new Partition(name);
+	private static PartitionCluster emptyCluster(String name) {
+		return new PartitionCluster(name);
 	}
 }

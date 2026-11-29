@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
@@ -346,6 +346,6 @@ class SplitPartitionsHandlerTest {
 
 	private static Map<String, Set<Short>> dependenciesOf(
 			PartitionsClusterRepresentation decomposition, String clusterName) {
-		return ((Partition) decomposition.getCluster(clusterName)).getCouplingDependencies();
+		return ((PartitionCluster) decomposition.getCluster(clusterName)).getCouplingDependencies();
 	}
 }

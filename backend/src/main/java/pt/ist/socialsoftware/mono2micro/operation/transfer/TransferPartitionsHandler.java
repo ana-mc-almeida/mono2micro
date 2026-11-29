@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.transfer;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
@@ -52,7 +52,7 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 		}
 
 		for (Cluster cluster : decomposition.getClusters().values()) {
-			Partition partition = (Partition) cluster;
+			PartitionCluster partition = (PartitionCluster) cluster;
 			partition.transferCouplingDependencies(entitiesList, operation.getFromCluster(), operation.getToCluster());
 		}
 	}

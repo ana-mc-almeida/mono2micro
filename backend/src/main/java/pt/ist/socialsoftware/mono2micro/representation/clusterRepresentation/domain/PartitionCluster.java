@@ -5,12 +5,12 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-public class Partition extends Cluster {
+public class PartitionCluster extends Cluster {
 	Map<String, Set<Short>> couplingDependencies = new HashMap<>(); // <clusterName, Set<EntityID>>
 
-	public Partition() {}
+	public PartitionCluster() {}
 
-	public Partition(String name) {
+	public PartitionCluster(String name) {
 		this.name = name;
 	}
 

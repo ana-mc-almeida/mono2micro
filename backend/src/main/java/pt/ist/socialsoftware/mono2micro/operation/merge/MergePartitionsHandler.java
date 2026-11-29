@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.merge;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
@@ -56,14 +56,14 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 		if (decomposition.clusterNameExists(newName) && !cluster1.getName().equals(newName) && !cluster2.getName().equals(newName))
 			throw new KeyAlreadyExistsException("Cluster with name: " + newName + " already exists");
 
-		Cluster mergedCluster = new Partition(newName);
+		Cluster mergedCluster = new PartitionCluster(newName);
 
 		Set<Element> allEntities = new HashSet<>(cluster1.getElements());
 		allEntities.addAll(cluster2.getElements());
 		mergedCluster.setElements(allEntities);
 
 		for (Cluster cluster : decomposition.getClusters().values()) {
-			Partition partition = (Partition) cluster;
+			PartitionCluster partition = (PartitionCluster) cluster;
 			partition.transferCouplingDependencies(cluster1.getElementsIDs(), cluster1.getName(), mergedCluster.getName());
 			partition.transferCouplingDependencies(cluster2.getElementsIDs(), cluster2.getName(), mergedCluster.getName());
 		}

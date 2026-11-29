@@ -53,7 +53,7 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 
 		for (String name : clusterNames) {
 			JSONArray entities = clustersJSON.getJSONArray(name);
-			Partition cluster = new Partition(isExpert() ? name : "Cluster" + name);
+			PartitionCluster cluster = new PartitionCluster(isExpert() ? name : "Cluster" + name);
 			for (int i = 0; i < entities.length(); i++) {
 				short entityID = (short) entities.getInt(i);
 				cluster.addElement(new DomainEntity(entityID, idToEntity.get(entityID)));
