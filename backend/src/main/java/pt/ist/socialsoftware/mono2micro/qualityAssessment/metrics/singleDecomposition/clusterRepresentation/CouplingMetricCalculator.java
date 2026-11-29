@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
@@ -9,7 +9,7 @@ import java.math.RoundingMode;
 import java.util.Map;
 import java.util.Set;
 
-public class CouplingMetricCalculator extends DecompositionMetricCalculator {
+public class CouplingMetricCalculator extends ClusterRepresentationMetricCalculator {
 	public static final String COUPLING = "Coupling";
 
 	@Override

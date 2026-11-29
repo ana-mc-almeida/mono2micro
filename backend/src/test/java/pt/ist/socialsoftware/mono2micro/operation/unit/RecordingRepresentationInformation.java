@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.operation.unit;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.DecompositionMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -88,7 +88,7 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public List<DecompositionMetricCalculator> getDecompositionMetrics() {
+	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
 		return Collections.emptyList();
 	}
 

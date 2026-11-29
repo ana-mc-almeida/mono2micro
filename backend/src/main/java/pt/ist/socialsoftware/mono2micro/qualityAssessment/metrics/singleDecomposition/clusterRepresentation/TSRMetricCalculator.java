@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
@@ -13,7 +13,7 @@ import java.util.Set;
 
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.REPOSITORY_TYPE;
 
-public class TSRMetricCalculator extends DecompositionMetricCalculator {
+public class TSRMetricCalculator extends ClusterRepresentationMetricCalculator {
 	public static final String TSR = "TSR"; // Team Size Reduction Ratio
 
 	@Override

@@ -48,7 +48,7 @@ The edit tests (merge, split, transfer, rename, form cluster, undo/redo) assert 
 
 `PipelineCharacterizationE2ETest` builds the edits, the comparison and most metrics from one starting decomposition: `quizzes-tutor` with the Accesses kind. That gives a known three-cluster answer to start from. MoJo and Purity are computed from the clusters alone, so a single case is enough for them.
 
-Metrics are the exception. **The metric set depends on the kind**: each representation contributes its own decomposition metrics (`RepresentationInformation.getDecompositionMetrics()`). So `metrics/` also pins the two kinds that bring metrics of their own:
+Metrics are the exception. **The metric set depends on the kind**: each representation contributes its own cluster representation metrics (`RepresentationInformation.getClusterRepresentationMetrics()`). So `metrics/` also pins the two kinds that bring metrics of their own:
 
 | Kind                    | Case                      | Why it is pinned separately                                                 |
 | ----------------------- | ------------------------- | --------------------------------------------------------------------------- |

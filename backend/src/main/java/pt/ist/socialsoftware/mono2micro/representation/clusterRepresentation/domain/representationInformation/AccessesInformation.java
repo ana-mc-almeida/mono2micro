@@ -20,7 +20,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dom
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.TraceDto;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.*;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.dendrogram.Dendrogram;
@@ -69,7 +69,7 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public List<DecompositionMetricCalculator> getDecompositionMetrics() {
+	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
 		return new ArrayList<>(Arrays.asList(
 				new CohesionMetricCalculator(),
 				new ComplexityMetricCalculator(),

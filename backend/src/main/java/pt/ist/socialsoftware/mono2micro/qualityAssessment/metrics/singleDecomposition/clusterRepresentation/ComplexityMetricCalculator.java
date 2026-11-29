@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
@@ -13,7 +13,7 @@ import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
-public class ComplexityMetricCalculator extends DecompositionMetricCalculator {
+public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalculator {
 	public static final String COMPLEXITY = "Complexity";
 
 	@Override

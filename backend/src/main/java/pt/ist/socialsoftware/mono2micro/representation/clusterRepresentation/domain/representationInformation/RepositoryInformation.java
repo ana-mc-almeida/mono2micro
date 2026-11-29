@@ -11,7 +11,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.*;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
@@ -61,7 +61,7 @@ public class RepositoryInformation extends RepresentationInformation {
 	public void update(ClusterRepresentation decomposition) throws Exception {}
 
 	@Override
-	public List<DecompositionMetricCalculator> getDecompositionMetrics() {
+	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
 		return new ArrayList<>(Arrays.asList(new TSRMetricCalculator()));
 	}
 

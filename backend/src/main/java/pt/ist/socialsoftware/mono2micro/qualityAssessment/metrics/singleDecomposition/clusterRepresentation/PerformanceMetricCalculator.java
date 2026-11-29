@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
@@ -9,7 +9,7 @@ import java.math.RoundingMode;
 
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
-public class PerformanceMetricCalculator extends DecompositionMetricCalculator { // the average of the number of hops between clusters for all traces
+public class PerformanceMetricCalculator extends ClusterRepresentationMetricCalculator { // the average of the number of hops between clusters for all traces
 	public static final String PERFORMANCE = "Performance";
 
 	@Override

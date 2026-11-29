@@ -65,7 +65,7 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	@Override
 	public void calculateMetrics() {
 		this.representationInformations.stream()
-				.map(RepresentationInformation::getDecompositionMetrics)
+				.map(RepresentationInformation::getClusterRepresentationMetrics)
 				.flatMap(Collection::stream)
 				.forEach(metric -> this.metrics.put(metric.getType(), metric.calculateMetric(this)));
 	}
