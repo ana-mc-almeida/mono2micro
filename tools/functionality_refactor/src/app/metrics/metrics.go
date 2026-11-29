@@ -22,7 +22,7 @@ var (
 )
 
 type MetricsHandler interface {
-	CalculateDecompositionMetrics(*mono2micro.Decomposition, *mono2micro.Functionality, *mono2micro.FunctionalityRedesign)
+	CalculateClusterRepresentationMetrics(*mono2micro.ClusterRepresentation, *mono2micro.Functionality, *mono2micro.FunctionalityRedesign)
 }
 
 type DefaultHandler struct {
@@ -35,20 +35,20 @@ func New(logger log.Logger) MetricsHandler {
 	}
 }
 
-func (svc *DefaultHandler) CalculateDecompositionMetrics(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
+func (svc *DefaultHandler) CalculateClusterRepresentationMetrics(
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
 ) {
 	var complexity float64
 	var cohesion float64
 	var coupling float64
 
-	for _, functionality := range decomposition.Functionalities {
-		svc.calculateFunctionalityComplexityAndDependencies(decomposition, functionality, redesign)
-		svc.calculateRedesignComplexities(decomposition, functionality, redesign)
+	for _, functionality := range clusterRepresentation.Functionalities {
+		svc.calculateFunctionalityComplexityAndDependencies(clusterRepresentation, functionality, redesign)
+		svc.calculateRedesignComplexities(clusterRepresentation, functionality, redesign)
 		complexity += functionality.Complexity
 	}
 
-	for _, cluster := range decomposition.Clusters {
+	for _, cluster := range clusterRepresentation.Clusters {
 		svc.calculateClusterComplexityAndCohesion(cluster)
 		cohesion += cluster.Cohesion
 
@@ -78,13 +78,13 @@ func (svc *DefaultHandler) CalculateDecompositionMetrics(
 		}
 	}
 
-	decomposition.Complexity = complexity / float64(len(decomposition.Functionalities))
-	decomposition.Cohesion = cohesion / float64(len(decomposition.Clusters))
-	decomposition.Coupling = coupling / float64(len(decomposition.Clusters))
+	clusterRepresentation.Complexity = complexity / float64(len(clusterRepresentation.Functionalities))
+	clusterRepresentation.Cohesion = cohesion / float64(len(clusterRepresentation.Clusters))
+	clusterRepresentation.Coupling = coupling / float64(len(clusterRepresentation.Clusters))
 }
 
 func (svc *DefaultHandler) calculateFunctionalityComplexityAndDependencies(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
 ) {
 	if len(functionality.EntitiesPerCluster) <= 1 {
 		functionality.Complexity = 0
@@ -97,7 +97,7 @@ func (svc *DefaultHandler) calculateFunctionalityComplexityAndDependencies(
 			continue
 		}
 
-		cluster := decomposition.GetClusterFromID(invocation.ClusterName)
+		cluster := clusterRepresentation.GetClusterFromID(invocation.ClusterName)
 		for i := idx; i < len(redesign.Redesign); i++ {
 			if len(redesign.GetInvocation(i).ClusterAccesses) > 0 {
 				mapMutex.Lock()
@@ -116,7 +116,7 @@ func (svc *DefaultHandler) calculateFunctionalityComplexityAndDependencies(
 		functionalitiesTouchingSameEntities := map[string]bool{}
 		for i := range invocation.ClusterAccesses {
 			mode := mono2micro.MapAccessTypeToMode(invocation.GetAccessType(i))
-			functionalities := svc.functionalitiesThatTouchEntity(decomposition, functionality, invocation.GetAccessEntityID(i), mode)
+			functionalities := svc.functionalitiesThatTouchEntity(clusterRepresentation, functionality, invocation.GetAccessEntityID(i), mode)
 
 			for _, functionality := range functionalities {
 				_, alreadySaved := functionalitiesTouchingSameEntities[functionality]
@@ -133,11 +133,11 @@ func (svc *DefaultHandler) calculateFunctionalityComplexityAndDependencies(
 }
 
 func (svc *DefaultHandler) functionalitiesThatTouchEntity(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, entityID int, mode int,
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, entityID int, mode int,
 ) []string {
 	var functionalities []string
 
-	for _, otherFunctionality := range decomposition.Functionalities {
+	for _, otherFunctionality := range clusterRepresentation.Functionalities {
 		entityMode, containsEntity := otherFunctionality.GetEntityMode(entityID)
 		if otherFunctionality.Name == functionality.Name || len(otherFunctionality.EntitiesPerCluster) <= 1 || !containsEntity {
 			continue
@@ -177,22 +177,22 @@ func (svc *DefaultHandler) calculateClusterComplexityAndCohesion(cluster *mono2m
 }
 
 func (svc *DefaultHandler) calculateRedesignComplexities(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
 ) {
 	if functionality.Type == Query {
-		svc.queryRedesignComplexity(decomposition, functionality, redesign)
+		svc.queryRedesignComplexity(clusterRepresentation, functionality, redesign)
 	} else {
-		svc.sagasRedesignComplexity(decomposition, functionality, redesign)
+		svc.sagasRedesignComplexity(clusterRepresentation, functionality, redesign)
 	}
 }
 
 func (svc *DefaultHandler) queryRedesignComplexity(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
 ) {
 	entitiesRead := functionality.EntitiesTouchedInMode(mono2micro.MapAccessTypeToMode("R"))
 
 	var inconsistencyComplexity int
-	for _, otherFunctionality := range decomposition.Functionalities {
+	for _, otherFunctionality := range clusterRepresentation.Functionalities {
 		var entitiesReadThatAreWrittenInOther []int
 		var clustersInCommon []*mono2micro.Cluster
 
@@ -209,7 +209,7 @@ func (svc *DefaultHandler) queryRedesignComplexity(
 		}
 
 		for entityID := range entitiesReadThatAreWrittenInOther {
-			cluster := decomposition.GetEntityCluster(entityID)
+			cluster := clusterRepresentation.GetEntityCluster(entityID)
 			clustersInCommon = append(clustersInCommon, cluster)
 		}
 
@@ -222,7 +222,7 @@ func (svc *DefaultHandler) queryRedesignComplexity(
 }
 
 func (svc *DefaultHandler) sagasRedesignComplexity(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign,
 ) {
 	var functionalityComplexity int
 	var systemComplexity int
@@ -237,7 +237,7 @@ func (svc *DefaultHandler) sagasRedesignComplexity(
 
 			if mode >= WriteMode { // 2 -> W, 3 -> RW
 				if invocation.Type == "COMPENSATABLE" {
-					systemComplexityResult := svc.systemComplexity(decomposition, functionality, redesign, entity)
+					systemComplexityResult := svc.systemComplexity(clusterRepresentation, functionality, redesign, entity)
 
 					functionalitiesThatReadInWrittenEntities += systemComplexityResult
 					systemComplexity += systemComplexityResult
@@ -247,7 +247,7 @@ func (svc *DefaultHandler) sagasRedesignComplexity(
 			}
 
 			if mode != WriteMode { // 1 -> R
-				costOfRead := svc.costOfRead(decomposition, functionality, redesign, entity)
+				costOfRead := svc.costOfRead(clusterRepresentation, functionality, redesign, entity)
 
 				functionalitiesThatWriteInReadEntities += costOfRead
 
@@ -264,11 +264,11 @@ func (svc *DefaultHandler) sagasRedesignComplexity(
 }
 
 func (svc *DefaultHandler) systemComplexity(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign, entity int,
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign, entity int,
 ) int {
 	var systemComplexity int
 
-	for _, otherFunctionality := range decomposition.Functionalities {
+	for _, otherFunctionality := range clusterRepresentation.Functionalities {
 		mode, containsEntity := otherFunctionality.GetEntityMode(entity)
 		if otherFunctionality.Name == functionality.Name || !containsEntity || mode == WriteMode {
 			continue
@@ -281,11 +281,11 @@ func (svc *DefaultHandler) systemComplexity(
 }
 
 func (svc *DefaultHandler) costOfRead(
-	decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign, entity int,
+	clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality, redesign *mono2micro.FunctionalityRedesign, entity int,
 ) int {
 	var functionalityComplexity int
 
-	for _, otherFunctionality := range decomposition.Functionalities {
+	for _, otherFunctionality := range clusterRepresentation.Functionalities {
 		mode, containsEntity := otherFunctionality.GetEntityMode(entity)
 		if otherFunctionality.Name == functionality.Name || len(otherFunctionality.EntitiesPerCluster) <= 1 || !containsEntity {
 			continue

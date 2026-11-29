@@ -22,7 +22,7 @@ const (
 )
 
 type RefactorHandler interface {
-	RefactorDecomposition(context.Context, *mono2micro.Decomposition, *values.RefactorCodebaseRequest) *values.RefactorCodebaseResponse
+	RefactorClusterRepresentation(context.Context, *mono2micro.ClusterRepresentation, *values.RefactorCodebaseRequest) *values.RefactorCodebaseResponse
 }
 
 type DefaultHandler struct {
@@ -43,39 +43,39 @@ func New(
 	}
 }
 
-func (svc *DefaultHandler) RefactorDecomposition(
-	ctx context.Context, decomposition *mono2micro.Decomposition, request *values.RefactorCodebaseRequest,
+func (svc *DefaultHandler) RefactorClusterRepresentation(
+	ctx context.Context, clusterRepresentation *mono2micro.ClusterRepresentation, request *values.RefactorCodebaseRequest,
 ) *values.RefactorCodebaseResponse {
 	// Add to each cluster, the list of functionalities that use it
-	validFunctionalities := svc.extractValidFunctionalities(decomposition, request)
+	validFunctionalities := svc.extractValidFunctionalities(clusterRepresentation, request)
 
 	// store the initial decomposition data in the file system
-	decompositionData := svc.createInitialDecompositionData(request, validFunctionalities)
-	err := svc.databaseHandler.StoreDecompositionRefactorization(ctx, decompositionData)
+	clusterRepresentationData := svc.createInitialClusterRepresentationData(request, validFunctionalities)
+	err := svc.databaseHandler.StoreClusterRepresentationRefactorization(ctx, clusterRepresentationData)
 	if err != nil {
-		svc.logger.Log("decomposition", request.DecompositionID, "validFunctionalities", len(validFunctionalities), "error", err)
+		svc.logger.Log("decomposition", request.ClusterRepresentationID, "validFunctionalities", len(validFunctionalities), "error", err)
 		return nil
 	}
 
-	svc.logger.Log("decomposition", request.DecompositionID, "validFunctionalities", len(validFunctionalities))
+	svc.logger.Log("decomposition", request.ClusterRepresentationID, "validFunctionalities", len(validFunctionalities))
 
-	//fmt.Println(decomposition.StrategyType)
-	//fmt.Println(decomposition.Name)
-	//fmt.Println(decomposition.CodebaseName)
-	//fmt.Println(decomposition.StrategyName)
-	//fmt.Println(decomposition.Expert)
-	//fmt.Println(decomposition.Complexity)
-	//fmt.Println(decomposition.Cohesion)
-	//fmt.Println(decomposition.Coupling)
-	//for name, cluster := range decomposition.Clusters {
+	//fmt.Println(clusterRepresentation.StrategyType)
+	//fmt.Println(clusterRepresentation.Name)
+	//fmt.Println(clusterRepresentation.CodebaseName)
+	//fmt.Println(clusterRepresentation.StrategyName)
+	//fmt.Println(clusterRepresentation.Expert)
+	//fmt.Println(clusterRepresentation.Complexity)
+	//fmt.Println(clusterRepresentation.Cohesion)
+	//fmt.Println(clusterRepresentation.Coupling)
+	//for name, cluster := range clusterRepresentation.Clusters {
 	//	for _, entity := range cluster.Entities {
 	//		fmt.Println("cluster", name, entity.Id, entity.Name)
 	//	}
 	//}
-	//for id, name := range decomposition.EntityIDToClusterName {
+	//for id, name := range clusterRepresentation.EntityIDToClusterName {
 	//	fmt.Println("cluster of entity", id, name)
 	//}
-	//for _, functionality := range decomposition.Functionalities {
+	//for _, functionality := range clusterRepresentation.Functionalities {
 	//	fmt.Println("functionality name", functionality.Name)
 	//	fmt.Println("functionality type", functionality.Type)
 	//	fmt.Println("functionality complexity", functionality.Complexity)
@@ -105,18 +105,18 @@ func (svc *DefaultHandler) RefactorDecomposition(
 	}
 
 	for _, functionality := range validFunctionalities {
-		go func(request *values.RefactorCodebaseRequest, decomposition *mono2micro.Decomposition, functionality *mono2micro.Functionality) {
+		go func(request *values.RefactorCodebaseRequest, clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality) {
 			initialRedesign := functionality.GetFunctionalityRedesign()
 
-			svc.logger.Log("decomposition", request.DecompositionID, "functionality", functionality.Name, "status", "refactoring...")
+			svc.logger.Log("decomposition", request.ClusterRepresentationID, "functionality", functionality.Name, "status", "refactoring...")
 
 			timeoutChannel := make(chan bool, 1)
 			redesignChannel := make(chan []*mono2micro.FunctionalityRedesign, 1)
 
 			go func() {
-				svc.metricsHandler.CalculateDecompositionMetrics(decomposition, functionality, initialRedesign)
+				svc.metricsHandler.CalculateClusterRepresentationMetrics(clusterRepresentation, functionality, initialRedesign)
 
-				redesignChannel <- svc.createSagaRedesigns(request, decomposition, functionality, initialRedesign)
+				redesignChannel <- svc.createSagaRedesigns(request, clusterRepresentation, functionality, initialRedesign)
 			}()
 
 			go func() {
@@ -129,21 +129,21 @@ func (svc *DefaultHandler) RefactorDecomposition(
 			// if the functionality takes too long to be refactored we want to timeout
 			select {
 			case sagaRedesigns := <-redesignChannel:
-				svc.logger.Log("decomposition", request.DecompositionID, "functionality", functionality.Name, "status", "finished refactoring!")
+				svc.logger.Log("decomposition", request.ClusterRepresentationID, "functionality", functionality.Name, "status", "finished refactoring!")
 
 				bestRedesign := sagaRedesigns[0]
 
 				// TODO: multiple goroutines could try to write in the file at the same time !!!!
 				svc.databaseHandler.UpdateFunctionalityRefactorization(
-					request.DecompositionID,
+					request.ClusterRepresentationID,
 					svc.createFinalFunctionalityData(functionality, initialRedesign, bestRedesign),
 				)
 				return
 			case <-timeoutChannel:
 				err := fmt.Sprintf("refactor operation timed out after %d seconds!", refactorTimeout)
-				svc.logger.Log("decomposition", request.DecompositionID, "functionality", functionality.Name, "error", err)
+				svc.logger.Log("decomposition", request.ClusterRepresentationID, "functionality", functionality.Name, "error", err)
 				svc.databaseHandler.UpdateFunctionalityRefactorization(
-					request.DecompositionID,
+					request.ClusterRepresentationID,
 					&values.Functionality{
 						Name: functionality.Name,
 						Monolith: &values.Monolith{
@@ -161,14 +161,14 @@ func (svc *DefaultHandler) RefactorDecomposition(
 				return
 			}
 
-		}(request, decomposition, functionality)
+		}(request, clusterRepresentation, functionality)
 	}
 
-	return decompositionData
+	return clusterRepresentationData
 }
 
 func (svc *DefaultHandler) extractValidFunctionalities(
-	decomposition *mono2micro.Decomposition, request *values.RefactorCodebaseRequest,
+	clusterRepresentation *mono2micro.ClusterRepresentation, request *values.RefactorCodebaseRequest,
 ) map[string]*mono2micro.Functionality {
 	validFunctionalities := map[string]*mono2micro.Functionality{}
 	var wg sync.WaitGroup
@@ -176,7 +176,7 @@ func (svc *DefaultHandler) extractValidFunctionalities(
 
 	svc.logger.Log("start extractValidFunctionalities", 0)
 
-	for _, functionality := range decomposition.Functionalities {
+	for _, functionality := range clusterRepresentation.Functionalities {
 		svc.logger.Log("functionality name", functionality.Name)
 		if !request.ShouldRefactorFunctionality(functionality) {
 			continue
@@ -186,7 +186,7 @@ func (svc *DefaultHandler) extractValidFunctionalities(
 		go func(functionality *mono2micro.Functionality, validFunctionalities map[string]*mono2micro.Functionality) {
 			defer wg.Done()
 			for clusterName := range functionality.EntitiesPerCluster {
-				cluster := decomposition.GetClusterFromID(clusterName)
+				cluster := clusterRepresentation.GetClusterFromID(clusterName)
 				mapMutex.Lock()
 				cluster.AddFunctionality(functionality)
 				mapMutex.Unlock()
@@ -202,18 +202,18 @@ func (svc *DefaultHandler) extractValidFunctionalities(
 
 func (svc *DefaultHandler) createSagaRedesigns(
 	request *values.RefactorCodebaseRequest,
-	decomposition *mono2micro.Decomposition,
+	clusterRepresentation *mono2micro.ClusterRepresentation,
 	functionality *mono2micro.Functionality,
 	initialRedesign *mono2micro.FunctionalityRedesign,
 ) []*mono2micro.FunctionalityRedesign {
 	sagaRedesigns := []*mono2micro.FunctionalityRedesign{}
 
 	for clusterName := range functionality.EntitiesPerCluster {
-		cluster := decomposition.Clusters[clusterName]
+		cluster := clusterRepresentation.Clusters[clusterName]
 
 		redesign := svc.refactorFunctionality(request, functionality, initialRedesign, cluster)
 
-		svc.metricsHandler.CalculateDecompositionMetrics(decomposition, functionality, redesign)
+		svc.metricsHandler.CalculateClusterRepresentationMetrics(clusterRepresentation, functionality, redesign)
 
 		redesign.OrchestratorName = clusterName
 
@@ -503,7 +503,7 @@ func (svc *DefaultHandler) pruneInvocationAccesses(invocation *mono2micro.Invoca
 	invocation.ClusterAccesses = newAccesses
 }
 
-func (svc *DefaultHandler) createInitialDecompositionData(
+func (svc *DefaultHandler) createInitialClusterRepresentationData(
 	request *values.RefactorCodebaseRequest, functionalities map[string]*mono2micro.Functionality,
 ) *values.RefactorCodebaseResponse {
 
@@ -520,7 +520,7 @@ func (svc *DefaultHandler) createInitialDecompositionData(
 	}
 
 	return &values.RefactorCodebaseResponse{
-		DecompositionID:         request.DecompositionID,
+		ClusterRepresentationID: request.ClusterRepresentationID,
 		Functionalities:         functionalitiesData,
 		DataDependenceThreshold: request.DataDependenceThreshold,
 		Status:                  values.RefactoringCodebase.String(),

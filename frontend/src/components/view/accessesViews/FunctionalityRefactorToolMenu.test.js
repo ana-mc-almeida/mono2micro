@@ -15,7 +15,7 @@ const DECOMPOSITION = {
 
 // The refactorization tool is a second service; the fake keeps its full URL.
 const REFACTOR_TOOL = 'http://localhost:5001/api/v1';
-const VIEW_REFACTOR = `GET ${REFACTOR_TOOL}/refactor/decomposition/dec1`;
+const VIEW_REFACTOR = `GET ${REFACTOR_TOOL}/refactor/clusterRepresentation/dec1`;
 const REFACTOR = `POST ${REFACTOR_TOOL}/refactor`;
 
 // Shapes from tools/functionality_refactor/src/app/refactor/values/values.go;
@@ -37,7 +37,7 @@ const FAILED = { name: 'getBook', status: 'FAILED', error: 'functionality is a q
 const REFACTORING = { name: 'returnBook', status: 'REFACTORING', error: '' };
 
 function refactorization(functionalities) {
-    return { decomposition_id: 'dec1', data_dependence_threshold: 0, status: 'COMPLETED', functionalities };
+    return { cluster_representation_id: 'dec1', data_dependence_threshold: 0, status: 'COMPLETED', functionalities };
 }
 
 describe('the functionality refactorization tool screen', () => {
@@ -165,7 +165,7 @@ describe('the functionality refactorization tool screen', () => {
         // the timeout slider is commented out, so the timeout is Number(null) = 0;
         // override_previous is not a field the refactorization tool reads.
         expect(backend.bodyOf(REFACTOR)).toEqual({
-            decomposition_id: 'dec1',
+            cluster_representation_id: 'dec1',
             functionality_names: [],
             data_dependence_threshold: 2,
             minimize_sum_of_complexities: false,

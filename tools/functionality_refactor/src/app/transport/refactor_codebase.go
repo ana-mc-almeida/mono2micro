@@ -74,7 +74,7 @@ func (r *RefactorCodebaseHTTPHandler) ServeHTTP(w http.ResponseWriter, req *http
 }
 
 func (r *RefactorCodebaseHTTPHandler) validateRequest(req *values.RefactorCodebaseRequest) error {
-	if req.DecompositionID == "" {
+	if req.ClusterRepresentationID == "" {
 		return fmt.Errorf("A decomposition id must be set.")
 	}
 	return nil

@@ -20,7 +20,7 @@ func BuildEndpointRegister(
 			Handler(NewRefactorCodebaseHandler(logger, svc))
 
 		router.Methods("GET").
-			Path("/refactor/decomposition/{decomposition}/").
+			Path("/refactor/clusterRepresentation/{clusterRepresentation}/").
 			Handler(NewViewRefactorizationHandler(logger, svc))
 
 	}

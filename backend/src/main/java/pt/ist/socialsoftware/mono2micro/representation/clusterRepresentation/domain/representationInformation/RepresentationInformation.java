@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 public abstract class RepresentationInformation {
-	String decompositionId;
+	String clusterRepresentationId;
 
 	public abstract String getType();
 
@@ -31,11 +31,11 @@ public abstract class RepresentationInformation {
 
 	public abstract String getSearchItems(ClusterRepresentation decomposition) throws Exception;
 
-	public String getDecompositionId() {
-		return decompositionId;
+	public String getClusterRepresentationId() {
+		return clusterRepresentationId;
 	}
 
-	public void setDecompositionId(String decompositionId) {
-		this.decompositionId = decompositionId;
+	public void setClusterRepresentationId(String clusterRepresentationId) {
+		this.clusterRepresentationId = clusterRepresentationId;
 	}
 }

@@ -409,7 +409,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	 */
 	void refactorFunctionalities(String refactorToolAddress, String decompositionId) {
 		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("decomposition_id", decompositionId);
+		body.put("cluster_representation_id", decompositionId);
 		body.put("functionality_names", new ArrayList<>());
 		body.put("data_dependence_threshold", 0);
 		body.put("minimize_sum_of_complexities", false);

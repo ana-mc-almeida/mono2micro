@@ -113,7 +113,7 @@ export interface DefaultComparisonToolDto extends ComparisonToolDto {
 
 export interface RefactorSoftwareSystem {
     software_system_name?: string;
-    decomposition_id?: string;
+    cluster_representation_id?: string;
     functionality_names?: string[];
     data_dependence_threshold?: number;
     minimize_sum_of_complexities?: boolean;

@@ -513,7 +513,7 @@ export class APIService {
     }
 
     refactorSoftwareSystem(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityNames: string[],
         dataDependenceThreshold: number,
         minimizeSumOfComplexities: boolean,
@@ -522,7 +522,7 @@ export class APIService {
     ) {
 
         const refactorRequest: RefactorSoftwareSystem = {
-            decomposition_id: decompositionId,
+            cluster_representation_id: clusterRepresentationId,
             functionality_names: functionalityNames,
             data_dependence_threshold: dataDependenceThreshold,
             minimize_sum_of_complexities: minimizeSumOfComplexities,
@@ -537,11 +537,11 @@ export class APIService {
     }
 
     viewRefactor(
-        decompositionId: string,
+        clusterRepresentationId: string,
     ) {
 
         return this.refactorizationToolAxios.get(
-            "/refactor/decomposition/" + decompositionId ,
+            "/refactor/clusterRepresentation/" + clusterRepresentationId ,
         );
     }
 }

@@ -45,14 +45,14 @@ public class AccessesInformation extends RepresentationInformation {
 
 	@Override
 	public void setup(ClusterRepresentation decomposition) throws Exception {
-		this.decompositionId = decomposition.getId();
+		this.clusterRepresentationId = decomposition.getId();
 		decomposition.addRepresentationInformation(this);
 		setupFunctionalities(decomposition);
 	}
 
 	@Override
 	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) throws IOException {
-		this.decompositionId = snapshotDecomposition.getId();
+		this.clusterRepresentationId = snapshotDecomposition.getId();
 		snapshotDecomposition.addRepresentationInformation(this);
 		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
 		copyFunctionalities(accessesInformation);
@@ -91,7 +91,7 @@ public class AccessesInformation extends RepresentationInformation {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 
 		functionalityService.deleteFunctionalities(getFunctionalities().values());
-		gridFsService.deleteFile(getDecompositionId() + "_refactorization");
+		gridFsService.deleteFile(getClusterRepresentationId() + "_refactorization");
 	}
 
 	public Map<String, Functionality> getFunctionalities() {

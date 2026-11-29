@@ -20,7 +20,7 @@ type Strategy struct {
 	Type                 string   `json:"type,omitempty"`
 	Name                 string   `json:"name,omitempty"`
 	CodebaseName         string   `json:"codebaseName,omitempty"`
-	DecompositionsNames  []string `json:"decompositionsNames,omitempty"`
+	ClusterRepresentationNames   []string `json:"clusterRepresentationNames,omitempty"`
 	Profile              string   `json:"profile,omitempty"`
 	TracesMaxLimit       string   `json:"tracesMaxLimit,omitempty"`
 	TraceType            string   `json:"traceType,omitempty"`
@@ -31,7 +31,7 @@ type Strategy struct {
 	LinkageType          string   `json:"linkageType,omitempty"`
 }
 
-type Decomposition struct {
+type ClusterRepresentation struct {
 	StrategyType          string                    `json:"strategyType,omitempty"`
 	Name                  string                    `json:"name,omitempty"`
 	CodebaseName          string                    `json:"codebaseName,omitempty"`
@@ -45,8 +45,8 @@ type Decomposition struct {
 	EntityIDToClusterName map[int]string            `json:"entityIDToClusterID,omitempty"`
 }
 
-func (d *Decomposition) GetClusterFromID(clusterName string) *Cluster {
-	for name, cluster := range d.Clusters {
+func (cr *ClusterRepresentation) GetClusterFromID(clusterName string) *Cluster {
+	for name, cluster := range cr.Clusters {
 		if name == clusterName {
 			return cluster
 		}
@@ -54,13 +54,13 @@ func (d *Decomposition) GetClusterFromID(clusterName string) *Cluster {
 	return nil
 }
 
-func (d *Decomposition) GetEntityCluster(id int) *Cluster {
-	clusterName, found := d.EntityIDToClusterName[id]
+func (cr *ClusterRepresentation) GetEntityCluster(id int) *Cluster {
+	clusterName, found := cr.EntityIDToClusterName[id]
 	if !found {
 		return nil
 	}
 
-	cluster, found := d.Clusters[clusterName]
+	cluster, found := cr.Clusters[clusterName]
 	if !found {
 		return nil
 	}

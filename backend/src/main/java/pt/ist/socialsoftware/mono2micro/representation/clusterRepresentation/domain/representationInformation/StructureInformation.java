@@ -51,14 +51,14 @@ public class StructureInformation extends RepresentationInformation {
 
 	@Override
 	public void setup(ClusterRepresentation decomposition) throws IOException, JSONException {
-		this.decompositionId = decomposition.getId();
+		this.clusterRepresentationId = decomposition.getId();
 		decomposition.addRepresentationInformation(this);
 		setupEntities(decomposition);
 	}
 
 	@Override
 	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) {
-		this.decompositionId = snapshotDecomposition.getId();
+		this.clusterRepresentationId = snapshotDecomposition.getId();
 		snapshotDecomposition.addRepresentationInformation(this);
 		StructureInformation structureInformation = (StructureInformation) decomposition.getRepresentationInformationByType(STRUCTURE_TYPE);
 		this.entitiesContained = structureInformation.getEntitiesContained();

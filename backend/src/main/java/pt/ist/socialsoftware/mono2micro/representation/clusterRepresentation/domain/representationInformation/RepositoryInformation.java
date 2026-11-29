@@ -36,14 +36,14 @@ public class RepositoryInformation extends RepresentationInformation {
 
 	@Override
 	public void setup(ClusterRepresentation decomposition) throws IOException {
-		this.decompositionId = decomposition.getId();
+		this.clusterRepresentationId = decomposition.getId();
 		decomposition.addRepresentationInformation(this);
 		setupAuthorsAndCommits(decomposition);
 	}
 
 	@Override
 	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) {
-		this.decompositionId = snapshotDecomposition.getId();
+		this.clusterRepresentationId = snapshotDecomposition.getId();
 		snapshotDecomposition.addRepresentationInformation(this);
 		RepositoryInformation repositoryInformation = (RepositoryInformation) decomposition.getRepresentationInformationByType(REPOSITORY_TYPE);
 		this.authors = repositoryInformation.getAuthors();

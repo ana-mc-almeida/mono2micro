@@ -37,21 +37,21 @@ func New(
 }
 
 func (svc *DefaultHandler) HandleRefactorCodebase(ctx context.Context, request *values.RefactorCodebaseRequest) (*values.RefactorCodebaseResponse, error) {
-	decomposition, err := svc.databaseHandler.ReadDecomposition(ctx, request.DecompositionID)
+	clusterRepresentation, err := svc.databaseHandler.ReadClusterRepresentation(ctx, request.ClusterRepresentationID)
 	if err != nil {
-		svc.logger.Log("decomposition", request.DecompositionID, "error", "failed to read decomposition")
-		return nil, fmt.Errorf("failed to read decomposition %s", request.DecompositionID)
+		svc.logger.Log("decomposition", request.ClusterRepresentationID, "error", "failed to read decomposition")
+		return nil, fmt.Errorf("failed to read decomposition %s", request.ClusterRepresentationID)
 	}
 
-	response := svc.refactorHandler.RefactorDecomposition(
+	response := svc.refactorHandler.RefactorClusterRepresentation(
 		ctx,
-		decomposition,
+		clusterRepresentation,
 		request,
 	)
 
 	return response, nil
 }
 
-func (svc *DefaultHandler) HandleViewRefactorization(ctx context.Context, decompositionID string) (*values.RefactorCodebaseResponse, error) {
-	return svc.databaseHandler.ReadDecompositionRefactorization(ctx, decompositionID)
+func (svc *DefaultHandler) HandleViewRefactorization(ctx context.Context, clusterRepresentationID string) (*values.RefactorCodebaseResponse, error) {
+	return svc.databaseHandler.ReadClusterRepresentationRefactorization(ctx, clusterRepresentationID)
 }

@@ -26,7 +26,7 @@ func NewViewRefactorizationHandler(logger log.Logger, view ViewRefactorizationPr
 }
 
 func (r *ViewRefactorizationHTTPHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	decomposition, err := r.extractParameters(req)
+	clusterRepresentation, err := r.extractParameters(req)
 	if err != nil {
 		r.logger.Log("transport", "view/HTTP", "error", err.Error())
 		http.Error(
@@ -37,7 +37,7 @@ func (r *ViewRefactorizationHTTPHandler) ServeHTTP(w http.ResponseWriter, req *h
 		return
 	}
 
-	response, err := r.view.HandleViewRefactorization(req.Context(), decomposition)
+	response, err := r.view.HandleViewRefactorization(req.Context(), clusterRepresentation)
 	if err != nil {
 		r.logger.Log("transport", "refactor/handleViewRefactorization", "error", err.Error())
 		http.Error(
@@ -69,11 +69,11 @@ func (r *ViewRefactorizationHTTPHandler) ServeHTTP(w http.ResponseWriter, req *h
 func (r *ViewRefactorizationHTTPHandler) extractParameters(req *http.Request) (string, error) {
 	vars := mux.Vars(req)
 
-	decomposition, ok := vars["decomposition"]
+	clusterRepresentation, ok := vars["clusterRepresentation"]
 	if !ok {
 		err := fmt.Errorf("no decomposition provided as a path variable")
 		return "", err
 	}
 
-	return decomposition, nil
+	return clusterRepresentation, nil
 }
