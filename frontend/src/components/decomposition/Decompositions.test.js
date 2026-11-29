@@ -68,10 +68,10 @@ describe('the decomposition screen', () => {
             'GET /similarities/sim1/operations/available': OPERATIONS,
             [LOAD_DECOMPOSITIONS]: [decomposition('d1')],
             [RUN]: reply(201),
-            'POST /similarity/sim1/createExpertDecomposition': reply(200),
-            'DELETE /decomposition/d1/delete': reply(200),
-            'GET /decomposition/d1/update': decomposition('d1'),
-            'GET /decomposition/d1/export': 'zip-bytes',
+            'POST /similarity/sim1/createExpertClusterRepresentation': reply(200),
+            'DELETE /clusterRepresentation/d1/delete': reply(200),
+            'GET /clusterRepresentation/d1/update': decomposition('d1'),
+            'GET /clusterRepresentation/d1/export': 'zip-bytes',
         });
     });
 
@@ -260,8 +260,8 @@ describe('the decomposition screen', () => {
             await user.click(screen.getByRole('button', { name: 'Create Expert' }));
 
             await waitFor(() => expect(backend.sent()).toEqual(
-                [...OPENING, 'POST /similarity/sim1/createExpertDecomposition', LOAD_DECOMPOSITIONS]));
-            expect(backend.bodyOf('POST /similarity/sim1/createExpertDecomposition'))
+                [...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation', LOAD_DECOMPOSITIONS]));
+            expect(backend.bodyOf('POST /similarity/sim1/createExpertClusterRepresentation'))
                 .toEqual({ expertName: 'exp1', expertFile: 'File(expert.json)' });
             await waitFor(() => expect(screen.queryByLabelText('Expert Name')).toBeNull());
         });
@@ -270,7 +270,7 @@ describe('the decomposition screen', () => {
             [401, 'Upload failed. Expert name already exists.'],
             [400, 'Upload failed.'],
         ])('on a %i, says %j', async (status, message) => {
-            backend.on('POST /similarity/sim1/createExpertDecomposition', reply(status));
+            backend.on('POST /similarity/sim1/createExpertClusterRepresentation', reply(status));
             const { user } = await open();
             await user.click(screen.getByRole('button', { name: 'Add Expert Decomposition' }));
 
@@ -279,11 +279,11 @@ describe('the decomposition screen', () => {
             await user.click(screen.getByRole('button', { name: 'Create Expert' }));
 
             expect(await screen.findByText(message)).toBeInTheDocument();
-            expect(backend.sent()).toEqual([...OPENING, 'POST /similarity/sim1/createExpertDecomposition']);
+            expect(backend.sent()).toEqual([...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation']);
         });
 
         it('clears the status message when switching methods', async () => {
-            backend.on('POST /similarity/sim1/createExpertDecomposition', reply(400));
+            backend.on('POST /similarity/sim1/createExpertClusterRepresentation', reply(400));
             const { user } = await open();
             await user.click(screen.getByRole('button', { name: 'Add Expert Decomposition' }));
             await user.type(screen.getByLabelText('Expert Name'), 'exp1');
@@ -356,7 +356,7 @@ describe('the decomposition screen', () => {
 
             await user.click(within(cardOf('d1')).getByRole('button', { name: 'Update Metrics' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'GET /decomposition/d1/update', LOAD_DECOMPOSITIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/d1/update', LOAD_DECOMPOSITIONS]));
             expect(await screen.findByText('Success updating decomposition!')).toBeInTheDocument();
         });
 
@@ -365,7 +365,7 @@ describe('the decomposition screen', () => {
 
             await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'DELETE /decomposition/d1/delete', LOAD_DECOMPOSITIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'DELETE /clusterRepresentation/d1/delete', LOAD_DECOMPOSITIONS]));
             expect(await screen.findByText('Decomposition deleted.')).toBeInTheDocument();
         });
 
@@ -394,13 +394,13 @@ describe('the decomposition screen', () => {
                 await user.click(within(cardOf('d1')).getByRole('button', { name: 'Export to CML' }));
 
                 expect(await screen.findByText('Decomposition exported.')).toBeInTheDocument();
-                expect(backend.sent()).toEqual([...OPENING, 'GET /decomposition/d1/export']);
+                expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/d1/export']);
                 expect(clicked).toEqual([['blob:zip', 'm2m_decomposition_data.zip']]);
                 expect(window.URL.createObjectURL.mock.calls[0][0].type).toBe('application/zip');
             });
 
             it('asks to use the refactorization tool first when there is nothing to export', async () => {
-                backend.on('GET /decomposition/d1/export', reply(404));
+                backend.on('GET /clusterRepresentation/d1/export', reply(404));
                 const { user } = await open();
 
                 await user.click(within(cardOf('d1')).getByRole('button', { name: 'Export to CML' }));
@@ -411,7 +411,7 @@ describe('the decomposition screen', () => {
             });
 
             it('says when the export fails', async () => {
-                backend.on('GET /decomposition/d1/export', reply(400));
+                backend.on('GET /clusterRepresentation/d1/export', reply(400));
                 const { user } = await open();
 
                 await user.click(within(cardOf('d1')).getByRole('button', { name: 'Export to CML' }));

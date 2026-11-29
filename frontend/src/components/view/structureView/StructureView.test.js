@@ -47,12 +47,12 @@ describe('the structure view screen', () => {
     beforeEach(() => {
         resetNetworks();
         backend = fakeBackend({
-            'GET /decomposition/dec1': DECOMPOSITION,
-            'GET /decomposition/dec1/Structure%20Based/getEdgeWeights': EDGE_WEIGHTS,
+            'GET /clusterRepresentation/dec1': DECOMPOSITION,
+            'GET /clusterRepresentation/dec1/Structure%20Based/getEdgeWeights': EDGE_WEIGHTS,
             'GET /history/dec1/canUndoRedo': { undo: false, redo: false },
             'GET /positionHistory/dec1/getGraphPositions': reply(404),
             'POST /positionHistory/dec1/saveGraphPositions': null,
-            'GET /decomposition/dec1/Structure%20Based/getSearchItems': [
+            'GET /clusterRepresentation/dec1/Structure%20Based/getSearchItems': [
                 { name: 'Cluster0', type: 'Cluster', id: 'Cluster0', entities: '2' },
                 { name: 'Author', type: 'Entity', id: '1', cluster: 'Cluster0' },
             ],
@@ -73,8 +73,8 @@ describe('the structure view screen', () => {
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2']));
         expect(backend.sent()).toEqual([
-            'GET /decomposition/dec1',
-            'GET /decomposition/dec1/Structure%20Based/getEdgeWeights',
+            'GET /clusterRepresentation/dec1',
+            'GET /clusterRepresentation/dec1/Structure%20Based/getEdgeWeights',
             'GET /history/dec1/canUndoRedo',
             'GET /positionHistory/dec1/getGraphPositions',
             'GET /history/dec1/canUndoRedo',
@@ -103,14 +103,14 @@ describe('the structure view screen', () => {
         const dialog = await screen.findByRole('dialog');
         // U1 is resolved by ticket 09, as in the accesses view: the representation
         // type ("Structure Based") is sent.
-        expect(backend.sent().slice(-1)).toEqual(['GET /decomposition/dec1/Structure%20Based/getSearchItems']);
+        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/dec1/Structure%20Based/getSearchItems']);
         await within(dialog).findByText('Author');
         expect(within(dialog).getAllByRole('columnheader').map(th => th.firstChild.textContent))
             .toEqual(['Name', 'Type', 'Belongs to Cluster', 'Entities']);
     });
 
     it('offers the same graph operations on the background, and snapshots through the same request', async () => {
-        backend.on('GET /decomposition/dec1/snapshotDecomposition', null);
+        backend.on('GET /clusterRepresentation/dec1/snapshotClusterRepresentation', null);
         const { user, network } = await open();
 
         rightClick(network);
@@ -119,7 +119,7 @@ describe('the structure view screen', () => {
         await user.click(screen.getByRole('button', { name: 'Snapshot Decomposition' }));
 
         expect(await screen.findByText('Successfully snapshot decomposition!')).toBeInTheDocument();
-        expect(backend.sent().slice(-1)).toEqual(['GET /decomposition/dec1/snapshotDecomposition']);
+        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/dec1/snapshotClusterRepresentation']);
     });
 
     it('offers only the entity list on double-clicking a cluster', async () => {

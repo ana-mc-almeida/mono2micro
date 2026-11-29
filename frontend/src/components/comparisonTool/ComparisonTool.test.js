@@ -52,7 +52,7 @@ describe('the comparison tool screen', () => {
     beforeEach(() => {
         backend = fakeBackend({
             'GET /softwareSystems': SOFTWARE_SYSTEMS,
-            'GET /softwareSystems/sys1/getSoftwareSystemDecompositions': [DEC1, EXPERT, DEC2],
+            'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations': [DEC1, EXPERT, DEC2],
             // the backend answers 200, and the screen accepts nothing else
             'POST /comparison/expert-id/dec1-id': reply(200, COMPARISON),
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
@@ -69,7 +69,7 @@ describe('the comparison tool screen', () => {
 
     async function compare(user) {
         await choose(user, 'Software System', 'ldod');
-        await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemDecompositions'));
+        await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations'));
         await choose(user, 'Source of Truth', 'expert');
         await choose(user, 'Compare to Cut', 'dec1');
         await user.click(screen.getByRole('button', { name: 'Submit' }));
@@ -97,7 +97,7 @@ describe('the comparison tool screen', () => {
         await choose(user, 'Software System', 'ldod');
 
         await waitFor(() => expect(backend.sent())
-            .toEqual(['GET /softwareSystems', 'GET /softwareSystems/sys1/getSoftwareSystemDecompositions']));
+            .toEqual(['GET /softwareSystems', 'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations']));
         expect(field('Software System').getAllByRole('button')[0]).toHaveTextContent('ldod');
         for (const label of ['Source of Truth', 'Compare to Cut']) {
             await user.click(field(label).getByRole('button', { name: 'Select Cut' }));
@@ -112,7 +112,7 @@ describe('the comparison tool screen', () => {
         const submit = screen.getByRole('button', { name: 'Submit' });
 
         await choose(user, 'Software System', 'ldod');
-        await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemDecompositions'));
+        await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations'));
         await choose(user, 'Source of Truth', 'expert');
         expect(submit).toBeDisabled();
         await choose(user, 'Compare to Cut', 'dec1');
@@ -129,7 +129,7 @@ describe('the comparison tool screen', () => {
 
         await waitFor(() => expect(backend.sent()).toEqual([
             'GET /softwareSystems',
-            'GET /softwareSystems/sys1/getSoftwareSystemDecompositions',
+            'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations',
             'POST /comparison/expert-id/dec1-id',
             'GET /representation/sys1/getIdToEntity',
         ]));
@@ -145,7 +145,7 @@ describe('the comparison tool screen', () => {
         const { user } = renderAt('/comparisonTool');
 
         await choose(user, 'Software System', 'ldod');
-        await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemDecompositions'));
+        await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations'));
         await choose(user, 'Source of Truth', 'expert');
         await choose(user, 'Compare to Cut', 'dec1');
         await user.click(screen.getByRole('button', { name: 'Submit' }));

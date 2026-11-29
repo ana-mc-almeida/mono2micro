@@ -78,7 +78,7 @@ public class SoftwareSystemController {
 		}
 	}
 
-	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getSoftwareSystemDecompositions")
+	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getSoftwareSystemClusterRepresentations")
 	public ResponseEntity<List<ClusterRepresentationDto>> getSoftwareSystemDecompositions(
 			@PathVariable String softwareSystemId
 	) {

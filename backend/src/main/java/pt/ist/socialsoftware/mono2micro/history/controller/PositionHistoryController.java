@@ -13,7 +13,7 @@ import pt.ist.socialsoftware.mono2micro.history.service.PositionHistoryService;
 import java.io.IOException;
 
 @RestController
-@RequestMapping(value = "/mono2micro/positionHistory/{decompositionId}")
+@RequestMapping(value = "/mono2micro/positionHistory/{clusterRepresentationId}")
 public class PositionHistoryController {
 	@Autowired
 	PositionHistoryService historyService;
@@ -25,12 +25,12 @@ public class PositionHistoryController {
 
 	@PostMapping(value = "/saveGraphPositions")
 	public ResponseEntity<HttpStatus> saveGraphPositions(
-			@PathVariable String decompositionId,
+			@PathVariable String clusterRepresentationId,
 			@RequestBody String graphPositions
 	) {
 		logger.debug("saveGraphPositions");
 		try {
-			ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
+			ClusterRepresentation decomposition = decompositionRepository.getById(clusterRepresentationId);
 
 			historyService.saveGraphPositions(decomposition, graphPositions);
 			return new ResponseEntity<>(HttpStatus.OK);
@@ -42,12 +42,12 @@ public class PositionHistoryController {
 
 	@GetMapping(value = "/getGraphPositions")
 	public ResponseEntity<String> getGraphPositions(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("getGraphPositions");
 
 		try {
-			ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
+			ClusterRepresentation decomposition = decompositionRepository.getById(clusterRepresentationId);
 
 			String graphPositions = historyService.getGraphPositions(decomposition);
 

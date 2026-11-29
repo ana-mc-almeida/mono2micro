@@ -29,7 +29,7 @@ public class ClusterRepresentationController {
 	@Autowired
 	ClusterRepresentationService decompositionService;
 
-	@PostMapping(value = "/similarity/{similarityId}/createExpertDecomposition")
+	@PostMapping(value = "/similarity/{similarityId}/createExpertClusterRepresentation")
 	public ResponseEntity<HttpStatus> createExpertDecomposition(
 			@PathVariable String similarityId,
 			@RequestParam String expertName,
@@ -51,15 +51,15 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@GetMapping(value = "/decomposition/{decompositionId}")
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}")
 	public ResponseEntity<ClusterRepresentationDto> getDecomposition(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("getDecomposition");
 
 		try {
 			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory.getDecompositionDto(decompositionService.getDecompositionById(decompositionId)),
+					ClusterRepresentationDtoFactory.getDecompositionDto(decompositionService.getDecompositionById(clusterRepresentationId)),
 					HttpStatus.OK
 			);
 
@@ -69,14 +69,14 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@GetMapping(value = "/decomposition/{decompositionId}/getClusters")
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/getClusters")
 	public ResponseEntity<Map<String, Cluster>> getClusters(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("getClusters");
 
 		try {
-			return new ResponseEntity<>(decompositionService.getDecompositionById(decompositionId).getClusters(), HttpStatus.OK);
+			return new ResponseEntity<>(decompositionService.getDecompositionById(clusterRepresentationId).getClusters(), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -84,17 +84,17 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@GetMapping(value = "/decomposition/{decompositionId}/export")
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/export")
 	public void exportDecomposition(
 			HttpServletResponse response,
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("exportDecomposition");
 
 		try {
 			response.setHeader("Content-Disposition", "attachment; filename=m2m_decomposition_data.zip");
 			response.setContentType("application/zip");
-			decompositionService.exportDecompositionToContextMapper(decompositionId, new ZipOutputStream(response.getOutputStream()));
+			decompositionService.exportDecompositionToContextMapper(clusterRepresentationId, new ZipOutputStream(response.getOutputStream()));
 			response.setStatus(HttpServletResponse.SC_OK);
 			response.flushBuffer();
 
@@ -107,14 +107,14 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@DeleteMapping(value = "/decomposition/{decompositionId}/delete")
+	@DeleteMapping(value = "/clusterRepresentation/{clusterRepresentationId}/delete")
 	public ResponseEntity<HttpStatus> deleteDecomposition(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("deleteDecomposition");
 
 		try {
-			decompositionService.deleteSingleDecomposition(decompositionId);
+			decompositionService.deleteSingleDecomposition(clusterRepresentationId);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {
@@ -127,14 +127,14 @@ public class ClusterRepresentationController {
 	 * Applies one manual operation, whichever it is: the body's {@code type} picks the {@link Operation} subclass, and the operation finds its
 	 * handler (D-014), so a new manual operation needs no endpoint of its own.
 	 */
-	@PostMapping(value = "/decomposition/{decompositionId}/operations")
+	@PostMapping(value = "/clusterRepresentation/{clusterRepresentationId}/operations")
 	public ResponseEntity<Map<String, Cluster>> applyOperation(
-			@PathVariable String decompositionId,
+			@PathVariable String clusterRepresentationId,
 			@RequestBody Operation operation
 	) {
 		logger.debug("applyOperation {}", operation.getOperationType());
 		try {
-			decompositionService.applyOperation(decompositionId, operation);
+			decompositionService.applyOperation(clusterRepresentationId, operation);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (KeyAlreadyExistsException e) {
@@ -146,14 +146,14 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@GetMapping(value = "/decomposition/{decompositionId}/snapshotDecomposition")
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/snapshotClusterRepresentation")
 	public ResponseEntity<HttpStatus> snapshotDecomposition(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("snapshotDecomposition");
 
 		try {
-			decompositionService.snapshotDecomposition(decompositionId);
+			decompositionService.snapshotDecomposition(clusterRepresentationId);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {
@@ -162,15 +162,15 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@GetMapping(value = "/decomposition/{decompositionId}/{representationInfo}/getEdgeWeights")
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/{representationInfo}/getEdgeWeights")
 	public ResponseEntity<String> getEdgeWeights(
-			@PathVariable String decompositionId,
+			@PathVariable String clusterRepresentationId,
 			@PathVariable String representationInfo
 	) {
 		logger.debug("getEdgeWeights");
 
 		try {
-			return new ResponseEntity<>(decompositionService.getEdgeWeights(decompositionId, representationInfo), HttpStatus.OK);
+			return new ResponseEntity<>(decompositionService.getEdgeWeights(clusterRepresentationId, representationInfo), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -178,30 +178,30 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@GetMapping(value = "/decomposition/{decompositionId}/{representationInfo}/getSearchItems")
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/{representationInfo}/getSearchItems")
 	public ResponseEntity<String> getSearchItems(
-			@PathVariable String decompositionId,
+			@PathVariable String clusterRepresentationId,
 			@PathVariable String representationInfo
 	) {
 		logger.debug("getSearchItems");
 
 		try {
-			return new ResponseEntity<>(decompositionService.getSearchItems(decompositionId, representationInfo), HttpStatus.OK);
+			return new ResponseEntity<>(decompositionService.getSearchItems(clusterRepresentationId, representationInfo), HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 	}
 
-	@GetMapping(value = "/decomposition/{decompositionId}/update")
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/update")
 	public ResponseEntity<ClusterRepresentationDto> update(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("update");
 
 		try {
 			return new ResponseEntity<>(ClusterRepresentationDtoFactory.getDecompositionDto(
-					decompositionService.updateDecomposition(decompositionId)), HttpStatus.OK);
+					decompositionService.updateDecomposition(clusterRepresentationId)), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();

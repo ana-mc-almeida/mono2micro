@@ -153,7 +153,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	JsonNode getSoftwareSystemDecompositions(String softwareSystemId) {
-		return getJson("/softwareSystems/{id}/getSoftwareSystemDecompositions", softwareSystemId);
+		return getJson("/softwareSystems/{id}/getSoftwareSystemClusterRepresentations", softwareSystemId);
 	}
 
 	void deleteRepresentation(String representationId) {
@@ -162,7 +162,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** Deletes one cluster representation, as the frontend's delete button does. */
 	void deleteDecomposition(String decompositionId) {
-		rest.delete(base + "/decomposition/{id}/delete", decompositionId);
+		rest.delete(base + "/clusterRepresentation/{id}/delete", decompositionId);
 	}
 
 	/** Runs the SciPy operation on the Similarity, cut into 3 clusters, and returns its output's id. */
@@ -190,7 +190,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public Map<String, List<String>> getClusters(String decompositionId) {
-		return clusterNames(getJson("/decomposition/{id}/getClusters", decompositionId));
+		return clusterNames(getJson("/clusterRepresentation/{id}/getClusters", decompositionId));
 	}
 
 	/**
@@ -212,7 +212,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	/** Entity name → id, read from the decomposition's clusters. Edit requests address entities by id. */
 	Map<String, Short> entityIds(String decompositionId) {
 		Map<String, Short> ids = new TreeMap<>();
-		for (JsonNode cluster : getJson("/decomposition/{id}/getClusters", decompositionId))
+		for (JsonNode cluster : getJson("/clusterRepresentation/{id}/getClusters", decompositionId))
 			for (JsonNode element : cluster.path("elements")) {
 				Short previous = ids.put(element.path("name").asText(), (short) element.path("id").asInt());
 				if (previous != null)
@@ -281,12 +281,12 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** The decomposition as stored: metrics are those of its last calculation. */
 	JsonNode getDecomposition(String decompositionId) {
-		return getJson("/decomposition/{id}", decompositionId);
+		return getJson("/clusterRepresentation/{id}", decompositionId);
 	}
 
 	/** The decomposition after recalculating its metrics if an edit made them outdated. */
 	JsonNode updateDecomposition(String decompositionId) {
-		return getJson("/decomposition/{id}/update", decompositionId);
+		return getJson("/clusterRepresentation/{id}/update", decompositionId);
 	}
 
 	/** Functionality metrics, keyed by functionality name under {@code functionalities}. */
@@ -340,7 +340,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		return rest.exchange(
-				base + "/similarity/{id}/createExpertDecomposition",
+				base + "/similarity/{id}/createExpertClusterRepresentation",
 				HttpMethod.POST,
 				new HttpEntity<>(form, headers),
 				String.class,
@@ -370,14 +370,14 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	/** Saves the named candidates of the recommendation, as the frontend's Create button does (APIService.createRecommendationDecompositions). */
 	void saveRecommendationCandidates(String recommendationId, List<String> names) {
 		MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
-		names.forEach(name -> form.add("decompositionNames", name));
+		names.forEach(name -> form.add("clusterRepresentationNames", name));
 		// As the frontend does: Spring splits a lone value on its commas, and a candidate's name has some
-		form.add("decompositionNames", "");
+		form.add("clusterRepresentationNames", "");
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		ResponseEntity<String> response = rest.exchange(
-				base + "/recommendation/{id}/createDecompositions",
+				base + "/recommendation/{id}/createClusterRepresentations",
 				HttpMethod.POST,
 				new HttpEntity<>(form, headers),
 				String.class,
@@ -397,7 +397,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** The raw response: the status is the export gate, and the body is a zip when it opens. */
 	ResponseEntity<byte[]> export(String decompositionId) {
-		return rest.getForEntity(base + "/decomposition/{id}/export", byte[].class, decompositionId);
+		return rest.getForEntity(base + "/clusterRepresentation/{id}/export", byte[].class, decompositionId);
 	}
 
 	/**
@@ -480,7 +480,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	private void edit(String decompositionId, Map<String, Object> body) {
 		ResponseEntity<String> response = rest.exchange(
-				base + "/decomposition/{id}/operations",
+				base + "/clusterRepresentation/{id}/operations",
 				HttpMethod.POST,
 				new HttpEntity<>(body, jsonHeaders()),
 				String.class,

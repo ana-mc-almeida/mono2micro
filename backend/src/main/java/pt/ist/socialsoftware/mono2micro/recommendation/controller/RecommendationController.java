@@ -56,15 +56,15 @@ public class RecommendationController {
 		}
 	}
 
-	@PostMapping(value = "/recommendation/{recommendationId}/createDecompositions")
+	@PostMapping(value = "/recommendation/{recommendationId}/createClusterRepresentations")
 	public ResponseEntity<HttpStatus> createDecompositions(
 			@PathVariable String recommendationId,
-			@RequestParam List<String> decompositionNames
+			@RequestParam List<String> clusterRepresentationNames
 	) {
 		try {
 			logger.debug("createDecompositions");
 
-			recommendationService.createDecompositions(recommendationId, decompositionNames);
+			recommendationService.createDecompositions(recommendationId, clusterRepresentationNames);
 			logger.debug("decomposition creation ended");
 			return new ResponseEntity<>(HttpStatus.OK);
 		} catch (Exception e) {

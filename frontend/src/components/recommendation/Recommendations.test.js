@@ -94,7 +94,7 @@ const RESULT = [
     resultRow('sim_a,4', '4', 22),
 ];
 
-const LOAD_DECOMPOSITIONS = 'GET /softwareSystems/sys1/getSoftwareSystemDecompositions';
+const LOAD_DECOMPOSITIONS = 'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations';
 const OPENING = ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', LOAD_DECOMPOSITIONS];
 
 const KIND_KEY = 'GET /similarityKinds/Accesses%20and%20Repository';
@@ -107,7 +107,7 @@ const CHOOSING = [
 ];
 
 const RECOMMENDING = ['PUT /recommendation/createRecommendation', 'GET /recommendation/rec1/getRecommendationResult'];
-const CREATE = 'POST /recommendation/rec1/createDecompositions';
+const CREATE = 'POST /recommendation/rec1/createClusterRepresentations';
 
 const ALL_COLUMNS = [
     'Access Weight', 'Write Weight', 'Read Weight', 'Sequence Weight', 'Author Weight', 'Commit Weight',
@@ -145,7 +145,7 @@ describe('the recommendation screen', () => {
             'PUT /recommendation/createRecommendation': reply(201, RECOMMENDATION),
             'GET /recommendation/rec1/getRecommendationResult': RESULT,
             [CREATE]: reply(200),
-            'DELETE /decomposition/d1/delete': reply(200),
+            'DELETE /clusterRepresentation/d1/delete': reply(200),
         });
     });
 
@@ -433,7 +433,7 @@ describe('the recommendation screen', () => {
             ...OPENING, ...CHOOSING, ...RECOMMENDING, CREATE, LOAD_DECOMPOSITIONS,
         ]));
         // The trailing empty name keeps Spring from splitting names on commas.
-        expect(backend.bodyOf(CREATE)).toEqual({ decompositionNames: ['sim_a,4', ''] });
+        expect(backend.bodyOf(CREATE)).toEqual({ clusterRepresentationNames: ['sim_a,4', ''] });
     });
 
     it('creates every candidate when all are selected from the header', async () => {
@@ -444,7 +444,7 @@ describe('the recommendation screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Create' }));
 
         await within(dialog).findByText('Decompositions created.');
-        expect(backend.bodyOf(CREATE)).toEqual({ decompositionNames: ['sim_a,3', 'sim_a,4', ''] });
+        expect(backend.bodyOf(CREATE)).toEqual({ clusterRepresentationNames: ['sim_a,3', 'sim_a,4', ''] });
     });
 
     it('says when the decompositions could not be created', async () => {
@@ -491,7 +491,7 @@ describe('the recommendation screen', () => {
         await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(backend.sent()).toEqual([
-            ...OPENING, ...CHOOSING, 'DELETE /decomposition/d1/delete', LOAD_DECOMPOSITIONS,
+            ...OPENING, ...CHOOSING, 'DELETE /clusterRepresentation/d1/delete', LOAD_DECOMPOSITIONS,
         ]));
     });
 });

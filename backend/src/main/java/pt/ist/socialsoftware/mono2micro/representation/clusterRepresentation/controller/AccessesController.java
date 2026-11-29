@@ -19,16 +19,16 @@ public class AccessesController {
 	@Autowired
 	AccessesClusterRepresentationService accessesDecompositionService;
 
-	@GetMapping(value = "/accesses/{decompositionId}/getLocalTransactionsGraphForFunctionality")
+	@GetMapping(value = "/accesses/{clusterRepresentationId}/getLocalTransactionsGraphForFunctionality")
 	public ResponseEntity<Utils.GetSerializableLocalTransactionsGraphResult> getLocalTransactionsGraphForFunctionality(
-			@PathVariable String decompositionId,
+			@PathVariable String clusterRepresentationId,
 			@RequestParam String functionalityName
 	) {
 		logger.debug("getLocalTransactionsGraphForFunctionality");
 
 		try {
 			return new ResponseEntity<>(
-					accessesDecompositionService.getLocalTransactionGraphForFunctionality(decompositionId, functionalityName),
+					accessesDecompositionService.getLocalTransactionGraphForFunctionality(clusterRepresentationId, functionalityName),
 					HttpStatus.OK
 			);
 		} catch (Exception e) {
@@ -37,16 +37,16 @@ public class AccessesController {
 		}
 	}
 
-	@GetMapping(value = "/accesses/{decompositionId}/getFunctionalitiesAndFunctionalitiesClusters")
+	@GetMapping(value = "/accesses/{clusterRepresentationId}/getFunctionalitiesAndFunctionalitiesClusters")
 	public ResponseEntity<Map<String, Object>> getFunctionalitiesAndFunctionalitiesClusters(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("getFunctionalitiesAndFunctionalitiesClusters");
 
 		try {
 
 			return new ResponseEntity<>(
-					accessesDecompositionService.getFunctionalitiesAndFunctionalitiesClusters(decompositionId),
+					accessesDecompositionService.getFunctionalitiesAndFunctionalitiesClusters(clusterRepresentationId),
 					HttpStatus.OK
 			);
 
@@ -56,15 +56,15 @@ public class AccessesController {
 		}
 	}
 
-	@GetMapping(value = "/accesses/{decompositionId}/getClustersAndClustersFunctionalities")
+	@GetMapping(value = "/accesses/{clusterRepresentationId}/getClustersAndClustersFunctionalities")
 	public ResponseEntity<Map<String, Object>> getClustersAndClustersFunctionalities(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("getClustersAndClustersFunctionalities");
 
 		try {
 			return new ResponseEntity<>(
-					accessesDecompositionService.getClustersAndClustersFunctionalities(decompositionId),
+					accessesDecompositionService.getClustersAndClustersFunctionalities(clusterRepresentationId),
 					HttpStatus.OK
 			);
 

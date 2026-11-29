@@ -47,7 +47,7 @@ describe('the functionality refactorization tool screen', () => {
     quietConsole({ log: [/^\d+$/] });
     beforeEach(() => {
         backend = fakeBackend({
-            'GET /decomposition/dec1': DECOMPOSITION,
+            'GET /clusterRepresentation/dec1': DECOMPOSITION,
             [VIEW_REFACTOR]: refactorization({ lend: COMPLETED, getBook: FAILED }),
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader' },
             [REFACTOR]: refactorization({ lend: COMPLETED }),
@@ -59,7 +59,7 @@ describe('the functionality refactorization tool screen', () => {
 
         const table = await screen.findByRole('table');
         // U22: the refactorization is fetched twice, the effect on translateEntity also runs on mount
-        expect(backend.sent()).toEqual(['GET /decomposition/dec1', VIEW_REFACTOR, 'GET /representation/sys1/getIdToEntity', VIEW_REFACTOR]);
+        expect(backend.sent()).toEqual(['GET /clusterRepresentation/dec1', VIEW_REFACTOR, 'GET /representation/sys1/getIdToEntity', VIEW_REFACTOR]);
         expect(within(table).getByText('Results of last estimation for the valid Saga functionalities:')).toBeInTheDocument();
         expect(tableRows(table)).toEqual([
             ['Functionality', 'Status', 'Orch.', 'FRC', 'SAC', 'Invocations', 'Accesses', 'FRC Reduction', 'SAC Reduction', 'Merges'],

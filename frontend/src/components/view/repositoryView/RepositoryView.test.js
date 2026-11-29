@@ -47,12 +47,12 @@ describe('the repository view screen', () => {
     beforeEach(() => {
         resetNetworks();
         backend = fakeBackend({
-            'GET /decomposition/dec1': DECOMPOSITION,
-            'GET /decomposition/dec1/Repository%20Based/getEdgeWeights': EDGE_WEIGHTS,
+            'GET /clusterRepresentation/dec1': DECOMPOSITION,
+            'GET /clusterRepresentation/dec1/Repository%20Based/getEdgeWeights': EDGE_WEIGHTS,
             'GET /history/dec1/canUndoRedo': { undo: false, redo: false },
             'GET /positionHistory/dec1/getGraphPositions': reply(404),
             'POST /positionHistory/dec1/saveGraphPositions': null,
-            'GET /decomposition/dec1/Repository%20Based/getSearchItems': [
+            'GET /clusterRepresentation/dec1/Repository%20Based/getSearchItems': [
                 { name: 'Cluster0', type: 'Cluster', id: 'Cluster0', entities: '2' },
                 { name: 'Author', type: 'Entity', id: '1', cluster: 'Cluster0' },
             ],
@@ -73,8 +73,8 @@ describe('the repository view screen', () => {
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1']));
         expect(backend.sent()).toEqual([
-            'GET /decomposition/dec1',
-            'GET /decomposition/dec1/Repository%20Based/getEdgeWeights',
+            'GET /clusterRepresentation/dec1',
+            'GET /clusterRepresentation/dec1/Repository%20Based/getEdgeWeights',
             'GET /history/dec1/canUndoRedo',
             'GET /positionHistory/dec1/getGraphPositions',
             'GET /history/dec1/canUndoRedo',
@@ -111,15 +111,15 @@ describe('the repository view screen', () => {
         const dialog = await screen.findByRole('dialog');
         // U1 is resolved by ticket 09, as in the accesses view: the representation
         // type ("Repository Based") is sent.
-        expect(backend.sent().slice(-1)).toEqual(['GET /decomposition/dec1/Repository%20Based/getSearchItems']);
+        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/dec1/Repository%20Based/getSearchItems']);
         await within(dialog).findByText('Author');
         expect(within(dialog).getAllByRole('columnheader').map(th => th.firstChild.textContent))
             .toEqual(['Name', 'Type', 'Belongs to Cluster', 'Entities']);
     });
 
     it('offers the same cluster operations as the other views, and renames through the same request', async () => {
-        backend.on('POST /decomposition/dec1/operations', null);
-        backend.on('GET /decomposition/dec1/getClusters', CLUSTERS);
+        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('GET /clusterRepresentation/dec1/getClusters', CLUSTERS);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster1');
@@ -130,7 +130,7 @@ describe('the repository view screen', () => {
         await user.click(screen.getByRole('button', { name: 'Rename' }));
 
         expect(await screen.findByText('Successfully changed name!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /decomposition/dec1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
             .toEqual({ type: 'RenameOperation', clusterName: 'Cluster1', newClusterName: 'Readers' });
     });
 
