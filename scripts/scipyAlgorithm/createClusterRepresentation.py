@@ -7,7 +7,7 @@ import json
 
 import env
 
-def createDecompositionFromEntities(similarityMatrix, linkageType, cutType, cutValue):
+def createClusterRepresentationFromEntities(similarityMatrix, linkageType, cutType, cutValue):
 
 	entities = similarityMatrix["elements"]
 	matrix = np.array(similarityMatrix["matrix"])
@@ -33,13 +33,13 @@ def createDecompositionFromEntities(similarityMatrix, linkageType, cutType, cutV
 		silhouetteScore = 0
 
 	return {
-		"operation": "createSciPyDecomposition",
+		"operation": "createSciPyClusterRepresentation",
 		"silhouetteScore": "{0:.2f}".format(silhouetteScore),
 		"clusters": json.dumps(clusters, indent=4)
 	}
 
 
-def createDecompositionFromClasses(similarityMatrix, linkageType, cutType, cutValue):
+def createClusterRepresentationFromClasses(similarityMatrix, linkageType, cutType, cutValue):
 
 	names = similarityMatrix["elements"]
 	ids = similarityMatrix["translationIds"]
@@ -70,13 +70,13 @@ def createDecompositionFromClasses(similarityMatrix, linkageType, cutType, cutVa
 		silhouetteScore = 0
 
 	return {
-		"operation": "createSciPyDecomposition",
+		"operation": "createSciPyClusterRepresentation",
 		"silhouetteScore": "{0:.2f}".format(silhouetteScore),
 		"clusters": json.dumps(clusters, indent=4)
 	}
 
 
-def createDecompositionFromFunctionalities(similarityMatrix, linkageType, cutType, cutValue, translation_json, features_entities_accesses):
+def createClusterRepresentationFromFunctionalities(similarityMatrix, linkageType, cutType, cutValue, translation_json, features_entities_accesses):
 	
 	names = similarityMatrix["elements"]
 	matrix = np.array(similarityMatrix["matrix"])
@@ -144,12 +144,12 @@ def createDecompositionFromFunctionalities(similarityMatrix, linkageType, cutTyp
 		silhouetteScore = 0
 
 	return {
-		"operation": "createSciPyDecomposition",
+		"operation": "createSciPyClusterRepresentation",
 		"silhouetteScore": "{0:.2f}".format(silhouetteScore),
 		"clusters": json.dumps(entities_cluster, indent=4)
 	}
 
-def createDecomposition(similarityMatrixName, linkageType, cutType, cutValue):
+def createClusterRepresentation(similarityMatrixName, linkageType, cutType, cutValue):
 
 	client = pymongo.MongoClient(env.MONGO_DB)
 	DB = client[env.MONGO_DB_NAME]
@@ -160,13 +160,13 @@ def createDecomposition(similarityMatrixName, linkageType, cutType, cutValue):
 	clusterPrimitiveType = similarityMatrix["clusterPrimitiveType"]
 
 	if (clusterPrimitiveType == 'Class'):
-		return createDecompositionFromClasses(similarityMatrix, linkageType, cutType, cutValue)
+		return createClusterRepresentationFromClasses(similarityMatrix, linkageType, cutType, cutValue)
 
 	elif (clusterPrimitiveType == 'Functionality'):
 		translationFile = fs.find_one({"filename": similarityMatrix['translationFileName']})
 		translation = json.loads(translationFile.read().decode("utf-8"))
 		featuresEntitiesAccessesFile = fs.find_one({"filename": similarityMatrix['accessesFileName']})
 		featuresEntitiesAccesses = json.loads(featuresEntitiesAccessesFile.read().decode("utf-8"))
-		return createDecompositionFromFunctionalities(similarityMatrix, linkageType, cutType, cutValue, translation, featuresEntitiesAccesses)
+		return createClusterRepresentationFromFunctionalities(similarityMatrix, linkageType, cutType, cutValue, translation, featuresEntitiesAccesses)
 		
-	return createDecompositionFromEntities(similarityMatrix, linkageType, cutType, cutValue)
+	return createClusterRepresentationFromEntities(similarityMatrix, linkageType, cutType, cutValue)

@@ -57,7 +57,7 @@ public class SciPyOperation extends AlgorithmOperation {
 	private JSONObject cut(String similarityMatrixName, String linkageType) {
 		String response = WebClient.create(SCRIPTS_ADDRESS)
 				.get()
-				.uri("/scipy/{similarityMatrixName}/{linkageType}/{cutType}/{cutValue}/createDecomposition",
+				.uri("/scipy/{similarityMatrixName}/{linkageType}/{cutType}/{cutValue}/createClusterRepresentation",
 						similarityMatrixName, linkageType, cutType, Float.toString(cutValue))
 				.retrieve()
 				.onStatus(HttpStatus::isError, clientResponse -> {
