@@ -19,7 +19,7 @@ public class PositionHistoryController {
 	PositionHistoryService historyService;
 
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(PositionHistoryController.class);
 
@@ -30,9 +30,9 @@ public class PositionHistoryController {
 	) {
 		logger.debug("saveGraphPositions");
 		try {
-			ClusterRepresentation decomposition = decompositionRepository.getById(clusterRepresentationId);
+			ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
 
-			historyService.saveGraphPositions(decomposition, graphPositions);
+			historyService.saveGraphPositions(clusterRepresentation, graphPositions);
 			return new ResponseEntity<>(HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -47,9 +47,9 @@ public class PositionHistoryController {
 		logger.debug("getGraphPositions");
 
 		try {
-			ClusterRepresentation decomposition = decompositionRepository.getById(clusterRepresentationId);
+			ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
 
-			String graphPositions = historyService.getGraphPositions(decomposition);
+			String graphPositions = historyService.getGraphPositions(clusterRepresentation);
 
 			if (graphPositions == null)
 				return new ResponseEntity<>(HttpStatus.NOT_FOUND);

@@ -18,7 +18,7 @@ public class HistoryController {
 	HistoryService historyService;
 
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(HistoryController.class);
 
@@ -29,7 +29,7 @@ public class HistoryController {
 		logger.debug("undoOperation");
 
 		try {
-			historyService.undoOperation(decompositionRepository.getById(clusterRepresentationId));
+			historyService.undoOperation(clusterRepresentationRepository.getById(clusterRepresentationId));
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {
@@ -45,7 +45,7 @@ public class HistoryController {
 		logger.debug("redoOperation");
 
 		try {
-			historyService.redoOperation(decompositionRepository.getById(clusterRepresentationId));
+			historyService.redoOperation(clusterRepresentationRepository.getById(clusterRepresentationId));
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {
@@ -61,7 +61,7 @@ public class HistoryController {
 		logger.debug("canUndoRedo");
 
 		try {
-			return new ResponseEntity<>(historyService.canUndoRedo(decompositionRepository.getById(clusterRepresentationId)), HttpStatus.OK);
+			return new ResponseEntity<>(historyService.canUndoRedo(clusterRepresentationRepository.getById(clusterRepresentationId)), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -39,20 +39,20 @@ class OperationHistoryBookkeepingTest {
 	@Test
 	@DisplayName("stamps an incrementing depth on each executed operation")
 	void stampsIncrementingDepths() {
-		PartitionsClusterRepresentation decomposition = threeClusters();
+		PartitionsClusterRepresentation clusterRepresentation = threeClusters();
 
 		RenameOperation first = new RenameOperation("C1", "A");
 		RenameOperation second = new RenameOperation("C2", "B");
 		RenameOperation third = new RenameOperation("C3", "C");
-		first.execute(decomposition);
-		second.execute(decomposition);
-		third.execute(decomposition);
+		first.execute(clusterRepresentation);
+		second.execute(clusterRepresentation);
+		third.execute(clusterRepresentation);
 
 		assertThat(first.getHistoryDepth()).isEqualTo(1L);
 		assertThat(second.getHistoryDepth()).isEqualTo(2L);
 		assertThat(third.getHistoryDepth()).isEqualTo(3L);
 
-		History history = decomposition.getHistory();
+		History history = clusterRepresentation.getHistory();
 		assertThat(history.getCurrentHistoryOperationDepth()).isEqualTo(3L);
 		assertThat(history.getMaxHistoryDepth()).isEqualTo(3);
 		assertThat(history.getHistoryOperationList()).containsExactly(first, second, third);
@@ -61,14 +61,14 @@ class OperationHistoryBookkeepingTest {
 	@Test
 	@DisplayName("resolves the current operation and one at a given depth, 1-based")
 	void resolvesOperationsByDepth() {
-		PartitionsClusterRepresentation decomposition = threeClusters();
+		PartitionsClusterRepresentation clusterRepresentation = threeClusters();
 
 		RenameOperation first = new RenameOperation("C1", "A");
 		RenameOperation second = new RenameOperation("C2", "B");
-		first.execute(decomposition);
-		second.execute(decomposition);
+		first.execute(clusterRepresentation);
+		second.execute(clusterRepresentation);
 
-		History history = decomposition.getHistory();
+		History history = clusterRepresentation.getHistory();
 		assertThat(history.getCurrentHistoryOperation()).isSameAs(second);
 		assertThat(history.getHistoryOperationByDepth(1L)).isSameAs(first);
 		assertThat(history.getHistoryOperationByDepth(2L)).isSameAs(second);
@@ -85,19 +85,19 @@ class OperationHistoryBookkeepingTest {
 	@Test
 	@DisplayName("drops the operations a new one overrides")
 	void dropsOverriddenOperations() {
-		PartitionsClusterRepresentation decomposition = threeClusters();
+		PartitionsClusterRepresentation clusterRepresentation = threeClusters();
 
 		RenameOperation first = new RenameOperation("C1", "A");
 		RenameOperation second = new RenameOperation("C2", "B");
 		RenameOperation third = new RenameOperation("C3", "C");
-		first.execute(decomposition);
-		second.execute(decomposition);
-		third.execute(decomposition);
+		first.execute(clusterRepresentation);
+		second.execute(clusterRepresentation);
+		third.execute(clusterRepresentation);
 
-		History history = decomposition.getHistory();
-		third.undo(decomposition);
+		History history = clusterRepresentation.getHistory();
+		third.undo(clusterRepresentation);
 		history.decrementCurrentHistoryDepth();
-		second.undo(decomposition);
+		second.undo(clusterRepresentation);
 		history.decrementCurrentHistoryDepth();
 		assertThat(history.getCurrentHistoryOperationDepth()).isEqualTo(1L);
 
@@ -105,7 +105,7 @@ class OperationHistoryBookkeepingTest {
 		assertThat(history.getHistoryOperationList()).containsExactly(first, second, third);
 
 		RenameOperation branch = new RenameOperation("C2", "Branch");
-		branch.execute(decomposition);
+		branch.execute(clusterRepresentation);
 
 		assertThat(branch.getHistoryDepth()).isEqualTo(2L);
 		assertThat(history.getHistoryOperationList()).containsExactly(first, branch);
@@ -115,22 +115,22 @@ class OperationHistoryBookkeepingTest {
 	@Test
 	@DisplayName("redo re-applies the operation without touching history")
 	void redoDoesNotRestampOrAppend() {
-		PartitionsClusterRepresentation decomposition = threeClusters();
+		PartitionsClusterRepresentation clusterRepresentation = threeClusters();
 
 		RenameOperation operation = new RenameOperation("C1", "A");
-		operation.execute(decomposition);
-		operation.undo(decomposition);
+		operation.execute(clusterRepresentation);
+		operation.undo(clusterRepresentation);
 
-		History history = decomposition.getHistory();
+		History history = clusterRepresentation.getHistory();
 		int sizeBeforeRedo = history.getHistoryOperationList().size();
 
 		// Operation.redo delegates to executeOperation, never to execute — so the depth stamp
 		// and the list are HistoryService's business, not the operation's.
-		operation.redo(decomposition);
+		operation.redo(clusterRepresentation);
 
 		assertThat(operation.getHistoryDepth()).isEqualTo(1L);
 		assertThat(history.getHistoryOperationList()).hasSize(sizeBeforeRedo);
-		assertThat(decomposition.getClusters()).containsKey("A");
+		assertThat(clusterRepresentation.getClusters()).containsKey("A");
 	}
 
 	/**
@@ -141,19 +141,19 @@ class OperationHistoryBookkeepingTest {
 	@Test
 	@DisplayName("execute requires a history; executeOperation does not")
 	void executeRequiresHistory() {
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+		PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 				.cluster("C1", 1)
 				.noHistory()
 				.build();
 
-		assertThatThrownBy(() -> new RenameOperation("C1", "A").execute(decomposition))
+		assertThatThrownBy(() -> new RenameOperation("C1", "A").execute(clusterRepresentation))
 				.isInstanceOf(NullPointerException.class);
 
 		// The mutation still happened: execute applies the operation, then records it.
-		assertThat(decomposition.getClusters()).containsOnlyKeys("A");
+		assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("A");
 
-		new RenameOperation("A", "B").executeOperation(decomposition);
-		assertThat(decomposition.getClusters()).containsOnlyKeys("B");
+		new RenameOperation("A", "B").executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("B");
 	}
 
 	private static PartitionsClusterRepresentation threeClusters() {

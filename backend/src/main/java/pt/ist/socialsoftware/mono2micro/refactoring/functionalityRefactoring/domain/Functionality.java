@@ -371,11 +371,11 @@ public class Functionality {
 		return successorListOf(localTransactionsGraph, lt);
 	}
 
-	public void calculateMetrics(AccessesInformation accessesInformation, ClusterRepresentation decomposition) throws Exception {
+	public void calculateMetrics(AccessesInformation accessesInformation, ClusterRepresentation clusterRepresentation) throws Exception {
 		FunctionalityMetricCalculator[] metricObjects = new FunctionalityMetricCalculator[] { new FunctionalityComplexityMetricCalculator(),
 				new FunctionalityPerformanceMetricCalculator() };
 
 		for (FunctionalityMetricCalculator metric : metricObjects)
-			this.metrics.put(metric.getType(), metric.calculateMetric(accessesInformation, decomposition, this));
+			this.metrics.put(metric.getType(), metric.calculateMetric(accessesInformation, clusterRepresentation, this));
 	}
 }

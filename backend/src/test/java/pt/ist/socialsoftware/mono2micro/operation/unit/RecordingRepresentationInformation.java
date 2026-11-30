@@ -15,7 +15,7 @@ import java.util.TreeSet;
  * nothing else.
  *
  * <p>Every {@code executeOperation} ends by walking
- * {@code decomposition.getRepresentationInformations()} and calling either
+ * {@code clusterRepresentation.getRepresentationInformations()} and calling either
  * {@code removeFunctionalitiesWithEntityIDs} or {@code renameClusterInFunctionalities}. Both are
  * <b>empty non-abstract</b> methods on the base class
  * {@code RepresentationInformation}, and only {@code AccessesInformation} overrides
@@ -39,7 +39,7 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	private final List<String> renames = new ArrayList<>();
 
 	@Override
-	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation decomposition, Set<Short> elements) {
+	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation clusterRepresentation, Set<Short> elements) {
 		// Sorted and copied: the caller's set is built from live cluster state.
 		removedEntityIDs.add(new TreeSet<>(elements));
 	}
@@ -76,15 +76,15 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void setup(ClusterRepresentation decomposition) {
+	public void setup(ClusterRepresentation clusterRepresentation) {
 	}
 
 	@Override
-	public void update(ClusterRepresentation decomposition) {
+	public void update(ClusterRepresentation clusterRepresentation) {
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) {
+	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
 	}
 
 	@Override
@@ -98,12 +98,12 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation decomposition) {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) {
 		return "{}";
 	}
 
 	@Override
-	public String getSearchItems(ClusterRepresentation decomposition) {
+	public String getSearchItems(ClusterRepresentation clusterRepresentation) {
 		return "{}";
 	}
 }

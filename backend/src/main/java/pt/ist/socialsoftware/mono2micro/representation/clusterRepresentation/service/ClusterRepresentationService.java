@@ -29,7 +29,7 @@ public class ClusterRepresentationService {
 	SimilarityRepository similarityRepository;
 
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	@Autowired
 	HistoryService historyService;
@@ -40,99 +40,99 @@ public class ClusterRepresentationService {
 	@Autowired
 	GridFsService gridFsService;
 
-	public void createExpertDecomposition(String similarityId, String expertName, Optional<MultipartFile> expertFile) throws Exception {
+	public void createExpertClusterRepresentation(String similarityId, String expertName, Optional<MultipartFile> expertFile) throws Exception {
 		Similarity similarity = similarityRepository.getById(similarityId);
 		Expert expert = new Expert();
 
-		ClusterRepresentation decomposition = expert.generateClusters(similarity, expertName, expertFile,
-				decompositionRepository.findNamesBySimilarityId(similarityId));
+		ClusterRepresentation clusterRepresentation = expert.generateClusters(similarity, expertName, expertFile,
+				clusterRepresentationRepository.findNamesBySimilarityId(similarityId));
 
-		setupDecomposition(decomposition);
+		setupClusterRepresentation(clusterRepresentation);
 	}
 
-	public void setupDecomposition(ClusterRepresentation decomposition) throws Exception {
-		decomposition.setup();
-		decomposition.calculateMetrics();
+	public void setupClusterRepresentation(ClusterRepresentation clusterRepresentation) throws Exception {
+		clusterRepresentation.setup();
+		clusterRepresentation.calculateMetrics();
 
-		historyService.saveHistory(decomposition.getHistory());
-		decompositionRepository.save(decomposition);
-		similarityRepository.save(decomposition.getSimilarity());
+		historyService.saveHistory(clusterRepresentation.getHistory());
+		clusterRepresentationRepository.save(clusterRepresentation);
+		similarityRepository.save(clusterRepresentation.getSimilarity());
 	}
 
-	public ClusterRepresentation updateDecomposition(String decompositionId) throws Exception {
-		ClusterRepresentation decomposition = getDecompositionById(decompositionId);
-		if (decomposition.isOutdated()) {
-			decomposition.update();
-			decomposition.calculateMetrics();
-			decomposition.setOutdated(false);
-			decompositionRepository.save(decomposition);
+	public ClusterRepresentation updateClusterRepresentation(String clusterRepresentationId) throws Exception {
+		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
+		if (clusterRepresentation.isOutdated()) {
+			clusterRepresentation.update();
+			clusterRepresentation.calculateMetrics();
+			clusterRepresentation.setOutdated(false);
+			clusterRepresentationRepository.save(clusterRepresentation);
 		}
-		return decomposition;
+		return clusterRepresentation;
 	}
 
-	public ClusterRepresentation getDecompositionById(String decompositionId) {
-		return decompositionRepository.getById(decompositionId);
+	public ClusterRepresentation getClusterRepresentationById(String clusterRepresentationId) {
+		return clusterRepresentationRepository.getById(clusterRepresentationId);
 	}
 
-	public void exportDecompositionToContextMapper(String decompositionId, ZipOutputStream zipOutputStream) throws IOException, JSONException {
-		ClusterRepresentation decomposition = getDecompositionById(decompositionId);
+	public void exportClusterRepresentationToContextMapper(String clusterRepresentationId, ZipOutputStream zipOutputStream) throws IOException, JSONException {
+		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
 
 		zipOutputStream.putNextEntry(new ZipEntry("m2m_decomposition.json"));
-		zipOutputStream.write(new ContextMapperContractBuilder(decomposition)
+		zipOutputStream.write(new ContextMapperContractBuilder(clusterRepresentation)
 				.addStructureRepresentationData(gridFsService.getFile(
-						representationRepository.findBySoftwareSystemIdAndType(decomposition.getSoftwareSystem().getId(), STRUCTURE)
+						representationRepository.findBySoftwareSystemIdAndType(clusterRepresentation.getSoftwareSystem().getId(), STRUCTURE)
 								.orElseThrow(() -> new RuntimeException("No representation with type " + STRUCTURE))
 								.getId()))
-				.addSagaRefactorizationData(gridFsService.getFile(decompositionId + "_refactorization"))
+				.addSagaRefactorizationData(gridFsService.getFile(clusterRepresentationId + "_refactorization"))
 				.buildContract()
 				.getBytes());
 		zipOutputStream.closeEntry();
 		zipOutputStream.close();
 	}
 
-	public void deleteSingleDecomposition(String decompositionId) {
-		deleteDecomposition(getDecompositionById(decompositionId));
+	public void deleteSingleClusterRepresentation(String clusterRepresentationId) {
+		deleteClusterRepresentation(getClusterRepresentationById(clusterRepresentationId));
 	}
 
-	public void deleteDecomposition(ClusterRepresentation decomposition) {
-		decomposition.deleteProperties();
-		historyService.deleteHistory(decomposition.getHistory());
-		decompositionRepository.deleteById(decomposition.getId());
+	public void deleteClusterRepresentation(ClusterRepresentation clusterRepresentation) {
+		clusterRepresentation.deleteProperties();
+		historyService.deleteHistory(clusterRepresentation.getHistory());
+		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}
 
 	/** Applies a manual operation to the decomposition, recording it in its history, and saves both. */
-	public void applyOperation(String decompositionId, Operation operation) {
-		ClusterRepresentation decomposition = getDecompositionById(decompositionId);
-		operation.execute(decomposition);
-		historyService.saveHistory(decomposition.getHistory());
-		decompositionRepository.save(decomposition);
+	public void applyOperation(String clusterRepresentationId, Operation operation) {
+		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
+		operation.execute(clusterRepresentation);
+		historyService.saveHistory(clusterRepresentation.getHistory());
+		clusterRepresentationRepository.save(clusterRepresentation);
 	}
 
-	public String getEdgeWeights(String decompositionId, String representationInfo) throws Exception {
-		ClusterRepresentation clusterView = getDecompositionById(decompositionId);
+	public String getEdgeWeights(String clusterRepresentationId, String representationInfo) throws Exception {
+		ClusterRepresentation clusterView = getClusterRepresentationById(clusterRepresentationId);
 		return clusterView.getEdgeWeights(representationInfo);
 	}
 
-	public String getSearchItems(String decompositionId, String representationInfo) throws Exception {
-		ClusterRepresentation clusterView = getDecompositionById(decompositionId);
+	public String getSearchItems(String clusterRepresentationId, String representationInfo) throws Exception {
+		ClusterRepresentation clusterView = getClusterRepresentationById(clusterRepresentationId);
 		return clusterView.getSearchItems(representationInfo);
 	}
 
-	public void snapshotDecomposition(String decompositionId) throws Exception {
-		ClusterRepresentation decomposition = updateDecomposition(decompositionId);
-		Set<String> decompositionNames = decompositionRepository.findNamesBySimilarityId(decomposition.getSimilarity().getId());
+	public void snapshotClusterRepresentation(String clusterRepresentationId) throws Exception {
+		ClusterRepresentation clusterRepresentation = updateClusterRepresentation(clusterRepresentationId);
+		Set<String> clusterRepresentationNames = clusterRepresentationRepository.findNamesBySimilarityId(clusterRepresentation.getSimilarity().getId());
 
-		String snapshotName = decomposition.getName() + " SNAPSHOT";
-		if (decompositionNames.contains(snapshotName)) {
+		String snapshotName = clusterRepresentation.getName() + " SNAPSHOT";
+		if (clusterRepresentationNames.contains(snapshotName)) {
 			int i = 1;
 			do {
 				i++;
-			} while (decompositionNames.contains(snapshotName + "(" + i + ")"));
+			} while (clusterRepresentationNames.contains(snapshotName + "(" + i + ")"));
 			snapshotName = snapshotName + "(" + i + ")";
 		}
 
-		ClusterRepresentation snapshotDecomposition = decomposition.snapshotDecomposition(snapshotName);
+		ClusterRepresentation snapshotClusterRepresentation = clusterRepresentation.snapshotClusterRepresentation(snapshotName);
 
-		decompositionRepository.save(snapshotDecomposition);
+		clusterRepresentationRepository.save(snapshotClusterRepresentation);
 	}
 }

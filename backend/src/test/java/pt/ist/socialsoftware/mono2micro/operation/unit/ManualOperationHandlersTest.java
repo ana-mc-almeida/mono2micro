@@ -35,11 +35,11 @@ public class ManualOperationHandlersTest {
 	}
 
 	/** Records which (operation, decomposition) pairs it was asked to apply or undo. */
-	class RecordingHandler<D extends ClusterRepresentation> implements ManualOperationHandler<RenameOperation, D> {
-		private final Class<D> kind;
+	class RecordingHandler<CR extends ClusterRepresentation> implements ManualOperationHandler<RenameOperation, CR> {
+		private final Class<CR> kind;
 		final List<String> calls = new ArrayList<>();
 
-		RecordingHandler(Class<D> kind) {
+		RecordingHandler(Class<CR> kind) {
 			this.kind = kind;
 		}
 
@@ -49,18 +49,18 @@ public class ManualOperationHandlersTest {
 		}
 
 		@Override
-		public Class<D> clusterKind() {
+		public Class<CR> clusterKind() {
 			return kind;
 		}
 
 		@Override
-		public void apply(RenameOperation operation, D decomposition) {
-			calls.add("apply " + operation.getClusterName() + " on " + decomposition.getClass().getSimpleName());
+		public void apply(RenameOperation operation, CR clusterRepresentation) {
+			calls.add("apply " + operation.getClusterName() + " on " + clusterRepresentation.getClass().getSimpleName());
 		}
 
 		@Override
-		public void undo(RenameOperation operation, D decomposition) {
-			calls.add("undo " + operation.getClusterName() + " on " + decomposition.getClass().getSimpleName());
+		public void undo(RenameOperation operation, CR clusterRepresentation) {
+			calls.add("undo " + operation.getClusterName() + " on " + clusterRepresentation.getClass().getSimpleName());
 		}
 	}
 

@@ -24,23 +24,23 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 	}
 
 	@Override
-	public void apply(TransferOperation operation, PartitionsClusterRepresentation decomposition) {
-		transfer(operation, decomposition);
-		decomposition.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				decomposition,
+	public void apply(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		transfer(operation, clusterRepresentation);
+		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+				clusterRepresentation,
 				Arrays.stream(operation.getEntities().split(",")).map(Short::valueOf).collect(Collectors.toSet())
 		)
 		);
 	}
 
 	@Override
-	public void undo(TransferOperation operation, PartitionsClusterRepresentation decomposition) {
-		apply(new TransferOperation(operation.getToCluster(), operation.getFromCluster(), operation.getEntities()), decomposition);
+	public void undo(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		apply(new TransferOperation(operation.getToCluster(), operation.getFromCluster(), operation.getEntities()), clusterRepresentation);
 	}
 
-	private void transfer(TransferOperation operation, PartitionsClusterRepresentation decomposition) {
-		Cluster from = decomposition.getCluster(operation.getFromCluster());
-		Cluster to = decomposition.getCluster(operation.getToCluster());
+	private void transfer(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		Cluster from = clusterRepresentation.getCluster(operation.getFromCluster());
+		Cluster to = clusterRepresentation.getCluster(operation.getToCluster());
 		Set<Short> entitiesList = Arrays.stream(operation.getEntities().split(",")).map(Short::valueOf).collect(Collectors.toSet());
 
 		for (Short entityID : entitiesList) {
@@ -51,7 +51,7 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 			}
 		}
 
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			PartitionCluster partition = (PartitionCluster) cluster;
 			partition.transferCouplingDependencies(entitiesList, operation.getFromCluster(), operation.getToCluster());
 		}

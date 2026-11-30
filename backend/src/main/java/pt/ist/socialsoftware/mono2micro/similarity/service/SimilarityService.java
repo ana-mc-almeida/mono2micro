@@ -36,10 +36,10 @@ public class SimilarityService {
 	RepresentationRepository representationRepository;
 
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	@Autowired
-	ClusterRepresentationService decompositionService;
+	ClusterRepresentationService clusterRepresentationService;
 
 	@Autowired
 	ProfileService profileService;
@@ -130,15 +130,15 @@ public class SimilarityService {
 	}
 
 	public void deleteSimilarity(Similarity similarity) {
-		for (ClusterRepresentation decomposition : decompositionRepository.findBySimilarityId(similarity.getId()))
-			decompositionService.deleteDecomposition(decomposition);
+		for (ClusterRepresentation clusterRepresentation : clusterRepresentationRepository.findBySimilarityId(similarity.getId()))
+			clusterRepresentationService.deleteClusterRepresentation(clusterRepresentation);
 
 		similarity.removeProperties();
 		similarityRepository.deleteById(similarity.getId());
 	}
 
-	public List<ClusterRepresentation> getDecompositions(String similarityId) {
-		return decompositionRepository.findBySimilarityId(similarityId);
+	public List<ClusterRepresentation> getClusterRepresentations(String similarityId) {
+		return clusterRepresentationRepository.findBySimilarityId(similarityId);
 	}
 
 	public Similarity getSimilarityById(String similarityId) {

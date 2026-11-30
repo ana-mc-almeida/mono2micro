@@ -51,9 +51,9 @@ class OperationDtoTest {
 		request.setClusterName("C1");
 		request.setNewClusterName("Renamed");
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with().cluster("C1", 1).build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getClusters()).containsOnlyKeys("Renamed");
+		PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with().cluster("C1", 1).build();
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed");
 	}
 
 	@Test
@@ -64,9 +64,9 @@ class OperationDtoTest {
 		request.setNewCluster("C2");
 		request.setEntities("1");
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with().cluster("C1", 1, 2).build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
+		PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with().cluster("C1", 1, 2).build();
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
 	}
 
 	@Test
@@ -77,12 +77,12 @@ class OperationDtoTest {
 		request.setToCluster("C2");
 		request.setEntities("1");
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+		PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 				.cluster("C1", 1)
 				.cluster("C2", 2)
 				.build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getCluster("C2").getElementsIDs())
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 				.containsExactlyInAnyOrder((short) 1, (short) 2);
 	}
 
@@ -93,9 +93,9 @@ class OperationDtoTest {
 		request.setNewCluster("NC");
 		request.setEntities(Collections.singletonMap("C1", Arrays.asList((short) 1)));
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with().cluster("C1", 1, 2).build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
+		PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with().cluster("C1", 1, 2).build();
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 	}
 
 	/**
@@ -120,13 +120,13 @@ class OperationDtoTest {
 	@Test
 	@DisplayName("merge captures the pre-merge membership on execute, once")
 	void mergeCapturesStateOnExecute() {
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+		PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 				.cluster("C1", 1, 2)
 				.cluster("C2", 3)
 				.build();
 
 		MergeOperation operation = new MergeOperation("C1", "C2", "M");
-		operation.execute(decomposition);
+		operation.execute(clusterRepresentation);
 
 		// Captured as a comma-separated entity list, in whatever order the set yields.
 		assertThat(operation.getCluster1Entities().split(",")).containsExactlyInAnyOrder("1", "2");

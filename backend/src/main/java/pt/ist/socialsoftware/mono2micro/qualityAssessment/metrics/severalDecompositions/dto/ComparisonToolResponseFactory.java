@@ -4,12 +4,12 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 
 public class ComparisonToolResponseFactory {
 	public static ComparisonToolResponse getComparisonToolResponse(
-			ClusterRepresentation decomposition1,
-			ClusterRepresentation decomposition2
+			ClusterRepresentation clusterRepresentation1,
+			ClusterRepresentation clusterRepresentation2
 	) throws Exception {
-		switch (decomposition1.getType() + decomposition2.getType()) { // Compare two decompositions based on their type
+		switch (clusterRepresentation1.getType() + clusterRepresentation2.getType()) { // Compare two decompositions based on their type
 		default:
-			return new DefaultComparisonToolResponse(decomposition1, decomposition2);
+			return new DefaultComparisonToolResponse(clusterRepresentation1, clusterRepresentation2);
 		}
 	}
 }

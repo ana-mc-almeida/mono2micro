@@ -55,7 +55,7 @@ interface DecompositionPipeline {
 	String createSimilarity(String softwareSystemId, SimilarityCase similarityCase);
 
 	/** Step 4. Returns the generated decomposition's id, read back from the similarity. */
-	String createDecomposition(String similarityId);
+	String createClusterRepresentation(String similarityId);
 
 	/**
 	 * Step 5. The clusters of the finished decomposition, as cluster name → entity names, both
@@ -64,7 +64,7 @@ interface DecompositionPipeline {
 	 * <p>Plain strings rather than the domain's cluster class, so that an assertion on them
 	 * survives that class being renamed or moved.
 	 */
-	Map<String, List<String>> getClusters(String decompositionId);
+	Map<String, List<String>> getClusters(String clusterRepresentationId);
 
 	/**
 	 * How many representations the software system currently holds.

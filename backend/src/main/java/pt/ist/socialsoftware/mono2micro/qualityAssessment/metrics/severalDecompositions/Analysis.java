@@ -5,5 +5,8 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 public abstract class Analysis {
 	public abstract String getType();
 
-	public abstract void analyse(ClusterRepresentation decomposition1, ClusterRepresentation decomposition2) throws Exception;
+	public abstract void analyse(
+			ClusterRepresentation clusterRepresentation1,
+			ClusterRepresentation clusterRepresentation2
+	) throws Exception;
 }

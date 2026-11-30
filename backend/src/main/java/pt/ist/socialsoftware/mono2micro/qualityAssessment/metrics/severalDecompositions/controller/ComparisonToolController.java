@@ -17,7 +17,7 @@ public class ComparisonToolController {
 	private static final Logger logger = LoggerFactory.getLogger(ComparisonToolController.class);
 
 	@Autowired
-	ClusterRepresentationService decompositionService;
+	ClusterRepresentationService clusterRepresentationService;
 
 	@PostMapping(value = "/comparison/{clusterRepresentation1Id}/{clusterRepresentation2Id}")
 	public ResponseEntity<ComparisonToolResponse> getAnalysis(
@@ -27,10 +27,12 @@ public class ComparisonToolController {
 		logger.debug("getAnalysis");
 
 		try {
-			ClusterRepresentation decomposition1 = decompositionService.updateDecomposition(clusterRepresentation1Id);
-			ClusterRepresentation decomposition2 = decompositionService.updateDecomposition(clusterRepresentation2Id);
+			ClusterRepresentation clusterRepresentation1 = clusterRepresentationService.updateClusterRepresentation(clusterRepresentation1Id);
+			ClusterRepresentation clusterRepresentation2 = clusterRepresentationService.updateClusterRepresentation(clusterRepresentation2Id);
 
-			ComparisonToolResponse comparisonToolResponse = ComparisonToolResponseFactory.getComparisonToolResponse(decomposition1, decomposition2);
+			ComparisonToolResponse comparisonToolResponse = ComparisonToolResponseFactory.getComparisonToolResponse(
+					clusterRepresentation1,
+					clusterRepresentation2);
 			return new ResponseEntity<>(comparisonToolResponse, HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();

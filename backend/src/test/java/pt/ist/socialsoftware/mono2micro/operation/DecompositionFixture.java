@@ -35,7 +35,7 @@ import java.util.Map;
  */
 public final class DecompositionFixture {
 
-	private final PartitionsClusterRepresentation decomposition = new PartitionsClusterRepresentation();
+	private final PartitionsClusterRepresentation clusterRepresentation = new PartitionsClusterRepresentation();
 
 	/**
 	 * One {@link DomainEntity} instance per ID, shared across clusters.
@@ -62,13 +62,13 @@ public final class DecompositionFixture {
 		PartitionCluster partition = new PartitionCluster(name);
 		for (int entityID : entityIDs)
 			partition.addElement(entity((short) entityID));
-		decomposition.addCluster(partition);
+		clusterRepresentation.addCluster(partition);
 		return this;
 	}
 
 	/** A cluster with no entities — the state {@code split} leaves behind. */
 	public DecompositionFixture emptyCluster(String name) {
-		decomposition.addCluster(new PartitionCluster(name));
+		clusterRepresentation.addCluster(new PartitionCluster(name));
 		return this;
 	}
 
@@ -81,7 +81,7 @@ public final class DecompositionFixture {
 	 * clusters' dependency sets and make an unrelated test fail in a baffling way.
 	 */
 	public DecompositionFixture dependency(String from, String to, int... entityIDs) {
-		PartitionCluster partition = (PartitionCluster) decomposition.getCluster(from);
+		PartitionCluster partition = (PartitionCluster) clusterRepresentation.getCluster(from);
 		for (int entityID : entityIDs)
 			partition.addCouplingDependency(to, (short) entityID);
 		return this;
@@ -95,7 +95,7 @@ public final class DecompositionFixture {
 	 * {@code RecordingRepresentationInformation}.
 	 */
 	public DecompositionFixture representationInformation(RepresentationInformation representationInformation) {
-		decomposition.addRepresentationInformation(representationInformation);
+		clusterRepresentation.addRepresentationInformation(representationInformation);
 		return this;
 	}
 
@@ -107,8 +107,8 @@ public final class DecompositionFixture {
 
 	public PartitionsClusterRepresentation build() {
 		if (withHistory)
-			decomposition.setHistory(new InMemoryHistory());
-		return decomposition;
+			clusterRepresentation.setHistory(new InMemoryHistory());
+		return clusterRepresentation;
 	}
 
 	/** The shared instance for an ID, named {@code E<id>} so failures are readable. */

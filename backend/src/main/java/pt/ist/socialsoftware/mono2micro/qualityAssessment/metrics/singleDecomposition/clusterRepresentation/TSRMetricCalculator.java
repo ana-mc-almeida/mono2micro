@@ -22,12 +22,12 @@ public class TSRMetricCalculator extends ClusterRepresentationMetricCalculator {
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation decomposition) {
-		RepositoryInformation repositoryInformation = (RepositoryInformation) decomposition.getRepresentationInformationByType(REPOSITORY_TYPE);
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+		RepositoryInformation repositoryInformation = (RepositoryInformation) clusterRepresentation.getRepresentationInformationByType(REPOSITORY_TYPE);
 		double authorsPerClusterSum = 0;
 		double cpm;
 
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			Set<String> contributorsInThisCluster = new HashSet<>();
 			for (Element element : cluster.getElements()) {
 				List<String> authorsFromId = repositoryInformation.getAuthorsFromId(element.getId());
@@ -36,7 +36,7 @@ public class TSRMetricCalculator extends ClusterRepresentationMetricCalculator {
 			}
 			authorsPerClusterSum += contributorsInThisCluster.size();
 		}
-		cpm = authorsPerClusterSum / decomposition.getClusters().size();
+		cpm = authorsPerClusterSum / clusterRepresentation.getClusters().size();
 
 		return BigDecimal.valueOf(cpm / repositoryInformation.getTotalAuthors())
 				.setScale(3, RoundingMode.HALF_UP)

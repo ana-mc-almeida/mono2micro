@@ -35,17 +35,17 @@ public class RepositoryInformation extends RepresentationInformation {
 	public RepositoryInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation decomposition) throws IOException {
-		this.clusterRepresentationId = decomposition.getId();
-		decomposition.addRepresentationInformation(this);
-		setupAuthorsAndCommits(decomposition);
+	public void setup(ClusterRepresentation clusterRepresentation) throws IOException {
+		this.clusterRepresentationId = clusterRepresentation.getId();
+		clusterRepresentation.addRepresentationInformation(this);
+		setupAuthorsAndCommits(clusterRepresentation);
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) {
-		this.clusterRepresentationId = snapshotDecomposition.getId();
-		snapshotDecomposition.addRepresentationInformation(this);
-		RepositoryInformation repositoryInformation = (RepositoryInformation) decomposition.getRepresentationInformationByType(REPOSITORY_TYPE);
+	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
+		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
+		snapshotClusterRepresentation.addRepresentationInformation(this);
+		RepositoryInformation repositoryInformation = (RepositoryInformation) clusterRepresentation.getRepresentationInformationByType(REPOSITORY_TYPE);
 		this.authors = repositoryInformation.getAuthors();
 		this.commitsInCommon = repositoryInformation.getCommitsInCommon();
 		this.totalCommits = repositoryInformation.getTotalCommits();
@@ -58,7 +58,7 @@ public class RepositoryInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation decomposition) throws Exception {}
+	public void update(ClusterRepresentation clusterRepresentation) throws Exception {}
 
 	@Override
 	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
@@ -123,11 +123,11 @@ public class RepositoryInformation extends RepresentationInformation {
 		getTotalCommits().put(entityId, totalCommits);
 	}
 
-	private void setupAuthorsAndCommits(ClusterRepresentation decomposition) throws IOException {
+	private void setupAuthorsAndCommits(ClusterRepresentation clusterRepresentation) throws IOException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		AuthorRepresentation authorRepresentation = (AuthorRepresentation) Representation.ofSoftwareSystem(decomposition.getSoftwareSystem(),
+		AuthorRepresentation authorRepresentation = (AuthorRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(),
 				AUTHOR);
-		CommitRepresentation commitRepresentation = (CommitRepresentation) Representation.ofSoftwareSystem(decomposition.getSoftwareSystem(),
+		CommitRepresentation commitRepresentation = (CommitRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(),
 				COMMIT);
 		Map<Short, ArrayList<String>> localAuthors = new ObjectMapper().readValue(gridFsService.getFileAsString(authorRepresentation.getId()),
 				new TypeReference<Map<Short, ArrayList<String>>>() {});
@@ -136,7 +136,7 @@ public class RepositoryInformation extends RepresentationInformation {
 
 		setAuthors(localAuthors);
 		extractNumberOfAuthors(localAuthors);
-		extractCommitsInCommon(decomposition, commits);
+		extractCommitsInCommon(clusterRepresentation, commits);
 	}
 
 	private void extractNumberOfAuthors(Map<Short, ArrayList<String>> filesAndAuthors) {
@@ -146,8 +146,8 @@ public class RepositoryInformation extends RepresentationInformation {
 		setTotalAuthors(allAuthors.size());
 	}
 
-	private void extractCommitsInCommon(ClusterRepresentation decomposition, Map<String, Map<String, Integer>> commits) {
-		Set<Short> entityIds = decomposition.getEntityIDToClusterName().keySet();
+	private void extractCommitsInCommon(ClusterRepresentation clusterRepresentation, Map<String, Map<String, Integer>> commits) {
+		Set<Short> entityIds = clusterRepresentation.getEntityIDToClusterName().keySet();
 		for (Short entityId : entityIds) {
 			Map<String, Integer> commonEntities = commits.get(entityId.toString());
 			if (commonEntities == null) {
@@ -169,12 +169,12 @@ public class RepositoryInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation decomposition) throws JSONException, IOException {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		Dendrogram dendrogram = ((SimilarityScipy) decomposition.getSimilarity()).getDendrogram();
+		Dendrogram dendrogram = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getDendrogram();
 		JSONArray copheneticDistances = new JSONArray(IOUtils.toString(gridFsService.getFile(dendrogram.getCopheneticDistanceName()), StandardCharsets.UTF_8));
 
-		ArrayList<Short> entities = new ArrayList<>(decomposition.getEntityIDToClusterName().keySet());
+		ArrayList<Short> entities = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
 		JSONArray edgesJSON = new JSONArray();
 		int k = 0;
@@ -214,10 +214,10 @@ public class RepositoryInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getSearchItems(ClusterRepresentation decomposition) throws JSONException {
+	public String getSearchItems(ClusterRepresentation clusterRepresentation) throws JSONException {
 		JSONArray searchItems = new JSONArray();
 
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			JSONObject clusterItem = new JSONObject();
 			clusterItem.put("name", cluster.getName());
 			clusterItem.put("type", "Cluster");

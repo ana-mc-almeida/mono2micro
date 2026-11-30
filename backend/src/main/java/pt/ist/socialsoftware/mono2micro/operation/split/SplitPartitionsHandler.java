@@ -25,27 +25,27 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 	}
 
 	@Override
-	public void apply(SplitOperation operation, PartitionsClusterRepresentation decomposition) {
-		split(operation, decomposition);
-		decomposition.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				decomposition,
-				decomposition.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
+	public void apply(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		split(operation, clusterRepresentation);
+		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+				clusterRepresentation,
+				clusterRepresentation.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
 		)
 		);
 	}
 
 	@Override
-	public void undo(SplitOperation operation, PartitionsClusterRepresentation decomposition) {
+	public void undo(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		ManualOperationHandlers.scanned().apply(
-				new MergeOperation(operation.getOriginalCluster(), operation.getNewCluster(), operation.getOriginalCluster()), decomposition);
+				new MergeOperation(operation.getOriginalCluster(), operation.getNewCluster(), operation.getOriginalCluster()), clusterRepresentation);
 	}
 
-	private void split(SplitOperation operation, PartitionsClusterRepresentation decomposition) {
+	private void split(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		String[] entitiesList = operation.getEntities().split(",");
-		if (decomposition.clusterNameExists(operation.getNewCluster()))
+		if (clusterRepresentation.clusterNameExists(operation.getNewCluster()))
 			throw new KeyAlreadyExistsException("Cluster with name: " + operation.getNewCluster() + " already exists");
 
-		Cluster currentCluster = decomposition.getCluster(operation.getOriginalCluster());
+		Cluster currentCluster = clusterRepresentation.getCluster(operation.getOriginalCluster());
 		Cluster createdCluster = new PartitionCluster(operation.getNewCluster());
 
 		for (String stringifiedEntityID : entitiesList) {
@@ -56,11 +56,11 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 				currentCluster.removeElement(entity);
 			}
 		}
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			PartitionCluster partition = (PartitionCluster) cluster;
 			partition.transferCouplingDependencies(createdCluster.getElementsIDs(), currentCluster.getName(), createdCluster.getName());
 		}
 
-		decomposition.addCluster(createdCluster);
+		clusterRepresentation.addCluster(createdCluster);
 	}
 }

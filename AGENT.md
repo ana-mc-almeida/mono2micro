@@ -430,7 +430,7 @@ The Python side documents its own seam in `scripts/main.py`:
    the new class without an edit.
 2. New numerics: add a router in `scripts/`, `include_router` it in `scripts/main.py`,
    call it over `WebClient` the way `SciPyOperation` does.
-3. Frontend: its form, under its name in `operationForms` in `Decompositions.js`. The
+3. Frontend: its form, under its name in `operationForms` in `ClusterRepresentations.js`. The
    screen shows the forms of the operations the Similarity's record offers.
 
 That requirement is how "not every algorithm supports every Similarity kind" is
@@ -447,7 +447,7 @@ kind the Similarity-kind family reads from its `kindName`
    scan registers it.
 3. Frontend: its type string beside the others `ClusterView.js` sends (`OperationTypes`),
    and the dialog that builds its body. It posts to the one
-   `POST /decomposition/{id}/operations` endpoint, which needs no edit.
+   `POST /clusterRepresentation/{id}/operations` endpoint, which needs no edit.
 
 A new cluster kind (a `ClusterRepresentation` subclass) needs a handler only for the operations
 whose partition code is wrong for it; the rest fall back. `ManualOperationHandlerCheck`

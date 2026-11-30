@@ -13,11 +13,11 @@ public abstract class RepresentationInformation {
 
 	public abstract void deleteProperties();
 
-	public abstract void setup(ClusterRepresentation decomposition) throws Exception;
+	public abstract void setup(ClusterRepresentation clusterRepresentation) throws Exception;
 
-	public abstract void update(ClusterRepresentation decomposition) throws Exception;
+	public abstract void update(ClusterRepresentation clusterRepresentation) throws Exception;
 
-	public abstract void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) throws Exception;
+	public abstract void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) throws Exception;
 
 	public abstract List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics();
 
@@ -25,11 +25,11 @@ public abstract class RepresentationInformation {
 
 	public void renameClusterInFunctionalities(String clusterName, String newName) {}
 
-	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation decomposition, Set<Short> elements) {}
+	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation clusterRepresentation, Set<Short> elements) {}
 
-	public abstract String getEdgeWeights(ClusterRepresentation decomposition) throws Exception;
+	public abstract String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws Exception;
 
-	public abstract String getSearchItems(ClusterRepresentation decomposition) throws Exception;
+	public abstract String getSearchItems(ClusterRepresentation clusterRepresentation) throws Exception;
 
 	public String getClusterRepresentationId() {
 		return clusterRepresentationId;

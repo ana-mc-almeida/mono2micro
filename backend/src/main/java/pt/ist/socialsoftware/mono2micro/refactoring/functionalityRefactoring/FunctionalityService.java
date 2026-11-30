@@ -35,7 +35,7 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
 @Service
 public class FunctionalityService {
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	@Autowired
 	FunctionalityRepository functionalityRepository;
@@ -48,13 +48,13 @@ public class FunctionalityService {
 
 	public static FunctionalityRedesign createFunctionalityRedesign(
 			GridFsService gridFsService,
-			ClusterRepresentation decomposition,
+			ClusterRepresentation clusterRepresentation,
 			Functionality functionality,
 			String name,
 			boolean usedForMetrics,
 			DirectedAcyclicGraph<LocalTransaction, DefaultEdge> localTransactionsGraph
 	) throws Exception {
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		FunctionalityRedesign functionalityRedesign = new FunctionalityRedesign(name);
 		if (usedForMetrics)
 			functionality.setFunctionalityRedesignNameUsedForMetrics(name);
@@ -96,7 +96,7 @@ public class FunctionalityService {
 			}
 		}
 
-		functionalityRedesign.calculateMetrics(gridFsService, decomposition, accessesInformation, functionality);
+		functionalityRedesign.calculateMetrics(gridFsService, clusterRepresentation, accessesInformation, functionality);
 		gridFsService.saveFile(getFunctionalityRedesignAsJSON(functionalityRedesign), functionality.getId() + functionalityRedesign.getName());
 		functionality.addFunctionalityRedesign(functionalityRedesign.getName(), functionality.getId() + functionalityRedesign.getName());
 		return functionalityRedesign;
@@ -145,65 +145,79 @@ public class FunctionalityService {
 		}).collect(Collectors.toList());
 	}
 
-	public Functionality addCompensating(String decompositionId, String functionalityName, String redesignName, Map<String, Object> data) throws Exception {
+	public Functionality addCompensating(
+			String clusterRepresentationId,
+			String functionalityName,
+			String redesignName,
+			Map<String, Object> data
+	) throws Exception {
 		int fromID = (Integer) data.get("fromID");
 		String clusterName = (String) data.get("cluster");
 		ArrayList<Integer> accesses = (ArrayList<Integer>) data.get("entities");
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
 		functionalityRedesign.addCompensating(clusterName, accesses, fromID);
-		functionalityRedesign.calculateMetrics(gridFsService, decomposition, accessesInformation, functionality);
+		functionalityRedesign.calculateMetrics(gridFsService, clusterRepresentation, accessesInformation, functionality);
 
 		updateFunctionalityRedesign(functionality, functionalityRedesign);
 		functionalityRepository.save(functionality);
 		return functionality;
 	}
 
-	public Functionality sequenceChange(String decompositionId, String functionalityName, String redesignName, Map<String, String> data) throws Exception {
+	public Functionality sequenceChange(
+			String clusterRepresentationId,
+			String functionalityName,
+			String redesignName,
+			Map<String, String> data
+	) throws Exception {
 		String localTransactionID = data.get("localTransactionID");
 		String newCaller = data.get("newCaller");
 
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
 		functionalityRedesign.sequenceChange(localTransactionID, newCaller);
-		functionalityRedesign.calculateMetrics(gridFsService, decomposition, accessesInformation, functionality);
+		functionalityRedesign.calculateMetrics(gridFsService, clusterRepresentation, accessesInformation, functionality);
 
 		updateFunctionalityRedesign(functionality, functionalityRedesign);
 		functionalityRepository.save(functionality);
 		return functionality;
 	}
 
-	public Functionality dcgi(String decompositionId, String functionalityName, String redesignName, Map<String, String> data) throws Exception {
+	public Functionality dcgi(String clusterRepresentationId, String functionalityName, String redesignName, Map<String, String> data) throws Exception {
 		String fromClusterName = data.get("fromCluster");
 		String toClusterName = data.get("toCluster");
 		String localTransactions = data.get("localTransactions");
 
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
 		functionalityRedesign.dcgi(fromClusterName, toClusterName, localTransactions);
-		functionalityRedesign.calculateMetrics(gridFsService, decomposition, accessesInformation, functionality);
+		functionalityRedesign.calculateMetrics(gridFsService, clusterRepresentation, accessesInformation, functionality);
 
 		updateFunctionalityRedesign(functionality, functionalityRedesign);
 		functionalityRepository.save(functionality);
 		return functionality;
 	}
 
-	public Functionality pivotTransaction(String decompositionId, String functionalityName, String redesignName, String transactionID,
-			Optional<String> newRedesignName)
-			throws Exception {
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		SimilarityScipy similarity = (SimilarityScipy) decomposition.getSimilarity();
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public Functionality pivotTransaction(
+			String clusterRepresentationId,
+			String functionalityName,
+			String redesignName,
+			String transactionID,
+			Optional<String> newRedesignName
+	) throws Exception {
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
 		if (newRedesignName.isPresent() && functionality.containsFunctionalityRedesignName(newRedesignName.get()))
@@ -211,7 +225,7 @@ public class FunctionalityService {
 
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
 		functionalityRedesign.definePivotTransaction(Integer.parseInt(transactionID));
-		functionalityRedesign.calculateMetrics(gridFsService, decomposition, accessesInformation, functionality);
+		functionalityRedesign.calculateMetrics(gridFsService, clusterRepresentation, accessesInformation, functionality);
 
 		if (newRedesignName.isPresent()) {
 			gridFsService.deleteFile(functionality.getFunctionalityRedesigns().remove(redesignName));
@@ -229,11 +243,11 @@ public class FunctionalityService {
 							gridFsService.getFile(representation.getId()),
 							similarity.getTracesMaxLimit(),
 							similarity.getTraceType(),
-							decomposition.getEntityIDToClusterName());
+							clusterRepresentation.getEntityIDToClusterName());
 
 			createFunctionalityRedesign(
 					gridFsService,
-					decomposition,
+					clusterRepresentation,
 					functionality,
 					Constants.DEFAULT_REDESIGN_NAME,
 					false,
@@ -245,10 +259,15 @@ public class FunctionalityService {
 		return functionality;
 	}
 
-	public Functionality changeLTName(String decompositionId, String functionalityName, String redesignName, String transactionID, String newName)
-			throws IOException {
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public Functionality changeLTName(
+			String clusterRepresentationId,
+			String functionalityName,
+			String redesignName,
+			String transactionID,
+			String newName
+	) throws IOException {
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
 		functionalityRedesign.changeLTName(transactionID, newName);
@@ -257,9 +276,9 @@ public class FunctionalityService {
 		return functionality;
 	}
 
-	public Functionality deleteRedesign(String decompositionId, String functionalityName, String redesignName) {
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public Functionality deleteRedesign(String clusterRepresentationId, String functionalityName, String redesignName) {
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 		functionality.removeFunctionalityRedesign(redesignName);
 		gridFsService.deleteFile(functionality.getFunctionalityRedesignFileName(redesignName));
@@ -267,9 +286,9 @@ public class FunctionalityService {
 		return functionality;
 	}
 
-	public Functionality useForMetrics(String decompositionId, String functionalityName, String redesignName) {
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public Functionality useForMetrics(String clusterRepresentationId, String functionalityName, String redesignName) {
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 		functionality.setFunctionalityRedesignNameUsedForMetrics(redesignName);
 		functionalityRepository.save(functionality);

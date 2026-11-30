@@ -47,7 +47,7 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	private final SoftwareSystemService softwareSystemService;
 	private final RepresentationService representationService;
 	private final SimilarityService similarityService;
-	private final ClusterRepresentationService decompositionService;
+	private final ClusterRepresentationService clusterRepresentationService;
 	private final EditingChainService editingChainService;
 
 	/** The fixture folder to read representation files from, e.g. {@code quizzes-tutor}. */
@@ -57,14 +57,14 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 			SoftwareSystemService softwareSystemService,
 			RepresentationService representationService,
 			SimilarityService similarityService,
-			ClusterRepresentationService decompositionService,
+			ClusterRepresentationService clusterRepresentationService,
 			EditingChainService editingChainService,
 			String caseName
 	) {
 		this.softwareSystemService = softwareSystemService;
 		this.representationService = representationService;
 		this.similarityService = similarityService;
-		this.decompositionService = decompositionService;
+		this.clusterRepresentationService = clusterRepresentationService;
 		this.editingChainService = editingChainService;
 		this.caseName = caseName;
 	}
@@ -231,25 +231,25 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	@Override
-	public String createDecomposition(String similarityId) {
+	public String createClusterRepresentation(String similarityId) {
 		try {
 			editingChainService.runAlgorithmOperation(similarityId, new SciPyOperation("N", 3));
 		} catch (Exception e) {
 			throw new AssertionError("Could not create decomposition for " + similarityId, e);
 		}
 
-		List<ClusterRepresentation> decompositions = similarityService.getDecompositions(similarityId);
-		if (decompositions.isEmpty())
+		List<ClusterRepresentation> clusterRepresentations = similarityService.getClusterRepresentations(similarityId);
+		if (clusterRepresentations.isEmpty())
 			throw new AssertionError("No decomposition was created for " + similarityId);
 
 		// The query has no order. ObjectIds sort by creation, so the greatest is the newest.
-		return decompositions.stream().map(ClusterRepresentation::getId).max(String::compareTo).get();
+		return clusterRepresentations.stream().map(ClusterRepresentation::getId).max(String::compareTo).get();
 	}
 
 	@Override
-	public Map<String, List<String>> getClusters(String decompositionId) {
+	public Map<String, List<String>> getClusters(String clusterRepresentationId) {
 		Map<String, List<String>> clusters = new TreeMap<>();
-		decompositionService.getDecompositionById(decompositionId).getClusters().forEach((name, cluster) -> {
+		clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId).getClusters().forEach((name, cluster) -> {
 			List<String> entities = new ArrayList<>();
 			cluster.getElements().forEach(element -> entities.add(element.getName()));
 			Collections.sort(entities);

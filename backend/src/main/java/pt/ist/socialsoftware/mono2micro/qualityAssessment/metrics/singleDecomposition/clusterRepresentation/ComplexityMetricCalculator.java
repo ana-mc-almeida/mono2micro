@@ -22,17 +22,17 @@ public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalcu
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation decomposition) {
-		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(decomposition);
-		return calculateMetric(decomposition, clustersFunctionalities);
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(clusterRepresentation);
+		return calculateMetric(clusterRepresentation, clustersFunctionalities);
 	}
 
-	public static Double calculateMetric(ClusterRepresentation decomposition, Map<String, List<Functionality>> clustersFunctionalities) {
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public static Double calculateMetric(ClusterRepresentation clusterRepresentation, Map<String, List<Functionality>> clustersFunctionalities) {
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		double complexity;
 
 		// Set cluster complexity
-		for (Cluster c : decomposition.getClusters().values()) {
+		for (Cluster c : clusterRepresentation.getClusters().values()) {
 			PartitionCluster cluster = (PartitionCluster) c;
 			List<Functionality> functionalitiesThatAccessThisCluster = clustersFunctionalities.get(cluster.getName());
 

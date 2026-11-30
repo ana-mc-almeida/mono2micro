@@ -91,7 +91,7 @@ class DecompositionE2ETest {
 	@Autowired
 	private SimilarityService similarityService;
 	@Autowired
-	private ClusterRepresentationService decompositionService;
+	private ClusterRepresentationService clusterRepresentationService;
 	@Autowired
 	private EditingChainService editingChainService;
 
@@ -106,12 +106,12 @@ class DecompositionE2ETest {
 	 */
 	@BeforeEach
 	void requireStack() {
-		Stack.assumeDecompositionStack();
+		Stack.assumeClusterRepresentationStack();
 	}
 
 	@ParameterizedTest(name = "{1} produces today's clusters for {0}")
 	@MethodSource("casesAndKinds")
-	void generatesDecomposition(String caseName, SimilarityCase similarityCase) {
+	void generatesClusterRepresentation(String caseName, SimilarityCase similarityCase) {
 		requireFixtures(caseName, similarityCase);
 
 		for (DecompositionPipeline pipeline : pipelines(caseName)) {
@@ -133,9 +133,9 @@ class DecompositionE2ETest {
 					.isEqualTo(similarityCase.representations().size());
 
 			String similarityId = pipeline.createSimilarity(softwareSystemId, similarityCase);
-			String decompositionId = pipeline.createDecomposition(similarityId);
+			String clusterRepresentationId = pipeline.createClusterRepresentation(similarityId);
 
-			Map<String, List<String>> clusters = pipeline.getClusters(decompositionId);
+			Map<String, List<String>> clusters = pipeline.getClusters(clusterRepresentationId);
 
 			assertThat(clusters.values())
 					.as("at least one cluster holds entities (via %s)", pipeline.layer())
@@ -180,7 +180,7 @@ class DecompositionE2ETest {
 				new HttpDecompositionPipeline(rest, port, caseName),
 				new ServiceDecompositionPipeline(
 						softwareSystemService, representationService,
-						similarityService, decompositionService, editingChainService, caseName));
+						similarityService, clusterRepresentationService, editingChainService, caseName));
 	}
 
 	/**

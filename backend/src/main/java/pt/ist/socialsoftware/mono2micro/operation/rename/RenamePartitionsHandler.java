@@ -22,29 +22,29 @@ public class RenamePartitionsHandler implements ManualOperationHandler<RenameOpe
 	}
 
 	@Override
-	public void apply(RenameOperation operation, PartitionsClusterRepresentation decomposition) {
-		rename(operation.getClusterName(), operation.getNewClusterName(), decomposition);
-		decomposition.getRepresentationInformations()
+	public void apply(RenameOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		rename(operation.getClusterName(), operation.getNewClusterName(), clusterRepresentation);
+		clusterRepresentation.getRepresentationInformations()
 				.forEach(representationInformation -> representationInformation.renameClusterInFunctionalities(operation.getClusterName(),
 						operation.getNewClusterName())
 				);
 	}
 
 	@Override
-	public void undo(RenameOperation operation, PartitionsClusterRepresentation decomposition) {
-		apply(new RenameOperation(operation.getNewClusterName(), operation.getClusterName()), decomposition);
+	public void undo(RenameOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		apply(new RenameOperation(operation.getNewClusterName(), operation.getClusterName()), clusterRepresentation);
 	}
 
-	private void rename(String clusterName, String newClusterName, PartitionsClusterRepresentation decomposition) {
-		if (decomposition.clusterNameExists(newClusterName) && !clusterName.equals(newClusterName))
+	private void rename(String clusterName, String newClusterName, PartitionsClusterRepresentation clusterRepresentation) {
+		if (clusterRepresentation.clusterNameExists(newClusterName) && !clusterName.equals(newClusterName))
 			throw new KeyAlreadyExistsException("Cluster with name: " + newClusterName + " already exists");
 
-		Cluster oldCluster = decomposition.removeCluster(clusterName);
+		Cluster oldCluster = clusterRepresentation.removeCluster(clusterName);
 		oldCluster.setName(newClusterName);
-		decomposition.addCluster(oldCluster);
+		clusterRepresentation.addCluster(oldCluster);
 
 		// Change coupling dependencies
-		decomposition.getClusters().forEach((s, cluster) -> {
+		clusterRepresentation.getClusters().forEach((s, cluster) -> {
 			PartitionCluster partition = (PartitionCluster) cluster;
 			Set<Short> dependencies = partition.getCouplingDependencies().get(clusterName);
 			if (dependencies != null) {

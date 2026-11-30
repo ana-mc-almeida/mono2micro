@@ -42,36 +42,36 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("moves the cluster to its new name, keeping the same instance")
 		void renamesClusterKeyAndName() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.build();
-			Cluster original = decomposition.getCluster("C1");
+			Cluster original = clusterRepresentation.getCluster("C1");
 
-			new RenameOperation("C1", "Renamed").executeOperation(decomposition);
+			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("Renamed", "C2");
-			assertThat(decomposition.getCluster("Renamed").getElementsIDs())
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed", "C2");
+			assertThat(clusterRepresentation.getCluster("Renamed").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 2);
 
 			// rename() re-inserts the very object it removed rather than rebuilding it, so the
 			// map key and cluster.getName() stay in step. Unlike merge, which builds a fresh
 			// PartitionCluster and drops the metrics of both inputs.
-			assertThat(decomposition.getCluster("Renamed")).isSameAs(original);
+			assertThat(clusterRepresentation.getCluster("Renamed")).isSameAs(original);
 			assertThat(original.getName()).isEqualTo("Renamed");
 		}
 
 		@Test
 		@DisplayName("leaves the other clusters untouched")
 		void leavesOtherClustersAlone() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2, 3)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(decomposition);
+			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getCluster("C2").getElementsIDs())
+			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 2, (short) 3);
 		}
 	}
@@ -83,7 +83,7 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("rewrites the keys of dependencies pointing at the renamed cluster")
 		void rewritesDependencyKeys() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.cluster("C3", 3)
@@ -91,18 +91,18 @@ class RenamePartitionsHandlerTest {
 					.dependency("C3", "C1", 1)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(decomposition);
+			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "C2"))
+			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.containsOnlyKeys("Renamed")
 					.containsEntry("Renamed", Collections.singleton((short) 1));
-			assertThat(dependenciesOf(decomposition, "C3")).containsOnlyKeys("Renamed");
+			assertThat(dependenciesOf(clusterRepresentation, "C3")).containsOnlyKeys("Renamed");
 		}
 
 		@Test
 		@DisplayName("leaves dependencies pointing elsewhere alone")
 		void leavesUnrelatedDependencies() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.cluster("C3", 3)
@@ -110,9 +110,9 @@ class RenamePartitionsHandlerTest {
 					.dependency("C3", "C2", 2)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(decomposition);
+			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "C3"))
+			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("Renamed", "C2")
 					.containsEntry("C2", Collections.singleton((short) 2));
 		}
@@ -131,7 +131,7 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("merges into an existing dependency key rather than replacing it")
 		void mergesIntoExistingDependencyKey() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.dependency("C2", "C1", 1)
@@ -139,9 +139,9 @@ class RenamePartitionsHandlerTest {
 					.build();
 
 			// No cluster is named "Stale", so the guard permits the rename.
-			new RenameOperation("C1", "Stale").executeOperation(decomposition);
+			new RenameOperation("C1", "Stale").executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "C2"))
+			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.containsOnlyKeys("Stale")
 					.containsEntry("Stale", new java.util.HashSet<>(java.util.Arrays.asList((short) 9, (short) 1)));
 		}
@@ -161,16 +161,16 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("is allowed and changes nothing")
 		void selfRenameIsANoOp() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.dependency("C2", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
-			new RenameOperation("C1", "C1").executeOperation(decomposition);
+			new RenameOperation("C1", "C1").executeOperation(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -178,18 +178,18 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("undoes to itself")
 		void undoOfSelfRenameIsANoOp() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.dependency("C2", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
 			RenameOperation operation = new RenameOperation("C1", "C1");
-			operation.executeOperation(decomposition);
-			operation.undo(decomposition);
+			operation.executeOperation(clusterRepresentation);
+			operation.undo(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -202,19 +202,19 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("rejects renaming onto another existing cluster, changing nothing")
 		void rejectsExistingName() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.dependency("C2", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> new RenameOperation("C1", "C2").executeOperation(decomposition))
+			assertThatThrownBy(() -> new RenameOperation("C1", "C2").executeOperation(clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C2");
 
 			// The guard runs before any mutation.
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -228,11 +228,11 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("fails with Error when the cluster does not exist")
 		void failsOnUnknownCluster() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> new RenameOperation("Absent", "Renamed").executeOperation(decomposition))
+			assertThatThrownBy(() -> new RenameOperation("Absent", "Renamed").executeOperation(clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -245,18 +245,18 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("restores the original name and dependency keys")
 		void undoRestoresOriginal() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.dependency("C2", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
 			RenameOperation operation = new RenameOperation("C1", "Renamed");
-			operation.executeOperation(decomposition);
-			operation.undo(decomposition);
+			operation.executeOperation(clusterRepresentation);
+			operation.undo(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -264,28 +264,28 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("round-trips again after a redo")
 		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.dependency("C2", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
 			RenameOperation operation = new RenameOperation("C1", "Renamed");
-			operation.execute(decomposition);
-			DecompositionSnapshot renamed = DecompositionSnapshot.of(decomposition);
+			operation.execute(clusterRepresentation);
+			DecompositionSnapshot renamed = DecompositionSnapshot.of(clusterRepresentation);
 
-			operation.undo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(before.clusters());
+			operation.undo(clusterRepresentation);
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
 
 			// redo() is Operation's default: executeOperation, with no history bookkeeping.
-			operation.redo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(renamed.clusters());
-			assertThat(DecompositionSnapshot.of(decomposition).dependencies()).isEqualTo(renamed.dependencies());
+			operation.redo(clusterRepresentation);
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(renamed.clusters());
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(renamed.dependencies());
 
-			operation.undo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(before.clusters());
-			assertThat(DecompositionSnapshot.of(decomposition).dependencies()).isEqualTo(before.dependencies());
+			operation.undo(clusterRepresentation);
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
 		}
 	}
 
@@ -304,27 +304,27 @@ class RenamePartitionsHandlerTest {
 		@Test
 		@DisplayName("does nothing when no representation information is attached")
 		void noRepresentationInformation() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.build();
 
-			assertThat(decomposition.getRepresentationInformations()).isEmpty();
+			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			new RenameOperation("C1", "Renamed").executeOperation(decomposition);
+			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("Renamed");
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed");
 		}
 
 		@Test
 		@DisplayName("passes the old and new names downstream")
 		void passesNamesDownstream() {
 			RecordingRepresentationInformation recorder = new RecordingRepresentationInformation();
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.representationInformation(recorder)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(decomposition);
+			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
 
 			assertThat(recorder.renames()).containsExactly("C1 -> Renamed");
 			assertThat(recorder.removedEntityIDs()).isEmpty();
@@ -332,7 +332,7 @@ class RenamePartitionsHandlerTest {
 	}
 
 	private static java.util.Map<String, java.util.Set<Short>> dependenciesOf(
-			PartitionsClusterRepresentation decomposition, String clusterName) {
-		return ((PartitionCluster) decomposition.getCluster(clusterName)).getCouplingDependencies();
+			PartitionsClusterRepresentation clusterRepresentation, String clusterName) {
+		return ((PartitionCluster) clusterRepresentation.getCluster(clusterName)).getCouplingDependencies();
 	}
 }

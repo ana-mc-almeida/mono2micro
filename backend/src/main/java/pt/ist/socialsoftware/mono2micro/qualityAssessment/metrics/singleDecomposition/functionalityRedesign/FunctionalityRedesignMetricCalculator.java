@@ -8,7 +8,7 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.MetricCalculat
 
 public abstract class FunctionalityRedesignMetricCalculator extends MetricCalculator {
 	public abstract Object calculateMetric(
-			ClusterRepresentation decomposition,
+			ClusterRepresentation clusterRepresentation,
 			AccessesInformation info,
 			Functionality functionality,
 			FunctionalityRedesign functionalityRedesign) throws Exception;

@@ -63,8 +63,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * every redesign. Every other operation keeps a functionality untouched if it touches none of the
  * entities the operation reports as affected, and otherwise drops it, deleting its redesigns,
  * and marks the decomposition outdated. An outdated decomposition recomputes its missing
- * functionalities from the traces when {@code ClusterRepresentationService.updateDecomposition} next runs
- * on it (not on every read: {@code getDecomposition} does not), which is not reached offline;
+ * functionalities from the traces when {@code ClusterRepresentationService.updateClusterRepresentation} next runs
+ * on it (not on every read: {@code getClusterRepresentation} does not), which is not reached offline;
  * "outdated" is what promises it here.
  *
  * <p><b>Known defect: undo does not restore dropped functionalities.</b> Undo replays the inverse
@@ -96,7 +96,7 @@ class ManualOperationCharacterizationTest {
 	private AccessesInformation accessesInformation;
 	/** Functionality name → its generated id, which names its redesign files. */
 	private final Map<String, String> functionalityIds = new TreeMap<>();
-	private PartitionsClusterRepresentation decomposition;
+	private PartitionsClusterRepresentation clusterRepresentation;
 	private ManualEditing editing;
 
 	@BeforeEach
@@ -110,13 +110,13 @@ class ManualOperationCharacterizationTest {
 		addFunctionality("F3", "C3", 5);
 		addFunctionality("F23", "C2", 4, "C3", 5);
 
-		decomposition = DecompositionFixture.with()
+		clusterRepresentation = DecompositionFixture.with()
 				.cluster("C1", 1, 2)
 				.cluster("C2", 3, 4)
 				.cluster("C3", 5)
 				.representationInformation(accessesInformation)
 				.build();
-		editing = new ManualEditing(decomposition);
+		editing = new ManualEditing(clusterRepresentation);
 	}
 
 	@AfterEach
@@ -154,7 +154,7 @@ class ManualOperationCharacterizationTest {
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactly(redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -180,7 +180,7 @@ class ManualOperationCharacterizationTest {
 
 			assertThat(functionalities()).containsExactly(F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -230,7 +230,7 @@ class ManualOperationCharacterizationTest {
 			assertThat(functionalities()).containsExactly(F12, F23, F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(
 					redesignFile("F12"), redesignFile("F23"), redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -257,7 +257,7 @@ class ManualOperationCharacterizationTest {
 			// F12 too, which the split itself had kept.
 			assertThat(functionalities()).containsExactly(F23, F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F23"), redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -320,7 +320,7 @@ class ManualOperationCharacterizationTest {
 			assertThat(functionalities()).containsExactly(F1, F12, F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(
 					redesignFile("F1"), redesignFile("F12"), redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -346,7 +346,7 @@ class ManualOperationCharacterizationTest {
 
 			assertThat(functionalities()).containsExactly(F1, F12, F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F1"), redesignFile("F12"), redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -394,7 +394,7 @@ class ManualOperationCharacterizationTest {
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F1, F12_RENAMED, F23_RENAMED, F3);
 			assertThat(functionalityService.redesignFileNames()).hasSize(4);
-			assertThat(decomposition.isOutdated()).isFalse();
+			assertThat(clusterRepresentation.isOutdated()).isFalse();
 		}
 
 		@Test
@@ -410,7 +410,7 @@ class ManualOperationCharacterizationTest {
 
 			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
 			assertThat(functionalities()).containsExactly(F1, F12, F23, F3);
-			assertThat(decomposition.isOutdated()).isFalse();
+			assertThat(clusterRepresentation.isOutdated()).isFalse();
 			assertPosition(0, 1);
 		}
 
@@ -451,7 +451,7 @@ class ManualOperationCharacterizationTest {
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactly(redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -477,7 +477,7 @@ class ManualOperationCharacterizationTest {
 
 			assertThat(functionalities()).containsExactly(F3);
 			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F3"));
-			assertThat(decomposition.isOutdated()).isTrue();
+			assertThat(clusterRepresentation.isOutdated()).isTrue();
 		}
 
 		@Test
@@ -585,7 +585,7 @@ class ManualOperationCharacterizationTest {
 		assertThat(functionalities()).containsExactly(F1, F12, F23, F3);
 		assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(
 				redesignFile("F1"), redesignFile("F12"), redesignFile("F23"), redesignFile("F3"));
-		assertThat(decomposition.isOutdated()).isFalse();
+		assertThat(clusterRepresentation.isOutdated()).isFalse();
 	}
 
 	/** Asserts the history position: edits applied, and edits reachable by redo. */
@@ -598,7 +598,7 @@ class ManualOperationCharacterizationTest {
 
 	/** Cluster name → entity IDs, sorted, as one string so a failure reads as a diff. */
 	private String clusters() {
-		return DecompositionSnapshot.of(decomposition).clusters().toString();
+		return DecompositionSnapshot.of(clusterRepresentation).clusters().toString();
 	}
 
 	/**

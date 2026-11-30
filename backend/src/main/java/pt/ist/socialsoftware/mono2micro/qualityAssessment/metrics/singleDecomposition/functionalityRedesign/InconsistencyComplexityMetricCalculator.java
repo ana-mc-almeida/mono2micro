@@ -17,7 +17,10 @@ public class InconsistencyComplexityMetricCalculator extends FunctionalityRedesi
 	}
 
 	@Override
-	public Integer calculateMetric(ClusterRepresentation decomposition, AccessesInformation accessesInformation, Functionality functionality,
+	public Integer calculateMetric(
+			ClusterRepresentation clusterRepresentation,
+			AccessesInformation accessesInformation,
+			Functionality functionality,
 			FunctionalityRedesign functionalityRedesign) {
 		int value = 0;
 

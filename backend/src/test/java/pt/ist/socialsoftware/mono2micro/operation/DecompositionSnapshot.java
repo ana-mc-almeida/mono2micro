@@ -45,11 +45,11 @@ public final class DecompositionSnapshot {
 		this.dependencies = dependencies;
 	}
 
-	public static DecompositionSnapshot of(ClusterRepresentation decomposition) {
+	public static DecompositionSnapshot of(ClusterRepresentation clusterRepresentation) {
 		Map<String, Set<Short>> clusters = new TreeMap<>();
 		Map<String, Map<String, Set<Short>>> dependencies = new TreeMap<>();
 
-		for (Map.Entry<String, Cluster> entry : decomposition.getClusters().entrySet()) {
+		for (Map.Entry<String, Cluster> entry : clusterRepresentation.getClusters().entrySet()) {
 			Cluster cluster = entry.getValue();
 
 			clusters.put(entry.getKey(), cluster.getElements().stream()

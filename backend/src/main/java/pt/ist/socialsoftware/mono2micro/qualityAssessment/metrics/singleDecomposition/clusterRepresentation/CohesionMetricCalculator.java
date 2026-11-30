@@ -20,16 +20,16 @@ public class CohesionMetricCalculator extends ClusterRepresentationMetricCalcula
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation decomposition) {
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
 		// It might be extended to adapt for other kinds of decompositions without functionalities
-		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(decomposition);
-		return calculateMetric(decomposition, clustersFunctionalities);
+		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(clusterRepresentation);
+		return calculateMetric(clusterRepresentation, clustersFunctionalities);
 	}
 
-	public Double calculateMetric(ClusterRepresentation decomposition, Map<String, List<Functionality>> clustersFunctionalities) {
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation, Map<String, List<Functionality>> clustersFunctionalities) {
 		double totalCohesion = 0;
 
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			List<Functionality> functionalitiesThatAccessThisCluster = clustersFunctionalities.get(cluster.getName());
 
 			double clusterCohesion = 0;
@@ -53,7 +53,7 @@ public class CohesionMetricCalculator extends ClusterRepresentationMetricCalcula
 			totalCohesion += clusterCohesion;
 		}
 
-		int graphClustersAmount = decomposition.getClusters().size();
+		int graphClustersAmount = clusterRepresentation.getClusters().size();
 
 		return BigDecimal.valueOf(totalCohesion / graphClustersAmount)
 				.setScale(3, RoundingMode.HALF_UP)

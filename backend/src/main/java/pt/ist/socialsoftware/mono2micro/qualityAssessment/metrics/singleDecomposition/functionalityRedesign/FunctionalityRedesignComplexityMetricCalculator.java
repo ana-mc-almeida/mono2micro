@@ -33,7 +33,7 @@ public class FunctionalityRedesignComplexityMetricCalculator extends Functionali
 	}
 
 	@Override
-	public Integer calculateMetric(ClusterRepresentation decomposition, AccessesInformation accessesInformation, Functionality functionality,
+	public Integer calculateMetric(ClusterRepresentation clusterRepresentation, AccessesInformation accessesInformation, Functionality functionality,
 			FunctionalityRedesign functionalityRedesign)
 			throws IOException {
 		int value = 0;
@@ -42,8 +42,8 @@ public class FunctionalityRedesignComplexityMetricCalculator extends Functionali
 			return value;
 
 		Map<String, Set<Cluster>> functionalitiesClusters = Utils.getFunctionalitiesClusters(
-				decomposition.getEntityIDToClusterName(),
-				decomposition.getClusters(),
+				clusterRepresentation.getEntityIDToClusterName(),
+				clusterRepresentation.getClusters(),
 				accessesInformation.getFunctionalities().values());
 
 		for (int i = 0; i < functionalityRedesign.getRedesign().size(); i++) {

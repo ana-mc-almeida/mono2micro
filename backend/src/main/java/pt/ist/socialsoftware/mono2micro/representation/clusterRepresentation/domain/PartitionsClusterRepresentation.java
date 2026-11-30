@@ -27,17 +27,17 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 	}
 
-	public PartitionsClusterRepresentation(PartitionsClusterRepresentation decomposition, String snapshotName) throws Exception {
+	public PartitionsClusterRepresentation(PartitionsClusterRepresentation clusterRepresentation, String snapshotName) throws Exception {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 		this.name = snapshotName;
-		setSimilarity(decomposition.getSimilarity());
-		this.metrics = decomposition.getMetrics();
-		this.outdated = decomposition.isOutdated();
-		this.expert = decomposition.isExpert();
-		this.clusters = decomposition.getClusters();
-		List<RepresentationInformation> representationInformations = decomposition.getSimilarity().informationBlocks();
+		setSimilarity(clusterRepresentation.getSimilarity());
+		this.metrics = clusterRepresentation.getMetrics();
+		this.outdated = clusterRepresentation.isOutdated();
+		this.expert = clusterRepresentation.isExpert();
+		this.clusters = clusterRepresentation.getClusters();
+		List<RepresentationInformation> representationInformations = clusterRepresentation.getSimilarity().informationBlocks();
 		for (RepresentationInformation representationInformation : representationInformations)
-			representationInformation.snapshot(this, decomposition);
+			representationInformation.snapshot(this, clusterRepresentation);
 	}
 
 	/**
@@ -90,17 +90,17 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	}
 
 	@Override
-	public ClusterRepresentation snapshotDecomposition(String snapshotName) throws Exception {
+	public ClusterRepresentation snapshotClusterRepresentation(String snapshotName) throws Exception {
 		HistoryService historyService = ContextManager.get().getBean(HistoryService.class);
 		PositionHistoryService positionHistoryService = ContextManager.get().getBean(PositionHistoryService.class);
 
-		PartitionsClusterRepresentation snapshotDecomposition = new PartitionsClusterRepresentation(this, snapshotName);
+		PartitionsClusterRepresentation snapshotClusterRepresentation = new PartitionsClusterRepresentation(this, snapshotName);
 
-		PositionHistory snapshotHistory = new PositionHistory(snapshotDecomposition);
-		snapshotDecomposition.setHistory(snapshotHistory);
+		PositionHistory snapshotHistory = new PositionHistory(snapshotClusterRepresentation);
+		snapshotClusterRepresentation.setHistory(snapshotHistory);
 		historyService.saveHistory(snapshotHistory);
-		positionHistoryService.saveGraphPositions(snapshotDecomposition, positionHistoryService.getGraphPositions(this));
+		positionHistoryService.saveGraphPositions(snapshotClusterRepresentation, positionHistoryService.getGraphPositions(this));
 
-		return snapshotDecomposition;
+		return snapshotClusterRepresentation;
 	}
 }

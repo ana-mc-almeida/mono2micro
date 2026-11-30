@@ -4,5 +4,5 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.MetricCalculator;
 
 public abstract class ClusterRepresentationMetricCalculator extends MetricCalculator {
-	public abstract Object calculateMetric(ClusterRepresentation decomposition);
+	public abstract Object calculateMetric(ClusterRepresentation clusterRepresentation);
 }

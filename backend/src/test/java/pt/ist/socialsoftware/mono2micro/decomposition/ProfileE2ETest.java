@@ -45,7 +45,7 @@ class ProfileE2ETest {
 
 	@BeforeEach
 	void buildASoftwareSystemWithAccesses() {
-		Stack.assumeDecompositionStack();
+		Stack.assumeClusterRepresentationStack();
 		SimilarityCase similarityCase = SimilarityCase.accesses();
 		List<String> missing = RepresentationFiles.missing(CASE, similarityCase.fixtureSuffixes());
 		assumeTrue(missing.isEmpty(), "No fixture for " + CASE + ": missing " + String.join(", ", missing));
@@ -100,11 +100,11 @@ class ProfileE2ETest {
 		List<String> selected = strings(pipeline.getProfiles(accesses).path("unassigned")).subList(0, 20);
 		pipeline.moveUnits(accesses, selected, pipeline.createProfile(accesses, "Quizzes"));
 		String similarity = scopedSimilarity(profileId("Quizzes"));
-		assertThat(pipeline.functionalityNames(pipeline.createDecomposition(similarity))).isEqualTo(selected);
+		assertThat(pipeline.functionalityNames(pipeline.createClusterRepresentation(similarity))).isEqualTo(selected);
 
 		pipeline.moveUnits(accesses, selected.subList(0, 5), null);
 
-		assertThat(pipeline.functionalityNames(pipeline.createDecomposition(similarity)))
+		assertThat(pipeline.functionalityNames(pipeline.createClusterRepresentation(similarity)))
 				.as("a decomposition made after the move")
 				.isEqualTo(selected);
 	}
@@ -122,7 +122,7 @@ class ProfileE2ETest {
 		JsonNode profiles = pipeline.getProfiles(accesses);
 		assertThat(profiles.path("profiles")).as("a retired profile is not offered").isEmpty();
 		assertThat(strings(profiles.path("unassigned"))).containsExactlyElementsOf(every);
-		assertThat(pipeline.functionalityNames(pipeline.createDecomposition(similarity))).isEqualTo(selected);
+		assertThat(pipeline.functionalityNames(pipeline.createClusterRepresentation(similarity))).isEqualTo(selected);
 	}
 
 	@Test
@@ -134,7 +134,7 @@ class ProfileE2ETest {
 
 		String similarity = pipeline.createSimilarity(softwareSystem, unscoped);
 
-		assertThat(pipeline.functionalityNames(pipeline.createDecomposition(similarity))).isEqualTo(every);
+		assertThat(pipeline.functionalityNames(pipeline.createClusterRepresentation(similarity))).isEqualTo(every);
 	}
 
 	/**
@@ -155,7 +155,7 @@ class ProfileE2ETest {
 
 			String similarity = pipeline.createSimilarity(system, entityVectorization);
 
-			assertThat(pipeline.functionalityNames(pipeline.createDecomposition(similarity))).isEqualTo(every);
+			assertThat(pipeline.functionalityNames(pipeline.createClusterRepresentation(similarity))).isEqualTo(every);
 		} finally {
 			pipeline.deleteSoftwareSystem(system);
 		}
@@ -220,23 +220,23 @@ class ProfileE2ETest {
 	void moveLeavesMetricsUnchanged() {
 		List<String> selected = strings(pipeline.getProfiles(accesses).path("unassigned")).subList(0, 20);
 		pipeline.moveUnits(accesses, selected, pipeline.createProfile(accesses, "Quizzes"));
-		String decomposition = pipeline.createDecomposition(scopedSimilarity(profileId("Quizzes")));
-		JsonNode metrics = pipeline.getDecomposition(decomposition).path("metrics");
-		Map<String, JsonNode> functionalityMetrics = functionalityMetrics(decomposition);
+		String clusterRepresentation = pipeline.createClusterRepresentation(scopedSimilarity(profileId("Quizzes")));
+		JsonNode metrics = pipeline.getClusterRepresentation(clusterRepresentation).path("metrics");
+		Map<String, JsonNode> functionalityMetrics = functionalityMetrics(clusterRepresentation);
 
 		pipeline.moveUnits(accesses, selected.subList(0, 5), null);
 
-		assertThat(pipeline.updateDecomposition(decomposition).path("metrics")).isEqualTo(metrics);
-		assertThat(functionalityMetrics(decomposition)).isEqualTo(functionalityMetrics);
+		assertThat(pipeline.updateClusterRepresentation(clusterRepresentation).path("metrics")).isEqualTo(metrics);
+		assertThat(functionalityMetrics(clusterRepresentation)).isEqualTo(functionalityMetrics);
 	}
 
 	/**
 	 * Functionality name → its metrics. Not the whole response: its {@code functionalitiesClusters} are hash sets, so
 	 * two reads of an unchanged decomposition can list them in different orders.
 	 */
-	private Map<String, JsonNode> functionalityMetrics(String decomposition) {
+	private Map<String, JsonNode> functionalityMetrics(String clusterRepresentation) {
 		Map<String, JsonNode> metrics = new TreeMap<>();
-		pipeline.getFunctionalities(decomposition).path("functionalities")
+		pipeline.getFunctionalities(clusterRepresentation).path("functionalities")
 				.forEach(functionality -> metrics.put(functionality.path("name").asText(), functionality.path("metrics")));
 		return metrics;
 	}

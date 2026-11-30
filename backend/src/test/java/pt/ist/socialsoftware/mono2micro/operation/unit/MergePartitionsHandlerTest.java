@@ -59,16 +59,16 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("combines both clusters under a new name")
 		void mergesIntoNewName() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.cluster("Bystander", 9)
 					.build();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("M", "Bystander");
-			assertThat(decomposition.getCluster("M").getElementsIDs())
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("M", "Bystander");
+			assertThat(clusterRepresentation.getCluster("M").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 2, (short) 3);
 		}
 
@@ -76,15 +76,15 @@ class MergePartitionsHandlerTest {
 		@CsvSource({ "C1", "C2" })
 		@DisplayName("may keep either input's name")
 		void mergesIntoAnInputName(String newName) {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.build();
 
-			new MergeOperation("C1", "C2", newName).executeOperation(decomposition);
+			new MergeOperation("C1", "C2", newName).executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys(newName);
-			assertThat(decomposition.getCluster(newName).getElementsIDs())
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys(newName);
+			assertThat(clusterRepresentation.getCluster(newName).getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 2, (short) 3);
 		}
 
@@ -97,16 +97,16 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("discards the metrics of both inputs")
 		void discardsInputMetrics() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.build();
-			decomposition.getCluster("C1").addMetric("cohesion", 0.5);
-			decomposition.getCluster("C2").addMetric("cohesion", 0.25);
+			clusterRepresentation.getCluster("C1").addMetric("cohesion", 0.5);
+			clusterRepresentation.getCluster("C2").addMetric("cohesion", 0.25);
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getCluster("M").getMetrics()).isEmpty();
+			assertThat(clusterRepresentation.getCluster("M").getMetrics()).isEmpty();
 		}
 	}
 
@@ -117,7 +117,7 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("redirects a third party's dependencies onto the merged name")
 		void redirectsThirdPartyDependencies() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 3)
 					.cluster("C3", 5)
@@ -125,10 +125,10 @@ class MergePartitionsHandlerTest {
 					.dependency("C3", "C2", 3)
 					.build();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
 			// Both source keys collapse into one, since both now name the same cluster.
-			assertThat(dependenciesOf(decomposition, "C3"))
+			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("M")
 					.containsEntry("M", setOf((short) 1, (short) 3));
 		}
@@ -136,7 +136,7 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("leaves a third party's unrelated dependencies alone")
 		void leavesUnrelatedDependencies() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 3)
 					.cluster("C3", 5)
@@ -145,9 +145,9 @@ class MergePartitionsHandlerTest {
 					.dependency("C3", "C4", 9)
 					.build();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "C3"))
+			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("M", "C4")
 					.containsEntry("C4", Collections.singleton((short) 9));
 		}
@@ -170,16 +170,16 @@ class MergePartitionsHandlerTest {
 				+ "dependencies. See ../implementation/docs/gap-analysis.md")
 		@DisplayName("carries the inputs' outgoing dependencies onto the merged cluster")
 		void mergePreservesOutgoingDependencies() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 3)
 					.cluster("C4", 9)
 					.dependency("C1", "C4", 9)
 					.build();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "M"))
+			assertThat(dependenciesOf(clusterRepresentation, "M"))
 					.containsEntry("C4", Collections.singleton((short) 9));
 		}
 
@@ -187,16 +187,16 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("in fact drops the inputs' outgoing dependencies")
 		void mergeDropsOutgoingDependencies() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 3)
 					.cluster("C4", 9)
 					.dependency("C1", "C4", 9)
 					.build();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "M")).isEmpty();
+			assertThat(dependenciesOf(clusterRepresentation, "M")).isEmpty();
 		}
 
 		/**
@@ -209,15 +209,15 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("drops a dependency between the two merged clusters")
 		void dropsDependencyBetweenMergedClusters() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 3)
 					.dependency("C1", "C2", 3)
 					.build();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "M")).isEmpty();
+			assertThat(dependenciesOf(clusterRepresentation, "M")).isEmpty();
 		}
 	}
 
@@ -228,19 +228,19 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("rejects a merged name belonging to a third cluster, changing nothing")
 		void rejectsExistingThirdClusterName() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.cluster("C3", 3)
 					.dependency("C3", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> new MergeOperation("C1", "C2", "C3").executeOperation(decomposition))
+			assertThatThrownBy(() -> new MergeOperation("C1", "C2", "C3").executeOperation(clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C3");
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -249,12 +249,12 @@ class MergePartitionsHandlerTest {
 		@CsvSource({ "Absent,C2", "C1,Absent" })
 		@DisplayName("fails with Error when either cluster does not exist")
 		void failsOnUnknownCluster(String cluster1, String cluster2) {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.build();
 
-			assertThatThrownBy(() -> new MergeOperation(cluster1, cluster2, "M").executeOperation(decomposition))
+			assertThatThrownBy(() -> new MergeOperation(cluster1, cluster2, "M").executeOperation(clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -274,20 +274,20 @@ class MergePartitionsHandlerTest {
 		@CsvSource({ "M", "C1", "C2" })
 		@DisplayName("restores both original clusters")
 		void undoRestoresBothClusters(String newName) {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1)
 					.dependency("C3", "C2", 3)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
 			MergeOperation operation = new MergeOperation("C1", "C2", newName);
-			operation.execute(decomposition);
-			operation.undo(decomposition);
+			operation.execute(clusterRepresentation);
+			operation.undo(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -301,16 +301,16 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("fails when the merge was applied without execute")
 		void undoWithoutExecuteFails() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.build();
 
 			MergeOperation operation = new MergeOperation("C1", "C2", "M");
-			operation.executeOperation(decomposition);
+			operation.executeOperation(clusterRepresentation);
 
 			assertThat(operation.getCluster1Entities()).isNull();
-			assertThatThrownBy(() -> operation.undo(decomposition))
+			assertThatThrownBy(() -> operation.undo(clusterRepresentation))
 					.isInstanceOf(NullPointerException.class);
 		}
 
@@ -324,32 +324,32 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("round-trips again after a redo, reusing the state captured first time")
 		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
 
 			MergeOperation operation = new MergeOperation("C1", "C2", "M");
-			operation.execute(decomposition);
-			DecompositionSnapshot merged = DecompositionSnapshot.of(decomposition);
+			operation.execute(clusterRepresentation);
+			DecompositionSnapshot merged = DecompositionSnapshot.of(clusterRepresentation);
 			String capturedCluster1 = operation.getCluster1Entities();
 			String capturedCluster2 = operation.getCluster2Entities();
 
-			operation.undo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(before.clusters());
+			operation.undo(clusterRepresentation);
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
 
-			operation.redo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(merged.clusters());
+			operation.redo(clusterRepresentation);
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(merged.clusters());
 
 			// The redo did not re-capture, so the second undo has the original membership.
 			assertThat(operation.getCluster1Entities()).isEqualTo(capturedCluster1);
 			assertThat(operation.getCluster2Entities()).isEqualTo(capturedCluster2);
 
-			operation.undo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(before.clusters());
+			operation.undo(clusterRepresentation);
+			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
 		}
 	}
 
@@ -360,16 +360,16 @@ class MergePartitionsHandlerTest {
 		@Test
 		@DisplayName("does nothing when no representation information is attached")
 		void noRepresentationInformation() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.build();
 
-			assertThat(decomposition.getRepresentationInformations()).isEmpty();
+			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("M");
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("M");
 		}
 
 		/** Merge reports the whole merged cluster, including entities that never moved. */
@@ -377,13 +377,13 @@ class MergePartitionsHandlerTest {
 		@DisplayName("reports every entity in the merged cluster")
 		void reportsWholeMergedCluster() {
 			RecordingRepresentationInformation recorder = new RecordingRepresentationInformation();
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.representationInformation(recorder)
 					.build();
 
-			new MergeOperation("C1", "C2", "M").executeOperation(decomposition);
+			new MergeOperation("C1", "C2", "M").executeOperation(clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs())
 					.containsExactly((short) 1, (short) 2, (short) 3);
@@ -391,8 +391,8 @@ class MergePartitionsHandlerTest {
 	}
 
 	private static Map<String, Set<Short>> dependenciesOf(
-			PartitionsClusterRepresentation decomposition, String clusterName) {
-		return ((PartitionCluster) decomposition.getCluster(clusterName)).getCouplingDependencies();
+			PartitionsClusterRepresentation clusterRepresentation, String clusterName) {
+		return ((PartitionCluster) clusterRepresentation.getCluster(clusterName)).getCouplingDependencies();
 	}
 
 	private static Set<Short> setOf(short... ids) {

@@ -18,17 +18,17 @@ public class CouplingMetricCalculator extends ClusterRepresentationMetricCalcula
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation decomposition) {
-		int graphClustersAmount = decomposition.getClusters().size();
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+		int graphClustersAmount = clusterRepresentation.getClusters().size();
 		double coupling = 0;
 
-		for (Cluster cluster1 : decomposition.getClusters().values()) {
+		for (Cluster cluster1 : clusterRepresentation.getClusters().values()) {
 			PartitionCluster partition1 = (PartitionCluster) cluster1;
 			double clusterCoupling = 0;
 			Map<String, Set<Short>> couplingDependencies = partition1.getCouplingDependencies();
 
 			for (Map.Entry<String, Set<Short>> entry : couplingDependencies.entrySet())
-				clusterCoupling += (double) entry.getValue().size() / decomposition.getCluster(entry.getKey()).getElements().size();
+				clusterCoupling += (double) entry.getValue().size() / clusterRepresentation.getCluster(entry.getKey()).getElements().size();
 
 			clusterCoupling = graphClustersAmount == 1 ? 0 : clusterCoupling / (graphClustersAmount - 1);
 			clusterCoupling = BigDecimal.valueOf(clusterCoupling)

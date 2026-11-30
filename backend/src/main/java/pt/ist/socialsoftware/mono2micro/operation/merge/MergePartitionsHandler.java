@@ -28,32 +28,32 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 	}
 
 	@Override
-	public void apply(MergeOperation operation, PartitionsClusterRepresentation decomposition) {
-		merge(operation, decomposition);
-		decomposition.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				decomposition,
-				decomposition.getCluster(operation.getNewName()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
+	public void apply(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		merge(operation, clusterRepresentation);
+		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+				clusterRepresentation,
+				clusterRepresentation.getCluster(operation.getNewName()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
 		)
 		);
 	}
 
 	@Override
-	public void undo(MergeOperation operation, PartitionsClusterRepresentation decomposition) {
+	public void undo(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		ManualOperationHandlers handlers = ManualOperationHandlers.scanned();
 		if (operation.getCluster1Name().equals(operation.getNewName())) {
-			handlers.apply(new SplitOperation(operation.getNewName(), operation.getCluster2Name(), operation.getCluster2Entities()), decomposition);
-			handlers.apply(new RenameOperation(operation.getNewName(), operation.getCluster1Name()), decomposition);
+			handlers.apply(new SplitOperation(operation.getNewName(), operation.getCluster2Name(), operation.getCluster2Entities()), clusterRepresentation);
+			handlers.apply(new RenameOperation(operation.getNewName(), operation.getCluster1Name()), clusterRepresentation);
 		} else {
-			handlers.apply(new SplitOperation(operation.getNewName(), operation.getCluster1Name(), operation.getCluster1Entities()), decomposition);
-			handlers.apply(new RenameOperation(operation.getNewName(), operation.getCluster2Name()), decomposition);
+			handlers.apply(new SplitOperation(operation.getNewName(), operation.getCluster1Name(), operation.getCluster1Entities()), clusterRepresentation);
+			handlers.apply(new RenameOperation(operation.getNewName(), operation.getCluster2Name()), clusterRepresentation);
 		}
 	}
 
-	private void merge(MergeOperation operation, PartitionsClusterRepresentation decomposition) {
+	private void merge(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		String newName = operation.getNewName();
-		Cluster cluster1 = decomposition.getCluster(operation.getCluster1Name());
-		Cluster cluster2 = decomposition.getCluster(operation.getCluster2Name());
-		if (decomposition.clusterNameExists(newName) && !cluster1.getName().equals(newName) && !cluster2.getName().equals(newName))
+		Cluster cluster1 = clusterRepresentation.getCluster(operation.getCluster1Name());
+		Cluster cluster2 = clusterRepresentation.getCluster(operation.getCluster2Name());
+		if (clusterRepresentation.clusterNameExists(newName) && !cluster1.getName().equals(newName) && !cluster2.getName().equals(newName))
 			throw new KeyAlreadyExistsException("Cluster with name: " + newName + " already exists");
 
 		Cluster mergedCluster = new PartitionCluster(newName);
@@ -62,14 +62,14 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 		allEntities.addAll(cluster2.getElements());
 		mergedCluster.setElements(allEntities);
 
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			PartitionCluster partition = (PartitionCluster) cluster;
 			partition.transferCouplingDependencies(cluster1.getElementsIDs(), cluster1.getName(), mergedCluster.getName());
 			partition.transferCouplingDependencies(cluster2.getElementsIDs(), cluster2.getName(), mergedCluster.getName());
 		}
 
-		decomposition.removeCluster(operation.getCluster1Name());
-		decomposition.removeCluster(operation.getCluster2Name());
-		decomposition.addCluster(mergedCluster);
+		clusterRepresentation.removeCluster(operation.getCluster1Name());
+		clusterRepresentation.removeCluster(operation.getCluster2Name());
+		clusterRepresentation.addCluster(mergedCluster);
 	}
 }

@@ -35,23 +35,23 @@ import static org.mockito.Mockito.when;
 final class ManualEditing {
 
 	/** The id every request addresses. */
-	static final String DECOMPOSITION_ID = "decomposition-under-test";
+	static final String CLUSTER_REPRESENTATION_ID = "cluster-representation-under-test";
 
-	private final ClusterRepresentation decomposition;
-	private final ClusterRepresentationService decompositionService = new ClusterRepresentationService();
+	private final ClusterRepresentation clusterRepresentation;
+	private final ClusterRepresentationService clusterRepresentationService = new ClusterRepresentationService();
 	private final HistoryService historyService = new HistoryService();
 
-	ManualEditing(ClusterRepresentation decomposition) {
-		this.decomposition = decomposition;
+	ManualEditing(ClusterRepresentation clusterRepresentation) {
+		this.clusterRepresentation = clusterRepresentation;
 
-		ClusterRepresentationRepository decompositionRepository = mock(ClusterRepresentationRepository.class);
-		when(decompositionRepository.getById(DECOMPOSITION_ID)).thenReturn(decomposition);
+		ClusterRepresentationRepository clusterRepresentationRepository = mock(ClusterRepresentationRepository.class);
+		when(clusterRepresentationRepository.getById(CLUSTER_REPRESENTATION_ID)).thenReturn(clusterRepresentation);
 		HistoryRepository historyRepository = mock(HistoryRepository.class);
 
-		ReflectionTestUtils.setField(historyService, "decompositionRepository", decompositionRepository);
+		ReflectionTestUtils.setField(historyService, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(historyService, "historyRepository", historyRepository);
-		ReflectionTestUtils.setField(decompositionService, "decompositionRepository", decompositionRepository);
-		ReflectionTestUtils.setField(decompositionService, "historyService", historyService);
+		ReflectionTestUtils.setField(clusterRepresentationService, "clusterRepresentationRepository", clusterRepresentationRepository);
+		ReflectionTestUtils.setField(clusterRepresentationService, "historyService", historyService);
 	}
 
 	ManualEditing merge(String cluster1, String cluster2, String newName) {
@@ -59,7 +59,7 @@ final class ManualEditing {
 		request.setCluster1Name(cluster1);
 		request.setCluster2Name(cluster2);
 		request.setNewName(newName);
-		decompositionService.applyOperation(DECOMPOSITION_ID, request);
+		clusterRepresentationService.applyOperation(CLUSTER_REPRESENTATION_ID, request);
 		return this;
 	}
 
@@ -69,7 +69,7 @@ final class ManualEditing {
 		request.setOriginalCluster(originalCluster);
 		request.setNewCluster(newCluster);
 		request.setEntities(entities);
-		decompositionService.applyOperation(DECOMPOSITION_ID, request);
+		clusterRepresentationService.applyOperation(CLUSTER_REPRESENTATION_ID, request);
 		return this;
 	}
 
@@ -79,7 +79,7 @@ final class ManualEditing {
 		request.setFromCluster(fromCluster);
 		request.setToCluster(toCluster);
 		request.setEntities(entities);
-		decompositionService.applyOperation(DECOMPOSITION_ID, request);
+		clusterRepresentationService.applyOperation(CLUSTER_REPRESENTATION_ID, request);
 		return this;
 	}
 
@@ -87,7 +87,7 @@ final class ManualEditing {
 		RenameOperation request = new RenameOperation();
 		request.setClusterName(clusterName);
 		request.setNewClusterName(newClusterName);
-		decompositionService.applyOperation(DECOMPOSITION_ID, request);
+		clusterRepresentationService.applyOperation(CLUSTER_REPRESENTATION_ID, request);
 		return this;
 	}
 
@@ -96,35 +96,35 @@ final class ManualEditing {
 		FormClusterOperation request = new FormClusterOperation();
 		request.setNewCluster(newCluster);
 		request.setEntities(entities);
-		decompositionService.applyOperation(DECOMPOSITION_ID, request);
+		clusterRepresentationService.applyOperation(CLUSTER_REPRESENTATION_ID, request);
 		return this;
 	}
 
 	ManualEditing undo() {
-		historyService.undoOperation(decomposition);
+		historyService.undoOperation(clusterRepresentation);
 		return this;
 	}
 
 	ManualEditing redo() {
-		historyService.redoOperation(decomposition);
+		historyService.redoOperation(clusterRepresentation);
 		return this;
 	}
 
 	/** How many edits are applied: 0 before the first, and after undoing them all. */
 	long position() {
-		return decomposition.getHistory().getCurrentHistoryOperationDepth();
+		return clusterRepresentation.getHistory().getCurrentHistoryOperationDepth();
 	}
 
 	/** How many edits can be reached by redo from the start, the applied ones included. */
 	int reachable() {
-		return decomposition.getHistory().getMaxHistoryDepth();
+		return clusterRepresentation.getHistory().getMaxHistoryDepth();
 	}
 
 	boolean canUndo() {
-		return historyService.canUndoRedo(decomposition).get("undo");
+		return historyService.canUndoRedo(clusterRepresentation).get("undo");
 	}
 
 	boolean canRedo() {
-		return historyService.canUndoRedo(decomposition).get("redo");
+		return historyService.canUndoRedo(clusterRepresentation).get("redo");
 	}
 }

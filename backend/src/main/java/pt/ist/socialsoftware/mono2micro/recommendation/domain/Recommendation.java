@@ -111,6 +111,9 @@ public abstract class Recommendation {
 
 	public abstract void generateRecommendation(RecommendationRepository recommendationRepository);
 
-	public abstract void createDecompositions(List<Similarity> similarities, List<String> decompositionNames, EditingChainService editingChainService)
+	public abstract void createClusterRepresentations(
+			List<Similarity> similarities,
+			List<String> clusterRepresentationNames,
+			EditingChainService editingChainService)
 			throws Exception;
 }

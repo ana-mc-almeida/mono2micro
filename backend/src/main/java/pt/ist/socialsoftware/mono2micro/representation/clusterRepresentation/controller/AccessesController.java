@@ -17,7 +17,7 @@ public class AccessesController {
 	private static final Logger logger = LoggerFactory.getLogger(AccessesController.class);
 
 	@Autowired
-	AccessesClusterRepresentationService accessesDecompositionService;
+	AccessesClusterRepresentationService accessesClusterRepresentationService;
 
 	@GetMapping(value = "/accesses/{clusterRepresentationId}/getLocalTransactionsGraphForFunctionality")
 	public ResponseEntity<Utils.GetSerializableLocalTransactionsGraphResult> getLocalTransactionsGraphForFunctionality(
@@ -28,7 +28,7 @@ public class AccessesController {
 
 		try {
 			return new ResponseEntity<>(
-					accessesDecompositionService.getLocalTransactionGraphForFunctionality(clusterRepresentationId, functionalityName),
+					accessesClusterRepresentationService.getLocalTransactionGraphForFunctionality(clusterRepresentationId, functionalityName),
 					HttpStatus.OK
 			);
 		} catch (Exception e) {
@@ -46,7 +46,7 @@ public class AccessesController {
 		try {
 
 			return new ResponseEntity<>(
-					accessesDecompositionService.getFunctionalitiesAndFunctionalitiesClusters(clusterRepresentationId),
+					accessesClusterRepresentationService.getFunctionalitiesAndFunctionalitiesClusters(clusterRepresentationId),
 					HttpStatus.OK
 			);
 
@@ -64,7 +64,7 @@ public class AccessesController {
 
 		try {
 			return new ResponseEntity<>(
-					accessesDecompositionService.getClustersAndClustersFunctionalities(clusterRepresentationId),
+					accessesClusterRepresentationService.getClustersAndClustersFunctionalities(clusterRepresentationId),
 					HttpStatus.OK
 			);
 

@@ -27,10 +27,10 @@ public class ClusterRepresentationController {
 	private static final Logger logger = LoggerFactory.getLogger(ClusterRepresentationController.class);
 
 	@Autowired
-	ClusterRepresentationService decompositionService;
+	ClusterRepresentationService clusterRepresentationService;
 
 	@PostMapping(value = "/similarity/{similarityId}/createExpertClusterRepresentation")
-	public ResponseEntity<HttpStatus> createExpertDecomposition(
+	public ResponseEntity<HttpStatus> createExpertClusterRepresentation(
 			@PathVariable String similarityId,
 			@RequestParam String expertName,
 			@RequestParam Optional<MultipartFile> expertFile
@@ -38,7 +38,7 @@ public class ClusterRepresentationController {
 		logger.debug("createExpertDecomposition");
 
 		try {
-			decompositionService.createExpertDecomposition(similarityId, expertName, expertFile);
+			clusterRepresentationService.createExpertClusterRepresentation(similarityId, expertName, expertFile);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (KeyAlreadyExistsException e) {
@@ -52,14 +52,15 @@ public class ClusterRepresentationController {
 	}
 
 	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}")
-	public ResponseEntity<ClusterRepresentationDto> getDecomposition(
+	public ResponseEntity<ClusterRepresentationDto> getClusterRepresentation(
 			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("getDecomposition");
 
 		try {
 			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory.getDecompositionDto(decompositionService.getDecompositionById(clusterRepresentationId)),
+					ClusterRepresentationDtoFactory
+							.getClusterRepresentationDto(clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId)),
 					HttpStatus.OK
 			);
 
@@ -76,7 +77,7 @@ public class ClusterRepresentationController {
 		logger.debug("getClusters");
 
 		try {
-			return new ResponseEntity<>(decompositionService.getDecompositionById(clusterRepresentationId).getClusters(), HttpStatus.OK);
+			return new ResponseEntity<>(clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId).getClusters(), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -85,7 +86,7 @@ public class ClusterRepresentationController {
 	}
 
 	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/export")
-	public void exportDecomposition(
+	public void exportClusterRepresentation(
 			HttpServletResponse response,
 			@PathVariable String clusterRepresentationId
 	) {
@@ -94,7 +95,7 @@ public class ClusterRepresentationController {
 		try {
 			response.setHeader("Content-Disposition", "attachment; filename=m2m_decomposition_data.zip");
 			response.setContentType("application/zip");
-			decompositionService.exportDecompositionToContextMapper(clusterRepresentationId, new ZipOutputStream(response.getOutputStream()));
+			clusterRepresentationService.exportClusterRepresentationToContextMapper(clusterRepresentationId, new ZipOutputStream(response.getOutputStream()));
 			response.setStatus(HttpServletResponse.SC_OK);
 			response.flushBuffer();
 
@@ -108,13 +109,13 @@ public class ClusterRepresentationController {
 	}
 
 	@DeleteMapping(value = "/clusterRepresentation/{clusterRepresentationId}/delete")
-	public ResponseEntity<HttpStatus> deleteDecomposition(
+	public ResponseEntity<HttpStatus> deleteClusterRepresentation(
 			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("deleteDecomposition");
 
 		try {
-			decompositionService.deleteSingleDecomposition(clusterRepresentationId);
+			clusterRepresentationService.deleteSingleClusterRepresentation(clusterRepresentationId);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {
@@ -134,7 +135,7 @@ public class ClusterRepresentationController {
 	) {
 		logger.debug("applyOperation {}", operation.getOperationType());
 		try {
-			decompositionService.applyOperation(clusterRepresentationId, operation);
+			clusterRepresentationService.applyOperation(clusterRepresentationId, operation);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (KeyAlreadyExistsException e) {
@@ -147,13 +148,13 @@ public class ClusterRepresentationController {
 	}
 
 	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/snapshotClusterRepresentation")
-	public ResponseEntity<HttpStatus> snapshotDecomposition(
+	public ResponseEntity<HttpStatus> snapshotClusterRepresentation(
 			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("snapshotDecomposition");
 
 		try {
-			decompositionService.snapshotDecomposition(clusterRepresentationId);
+			clusterRepresentationService.snapshotClusterRepresentation(clusterRepresentationId);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {
@@ -170,7 +171,7 @@ public class ClusterRepresentationController {
 		logger.debug("getEdgeWeights");
 
 		try {
-			return new ResponseEntity<>(decompositionService.getEdgeWeights(clusterRepresentationId, representationInfo), HttpStatus.OK);
+			return new ResponseEntity<>(clusterRepresentationService.getEdgeWeights(clusterRepresentationId, representationInfo), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -186,7 +187,7 @@ public class ClusterRepresentationController {
 		logger.debug("getSearchItems");
 
 		try {
-			return new ResponseEntity<>(decompositionService.getSearchItems(clusterRepresentationId, representationInfo), HttpStatus.OK);
+			return new ResponseEntity<>(clusterRepresentationService.getSearchItems(clusterRepresentationId, representationInfo), HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -200,8 +201,8 @@ public class ClusterRepresentationController {
 		logger.debug("update");
 
 		try {
-			return new ResponseEntity<>(ClusterRepresentationDtoFactory.getDecompositionDto(
-					decompositionService.updateDecomposition(clusterRepresentationId)), HttpStatus.OK);
+			return new ResponseEntity<>(ClusterRepresentationDtoFactory.getClusterRepresentationDto(
+					clusterRepresentationService.updateClusterRepresentation(clusterRepresentationId)), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();

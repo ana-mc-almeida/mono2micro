@@ -23,11 +23,11 @@ public abstract class Operation {
 
 	public abstract String getOperationType();
 
-	/** Applies this operation to {@code decomposition} and records it as the newest edit of its history. */
-	public void execute(ClusterRepresentation decomposition) {
-		executeOperation(decomposition);
+	/** Applies this operation to {@code clusterRepresentation} and records it as the newest edit of its history. */
+	public void execute(ClusterRepresentation clusterRepresentation) {
+		executeOperation(clusterRepresentation);
 
-		History history = decomposition.getHistory();
+		History history = clusterRepresentation.getHistory();
 
 		Long newHistoryOperationDepth = history.incrementCurrentHistoryDepth();
 		this.setHistoryDepth(newHistoryOperationDepth);
@@ -38,17 +38,17 @@ public abstract class Operation {
 		history.addOperation(this);
 	}
 
-	/** Applies this operation to {@code decomposition} through its handler (D-014), without touching the history. */
-	public void executeOperation(ClusterRepresentation decomposition) {
-		ManualOperationHandlers.scanned().apply(this, decomposition);
+	/** Applies this operation to {@code clusterRepresentation} through its handler (D-014), without touching the history. */
+	public void executeOperation(ClusterRepresentation clusterRepresentation) {
+		ManualOperationHandlers.scanned().apply(this, clusterRepresentation);
 	}
 
-	/** Reverts this operation on {@code decomposition} through its handler (D-014), without touching the history. */
-	public void undo(ClusterRepresentation decomposition) {
-		ManualOperationHandlers.scanned().undo(this, decomposition);
+	/** Reverts this operation on {@code clusterRepresentation} through its handler (D-014), without touching the history. */
+	public void undo(ClusterRepresentation clusterRepresentation) {
+		ManualOperationHandlers.scanned().undo(this, clusterRepresentation);
 	}
 
-	public void redo(ClusterRepresentation decomposition) { executeOperation(decomposition); }
+	public void redo(ClusterRepresentation clusterRepresentation) { executeOperation(clusterRepresentation); }
 
 	public Long getHistoryDepth() {
 		return historyDepth;

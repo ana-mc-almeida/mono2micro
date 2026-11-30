@@ -18,8 +18,8 @@ public class PerformanceMetricCalculator extends ClusterRepresentationMetricCalc
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation decomposition) {
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		double performance = 0;
 
 		for (Functionality functionality : accessesInformation.getFunctionalities().values()) {
