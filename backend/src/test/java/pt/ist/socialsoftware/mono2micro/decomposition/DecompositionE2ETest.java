@@ -106,7 +106,7 @@ class DecompositionE2ETest {
 	 */
 	@BeforeEach
 	void requireStack() {
-		Stack.assumeClusterRepresentationStack();
+		Stack.assumeDecompositionStack();
 	}
 
 	@ParameterizedTest(name = "{1} produces today's clusters for {0}")

@@ -45,7 +45,7 @@ class ProfileE2ETest {
 
 	@BeforeEach
 	void buildASoftwareSystemWithAccesses() {
-		Stack.assumeClusterRepresentationStack();
+		Stack.assumeDecompositionStack();
 		SimilarityCase similarityCase = SimilarityCase.accesses();
 		List<String> missing = RepresentationFiles.missing(CASE, similarityCase.fixtureSuffixes());
 		assumeTrue(missing.isEmpty(), "No fixture for " + CASE + ": missing " + String.join(", ", missing));

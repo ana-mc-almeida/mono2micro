@@ -202,7 +202,7 @@ class SimilarityE2ETest {
 	}
 
 	private HttpDecompositionPipeline pipeline(String caseName) {
-		Stack.assumeClusterRepresentationStack();
+		Stack.assumeDecompositionStack();
 		return new HttpDecompositionPipeline(rest, port, caseName);
 	}
 

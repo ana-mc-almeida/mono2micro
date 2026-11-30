@@ -211,7 +211,7 @@ class PurityTest {
 	/**
 	 * A {@code PartitionsClusterRepresentation} holding the given clusters.
 	 *
-	 * <p>{@code operation.DecompositionFixture} does this job already but is package-private, and
+	 * <p>{@code operation.ClusterRepresentationFixture} does this job already but is package-private, and
 	 * widening it for one caller would trade a real boundary for a little duplication. What is
 	 * needed here is also narrower: purity reads only names and entity IDs, never dependencies or
 	 * history.

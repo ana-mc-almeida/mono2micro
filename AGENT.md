@@ -111,7 +111,7 @@ make build
     the same reason. `ManualOperationCharacterizationTest` does attach the real
     `AccessesInformation`, and keeps the real `ContextManager` out by caching a stub in
     its place (`StubContextManager`, serving an in-memory `FunctionalityService`). See
-    that package's `README.md`, plus `DecompositionFixture` and
+    that package's `README.md`, plus `ClusterRepresentationFixture` and
     `InMemoryHistory`, and **Gap 7** in `../implementation/docs/gap-analysis.md` for the
     findings they pin.
   - **Stack tests** — `Mono2microApplicationTests` (context-load smoke test),

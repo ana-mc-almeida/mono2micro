@@ -8,8 +8,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionSnapshot;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
 import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link CouplingDependencies}.
  * </ul>
  *
- * <p>Runs entirely in memory — see {@link DecompositionFixture}.
+ * <p>Runs entirely in memory — see {@link ClusterRepresentationFixture}.
  */
 @DisplayName("Split operation")
 class SplitPartitionsHandlerTest {
@@ -50,7 +50,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("moves the listed entities into the new cluster")
 		void movesListedEntities() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2, 3)
 					.build();
 			Element entity1 = clusterRepresentation.getCluster("C1").getElementByID((short) 1);
@@ -73,7 +73,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("silently skips entity IDs absent from the origin cluster")
 		void silentlySkipsAbsentEntities() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("Other", 9)
 					.build();
@@ -93,7 +93,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("leaves the origin cluster in place when every entity moves out")
 		void leavesEmptyOriginCluster() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.build();
 
@@ -106,7 +106,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("splitting off nothing still creates an empty cluster")
 		void splitOffNothingCreatesEmptyCluster() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.build();
 
@@ -124,7 +124,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("retargets a third party's dependency on the moved entities")
 		void retargetsThirdPartyDependency() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 3)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1, 3)
@@ -142,7 +142,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("drops the origin key when every entity it named moves out")
 		void dropsOriginKeyWhenFullyMoved() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1)
@@ -166,7 +166,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("leaves the origin's outgoing dependencies behind, even for moved entities")
 		void newClusterReceivesNoOutgoingDependencies() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.cluster("C4", 7)
 					.dependency("C1", "C4", 7)
@@ -190,18 +190,18 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("rejects a new cluster name that already exists, changing nothing")
 		void rejectsExistingNewClusterName() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.dependency("C2", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			assertThatThrownBy(() -> new SplitOperation("C1", "C2", "1").executeOperation(clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C2");
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
+			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -209,7 +209,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("fails with Error when the origin cluster does not exist")
 		void failsOnUnknownOriginCluster() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.build();
 
@@ -228,7 +228,7 @@ class SplitPartitionsHandlerTest {
 		@ValueSource(strings = { "abc", "1,abc", "", "1,,2", "99999" })
 		@DisplayName("fails on a malformed entity list")
 		void rejectsMalformedEntityIds(String entities) {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.build();
 
@@ -244,18 +244,18 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("restores the original clusters and dependencies")
 		void undoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2, 3)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1, 3)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			SplitOperation operation = new SplitOperation("C1", "C2", "1");
 			operation.executeOperation(clusterRepresentation);
 			operation.undo(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(clusterRepresentation);
+			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -269,43 +269,43 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("restores the original after every entity was split off")
 		void undoAfterFullSplitRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			SplitOperation operation = new SplitOperation("C1", "C2", "1,2");
 			operation.executeOperation(clusterRepresentation);
 			operation.undo(clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1");
-			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
 		}
 
 		@Test
 		@DisplayName("round-trips again after a redo")
 		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2, 3)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(clusterRepresentation);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			SplitOperation operation = new SplitOperation("C1", "C2", "1");
 			operation.execute(clusterRepresentation);
-			DecompositionSnapshot split = DecompositionSnapshot.of(clusterRepresentation);
+			ClusterRepresentationSnapshot split = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			operation.undo(clusterRepresentation);
-			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
 
 			operation.redo(clusterRepresentation);
-			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(split.clusters());
-			assertThat(DecompositionSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(split.dependencies());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(split.clusters());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(split.dependencies());
 
 			operation.undo(clusterRepresentation);
-			assertThat(DecompositionSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-			assertThat(DecompositionSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
 		}
 	}
 
@@ -316,7 +316,7 @@ class SplitPartitionsHandlerTest {
 		@Test
 		@DisplayName("does nothing when no representation information is attached")
 		void noRepresentationInformation() {
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.build();
 
@@ -332,7 +332,7 @@ class SplitPartitionsHandlerTest {
 		@DisplayName("reports the new cluster's entities, not the requested ones")
 		void reportsNewClusterMembership() {
 			RecordingRepresentationInformation recorder = new RecordingRepresentationInformation();
-			PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.representationInformation(recorder)
 					.build();

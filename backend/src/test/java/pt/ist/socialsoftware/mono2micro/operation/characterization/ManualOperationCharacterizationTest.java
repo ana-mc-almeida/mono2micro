@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.characterization;
 
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionSnapshot;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -110,7 +110,7 @@ class ManualOperationCharacterizationTest {
 		addFunctionality("F3", "C3", 5);
 		addFunctionality("F23", "C2", 4, "C3", 5);
 
-		clusterRepresentation = DecompositionFixture.with()
+		clusterRepresentation = ClusterRepresentationFixture.with()
 				.cluster("C1", 1, 2)
 				.cluster("C2", 3, 4)
 				.cluster("C3", 5)
@@ -598,7 +598,7 @@ class ManualOperationCharacterizationTest {
 
 	/** Cluster name → entity IDs, sorted, as one string so a failure reads as a diff. */
 	private String clusters() {
-		return DecompositionSnapshot.of(clusterRepresentation).clusters().toString();
+		return ClusterRepresentationSnapshot.of(clusterRepresentation).clusters().toString();
 	}
 
 	/**

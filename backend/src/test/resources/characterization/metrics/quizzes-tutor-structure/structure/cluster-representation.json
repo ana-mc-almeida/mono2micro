@@ -16,7 +16,7 @@
       "Coupling" : 0.571
     }
   },
-  "decomposition" : {
+  "clusterRepresentation" : {
     "Cohesion" : 0.73,
     "Complexity" : 4.509,
     "Coupling" : 0.702,

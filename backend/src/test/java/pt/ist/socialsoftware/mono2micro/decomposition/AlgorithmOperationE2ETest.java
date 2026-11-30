@@ -136,7 +136,7 @@ class AlgorithmOperationE2ETest {
 	}
 
 	private HttpDecompositionPipeline pipeline() {
-		Stack.assumeClusterRepresentationStack();
+		Stack.assumeDecompositionStack();
 		return new HttpDecompositionPipeline(rest, port, CASE);
 	}
 

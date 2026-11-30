@@ -10,8 +10,8 @@ excluded by default. See `AGENT.md`'s Testing section.
 
 ```
 operation/                               shared helpers, public
-├── DecompositionFixture
-├── DecompositionSnapshot
+├── ClusterRepresentationFixture
+├── ClusterRepresentationSnapshot
 ├── InMemoryHistory
 ├── unit/                                one production concern at a time
 │   ├── <Op>PartitionsHandlerTest        × 5
@@ -38,8 +38,8 @@ no special access to its parent. So:
 
 - a helper used by one folder lives in that folder and stays package-private;
 - a helper used by both `unit/` and `characterization/` lives here in `operation/` and has
-  to be `public`. That is `DecompositionFixture` and `DecompositionSnapshot`, plus
-  `InMemoryHistory`, which only `unit/` names but which `DecompositionFixture.build()`
+  to be `public`. That is `ClusterRepresentationFixture` and `ClusterRepresentationSnapshot`, plus
+  `InMemoryHistory`, which only `unit/` names but which `ClusterRepresentationFixture.build()`
   creates, so it must sit where the fixture does.
 
 <!-- prettier-ignore-start -->
@@ -54,21 +54,21 @@ no special access to its parent. So:
 | `characterization/ManualEditing` | helper | issues edits, undo and redo through the services the controllers call |
 | `characterization/InMemoryFunctionalityService` | helper | fake `FunctionalityService`; keeps redesigns in memory instead of GridFS |
 | `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake |
-| `DecompositionFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
-| `DecompositionSnapshot` | helper | reduces a decomposition to comparable maps, for round-trips |
+| `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
+| `ClusterRepresentationSnapshot` | helper | reduces a decomposition to comparable maps, for round-trips |
 | `InMemoryHistory` | helper | fake `History`; keeps `ContextManager` out of reach |
 <!-- prettier-ignore-end -->
 
 Each helper's own javadoc explains *why* it exists and what it deliberately does not
 cover. Read `InMemoryHistory` before writing a test that calls `execute()`, and
-`DecompositionFixture` before writing any test here.
+`ClusterRepresentationFixture` before writing any test here.
 
 ## Adding a test
 
 1. Name it `SomethingTest` or surefire will skip it silently.
-2. Build inputs with `DecompositionFixture.with()`, not by hand. The exception is
+2. Build inputs with `ClusterRepresentationFixture.with()`, not by hand. The exception is
    `ManualOperationHandlersTest`, which needs only a decomposition's class, not its clusters.
-3. Compare decompositions with `DecompositionSnapshot`, not `assertEquals` — `Cluster`
+3. Compare decompositions with `ClusterRepresentationSnapshot`, not `assertEquals` — `Cluster`
    declares no `equals`, so direct comparison compares references and passes wrongly.
 4. Never let a test reach the real `ContextManager`. It caches a whole application context
    in a static field, which leaks into every later test in the same JVM fork. A test that

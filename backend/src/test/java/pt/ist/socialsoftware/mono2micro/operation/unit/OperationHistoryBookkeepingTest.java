@@ -4,7 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.history.domain.History;
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.operation.InMemoryHistory;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
 
@@ -141,7 +141,7 @@ class OperationHistoryBookkeepingTest {
 	@Test
 	@DisplayName("execute requires a history; executeOperation does not")
 	void executeRequiresHistory() {
-		PartitionsClusterRepresentation clusterRepresentation = DecompositionFixture.with()
+		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 				.cluster("C1", 1)
 				.noHistory()
 				.build();
@@ -157,7 +157,7 @@ class OperationHistoryBookkeepingTest {
 	}
 
 	private static PartitionsClusterRepresentation threeClusters() {
-		return DecompositionFixture.with()
+		return ClusterRepresentationFixture.with()
 				.cluster("C1", 1)
 				.cluster("C2", 2)
 				.cluster("C3", 3)

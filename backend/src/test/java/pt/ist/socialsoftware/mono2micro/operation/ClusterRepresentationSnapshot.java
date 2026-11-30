@@ -34,18 +34,18 @@ import java.util.stream.Collectors;
  * unrelated to the cluster arithmetic being tested. Also {@code ClusterRepresentation.outdated}, which
  * only {@code AccessesInformation} sets and which no operation restores on undo.
  */
-public final class DecompositionSnapshot {
+public final class ClusterRepresentationSnapshot {
 
 	private final Map<String, Set<Short>> clusters;
 	private final Map<String, Map<String, Set<Short>>> dependencies;
 
-	private DecompositionSnapshot(Map<String, Set<Short>> clusters,
+	private ClusterRepresentationSnapshot(Map<String, Set<Short>> clusters,
 			Map<String, Map<String, Set<Short>>> dependencies) {
 		this.clusters = clusters;
 		this.dependencies = dependencies;
 	}
 
-	public static DecompositionSnapshot of(ClusterRepresentation clusterRepresentation) {
+	public static ClusterRepresentationSnapshot of(ClusterRepresentation clusterRepresentation) {
 		Map<String, Set<Short>> clusters = new TreeMap<>();
 		Map<String, Map<String, Set<Short>>> dependencies = new TreeMap<>();
 
@@ -64,7 +64,7 @@ public final class DecompositionSnapshot {
 			dependencies.put(entry.getKey(), copied);
 		}
 
-		return new DecompositionSnapshot(clusters, dependencies);
+		return new ClusterRepresentationSnapshot(clusters, dependencies);
 	}
 
 	/** Cluster name → the entity IDs it holds. */

@@ -12,7 +12,7 @@ import java.util.Map;
  * Builds a {@link PartitionsClusterRepresentation} for a unit test, as data.
  *
  * <pre>
- * PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+ * PartitionsClusterRepresentation decomposition = ClusterRepresentationFixture.with()
  * .cluster("C1", 1, 2)
  * .cluster("C2", 3)
  * .dependency("C2", "C1", 1) // C2 reaches entity 1, which lives in C1
@@ -33,7 +33,7 @@ import java.util.Map;
  * <p>The production types are used directly rather than wrapped: the point is to exercise
  * {@code PartitionCluster} and {@code DomainEntity} as the operations see them.
  */
-public final class DecompositionFixture {
+public final class ClusterRepresentationFixture {
 
 	private final PartitionsClusterRepresentation clusterRepresentation = new PartitionsClusterRepresentation();
 
@@ -50,15 +50,15 @@ public final class DecompositionFixture {
 
 	private boolean withHistory = true;
 
-	private DecompositionFixture() {
+	private ClusterRepresentationFixture() {
 	}
 
-	public static DecompositionFixture with() {
-		return new DecompositionFixture();
+	public static ClusterRepresentationFixture with() {
+		return new ClusterRepresentationFixture();
 	}
 
 	/** A cluster holding the given entity IDs. {@code int} to spare every call site a cast. */
-	public DecompositionFixture cluster(String name, int... entityIDs) {
+	public ClusterRepresentationFixture cluster(String name, int... entityIDs) {
 		PartitionCluster partition = new PartitionCluster(name);
 		for (int entityID : entityIDs)
 			partition.addElement(entity((short) entityID));
@@ -67,7 +67,7 @@ public final class DecompositionFixture {
 	}
 
 	/** A cluster with no entities — the state {@code split} leaves behind. */
-	public DecompositionFixture emptyCluster(String name) {
+	public ClusterRepresentationFixture emptyCluster(String name) {
 		clusterRepresentation.addCluster(new PartitionCluster(name));
 		return this;
 	}
@@ -80,7 +80,7 @@ public final class DecompositionFixture {
 	 * reference when the key is absent, and a fixture that seeded through it could alias two
 	 * clusters' dependency sets and make an unrelated test fail in a baffling way.
 	 */
-	public DecompositionFixture dependency(String from, String to, int... entityIDs) {
+	public ClusterRepresentationFixture dependency(String from, String to, int... entityIDs) {
 		PartitionCluster partition = (PartitionCluster) clusterRepresentation.getCluster(from);
 		for (int entityID : entityIDs)
 			partition.addCouplingDependency(to, (short) entityID);
@@ -94,13 +94,13 @@ public final class DecompositionFixture {
 	 * {@code AccessesInformation}'s {@code ContextManager} lookup out of reach. See
 	 * {@code RecordingRepresentationInformation}.
 	 */
-	public DecompositionFixture representationInformation(RepresentationInformation representationInformation) {
+	public ClusterRepresentationFixture representationInformation(RepresentationInformation representationInformation) {
 		clusterRepresentation.addRepresentationInformation(representationInformation);
 		return this;
 	}
 
 	/** Leaves {@code history} null, so {@code execute} NPEs and {@code executeOperation} does not. */
-	public DecompositionFixture noHistory() {
+	public ClusterRepresentationFixture noHistory() {
 		withHistory = false;
 		return this;
 	}

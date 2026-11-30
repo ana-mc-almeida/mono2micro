@@ -90,7 +90,7 @@ class PipelineCharacterizationE2ETest {
 	 */
 	@BeforeEach
 	void requireStack() {
-		Stack.assumeClusterRepresentationStack();
+		Stack.assumeDecompositionStack();
 	}
 
 	@AfterEach
@@ -253,7 +253,7 @@ class PipelineCharacterizationE2ETest {
 		// Silhouette Score is written by the algorithm run itself, beside the calculated metrics.
 		assertThat(clusterRepresentation.path("metrics").has("Silhouette Score")).isTrue();
 
-		Golden.assertMatches("metrics/" + CASE + "/accesses/decomposition.json", metricsOf(clusterRepresentation));
+		Golden.assertMatches("metrics/" + CASE + "/accesses/cluster-representation.json", metricsOf(clusterRepresentation));
 		Golden.assertMatches("metrics/" + CASE + "/accesses/functionalities.json",
 				functionalityMetrics(built.pipeline.getFunctionalities(built.clusterRepresentation)));
 	}
@@ -271,7 +271,7 @@ class PipelineCharacterizationE2ETest {
 		JsonNode updated = built.pipeline.updateClusterRepresentation(built.clusterRepresentation);
 		assertThat(updated.path("outdated").asBoolean()).as("outdated after the update").isFalse();
 
-		Golden.assertMatches("metrics/" + CASE + "/accesses/decomposition-after-merge.json", metricsOf(updated));
+		Golden.assertMatches("metrics/" + CASE + "/accesses/cluster-representation-after-merge.json", metricsOf(updated));
 	}
 
 	// Each representation contributes its own decomposition metrics, so the metric set depends on
@@ -285,7 +285,7 @@ class PipelineCharacterizationE2ETest {
 		JsonNode clusterRepresentation = built.pipeline.getClusterRepresentation(built.clusterRepresentation);
 		assertThat(clusterRepresentation.path("metrics").has("TSR")).as("TSR, from the Repository representation").isTrue();
 
-		Golden.assertMatches("metrics/" + CASE + "/repository/decomposition.json", metricsOf(clusterRepresentation));
+		Golden.assertMatches("metrics/" + CASE + "/repository/cluster-representation.json", metricsOf(clusterRepresentation));
 	}
 
 	@Test
@@ -293,7 +293,7 @@ class PipelineCharacterizationE2ETest {
 	void metricsOfTheStructureRun() {
 		Built built = build(STRUCTURE_CASE, SimilarityCase.structure());
 
-		Golden.assertMatches("metrics/" + STRUCTURE_CASE + "/structure/decomposition.json",
+		Golden.assertMatches("metrics/" + STRUCTURE_CASE + "/structure/cluster-representation.json",
 				metricsOf(built.pipeline.getClusterRepresentation(built.clusterRepresentation)));
 	}
 
@@ -368,7 +368,7 @@ class PipelineCharacterizationE2ETest {
 		assertThat(clusterRepresentation.path("expert").asBoolean()).isTrue();
 		assertThat(clusterRepresentation.path("metrics").has("Silhouette Score")).as("no algorithm ran, so no Silhouette Score").isFalse();
 
-		Golden.assertMatches("metrics/" + CASE + "/accesses/expert-decomposition.json", metricsOf(clusterRepresentation));
+		Golden.assertMatches("metrics/" + CASE + "/accesses/expert-cluster-representation.json", metricsOf(clusterRepresentation));
 	}
 
 	@Test
@@ -505,7 +505,7 @@ class PipelineCharacterizationE2ETest {
 	/** Decomposition metrics, and each cluster's metrics by cluster name. */
 	private static JsonNode metricsOf(JsonNode clusterRepresentation) {
 		ObjectNode metrics = MAPPER.createObjectNode();
-		metrics.set("decomposition", clusterRepresentation.path("metrics"));
+		metrics.set("clusterRepresentation", clusterRepresentation.path("metrics"));
 
 		ObjectNode clusters = metrics.putObject("clusters");
 		for (Iterator<Map.Entry<String, JsonNode>> it = clusterRepresentation.path("clusters").fields(); it.hasNext();) {

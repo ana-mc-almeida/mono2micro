@@ -30,7 +30,7 @@ final class Stack {
 	private Stack() {}
 
 	/** MongoDB and the scripts service, which every decomposition needs. */
-	static void assumeClusterRepresentationStack() {
+	static void assumeDecompositionStack() {
 		// Where spring.data.mongodb.uri points: MONGO_DB, else specific.properties' default.
 		// Only the first host of the URI is probed.
 		URI mongo = URI.create(System.getenv().getOrDefault("MONGO_DB", "mongodb://localhost:27017").split(",")[0]);
