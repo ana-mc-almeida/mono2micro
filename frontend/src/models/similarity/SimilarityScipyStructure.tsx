@@ -35,7 +35,7 @@ export default class SimilarityScipyStructure extends Similarity {
                         Object.entries(weights.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + weights[key] + "%"} <br/></span>)
                     )}
                 </Card.Text>
-                <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/decomposition`}
+                <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/clusterRepresentation`}
                         variant={"success"}
                         className="mb-2">
                     Decomposition Generation

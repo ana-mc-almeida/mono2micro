@@ -16,23 +16,23 @@ export const Recommendations = () => {
     const [softwareSystemName, setSoftwareSystemName] = useState("");
     const [offeredKinds, setOfferedKinds] = useState([]);
     const [selectedKind, setSelectedKind] = useState(undefined);
-    const [decompositions, setDecompositions] = useState([]);
+    const [clusterRepresentations, setClusterRepresentations] = useState([]);
 
     useEffect(() => {
         const service = new APIService();
         service.getSoftwareSystem(softwareSystemId).then(response => setSoftwareSystemName(response.name));
         // Only the kinds the backend offers for this software system's representations (D-013).
         service.getOfferedSimilarityKinds(softwareSystemId).then(setOfferedKinds);
-        loadDecompositions();
+        loadClusterRepresentations();
     }, []);
 
-    function loadDecompositions() {
+    function loadClusterRepresentations() {
         const service = new APIService();
         const toastId = toast.loading("Fetching Decompositions...");
-        service.getSoftwareSystemDecompositions(
+        service.getSoftwareSystemClusterRepresentations(
             softwareSystemId
         ).then(response => {
-            setDecompositions(response.data.map(decomposition => ClusterRepresentationFactory.getClusterRepresentation(decomposition)));
+            setClusterRepresentations(response.data.map(clusterRepresentation => ClusterRepresentationFactory.getClusterRepresentation(clusterRepresentation)));
             toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decompositions Loaded.", isLoading: false});
             setTimeout(() => {toast.dismiss(toastId)}, 1000);
         }).catch(() => {
@@ -40,33 +40,33 @@ export const Recommendations = () => {
         });
     }
 
-    function handleDeleteDecomposition(decomposition) {
-        const decompositionName = decomposition.name;
-        const toastId = toast.loading("Deleting " + decompositionName + "...");
+    function handleDeleteClusterRepresentation(clusterRepresentation) {
+        const clusterRepresentationName = clusterRepresentation.name;
+        const toastId = toast.loading("Deleting " + clusterRepresentationName + "...");
         const service = new APIService();
-        service.deleteDecomposition(decomposition.id).then(() => {
-            loadDecompositions();
+        service.deleteClusterRepresentation(clusterRepresentation.id).then(() => {
+            loadClusterRepresentations();
             toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decomposition deleted.", isLoading: false});
             setTimeout(() => {toast.dismiss(toastId)}, 1000);
         }).catch(() => {
-            toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error deleting " + decompositionName + ".", isLoading: false});
+            toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error deleting " + clusterRepresentationName + ".", isLoading: false});
         });
     }
 
-    function handleExportDecomposition(decomposition) {
-        const decompositionName = decomposition.name;
-        const toastId = toast.loading("Exporting " + decompositionName + "...");
+    function handleExportClusterRepresentation(clusterRepresentation) {
+        const clusterRepresentationName = clusterRepresentation.name;
+        const toastId = toast.loading("Exporting " + clusterRepresentationName + "...");
         const service = new APIService();
-        service.exportDecomposition(decomposition.id).then(response => {
-            downloadDecompositionData(response);
+        service.exportClusterRepresentation(clusterRepresentation.id).then(response => {
+            downloadClusterRepresentationData(response);
             toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decomposition exported.", isLoading: false});
             setTimeout(() => {toast.dismiss(toastId)}, 1000);
         }).catch(() => {
-            toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error exporting " + decompositionName + ".", isLoading: false});
+            toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error exporting " + clusterRepresentationName + ".", isLoading: false});
         });
     }
 
-    function downloadDecompositionData(response) {
+    function downloadClusterRepresentationData(response) {
         const url = window.URL.createObjectURL(
             new Blob([response.data], {type: "application/zip"})
         );
@@ -119,18 +119,18 @@ export const Recommendations = () => {
                     key={selectedKind}
                     softwareSystemId={softwareSystemId}
                     kind={selectedKind}
-                    onDecompositionsCreated={loadDecompositions}
+                    onClusterRepresentationsCreated={loadClusterRepresentations}
                 />
             }
 
-            {decompositions.length !== 0 &&
+            {clusterRepresentations.length !== 0 &&
                 <h4 style={{color: "#666666", marginTop: "16px"}}>
                     Decompositions
                 </h4>
             }
 
             <Row className={"d-flex flex-wrap mw-100"} style={{gap: '1rem 1rem'}}>
-                {decompositions.map(decomposition => decomposition.printCard(loadDecompositions, handleDeleteDecomposition, handleExportDecomposition))}
+                {clusterRepresentations.map(clusterRepresentation => clusterRepresentation.printCard(loadClusterRepresentations, handleDeleteClusterRepresentation, handleExportClusterRepresentation))}
             </Row>
         </div>
     )

@@ -11,23 +11,23 @@ export default abstract class ClusterRepresentation {
     metrics: Record<string, any>;
     representationInformations: string[];
 
-    protected constructor(decomposition: any) {
-        this.id = decomposition.id;
-        this.softwareSystemId = decomposition.softwareSystemId;
-        this.softwareSystemName = decomposition.softwareSystemName;
-        this.similarityId = decomposition.similarityId;
-        this.similarityName = decomposition.similarityName;
-        this.name = decomposition.name;
-        this.type = decomposition.type;
-        this.expert = decomposition.expert;
-        this.clusters = decomposition.clusters;
-        this.metrics = decomposition.metrics;
-        this.representationInformations = decomposition.representationInformations;
+    protected constructor(clusterRepresentation: any) {
+        this.id = clusterRepresentation.id;
+        this.softwareSystemId = clusterRepresentation.softwareSystemId;
+        this.softwareSystemName = clusterRepresentation.softwareSystemName;
+        this.similarityId = clusterRepresentation.similarityId;
+        this.similarityName = clusterRepresentation.similarityName;
+        this.name = clusterRepresentation.name;
+        this.type = clusterRepresentation.type;
+        this.expert = clusterRepresentation.expert;
+        this.clusters = clusterRepresentation.clusters;
+        this.metrics = clusterRepresentation.metrics;
+        this.representationInformations = clusterRepresentation.representationInformations;
     }
 
     abstract printCard(
-        reloadDecompositions: () => void,
-        handleDeleteDecomposition: (decomposition: ClusterRepresentation) => void,
-        handleExportDecomposition: (decomposition: ClusterRepresentation) => void
+        reloadClusterRepresentations: () => void,
+        handleDeleteClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void,
+        handleExportClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void
     ): JSX.Element;
 }

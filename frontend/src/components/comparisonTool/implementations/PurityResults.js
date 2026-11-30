@@ -2,16 +2,16 @@ import React from "react";
 import { Grid, Typography } from "@mui/material";
 import { Accordion, AccordionDetails, AccordionSummary, Item } from "../ComparisonTool";
 
-export const PurityResults = ({ clusterPurityMap = {}, clusterMapping = {}, decomposition1 = {}, decomposition2 = {}, purity = {} }) => {
+export const PurityResults = ({ clusterPurityMap = {}, clusterMapping = {}, clusterRepresentation1 = {}, clusterRepresentation2 = {}, purity = {} }) => {
     // Transform clusters data into the expected format
-    const expertClusters = Object.keys(decomposition1.clusters || {}).reduce((acc, clusterName) => {
-        const elements = decomposition1.clusters[clusterName].elements || [];
+    const expertClusters = Object.keys(clusterRepresentation1.clusters || {}).reduce((acc, clusterName) => {
+        const elements = clusterRepresentation1.clusters[clusterName].elements || [];
         acc[clusterName] = elements.map(element => element.name);
         return acc;
     }, {});
 
-    const proposedClusters = Object.keys(decomposition2.clusters || {}).reduce((acc, clusterName) => {
-        const elements = decomposition2.clusters[clusterName].elements || [];
+    const proposedClusters = Object.keys(clusterRepresentation2.clusters || {}).reduce((acc, clusterName) => {
+        const elements = clusterRepresentation2.clusters[clusterName].elements || [];
         acc[clusterName] = elements.map(element => element.name);
         return acc;
     }, {});

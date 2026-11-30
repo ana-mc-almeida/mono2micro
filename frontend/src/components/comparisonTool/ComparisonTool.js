@@ -62,10 +62,10 @@ export const Item = styled(Paper)(({ theme }) => ({ backgroundColor: '#dee2e6', 
 export const ComparisonTool = () => {
     const [softwareSystems, setSoftwareSystems] = useState([]);
     const [softwareSystem, setSoftwareSystem] = useState({});
-    const [decompositions, setDecompositions] = useState([]);
+    const [clusterRepresentations, setClusterRepresentations] = useState([]);
     const [isUploaded, setIsUploaded] = useState("");
-    const [decomposition1, setDecomposition1] = useState({});
-    const [decomposition2, setDecomposition2] = useState({});
+    const [clusterRepresentation1, setClusterRepresentation1] = useState({});
+    const [clusterRepresentation2, setClusterRepresentation2] = useState({});
     const [comparisonData, setComparisonData] = useState({});
     const [analysisTypes, setAnalysisTypes] = useState([]);
 
@@ -78,14 +78,14 @@ export const ComparisonTool = () => {
         });
     }
 
-    function loadSoftwareSystemDecompositions(softwareSystemId) {
+    function loadSoftwareSystemClusterRepresentations(softwareSystemId) {
         const service = new APIService();
         
-        service.getSoftwareSystemDecompositions(
+        service.getSoftwareSystemClusterRepresentations(
             softwareSystemId
         ).then((response) => {
             if (response.data !== null) {
-                setDecompositions(response.data);
+                setClusterRepresentations(response.data);
             }
         });
     }
@@ -93,15 +93,15 @@ export const ComparisonTool = () => {
     function changeSoftwareSystem(softwareSystem) {
         setSoftwareSystem(softwareSystem);
 
-        loadSoftwareSystemDecompositions(softwareSystem.id);
+        loadSoftwareSystemClusterRepresentations(softwareSystem.id);
     }
 
-    function changeDecomposition1(decomposition) {
-        setDecomposition1(decomposition);
+    function changeClusterRepresentation1(clusterRepresentation) {
+        setClusterRepresentation1(clusterRepresentation);
     }
 
-    function changeDecomposition2(decomposition) {
-        setDecomposition2(decomposition);
+    function changeClusterRepresentation2(clusterRepresentation) {
+        setClusterRepresentation2(clusterRepresentation);
     }
 
     function handleSubmit(event) {
@@ -110,7 +110,7 @@ export const ComparisonTool = () => {
         setIsUploaded("Uploading...");
 
         const service = new APIService();
-        service.analysis(decomposition1.id, decomposition2.id)
+        service.analysis(clusterRepresentation1.id, clusterRepresentation2.id)
             .then(response => {
                 if (response.status === HttpStatus.OK) {
                     setComparisonData(response.data);
@@ -138,46 +138,46 @@ export const ComparisonTool = () => {
         );
     }
 
-    const expertDecompositionsForDecomposition1 = [];
-    const nonExpertDecompositionsForDecomposition1 = [];
+    const expertDropdownItems1 = [];
+    const nonExpertDropdownItems1 = [];
 
-    decompositions.forEach((decomposition) => {
+    clusterRepresentations.forEach((clusterRepresentation) => {
         const dropdownItem = (
             <Dropdown.Item
-                key={decomposition.id}
-                onClick={() => changeDecomposition1(decomposition)}
+                key={clusterRepresentation.id}
+                onClick={() => changeClusterRepresentation1(clusterRepresentation)}
             >
-                {decomposition.name}
+                {clusterRepresentation.name}
             </Dropdown.Item>
         )
 
-        if (decomposition.expert) {
-            expertDecompositionsForDecomposition1.push(dropdownItem)
+        if (clusterRepresentation.expert) {
+            expertDropdownItems1.push(dropdownItem)
             return;
         }
 
-        nonExpertDecompositionsForDecomposition1.push(dropdownItem);
+        nonExpertDropdownItems1.push(dropdownItem);
     });
 
-    const expertDecompositionsForDecomposition2 = [];
-    const nonExpertDecompositionsForDecomposition2 = [];
+    const expertDropdownItems2 = [];
+    const nonExpertDropdownItems2 = [];
 
-    decompositions.forEach((decomposition) => {
+    clusterRepresentations.forEach((clusterRepresentation) => {
         const dropdownItem = (
             <Dropdown.Item
-                key={decomposition.id}
-                onClick={() => changeDecomposition2(decomposition)}
+                key={clusterRepresentation.id}
+                onClick={() => changeClusterRepresentation2(clusterRepresentation)}
             >
-                {decomposition.name}
+                {clusterRepresentation.name}
             </Dropdown.Item>
         )
 
-        if (decomposition.expert) {
-            expertDecompositionsForDecomposition2.push(dropdownItem)
+        if (clusterRepresentation.expert) {
+            expertDropdownItems2.push(dropdownItem)
             return;
         }
 
-        nonExpertDecompositionsForDecomposition2.push(dropdownItem);
+        nonExpertDropdownItems2.push(dropdownItem);
     });
 
     // Extract purity data if available
@@ -227,14 +227,14 @@ export const ComparisonTool = () => {
                         <DropdownButton
                             className="mb-2"
                             title={
-                                Object.keys(decomposition1).length === 0 ?
+                                Object.keys(clusterRepresentation1).length === 0 ?
                                     "Select Cut" :
-                                    decomposition1.name
+                                    clusterRepresentation1.name
                             }
                         >
-                            {expertDecompositionsForDecomposition1}
+                            {expertDropdownItems1}
                             <Dropdown.Divider />
-                            {nonExpertDecompositionsForDecomposition1}
+                            {nonExpertDropdownItems1}
                         </DropdownButton>
                     </Col>
                 </Form.Group>
@@ -246,16 +246,16 @@ export const ComparisonTool = () => {
                     <Col sm={5}>
                         <DropdownButton
                             className="mb-2"
-                            title={Object.keys(decomposition2).length === 0 ?
+                            title={Object.keys(clusterRepresentation2).length === 0 ?
                                 "Select Cut" :
-                                decomposition2.name
+                                clusterRepresentation2.name
                             }
                         >
                             {<>
-                                {expertDecompositionsForDecomposition2}
+                                {expertDropdownItems2}
                                 <Dropdown.Divider />
                             </>}
-                            {nonExpertDecompositionsForDecomposition2}
+                            {nonExpertDropdownItems2}
                         </DropdownButton>
                     </Col>
                 </Form.Group>
@@ -266,8 +266,8 @@ export const ComparisonTool = () => {
                             className="me-2 mb-3"
                             type="submit"
                             disabled={Object.keys(softwareSystem).length === 0 ||
-                                Object.keys(decomposition1).length === 0 ||
-                                Object.keys(decomposition2).length === 0
+                                Object.keys(clusterRepresentation1).length === 0 ||
+                                Object.keys(clusterRepresentation2).length === 0
                             }
                         >
                             Submit
@@ -291,8 +291,8 @@ export const ComparisonTool = () => {
                 <PurityResults
                     clusterPurityMap={clusterPurityMap}
                     clusterMapping={clusterMapping}
-                    decomposition1={decomposition1}
-                    decomposition2={decomposition2}
+                    clusterRepresentation1={clusterRepresentation1}
+                    clusterRepresentation2={clusterRepresentation2}
                     purity={purity}
                 />
             }

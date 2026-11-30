@@ -62,7 +62,7 @@ const selectRow = {
     clickToSelect: true
 };
 
-export const RecommendMatrixSciPy = ({softwareSystemId, kind, onDecompositionsCreated}) => {
+export const RecommendMatrixSciPy = ({softwareSystemId, kind, onClusterRepresentationsCreated}) => {
 
     const service = new APIService();
     const [isUploaded, setIsUploaded] = useState("");
@@ -71,15 +71,15 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onDecompositionsCr
     const [tracesMaxLimit, setTracesMaxLimit] = useState(0);
     const [traceType, setTraceType] = useState(TraceType.ALL);
     const [showPopup, setShowPopup] = useState(false);
-    const [recommendedDecompositions, setRecommendedDecompositions] = useState([]);
-    const [selectedDecompositions, setSelectedDecompositions] = useState(undefined);
+    const [recommendedClusterRepresentations, setRecommendedClusterRepresentations] = useState([]);
+    const [selectedClusterRepresentations, setSelectedClusterRepresentations] = useState(undefined);
     const [loading, setLoading] = useState(false);
     const [isSelected, setIsSelected] = useState("");
     const [weightsList, setWeightsList] = useState([]);
     // A kind may have no weights, so an empty list does not tell whether they have arrived.
     const [weightsLoaded, setWeightsLoaded] = useState(false);
     const [recommendation, setRecommendation] = useState(undefined);
-    const [decompositionInfo, setDecompositionInfo] = useState([]);
+    const [clusterRepresentationInfo, setClusterRepresentationInfo] = useState([]);
 
     useEffect(() => {
         new APIService().getSimilarityKind(kind)
@@ -102,16 +102,16 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onDecompositionsCr
         setTraceType(event.target.value);
     }
 
-    function handleCreateDecompositions() {
-        if (selectedDecompositions.selectionContext.selected.length === 0) {
+    function handleCreateClusterRepresentations() {
+        if (selectedClusterRepresentations.selectionContext.selected.length === 0) {
             setIsSelected("No decomposition was selected");
             return;
         }
         else setIsSelected("Creating decomposition...");
 
-        service.createRecommendationDecompositions(recommendation.id, selectedDecompositions.selectionContext.selected)
+        service.createRecommendationClusterRepresentations(recommendation.id, selectedClusterRepresentations.selectionContext.selected)
             .then(() => {
-                onDecompositionsCreated();
+                onClusterRepresentationsCreated();
                 setIsSelected("Decompositions created.");
             }).catch(() => setIsSelected("Error during decomposition's creation."));
     }
@@ -138,10 +138,10 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onDecompositionsCr
                 service.getRecommendationResult(recommendation.id).then(list => {
                     if (list.length !== 0) {
                         let line = Object.keys(list[0]);
-                        setDecompositionInfo(columns.filter(column => line.includes(column.dataField)));
+                        setClusterRepresentationInfo(columns.filter(column => line.includes(column.dataField)));
                     }
-                    else setDecompositionInfo(columns);
-                    setRecommendedDecompositions(list);
+                    else setClusterRepresentationInfo(columns);
+                    setRecommendedClusterRepresentations(list);
 
                     setShowPopup(true);
                     setLoading(false);
@@ -168,18 +168,18 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onDecompositionsCr
                     <BootstrapTable
                         bootstrap4
                         keyField='name'
-                        data={recommendedDecompositions}
-                        columns={decompositionInfo}
+                        data={recommendedClusterRepresentations}
+                        columns={clusterRepresentationInfo}
                         pagination={pagination}
                         filter={filterFactory()}
                         selectRow={selectRow}
-                        ref={n => setSelectedDecompositions(n)}
+                        ref={n => setSelectedClusterRepresentations(n)}
                     />
                 </ModalBody>
                 <ModalFooter>
                     <div className="flex-column">
                         <div className="flex-row">
-                            <Button className="me-2" variant="success" onClick={() => handleCreateDecompositions()}>
+                            <Button className="me-2" variant="success" onClick={() => handleCreateClusterRepresentations()}>
                                 Create
                             </Button>
                             <Button className="me-2" variant="primary" disabled={recommendation !== undefined && recommendation.isCompleted || loading}

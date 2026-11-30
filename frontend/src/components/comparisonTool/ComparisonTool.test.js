@@ -9,7 +9,7 @@ const SOFTWARE_SYSTEMS = [
     { id: 'sys2', name: 'quizzes', representations: [] },
 ];
 
-function decomposition(name, expert, clusters, metrics) {
+function clusterRepresentation(name, expert, clusters, metrics) {
     return {
         // Ticket 07: ids differ from names, so a request by name would show; ticket 10: the type
         id: name + '-id', name, softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
@@ -25,16 +25,16 @@ const BOOK = { id: 2, name: 'Book' };
 const READER = { id: 3, name: 'Reader' };
 const SHELF = { id: 4, name: 'Shelf' };
 
-const EXPERT = decomposition('expert', true,
+const EXPERT = clusterRepresentation('expert', true,
     { A: [AUTHOR, BOOK], B: [READER, SHELF] }, { Cohesion: 0.8, Coupling: 0.2 });
-const DEC1 = decomposition('dec1', false,
+const CR1 = clusterRepresentation('cr1', false,
     { A: [AUTHOR], C: [BOOK, READER, SHELF] }, { Cohesion: 0.5, Coupling: 0.3, 'Silhouette Score': 0.1 });
-const DEC2 = decomposition('dec2', false, { A: [AUTHOR, BOOK, READER, SHELF] }, {});
+const CR2 = clusterRepresentation('cr2', false, { A: [AUTHOR, BOOK, READER, SHELF] }, {});
 
 // Shapes from comparisonTool/dto/DefaultComparisonToolResponse and domain/{MoJoFM,Purity}.java
 const COMPARISON = {
-    decomposition1: EXPERT,
-    decomposition2: DEC1,
+    clusterRepresentation1: EXPERT,
+    clusterRepresentation2: CR1,
     analysisList: [
         {
             type: 'MOJO',
@@ -52,9 +52,9 @@ describe('the comparison tool screen', () => {
     beforeEach(() => {
         backend = fakeBackend({
             'GET /softwareSystems': SOFTWARE_SYSTEMS,
-            'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations': [DEC1, EXPERT, DEC2],
+            'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations': [CR1, EXPERT, CR2],
             // the backend answers 200, and the screen accepts nothing else
-            'POST /comparison/expert-id/dec1-id': reply(200, COMPARISON),
+            'POST /comparison/expert-id/cr1-id': reply(200, COMPARISON),
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
         });
     });
@@ -71,7 +71,7 @@ describe('the comparison tool screen', () => {
         await choose(user, 'Software System', 'ldod');
         await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations'));
         await choose(user, 'Source of Truth', 'expert');
-        await choose(user, 'Compare to Cut', 'dec1');
+        await choose(user, 'Compare to Cut', 'cr1');
         await user.click(screen.getByRole('button', { name: 'Submit' }));
         await screen.findByText('Upload completed successfully.');
     }
@@ -102,7 +102,7 @@ describe('the comparison tool screen', () => {
         for (const label of ['Source of Truth', 'Compare to Cut']) {
             await user.click(field(label).getByRole('button', { name: 'Select Cut' }));
             expect(field(label).getAllByRole(/button|separator/).slice(1).map(b => b.textContent || '---'))
-                .toEqual(['expert', '---', 'dec1', 'dec2']);
+                .toEqual(['expert', '---', 'cr1', 'cr2']);
             await user.click(field(label).getAllByRole('button')[0]);
         }
     });
@@ -115,11 +115,11 @@ describe('the comparison tool screen', () => {
         await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations'));
         await choose(user, 'Source of Truth', 'expert');
         expect(submit).toBeDisabled();
-        await choose(user, 'Compare to Cut', 'dec1');
+        await choose(user, 'Compare to Cut', 'cr1');
 
         expect(submit).toBeEnabled();
         expect(field('Source of Truth').getAllByRole('button')[0]).toHaveTextContent('expert');
-        expect(field('Compare to Cut').getAllByRole('button')[0]).toHaveTextContent('dec1');
+        expect(field('Compare to Cut').getAllByRole('button')[0]).toHaveTextContent('cr1');
     });
 
     it('compares the two cuts by id, then loads the entity names', async () => {
@@ -130,10 +130,10 @@ describe('the comparison tool screen', () => {
         await waitFor(() => expect(backend.sent()).toEqual([
             'GET /softwareSystems',
             'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations',
-            'POST /comparison/expert-id/dec1-id',
+            'POST /comparison/expert-id/cr1-id',
             'GET /representation/sys1/getIdToEntity',
         ]));
-        expect(backend.bodyOf('POST /comparison/expert-id/dec1-id')).toBeUndefined();
+        expect(backend.bodyOf('POST /comparison/expert-id/cr1-id')).toBeUndefined();
         // U19: the comparison reports itself in upload wording
         expect(screen.getByText('Upload completed successfully.')).toBeInTheDocument();
         expect(sectionTitles()).toEqual(
@@ -141,13 +141,13 @@ describe('the comparison tool screen', () => {
     });
 
     it('says when the comparison fails, and shows no results', async () => {
-        backend.on('POST /comparison/expert-id/dec1-id', reply(400));
+        backend.on('POST /comparison/expert-id/cr1-id', reply(400));
         const { user } = renderAt('/comparisonTool');
 
         await choose(user, 'Software System', 'ldod');
         await waitFor(() => expect(backend.sent()).toContain('GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations'));
         await choose(user, 'Source of Truth', 'expert');
-        await choose(user, 'Compare to Cut', 'dec1');
+        await choose(user, 'Compare to Cut', 'cr1');
         await user.click(screen.getByRole('button', { name: 'Submit' }));
 
         expect(await screen.findByText('Upload failed.')).toBeInTheDocument();
@@ -177,7 +177,7 @@ describe('the comparison tool screen', () => {
         const table = within(region).getByRole('table');
         // renderAt translates an entity id as itself
         expect(tableRows(table)).toEqual([
-            ['Entity 1', 'expert', 'dec1', '', 'Entity 2', 'expert', 'dec1'],
+            ['Entity 1', 'expert', 'cr1', '', 'Entity 2', 'expert', 'cr1'],
             ['1', 'A', 'A', '', '2', 'A', 'C'],
             ['2', 'A', 'C', '', '3', 'B', 'C'],
         ]);
@@ -204,7 +204,7 @@ describe('the comparison tool screen', () => {
         await compare(user);
 
         expect(cells(await openSection(user, 'Statistics'))).toEqual([
-            'Property', 'expert', 'dec1',
+            'Property', 'expert', 'cr1',
             'Largest Cluster Size:', '2', '3',
             // U2: the first cut's smallest size is seeded with the second cut's first
             // cluster (DefaultComparisonTool's "Smallest Cluster Size" reduce), so expert
@@ -223,7 +223,7 @@ describe('the comparison tool screen', () => {
 
         const region = await openSection(user, 'Decomposition Differences');
         expect(within(region).getAllByRole('button').map(b => [b.textContent, b.getAttribute('aria-disabled') === 'true']))
-            .toEqual([['A', false], ['B does not exist in dec1', true], ['C does not exist in expert', true]]);
+            .toEqual([['A', false], ['B does not exist in cr1', true], ['C does not exist in expert', true]]);
 
         const cluster = await openSection(user, 'A', region);
         expect(within(cluster).getAllByRole('list').map(list => within(list).getAllByRole('listitem').map(i => i.textContent)))
@@ -239,7 +239,7 @@ describe('the comparison tool screen', () => {
 // those texts are left out.
 function sectionTitles() {
     return screen.queryAllByRole('button', { expanded: false }).map(b => b.textContent)
-        .filter(t => !['Select Software System', 'Select Cut', 'ldod', 'expert', 'dec1'].includes(t));
+        .filter(t => !['Select Software System', 'Select Cut', 'ldod', 'expert', 'cr1'].includes(t));
 }
 
 // The texts of the innermost elements of a region: the cells of its grids.

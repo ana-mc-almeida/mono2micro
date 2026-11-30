@@ -15,11 +15,11 @@ jest.mock('vis-network/standalone', () => {
     return { ...actual, Network: require('../../../testing/fakeVisNetwork').FakeNetwork };
 });
 
-const URL = '/softwareSystems/sys1/similarities/sim1/dec1/accessesViews';
+const URL = '/softwareSystems/sys1/similarities/sim1/cr1/accessesViews';
 
 // Ticket 07: the view loads its decomposition by id, for the breadcrumbs' names.
-const DECOMPOSITION = {
-    id: 'dec1', name: 'dec1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
+const CLUSTER_REPRESENTATION = {
+    id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
     type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false, clusters: {},
     representationInformations: [{ type: 'Accesses Based' }],
 };
@@ -41,8 +41,8 @@ const CLUSTERS = {
 
 function functionality(name, type, entities, entitiesPerCluster) {
     return {
-        id: 'dec1' + name, name, type, metrics: { Complexity: 1 }, entities, entitiesPerCluster,
-        functionalityRedesigns: { 'Monolith Trace': 'dec1' + name + 'Monolith Trace' },
+        id: 'cr1' + name, name, type, metrics: { Complexity: 1 }, entities, entitiesPerCluster,
+        functionalityRedesigns: { 'Monolith Trace': 'cr1' + name + 'Monolith Trace' },
         functionalityRedesignNameUsedForMetrics: 'Monolith Trace',
     };
 }
@@ -81,17 +81,17 @@ describe('the accesses view screen', () => {
         resetNetworks();
         window.scrollTo = jest.fn();
         backend = fakeBackend({
-            'GET /clusterRepresentation/dec1': DECOMPOSITION,
-            'GET /accesses/dec1/getClustersAndClustersFunctionalities':
+            'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
+            'GET /accesses/cr1/getClustersAndClustersFunctionalities':
                 { clusters: CLUSTERS, clustersFunctionalities: CLUSTERS_FUNCTIONALITIES },
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
-            'GET /clusterRepresentation/dec1/Accesses%20Based/getEdgeWeights': EDGE_WEIGHTS,
-            'GET /history/dec1/canUndoRedo': { undo: false, redo: false },
-            'GET /positionHistory/dec1/getGraphPositions': reply(404),
-            'POST /positionHistory/dec1/saveGraphPositions': null,
-            'GET /clusterRepresentation/dec1/Accesses%20Based/getSearchItems': SEARCH_ITEMS,
-            'GET /clusterRepresentation/dec1/getClusters': CLUSTERS,
-            'GET /accesses/dec1/getFunctionalitiesAndFunctionalitiesClusters': {
+            'GET /clusterRepresentation/cr1/Accesses%20Based/getEdgeWeights': EDGE_WEIGHTS,
+            'GET /history/cr1/canUndoRedo': { undo: false, redo: false },
+            'GET /positionHistory/cr1/getGraphPositions': reply(404),
+            'POST /positionHistory/cr1/saveGraphPositions': null,
+            'GET /clusterRepresentation/cr1/Accesses%20Based/getSearchItems': SEARCH_ITEMS,
+            'GET /clusterRepresentation/cr1/getClusters': CLUSTERS,
+            'GET /accesses/cr1/getFunctionalitiesAndFunctionalitiesClusters': {
                 functionalities: { lend: functionalityDto(LEND), getBook: functionalityDto(GET_BOOK) },
                 functionalitiesClusters: { lend: [CLUSTERS.Cluster0, CLUSTERS.Cluster1], getBook: [CLUSTERS.Cluster0, CLUSTERS.Cluster1] },
             },
@@ -104,7 +104,7 @@ describe('the accesses view screen', () => {
         await waitFor(() => expect(clusterNetwork()).toBeDefined());
         const network = clusterNetwork();
         finishStabilizing(network);
-        await waitFor(() => expect(backend.sent()).toContain('POST /positionHistory/dec1/saveGraphPositions'));
+        await waitFor(() => expect(backend.sent()).toContain('POST /positionHistory/cr1/saveGraphPositions'));
         return { ...view, network };
     }
 
@@ -113,22 +113,22 @@ describe('the accesses view screen', () => {
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2']));
         expect(backend.sent()).toEqual([
-            'GET /clusterRepresentation/dec1',
-            'GET /accesses/dec1/getClustersAndClustersFunctionalities',
+            'GET /clusterRepresentation/cr1',
+            'GET /accesses/cr1/getClustersAndClustersFunctionalities',
             'GET /representation/sys1/getIdToEntity',
-            'GET /history/dec1/canUndoRedo',
-            'GET /history/dec1/canUndoRedo',
-            'GET /history/dec1/canUndoRedo',
-            'GET /clusterRepresentation/dec1/Accesses%20Based/getEdgeWeights',
-            'GET /positionHistory/dec1/getGraphPositions',
+            'GET /history/cr1/canUndoRedo',
+            'GET /history/cr1/canUndoRedo',
+            'GET /history/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr1/Accesses%20Based/getEdgeWeights',
+            'GET /positionHistory/cr1/getGraphPositions',
         ]);
         expect(graphEdges()).toEqual(['Cluster0 -- Cluster1']);
         expect(await screen.findByText('No previous positions saved.')).toBeInTheDocument();
 
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
         expect(within(nav).getAllByRole('listitem').map(i => i.textContent))
-            .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'dec1']);
-        expect(within(nav).getByText('sim1')).toHaveAttribute('href', '/softwareSystems/sys1/similarities/sim1/decomposition');
+            .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'cr1']);
+        expect(within(nav).getByText('sim1')).toHaveAttribute('href', '/softwareSystems/sys1/similarities/sim1/clusterRepresentation');
     });
 
     it('hands the graph cluster nodes, and edges weighted by the functionalities their entities share', async () => {
@@ -150,7 +150,7 @@ describe('the accesses view screen', () => {
     it('saves the graph positions, with the edge property, once the graph settles', async () => {
         await open();
 
-        const saved = backend.bodyOf('POST /positionHistory/dec1/saveGraphPositions');
+        const saved = backend.bodyOf('POST /positionHistory/cr1/saveGraphPositions');
         expect(saved.property).toBe('functionalities');
         expect(saved.nodes.map(n => [n.id, n.x, n.y])).toEqual([['Cluster0', 0, 0], ['Cluster1', 0, 0], ['Cluster2', 0, 0]]);
         expect(saved.edges.map(e => e.id)).toEqual(['Cluster0&Cluster1']);
@@ -158,7 +158,7 @@ describe('the accesses view screen', () => {
     });
 
     it('draws the saved positions when they still match the clusters', async () => {
-        backend.on('GET /positionHistory/dec1/getGraphPositions', {
+        backend.on('GET /positionHistory/cr1/getGraphPositions', {
             property: 'functionalities',
             nodes: [
                 { id: 'Cluster0', label: 'Cluster0', type: 1, group: 'Cluster0', elements: CLUSTERS.Cluster0.elements, x: 5, y: 5 },
@@ -174,7 +174,7 @@ describe('the accesses view screen', () => {
     });
 
     it('redraws from the clusters when the saved positions no longer match them', async () => {
-        backend.on('GET /positionHistory/dec1/getGraphPositions', {
+        backend.on('GET /positionHistory/cr1/getGraphPositions', {
             property: 'functionalities',
             nodes: [{ id: 'Old', label: 'Old', type: 1, group: 'Old', elements: [{ id: 1, name: 'Author' }] }],
             edges: [],
@@ -185,7 +185,7 @@ describe('the accesses view screen', () => {
     });
 
     it('offers search, functionalities and metrics in the speed dial, and undo/redo only as the history allows', async () => {
-        backend.on('GET /history/dec1/canUndoRedo', { undo: true, redo: false });
+        backend.on('GET /history/cr1/canUndoRedo', { undo: true, redo: false });
         await open();
 
         await waitFor(() => expect(speedDialActions())
@@ -206,7 +206,7 @@ describe('the accesses view screen', () => {
             ['Cluster2', '1', 'fetching...', '1', '0', '0'],
         ]);
         // the clusters are fetched again, so the table matches them
-        expect(backend.sent().slice(before)).toContain('GET /accesses/dec1/getClustersAndClustersFunctionalities');
+        expect(backend.sent().slice(before)).toContain('GET /accesses/cr1/getClustersAndClustersFunctionalities');
         expect(screen.getByRole('button', { name: 'Metrics' })).toBeDisabled();
 
         await user.click(screen.getByRole('button', { name: 'Inter Coupling Cluster' }));
@@ -228,7 +228,7 @@ describe('the accesses view screen', () => {
         const dialog = await screen.findByRole('dialog');
         // U1 is resolved by ticket 09: the search bar now asks by representation
         // type ("Accesses Based"), the type the backend looks the items up by.
-        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/dec1/Accesses%20Based/getSearchItems']);
+        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/Accesses%20Based/getSearchItems']);
         await within(dialog).findByText('Author');
         // each header is its title followed by its filter
         expect(within(dialog).getAllByRole('columnheader').map(th => th.firstChild.textContent))
@@ -258,7 +258,7 @@ describe('the accesses view screen', () => {
     });
 
     it('renames a cluster, then reloads the clusters and relabels the node', async () => {
-        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('POST /clusterRepresentation/cr1/operations', null);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -269,9 +269,9 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
 
         expect(await screen.findByText('Successfully changed name!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'RenameOperation', clusterName: 'Cluster0', newClusterName: 'Authors' });
-        await waitFor(() => expect(backend.sent()).toContain('GET /clusterRepresentation/dec1/getClusters'));
+        await waitFor(() => expect(backend.sent()).toContain('GET /clusterRepresentation/cr1/getClusters'));
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster1', 'Cluster2', 'Authors']));
         expect(graphEdges()).toEqual(['Authors -- Cluster1']);
 
@@ -291,7 +291,7 @@ describe('the accesses view screen', () => {
     it.todo('says when the new cluster name is taken');
 
     it('merges two clusters, the second picked by clicking it, under a new name', async () => {
-        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('POST /clusterRepresentation/cr1/operations', null);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -307,13 +307,13 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Merge' }));
 
         expect(await screen.findByText('Successfully merged clusters!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'MergeOperation', cluster1Name: 'Cluster0', cluster2Name: 'Cluster1', newName: 'Library' });
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster2', 'Library']));
     });
 
     it('splits the chosen entities of a cluster into a new cluster', async () => {
-        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('POST /clusterRepresentation/cr1/operations', null);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -326,13 +326,13 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Split' }));
 
         expect(await screen.findByText('Successfully split cluster!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'SplitOperation', originalCluster: 'Cluster0', newCluster: 'Writers', entities: '1' });
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2', 'Writers']));
     });
 
     it('turns a split of every entity into a rename', async () => {
-        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('POST /clusterRepresentation/cr1/operations', null);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -342,13 +342,13 @@ describe('the accesses view screen', () => {
         await user.click(screen.getByText('Book'));
         await user.click(screen.getByRole('button', { name: 'Split' }));
 
-        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/dec1/operations'));
-        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
+        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/cr1/operations'));
+        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'RenameOperation', clusterName: 'Cluster0', newClusterName: 'Writers' });
     });
 
     it('transfers the chosen entities to the cluster clicked next', async () => {
-        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('POST /clusterRepresentation/cr1/operations', null);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -361,12 +361,12 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Transfer' }));
 
         expect(await screen.findByText('Successfully transferred entities!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'TransferOperation', fromCluster: 'Cluster0', toCluster: 'Cluster2', entities: '2' });
     });
 
     it('turns a transfer of every entity into a merge named after the receiving cluster', async () => {
-        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('POST /clusterRepresentation/cr1/operations', null);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster1');
@@ -375,13 +375,13 @@ describe('the accesses view screen', () => {
         await user.click(await within(await screen.findByRole('dialog')).findByText('Reader'));
         await user.click(screen.getByRole('button', { name: 'Transfer' }));
 
-        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/dec1/operations'));
-        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
+        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/cr1/operations'));
+        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'MergeOperation', cluster1Name: 'Cluster1', cluster2Name: 'Cluster2', newName: 'Cluster2' });
     });
 
     it('forms a new cluster from entities of several selected clusters', async () => {
-        backend.on('POST /clusterRepresentation/dec1/operations', null);
+        backend.on('POST /clusterRepresentation/cr1/operations', null);
         const { user, network } = await open();
 
         network.selected = ['Cluster0', 'Cluster1'];
@@ -399,7 +399,7 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Create' }));
 
         expect(await screen.findByText('Successfully formed new cluster!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/dec1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'FormClusterOperation', newCluster: 'Readers', entities: { Cluster0: [2], Cluster1: [3] } });
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster2', 'Readers']));
     });
@@ -419,34 +419,34 @@ describe('the accesses view screen', () => {
     });
 
     it('snapshots the decomposition from the background menu', async () => {
-        backend.on('GET /clusterRepresentation/dec1/snapshotClusterRepresentation', null);
+        backend.on('GET /clusterRepresentation/cr1/snapshotClusterRepresentation', null);
         const { user, network } = await open();
 
         rightClick(network);
         await user.click(screen.getByRole('button', { name: 'Snapshot Decomposition' }));
 
         expect(await screen.findByText('Successfully snapshot decomposition!')).toBeInTheDocument();
-        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/dec1/snapshotClusterRepresentation']);
+        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/snapshotClusterRepresentation']);
     });
 
     it('undoes and redoes through the history, reloading the clusters and their saved positions', async () => {
-        backend.on('GET /history/dec1/canUndoRedo', { undo: true, redo: true });
-        backend.on('GET /history/dec1/undoOperation', null);
-        backend.on('GET /history/dec1/redoOperation', null);
+        backend.on('GET /history/cr1/canUndoRedo', { undo: true, redo: true });
+        backend.on('GET /history/cr1/undoOperation', null);
+        backend.on('GET /history/cr1/redoOperation', null);
         const { user } = await open();
         await waitFor(() => expect(speedDialActions()).toContain('Redo'));
 
         let before = backend.sent().length;
         await chooseFromSpeedDial(user, 'Undo');
-        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /positionHistory/dec1/getGraphPositions'));
+        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /positionHistory/cr1/getGraphPositions'));
         expect(backend.sent().slice(before, before + 2))
-            .toEqual(['GET /history/dec1/undoOperation', 'GET /clusterRepresentation/dec1/getClusters']);
+            .toEqual(['GET /history/cr1/undoOperation', 'GET /clusterRepresentation/cr1/getClusters']);
 
         before = backend.sent().length;
         await chooseFromSpeedDial(user, 'Redo');
-        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /positionHistory/dec1/getGraphPositions'));
+        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /positionHistory/cr1/getGraphPositions'));
         expect(backend.sent().slice(before, before + 2))
-            .toEqual(['GET /history/dec1/redoOperation', 'GET /clusterRepresentation/dec1/getClusters']);
+            .toEqual(['GET /history/cr1/redoOperation', 'GET /clusterRepresentation/cr1/getClusters']);
     });
 
     it('shows a cluster\'s entities and functionalities on double-clicking it', async () => {
@@ -479,7 +479,7 @@ describe('the accesses view screen', () => {
         await chooseFromSpeedDial(user, 'Go to Functionalities');
 
         await waitFor(() => expect(backend.sent().slice(-1))
-            .toEqual(['GET /accesses/dec1/getFunctionalitiesAndFunctionalitiesClusters']));
+            .toEqual(['GET /accesses/cr1/getFunctionalitiesAndFunctionalitiesClusters']));
         expect(screen.getByRole('button', { name: 'Select Functionality' })).toBeVisible();
         await waitFor(() => expect(speedDialActions()).toEqual(['Search Element', 'Go to Clusters']));
     });

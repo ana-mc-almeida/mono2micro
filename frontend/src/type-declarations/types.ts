@@ -89,8 +89,8 @@ export interface DomainEntity extends Elem {
 }
 
 export interface ComparisonToolDto {
-    decomposition1?: ClusterRepresentation;
-    decomposition2?: ClusterRepresentation;
+    clusterRepresentation1?: ClusterRepresentation;
+    clusterRepresentation2?: ClusterRepresentation;
 }
 
 export interface DefaultComparisonToolDto extends ComparisonToolDto {

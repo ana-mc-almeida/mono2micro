@@ -30,11 +30,11 @@ export const MoJoResults = ({softwareSystemId, comparisonData}) => {
         sort: true
     }, {
         dataField: 'e1g1',
-        text: comparisonData.decomposition1.name,
+        text: comparisonData.clusterRepresentation1.name,
         sort: true
     }, {
         dataField: 'e1g2',
-        text: comparisonData.decomposition2.name,
+        text: comparisonData.clusterRepresentation2.name,
         sort: true
     }, {
         dataField: 'space',
@@ -45,11 +45,11 @@ export const MoJoResults = ({softwareSystemId, comparisonData}) => {
         sort: true
     }, {
         dataField: 'e2g1',
-        text: comparisonData.decomposition1.name,
+        text: comparisonData.clusterRepresentation1.name,
         sort: true
     }, {
         dataField: 'e2g2',
-        text: comparisonData.decomposition2.name,
+        text: comparisonData.clusterRepresentation2.name,
         sort: true
     }];
 

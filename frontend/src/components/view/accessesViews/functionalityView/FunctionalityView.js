@@ -195,7 +195,7 @@ const optionsFunctionalityRedesign = {
 export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setOutdated, changeToClusters, setOpenSearch, setActions, view}) => {
     const context = useContext(AppContext);
     const { translateEntity } = context;
-    let { decompositionId } = useParams();
+    let { clusterRepresentationId } = useParams();
 
     const [functionalities, setFunctionalities] = useState(undefined);
     const [visGraph, setVisGraph] = useState({});
@@ -273,7 +273,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
     function loadFunctionalitiesAndFunctionalitiesClusters() {
         const service = new APIService();
 
-        service.getFunctionalitiesAndFunctionalitiesClusters(decompositionId).then(response => {
+        service.getFunctionalitiesAndFunctionalitiesClusters(clusterRepresentationId).then(response => {
             setFunctionalitiesClusters(response.data.functionalitiesClusters);
             setFunctionalities(Object.values(response.data.functionalities));
             setOutdated(false);
@@ -294,7 +294,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
         const service = new APIService();
 
         service.getLocalTransactionsGraphForFunctionality(
-            decompositionId,
+            clusterRepresentationId,
             currentFunctionality.name
         ).then(response => {
             createSequenceDiagram(response.data, currentFunctionality);
@@ -549,7 +549,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
         switch (selectedOperation) {
             case redesignOperations.AC:
                 service.addCompensating(
-                    decompositionId,
+                    clusterRepresentationId,
                     functionality.name,
                     selectedRedesign.name,
                     value.cluster,
@@ -568,7 +568,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
             case redesignOperations.SQ:
                 service.sequenceChange(
-                    decompositionId,
+                    clusterRepresentationId,
                     functionality.name,
                     selectedRedesign.name,
                     selectedLocalTransaction.id,
@@ -592,7 +592,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
                         return 1;
                 });
                 service.dcgi(
-                    decompositionId,
+                    clusterRepresentationId,
                     functionality.name,
                     selectedRedesign.name,
                     DCGISelectedClusters[0],
@@ -611,7 +611,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
             case redesignOperations.PIVOT:
                 service.selectPivotTransaction(
-                    decompositionId,
+                    clusterRepresentationId,
                     functionality.name,
                     selectedRedesign.name,
                     selectedLocalTransaction.id,
@@ -635,7 +635,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
             case redesignOperations.RENAME:
                 service.changeLTName(
-                    decompositionId,
+                    clusterRepresentationId,
                     functionality.name,
                     selectedRedesign.name,
                     selectedLocalTransaction.id,
@@ -754,7 +754,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
     function handleUseForMetrics(value){
         const service = new APIService();
-        service.setUseForMetrics(decompositionId, functionality.name, value.name)
+        service.setUseForMetrics(clusterRepresentationId, functionality.name, value.name)
             .then(response => {
                 const tempFunctionalities = functionalities;
                 const index = tempFunctionalities.indexOf(functionality);
@@ -775,7 +775,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
     function handleDeleteRedesign(value){
         const service = new APIService();
-        service.deleteRedesign(decompositionId, functionality.name, value.name)
+        service.deleteRedesign(clusterRepresentationId, functionality.name, value.name)
             .then(response => {
                 const tempFunctionalities = functionalities;
                 const index = tempFunctionalities.indexOf(functionality);

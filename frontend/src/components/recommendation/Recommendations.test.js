@@ -50,7 +50,7 @@ const PROFILES = [
     { id: 'p2', name: 'Admin', units: ['f3'] },
 ];
 
-function decomposition(name, overrides = {}) {
+function clusterRepresentation(name, overrides = {}) {
     return {
         id: name,
         name,
@@ -94,8 +94,8 @@ const RESULT = [
     resultRow('sim_a,4', '4', 22),
 ];
 
-const LOAD_DECOMPOSITIONS = 'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations';
-const OPENING = ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', LOAD_DECOMPOSITIONS];
+const LOAD_CLUSTER_REPRESENTATIONS = 'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations';
+const OPENING = ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', LOAD_CLUSTER_REPRESENTATIONS];
 
 const KIND_KEY = 'GET /similarityKinds/Accesses%20and%20Repository';
 const PROFILES_OFFERED = 'GET /softwareSystems/sys1/profiles/available';
@@ -138,14 +138,14 @@ describe('the recommendation screen', () => {
         backend = fakeBackend({
             'GET /softwareSystems/sys1': SOFTWARE_SYSTEM,
             'GET /softwareSystems/sys1/similarities/available': OFFERED_KINDS,
-            [LOAD_DECOMPOSITIONS]: [decomposition('d1')],
+            [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
             [KIND_KEY]: KIND_DESCRIPTION,
             [PROFILES_OFFERED]: offered(true),
             [PROFILES_LIST]: PROFILES,
             'PUT /recommendation/createRecommendation': reply(201, RECOMMENDATION),
             'GET /recommendation/rec1/getRecommendationResult': RESULT,
             [CREATE]: reply(200),
-            'DELETE /clusterRepresentation/d1/delete': reply(200),
+            'DELETE /clusterRepresentation/cr1/delete': reply(200),
         });
     });
 
@@ -195,7 +195,7 @@ describe('the recommendation screen', () => {
         ]);
         expect(screen.queryByRole('button', { name: 'Recommend Decompositions' })).toBeNull();
         expect(await screen.findByRole('heading', { name: 'Decompositions' })).toBeInTheDocument();
-        expect(screen.getByText('d1')).toBeInTheDocument();
+        expect(screen.getByText('cr1')).toBeInTheDocument();
     });
 
     it('loads the kind and whether it takes a profile once chosen', async () => {
@@ -430,7 +430,7 @@ describe('the recommendation screen', () => {
 
         expect(await within(dialog).findByText('Decompositions created.')).toBeInTheDocument();
         await waitFor(() => expect(backend.sent()).toEqual([
-            ...OPENING, ...CHOOSING, ...RECOMMENDING, CREATE, LOAD_DECOMPOSITIONS,
+            ...OPENING, ...CHOOSING, ...RECOMMENDING, CREATE, LOAD_CLUSTER_REPRESENTATIONS,
         ]));
         // The trailing empty name keeps Spring from splitting names on commas.
         expect(backend.bodyOf(CREATE)).toEqual({ clusterRepresentationNames: ['sim_a,4', ''] });
@@ -464,7 +464,7 @@ describe('the recommendation screen', () => {
         await openWithKind();
 
         expect(screen.getByRole('heading', { name: 'Decompositions' })).toBeInTheDocument();
-        const card = cardOf('d1');
+        const card = cardOf('cr1');
         expect(card).toHaveTextContent(
             'Type: Partitions Cluster Representation Number of Clusters: 2 Number of Entities: 3 ' +
             'Singleton Clusters: 1 Maximum Cluster Size: 2 Complexity: 12.5 Cohesion: 0.75');
@@ -478,20 +478,20 @@ describe('the recommendation screen', () => {
         const { user } = await openWithKind();
         expect(screen.getByRole('heading', { name: 'Decompositions' })).toBeInTheDocument();
 
-        backend.on(LOAD_DECOMPOSITIONS, []);
-        await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
+        backend.on(LOAD_CLUSTER_REPRESENTATIONS, []);
+        await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(screen.queryByRole('heading', { name: 'Decompositions' })).toBeNull());
-        expect(screen.queryByText('d1')).toBeNull();
+        expect(screen.queryByText('cr1')).toBeNull();
     });
 
     it('deletes a decomposition by id, then reloads the decompositions', async () => {
         const { user } = await openWithKind();
 
-        await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
+        await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(backend.sent()).toEqual([
-            ...OPENING, ...CHOOSING, 'DELETE /clusterRepresentation/d1/delete', LOAD_DECOMPOSITIONS,
+            ...OPENING, ...CHOOSING, 'DELETE /clusterRepresentation/cr1/delete', LOAD_CLUSTER_REPRESENTATIONS,
         ]));
     });
 });

@@ -13,7 +13,7 @@ jest.mock('vis-network/standalone', () => {
     return { ...actual, Network: require('../../../testing/fakeVisNetwork').FakeNetwork };
 });
 
-const URL = '/softwareSystems/sys1/similarities/sim1/dec1/structureView';
+const URL = '/softwareSystems/sys1/similarities/sim1/cr1/structureView';
 
 const CLUSTERS = {
     Cluster0: {
@@ -24,8 +24,8 @@ const CLUSTERS = {
     Cluster2: { name: 'Cluster2', metrics: {}, couplingDependencies: {}, elements: [{ id: 4, name: 'Shelf' }] },
 };
 
-const DECOMPOSITION = {
-    id: 'dec1', name: 'dec1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
+const CLUSTER_REPRESENTATION = {
+    id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
     type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false,
     clusters: CLUSTERS,
     representationInformations: [{
@@ -47,12 +47,12 @@ describe('the structure view screen', () => {
     beforeEach(() => {
         resetNetworks();
         backend = fakeBackend({
-            'GET /clusterRepresentation/dec1': DECOMPOSITION,
-            'GET /clusterRepresentation/dec1/Structure%20Based/getEdgeWeights': EDGE_WEIGHTS,
-            'GET /history/dec1/canUndoRedo': { undo: false, redo: false },
-            'GET /positionHistory/dec1/getGraphPositions': reply(404),
-            'POST /positionHistory/dec1/saveGraphPositions': null,
-            'GET /clusterRepresentation/dec1/Structure%20Based/getSearchItems': [
+            'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
+            'GET /clusterRepresentation/cr1/Structure%20Based/getEdgeWeights': EDGE_WEIGHTS,
+            'GET /history/cr1/canUndoRedo': { undo: false, redo: false },
+            'GET /positionHistory/cr1/getGraphPositions': reply(404),
+            'POST /positionHistory/cr1/saveGraphPositions': null,
+            'GET /clusterRepresentation/cr1/Structure%20Based/getSearchItems': [
                 { name: 'Cluster0', type: 'Cluster', id: 'Cluster0', entities: '2' },
                 { name: 'Author', type: 'Entity', id: '1', cluster: 'Cluster0' },
             ],
@@ -64,7 +64,7 @@ describe('the structure view screen', () => {
         await waitFor(() => expect(clusterNetwork()).toBeDefined());
         const network = clusterNetwork();
         finishStabilizing(network);
-        await waitFor(() => expect(backend.sent()).toContain('POST /positionHistory/dec1/saveGraphPositions'));
+        await waitFor(() => expect(backend.sent()).toContain('POST /positionHistory/cr1/saveGraphPositions'));
         return { ...view, network };
     }
 
@@ -73,16 +73,16 @@ describe('the structure view screen', () => {
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2']));
         expect(backend.sent()).toEqual([
-            'GET /clusterRepresentation/dec1',
-            'GET /clusterRepresentation/dec1/Structure%20Based/getEdgeWeights',
-            'GET /history/dec1/canUndoRedo',
-            'GET /positionHistory/dec1/getGraphPositions',
-            'GET /history/dec1/canUndoRedo',
+            'GET /clusterRepresentation/cr1',
+            'GET /clusterRepresentation/cr1/Structure%20Based/getEdgeWeights',
+            'GET /history/cr1/canUndoRedo',
+            'GET /positionHistory/cr1/getGraphPositions',
+            'GET /history/cr1/canUndoRedo',
         ]);
         expect(graphEdges()).toEqual(['Cluster0 -- Cluster1']);
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
         expect(within(nav).getAllByRole('listitem').map(i => i.textContent))
-            .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'dec1']);
+            .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'cr1']);
     });
 
     it('weighs the edges by references and extensions, and saves positions under the appearences property', async () => {
@@ -92,7 +92,7 @@ describe('the structure view screen', () => {
         expect(network.edges()).toEqual([
             { id: 'Cluster0&Cluster1', from: 'Cluster0', to: 'Cluster1', type: 6, length: 120, value: 2 },
         ]);
-        expect(backend.bodyOf('POST /positionHistory/dec1/saveGraphPositions').property).toBe('appearences');
+        expect(backend.bodyOf('POST /positionHistory/cr1/saveGraphPositions').property).toBe('appearences');
     });
 
     it('searches the Structure items', async () => {
@@ -103,14 +103,14 @@ describe('the structure view screen', () => {
         const dialog = await screen.findByRole('dialog');
         // U1 is resolved by ticket 09, as in the accesses view: the representation
         // type ("Structure Based") is sent.
-        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/dec1/Structure%20Based/getSearchItems']);
+        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/Structure%20Based/getSearchItems']);
         await within(dialog).findByText('Author');
         expect(within(dialog).getAllByRole('columnheader').map(th => th.firstChild.textContent))
             .toEqual(['Name', 'Type', 'Belongs to Cluster', 'Entities']);
     });
 
     it('offers the same graph operations on the background, and snapshots through the same request', async () => {
-        backend.on('GET /clusterRepresentation/dec1/snapshotClusterRepresentation', null);
+        backend.on('GET /clusterRepresentation/cr1/snapshotClusterRepresentation', null);
         const { user, network } = await open();
 
         rightClick(network);
@@ -119,7 +119,7 @@ describe('the structure view screen', () => {
         await user.click(screen.getByRole('button', { name: 'Snapshot Decomposition' }));
 
         expect(await screen.findByText('Successfully snapshot decomposition!')).toBeInTheDocument();
-        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/dec1/snapshotClusterRepresentation']);
+        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/snapshotClusterRepresentation']);
     });
 
     it('offers only the entity list on double-clicking a cluster', async () => {
@@ -134,7 +134,7 @@ describe('the structure view screen', () => {
     });
 
     it('lists the entities an entity references, and its superclass, on double-clicking it', async () => {
-        backend.on('GET /positionHistory/dec1/getGraphPositions', {
+        backend.on('GET /positionHistory/cr1/getGraphPositions', {
             property: 'appearences',
             nodes: [
                 { id: 'Cluster0', label: 'Cluster0', type: 1, group: 'Cluster0', elements: CLUSTERS.Cluster0.elements },

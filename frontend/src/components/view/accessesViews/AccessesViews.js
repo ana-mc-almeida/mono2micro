@@ -44,8 +44,8 @@ export const views = {
 export const AccessesViews = () => {
     const context = useContext(AppContext);
     const { updateEntityTranslationFile } = context;
-    let { softwareSystemId, similarityId, decompositionId } = useParams();
-    const [decomposition, setDecomposition] = useState(undefined);
+    let { softwareSystemId, similarityId, clusterRepresentationId } = useParams();
+    const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
 
     const [view, setView] = useState(views.CLUSTERS);
     const [displayAccesses, setDisplayAccesses] = useState("block");
@@ -69,13 +69,13 @@ export const AccessesViews = () => {
         setNow(10);
 
         const service = new APIService();
-        service.getDecomposition(decompositionId).then(response => setDecomposition(response));
-        service.getClustersAndClustersFunctionalities(decompositionId).then(response => {
+        service.getClusterRepresentation(clusterRepresentationId).then(response => setClusterRepresentation(response));
+        service.getClustersAndClustersFunctionalities(clusterRepresentationId).then(response => {
             setNow(prev => prev + 20);
             setClusters(Object.values(response.data.clusters).sort((a, b) => a.name - b.name));
             setClustersFunctionalities(response.data.clustersFunctionalities);
 
-            service.getEdgeWeights(decompositionId, RepresentationType.ACCESSES_TYPE).then(response => {
+            service.getEdgeWeights(clusterRepresentationId, RepresentationType.ACCESSES_TYPE).then(response => {
                 setNow(n => n + 30);
                 setEdgeWeights(response.data);
             });
@@ -89,7 +89,7 @@ export const AccessesViews = () => {
 
     function loadClustersAndClustersFunctionalities() {
         const service = new APIService();
-        service.getClustersAndClustersFunctionalities(decompositionId).then(response => {
+        service.getClustersAndClustersFunctionalities(clusterRepresentationId).then(response => {
             setClusters(Object.values(response.data.clusters).sort((a, b) => a.name - b.name));
             setClustersFunctionalities(response.data.clustersFunctionalities);
             setOutdated(false);
@@ -133,7 +133,7 @@ export const AccessesViews = () => {
     function changeSpeedDial(showTable) {
         setActions(speedDialActions);
         const service = new APIService();
-        service.canUndoRedo(decompositionId).then(response => {
+        service.canUndoRedo(clusterRepresentationId).then(response => {
             setActions(actions => [...actions.filter(action => action.name !== "Undo" && action.name !== "Redo")]);
             if (response.data["undo"])
                 setActions(actions => [...actions, {icon: <Undo/>, name: 'Undo', handler: handleUndo}]);
@@ -174,13 +174,13 @@ export const AccessesViews = () => {
                     Software Systems
                 </Breadcrumb.Item>
                 <Breadcrumb.Item href={`/softwareSystems/${softwareSystemId}`}>
-                    {decomposition?.softwareSystemName}
+                    {clusterRepresentation?.softwareSystemName}
                 </Breadcrumb.Item>
-                <Breadcrumb.Item href={`${similarityBase(softwareSystemId)}/${similarityId}/decomposition`}>
-                    {decomposition?.similarityName}
+                <Breadcrumb.Item href={`${similarityBase(softwareSystemId)}/${similarityId}/clusterRepresentation`}>
+                    {clusterRepresentation?.similarityName}
                 </Breadcrumb.Item>
                 <Breadcrumb.Item active>
-                    {decomposition?.name}
+                    {clusterRepresentation?.name}
                 </Breadcrumb.Item>
             </Breadcrumb>
         );
@@ -188,8 +188,8 @@ export const AccessesViews = () => {
 
     function handleUndo() {
         const service = new APIService();
-        service.undoOperation(decompositionId).then(() => {
-            service.getClusters(decompositionId).then(response => {
+        service.undoOperation(clusterRepresentationId).then(() => {
+            service.getClusters(clusterRepresentationId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });
@@ -199,8 +199,8 @@ export const AccessesViews = () => {
 
     function handleRedo() {
         const service = new APIService();
-        service.redoOperation(decompositionId).then(() => {
-            service.getClusters(decompositionId).then(response => {
+        service.redoOperation(clusterRepresentationId).then(() => {
+            service.getClusters(clusterRepresentationId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });

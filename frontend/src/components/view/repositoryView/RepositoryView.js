@@ -30,8 +30,8 @@ export const repositoryViewHelp = (<div>
 </div>);
 
 export const RepositoryView = () => {
-    let { softwareSystemId, similarityId, decompositionId } = useParams();
-    const [decomposition, setDecomposition] = useState(undefined);
+    let { softwareSystemId, similarityId, clusterRepresentationId } = useParams();
+    const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
 
     const [displayRepository, setDisplayRepository] = useState("none");
     const [showModal, setShowModal] = useState(false);
@@ -54,16 +54,16 @@ export const RepositoryView = () => {
         setNow(10);
 
         const service = new APIService();
-        const response1 = service.getDecomposition(decompositionId).then(response => {
+        const response1 = service.getClusterRepresentation(clusterRepresentationId).then(response => {
             setNow(n => n + 30);
-            setDecomposition(response);
+            setClusterRepresentation(response);
             setClusters(Object.values(response.clusters));
             let representationInfo = response.representationInformations.find(rep => rep.type === RepresentationType.REPOSITORY_TYPE);
             setAuthors(representationInfo.authors);
             setCommitsInCommon(representationInfo.commitsInCommon);
             setTotalCommits(representationInfo.totalCommits);
         });
-        const response2 = service.getEdgeWeights(decompositionId, RepresentationType.REPOSITORY_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
+        const response2 = service.getEdgeWeights(clusterRepresentationId, RepresentationType.REPOSITORY_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
         Promise.all([response1, response2]).then(() => setDisplayRepository("block"));
     }, []);
 
@@ -83,13 +83,13 @@ export const RepositoryView = () => {
                     Software Systems
                 </Breadcrumb.Item>
                 <Breadcrumb.Item href={`/softwareSystems/${softwareSystemId}`}>
-                    {decomposition?.softwareSystemName}
+                    {clusterRepresentation?.softwareSystemName}
                 </Breadcrumb.Item>
-                <Breadcrumb.Item href={`${similarityBase(softwareSystemId)}/${similarityId}/decomposition`}>
-                    {decomposition?.similarityName}
+                <Breadcrumb.Item href={`${similarityBase(softwareSystemId)}/${similarityId}/clusterRepresentation`}>
+                    {clusterRepresentation?.similarityName}
                 </Breadcrumb.Item>
                 <Breadcrumb.Item active>
-                    {decomposition?.name}
+                    {clusterRepresentation?.name}
                 </Breadcrumb.Item>
             </Breadcrumb>
         );
@@ -97,8 +97,8 @@ export const RepositoryView = () => {
 
     function handleUndo() {
         const service = new APIService();
-        service.undoOperation(decompositionId).then(() => {
-            service.getClusters(decompositionId).then(response => {
+        service.undoOperation(clusterRepresentationId).then(() => {
+            service.getClusters(clusterRepresentationId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });
@@ -108,8 +108,8 @@ export const RepositoryView = () => {
 
     function handleRedo() {
         const service = new APIService();
-        service.redoOperation(decompositionId).then(() => {
-            service.getClusters(decompositionId).then(response => {
+        service.redoOperation(clusterRepresentationId).then(() => {
+            service.getClusters(clusterRepresentationId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });
@@ -124,7 +124,7 @@ export const RepositoryView = () => {
     function changeSpeedDial() {
         setActions(speedDialActions);
         const service = new APIService();
-        service.canUndoRedo(decompositionId).then(response => {
+        service.canUndoRedo(clusterRepresentationId).then(response => {
             setActions(actions => [...actions.filter(action => action.name !== "Undo" && action.name !== "Redo")]);
             if (response.data["undo"])
                 setActions(actions => [...actions, {icon: <Undo/>, name: 'Undo', handler: handleUndo}]);

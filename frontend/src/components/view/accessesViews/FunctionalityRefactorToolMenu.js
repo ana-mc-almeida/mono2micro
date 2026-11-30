@@ -107,8 +107,8 @@ const functionalityRedesignColumns = [
 export const FunctionalityRefactorToolMenu = () => {
     const context = useContext(AppContext);
     const { updateEntityTranslationFile, translateEntity } = context;
-    let { softwareSystemId, similarityId, decompositionId } = useParams();
-    const [decomposition, setDecomposition] = useState(undefined);
+    let { softwareSystemId, similarityId, clusterRepresentationId } = useParams();
+    const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
 
     const [waitingResponse, setWaitingResponse] = useState(false);
     const [functionalities, setFunctionalities] = useState([]);
@@ -125,7 +125,7 @@ export const FunctionalityRefactorToolMenu = () => {
 
     useEffect(() => {
         const service = new APIService();
-        service.getDecomposition(decompositionId).then(response => setDecomposition(response));
+        service.getClusterRepresentation(clusterRepresentationId).then(response => setClusterRepresentation(response));
         viewSoftwareSystemRefactor();
         service.getIdToEntity(softwareSystemId).then(response => {
             updateEntityTranslationFile(response.data);
@@ -233,7 +233,7 @@ export const FunctionalityRefactorToolMenu = () => {
 
         setWaitingResponse(true);
 
-        service.viewRefactor(decompositionId)
+        service.viewRefactor(clusterRepresentationId)
             .then(response => {
                 setWaitingResponse(false);
                 setRefactorizationExists(true);
@@ -258,7 +258,7 @@ export const FunctionalityRefactorToolMenu = () => {
 
         setWaitingResponse(true);
 
-        service.refactorSoftwareSystem(decompositionId,
+        service.refactorSoftwareSystem(clusterRepresentationId,
             functionalities, Number(dataDependenceThreshold), minimizeSumOfComplexities, Number(timeoutSecs), newRefactor)
             .then(response => {
                 setWaitingResponse(false);
@@ -328,13 +328,13 @@ export const FunctionalityRefactorToolMenu = () => {
                     Software Systems
                 </Breadcrumb.Item>
                 <Breadcrumb.Item href={`/softwareSystems/${softwareSystemId}`}>
-                    {decomposition?.softwareSystemName}
+                    {clusterRepresentation?.softwareSystemName}
                 </Breadcrumb.Item>
-                <Breadcrumb.Item href={`${similarityBase(softwareSystemId)}/${similarityId}/decomposition`}>
-                    {decomposition?.similarityName}
+                <Breadcrumb.Item href={`${similarityBase(softwareSystemId)}/${similarityId}/clusterRepresentation`}>
+                    {clusterRepresentation?.similarityName}
                 </Breadcrumb.Item>
                 <Breadcrumb.Item active>
-                    {decomposition?.name}
+                    {clusterRepresentation?.name}
                 </Breadcrumb.Item>
             </Breadcrumb>
         );

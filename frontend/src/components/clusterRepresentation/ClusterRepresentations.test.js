@@ -24,7 +24,7 @@ const SIMILARITY = {
 
 const OPERATIONS = { features: [{ name: 'SciPy Clustering', available: true, failedRequirements: [] }] };
 
-function decomposition(name, overrides = {}) {
+function clusterRepresentation(name, overrides = {}) {
     return {
         id: name,
         name,
@@ -44,16 +44,16 @@ function decomposition(name, overrides = {}) {
     };
 }
 
-const LOAD_DECOMPOSITIONS = 'GET /similarities/sim1/clusterRepresentations';
+const LOAD_CLUSTER_REPRESENTATIONS = 'GET /similarities/sim1/clusterRepresentations';
 const OPENING = [
     'GET /softwareSystems/sys1',
     'GET /similarity/sim1/getSimilarity',
     'GET /similarities/sim1/operations/available',
-    LOAD_DECOMPOSITIONS,
+    LOAD_CLUSTER_REPRESENTATIONS,
 ];
 const RUN = 'POST /similarities/sim1/operations';
-const URL_PATH = '/softwareSystems/sys1/similarities/sim1/decomposition';
-const PAGES = '/softwareSystems/sys1/similarities/sim1/d1';
+const URL_PATH = '/softwareSystems/sys1/similarities/sim1/clusterRepresentation';
+const PAGES = '/softwareSystems/sys1/similarities/sim1/cr1';
 
 function buttonsOf(card) {
     return within(card).getAllByRole(/button|link/).map(b => b.textContent.trim());
@@ -66,18 +66,18 @@ describe('the decomposition screen', () => {
             'GET /softwareSystems/sys1': SOFTWARE_SYSTEM,
             'GET /similarity/sim1/getSimilarity': SIMILARITY,
             'GET /similarities/sim1/operations/available': OPERATIONS,
-            [LOAD_DECOMPOSITIONS]: [decomposition('d1')],
+            [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
             [RUN]: reply(201),
             'POST /similarity/sim1/createExpertClusterRepresentation': reply(200),
-            'DELETE /clusterRepresentation/d1/delete': reply(200),
-            'GET /clusterRepresentation/d1/update': decomposition('d1'),
-            'GET /clusterRepresentation/d1/export': 'zip-bytes',
+            'DELETE /clusterRepresentation/cr1/delete': reply(200),
+            'GET /clusterRepresentation/cr1/update': clusterRepresentation('cr1'),
+            'GET /clusterRepresentation/cr1/export': 'zip-bytes',
         });
     });
 
     async function open() {
         const view = renderAt(URL_PATH);
-        await screen.findByText('d1');
+        await screen.findByText('cr1');
         await screen.findByRole('button', { name: 'Generate Decomposition' });
         return view;
     }
@@ -114,7 +114,7 @@ describe('the decomposition screen', () => {
             { features: [{ name: 'SciPy Clustering', available: false, failedRequirements: ['some requirement'] }] });
         renderAt(URL_PATH);
 
-        await screen.findByText('d1');
+        await screen.findByText('cr1');
         await waitFor(() => expect(backend.sent()).toEqual(OPENING));
         expect(screen.queryByRole('button', { name: /Decomposition$/ })).toBeNull();
     });
@@ -125,11 +125,11 @@ describe('the decomposition screen', () => {
         const { user } = await open();
         expect(screen.getByRole('heading', { name: 'Decompositions' })).toBeInTheDocument();
 
-        backend.on(LOAD_DECOMPOSITIONS, []);
-        await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
+        backend.on(LOAD_CLUSTER_REPRESENTATIONS, []);
+        await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(screen.queryByRole('heading', { name: 'Decompositions' })).toBeNull());
-        expect(screen.queryByText('d1')).toBeNull();
+        expect(screen.queryByText('cr1')).toBeNull();
     });
 
     describe('generating a decomposition by cutting the dendrogram', () => {
@@ -172,7 +172,7 @@ describe('the decomposition screen', () => {
             await user.type(screen.getByLabelText('Height'), '1.5');
             await user.click(screen.getByRole('button', { name: 'Generate' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, LOAD_DECOMPOSITIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, LOAD_CLUSTER_REPRESENTATIONS]));
             expect(backend.bodyOf(RUN)).toEqual({ type: 'SciPy Clustering', cutType: 'H', cutValue: 1.5 });
             await waitFor(() => expect(screen.queryByLabelText('Height')).toBeNull());
         });
@@ -184,7 +184,7 @@ describe('the decomposition screen', () => {
             await user.type(screen.getByLabelText('Number of Clusters'), '4');
             await user.click(screen.getByRole('button', { name: 'Generate' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, LOAD_DECOMPOSITIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, LOAD_CLUSTER_REPRESENTATIONS]));
             expect(backend.bodyOf(RUN)).toEqual({ type: 'SciPy Clustering', cutType: 'N', cutValue: 4 });
         });
 
@@ -260,7 +260,7 @@ describe('the decomposition screen', () => {
             await user.click(screen.getByRole('button', { name: 'Create Expert' }));
 
             await waitFor(() => expect(backend.sent()).toEqual(
-                [...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation', LOAD_DECOMPOSITIONS]));
+                [...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation', LOAD_CLUSTER_REPRESENTATIONS]));
             expect(backend.bodyOf('POST /similarity/sim1/createExpertClusterRepresentation'))
                 .toEqual({ expertName: 'exp1', expertFile: 'File(expert.json)' });
             await waitFor(() => expect(screen.queryByLabelText('Expert Name')).toBeNull());
@@ -274,7 +274,7 @@ describe('the decomposition screen', () => {
             const { user } = await open();
             await user.click(screen.getByRole('button', { name: 'Add Expert Decomposition' }));
 
-            await user.type(screen.getByLabelText('Expert Name'), 'd1');
+            await user.type(screen.getByLabelText('Expert Name'), 'cr1');
             await user.upload(screen.getByLabelText('Expert File (Optional)'), expertFile());
             await user.click(screen.getByRole('button', { name: 'Create Expert' }));
 
@@ -303,15 +303,15 @@ describe('the decomposition screen', () => {
         it('summarise the clusters and list the metrics', async () => {
             await open();
 
-            expect(cardOf('d1')).toHaveTextContent(
-                'd1Type: Partitions Cluster Representation Number of Clusters: 3 Number of Entities: 5 ' +
+            expect(cardOf('cr1')).toHaveTextContent(
+                'cr1Type: Partitions Cluster Representation Number of Clusters: 3 Number of Entities: 5 ' +
                 'Singleton Clusters: 2 Maximum Cluster Size: 3 Complexity: 12.5 Cohesion: 0.75 Coupling: 0.25');
         });
 
         it('link to the accesses views and the refactorization tool for an accesses-based decomposition', async () => {
             await open();
 
-            const card = cardOf('d1');
+            const card = cardOf('cr1');
             expect(buttonsOf(card)).toEqual(['View Accesses', 'Refactorization Tool', 'Delete']);
             expect(within(card).getByText('View Accesses').closest('a'))
                 .toHaveAttribute('href', `${PAGES}/accessesViews`);
@@ -320,60 +320,60 @@ describe('the decomposition screen', () => {
         });
 
         it('link to the repository view for a repository-based decomposition', async () => {
-            backend.on(LOAD_DECOMPOSITIONS, [
-                decomposition('d1', { representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }] }),
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
+                clusterRepresentation('cr1', { representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }] }),
             ]);
             await open();
 
-            const card = cardOf('d1');
+            const card = cardOf('cr1');
             expect(buttonsOf(card)).toEqual(['View Accesses', 'View Repository', 'Refactorization Tool', 'Delete']);
             expect(within(card).getByText('View Repository').closest('a'))
                 .toHaveAttribute('href', `${PAGES}/repositoryView`);
         });
 
         it('link to the structure view and offer a CML export for a structure-based decomposition', async () => {
-            backend.on(LOAD_DECOMPOSITIONS, [
-                decomposition('d1', { representationInformations: [{ type: 'Structure Based' }] }),
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
+                clusterRepresentation('cr1', { representationInformations: [{ type: 'Structure Based' }] }),
             ]);
             await open();
 
-            const card = cardOf('d1');
+            const card = cardOf('cr1');
             expect(buttonsOf(card)).toEqual(['View Structure', 'Export to CML', 'Delete']);
             expect(within(card).getByText('View Structure').closest('a'))
                 .toHaveAttribute('href', `${PAGES}/structureView`);
         });
 
         it('offer Update Metrics first when the decomposition is outdated', async () => {
-            backend.on(LOAD_DECOMPOSITIONS, [decomposition('d1', { outdated: true })]);
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', { outdated: true })]);
             await open();
 
-            expect(buttonsOf(cardOf('d1'))).toEqual(['Update Metrics', 'View Accesses', 'Refactorization Tool', 'Delete']);
+            expect(buttonsOf(cardOf('cr1'))).toEqual(['Update Metrics', 'View Accesses', 'Refactorization Tool', 'Delete']);
         });
 
         it('update the metrics by id, then reload the decompositions', async () => {
-            backend.on(LOAD_DECOMPOSITIONS, [decomposition('d1', { outdated: true })]);
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', { outdated: true })]);
             const { user } = await open();
 
-            await user.click(within(cardOf('d1')).getByRole('button', { name: 'Update Metrics' }));
+            await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Update Metrics' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/d1/update', LOAD_DECOMPOSITIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr1/update', LOAD_CLUSTER_REPRESENTATIONS]));
             expect(await screen.findByText('Success updating decomposition!')).toBeInTheDocument();
         });
 
         it('delete a decomposition by id, then reload the decompositions', async () => {
             const { user } = await open();
 
-            await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
+            await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'DELETE /clusterRepresentation/d1/delete', LOAD_DECOMPOSITIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'DELETE /clusterRepresentation/cr1/delete', LOAD_CLUSTER_REPRESENTATIONS]));
             expect(await screen.findByText('Decomposition deleted.')).toBeInTheDocument();
         });
 
         describe('exporting to CML', () => {
             let clicked;
             beforeEach(() => {
-                backend.on(LOAD_DECOMPOSITIONS, [
-                    decomposition('d1', { representationInformations: [{ type: 'Structure Based' }] }),
+                backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
+                    clusterRepresentation('cr1', { representationInformations: [{ type: 'Structure Based' }] }),
                 ]);
                 clicked = [];
                 window.URL.createObjectURL = jest.fn(() => 'blob:zip');
@@ -391,19 +391,19 @@ describe('the decomposition screen', () => {
             it('downloads the exported data as a zip', async () => {
                 const { user } = await open();
 
-                await user.click(within(cardOf('d1')).getByRole('button', { name: 'Export to CML' }));
+                await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Export to CML' }));
 
                 expect(await screen.findByText('Decomposition exported.')).toBeInTheDocument();
-                expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/d1/export']);
+                expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr1/export']);
                 expect(clicked).toEqual([['blob:zip', 'm2m_decomposition_data.zip']]);
                 expect(window.URL.createObjectURL.mock.calls[0][0].type).toBe('application/zip');
             });
 
             it('asks to use the refactorization tool first when there is nothing to export', async () => {
-                backend.on('GET /clusterRepresentation/d1/export', reply(404));
+                backend.on('GET /clusterRepresentation/cr1/export', reply(404));
                 const { user } = await open();
 
-                await user.click(within(cardOf('d1')).getByRole('button', { name: 'Export to CML' }));
+                await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Export to CML' }));
 
                 expect(await screen.findByText('Please use the Refactorization Tool first to create the data to export.'))
                     .toBeInTheDocument();
@@ -411,12 +411,12 @@ describe('the decomposition screen', () => {
             });
 
             it('says when the export fails', async () => {
-                backend.on('GET /clusterRepresentation/d1/export', reply(400));
+                backend.on('GET /clusterRepresentation/cr1/export', reply(400));
                 const { user } = await open();
 
-                await user.click(within(cardOf('d1')).getByRole('button', { name: 'Export to CML' }));
+                await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Export to CML' }));
 
-                expect(await screen.findByText('Error exporting d1.')).toBeInTheDocument();
+                expect(await screen.findByText('Error exporting cr1.')).toBeInTheDocument();
             });
         });
     });
