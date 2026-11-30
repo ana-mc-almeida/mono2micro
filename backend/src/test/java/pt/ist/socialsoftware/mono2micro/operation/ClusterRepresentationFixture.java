@@ -12,7 +12,7 @@ import java.util.Map;
  * Builds a {@link PartitionsClusterRepresentation} for a unit test, as data.
  *
  * <pre>
- * PartitionsClusterRepresentation decomposition = ClusterRepresentationFixture.with()
+ * PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
  * .cluster("C1", 1, 2)
  * .cluster("C2", 3)
  * .dependency("C2", "C1", 1) // C2 reaches entity 1, which lives in C1
@@ -27,7 +27,7 @@ import java.util.Map;
  *
  * <p>The one thing it does not have is a {@code History}, which {@code Operation.execute}
  * dereferences — so {@link #build()} attaches an {@link InMemoryHistory}. Tests that want the
- * opposite (a decomposition that fails loudly if anything reaches for history) use
+ * opposite (a cluster representation that fails loudly if anything reaches for history) use
  * {@link #noHistory()}.
  *
  * <p>The production types are used directly rather than wrapped: the point is to exercise

@@ -5,7 +5,7 @@ import { cardOf, tableRows } from '../../testing/screenReaders';
 
 // Ticket 07: everything is addressed by id. Ticket 09: a recommendation is made
 // on the software system for a Similarity kind it offers, with no strategy, and
-// lists the software system's decompositions. Ticket 08: the profile is a record,
+// lists the software system's cluster representations. Ticket 08: the profile is a record,
 // chosen by id, with "No profile" as the default. Ticket 23: the kind's default
 // weights come from its description (D-029), not from a per-type form.
 const SOFTWARE_SYSTEM = { id: 'sys1', name: 'ldod', representations: [] };
@@ -77,7 +77,7 @@ const RECOMMENDATION = {
     completed: false 
 };
 
-// One row per candidate decomposition, as SciPyClustering writes them: the
+// One row per candidate cluster representation, as SciPyClustering writes them: the
 // weights and the number of clusters as strings, the metrics as numbers.
 function resultRow(name, numberOfClusters, complexity) {
     return {
@@ -185,7 +185,7 @@ describe('the recommendation screen', () => {
         expect(within(crumbs).getByText('Recommendation').closest('a')).toBeNull();
     });
 
-    // Ticket 09: the form waits for a kind. The decompositions show on opening, as
+    // Ticket 09: the form waits for a kind. The cluster representations show on opening, as
     // upstream's did once its strategy loaded (P2 fixed: they had waited for a kind too).
     it('offers the available kinds, none chosen, and shows the decompositions but not the form until one is', async () => {
         await open();
@@ -472,7 +472,7 @@ describe('the recommendation screen', () => {
             .toEqual(['View Accesses', 'View Repository', 'Refactorization Tool', 'Delete']);
     });
 
-    // Starts from one decomposition so the heading is there to lose: an empty
+    // Starts from one cluster representation so the heading is there to lose: an empty
     // list on opening would look the same whether or not it was read.
     it('shows no Decompositions heading once the software system has none', async () => {
         const { user } = await openWithKind();

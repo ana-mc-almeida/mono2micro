@@ -159,8 +159,8 @@ class MergePartitionsHandlerTest {
 		 * <p>C1 reaches entity 9 in the untouched cluster C4. After merging C1 and C2 into M,
 		 * M ought to inherit that reach — the entity is still in another cluster, so it is still
 		 * a distributed transaction. Instead {@code merge} constructs a fresh {@code PartitionCluster}
-		 * and runs its transfer loop before adding it to the decomposition, so the dependency is
-		 * silently dropped and the decomposition under-reports its own coupling.
+		 * and runs its transfer loop before adding it to the cluster representation, so the dependency is
+		 * silently dropped and the cluster representation under-reports its own coupling.
 		 *
 		 * <p>See {@code ../implementation/docs/gap-analysis.md}. The companion test below pins
 		 * what the code does today, so either a fix or a regression shows up as a red test.

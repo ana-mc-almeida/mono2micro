@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * fix: {@code undo} merges the new cluster back into the origin <em>by name</em>, so if
  * split removed the empty cluster, undo would throw. See {@link Undo}.
  * <li><b>Dependencies stay with the origin cluster, not with the entities.</b> The new
- * cluster is added to the decomposition only after the dependency-transfer loop
+ * cluster is added to the cluster representation only after the dependency-transfer loop
  * ({@code SplitPartitionsHandler.split}), so it never receives outgoing
  * dependencies of its own. Ownership is per-cluster, not per-entity. See
  * {@link CouplingDependencies}.
@@ -155,7 +155,7 @@ class SplitPartitionsHandlerTest {
 
 		/**
 		 * Dependency ownership is per-cluster, not per-entity. The new cluster is created at
-		 * the start of {@code SplitPartitionsHandler.split} but only added to the decomposition at its end, after the
+		 * the start of {@code SplitPartitionsHandler.split} but only added to the cluster representation at its end, after the
 		 * transfer loop has walked {@code getClusters().values()} — so it is never a
 		 * candidate to receive dependencies, and the origin keeps every outgoing dependency
 		 * even when the entity that justified it has moved away.

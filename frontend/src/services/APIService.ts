@@ -293,7 +293,7 @@ export class APIService {
         return this.axios.post<null>("/similarity/" + similarityId + "/createExpertClusterRepresentation", data, config);
     }
 
-    //Decomposition
+    //ClusterRepresentation
 
     getClusterRepresentations(
         similarityId: string

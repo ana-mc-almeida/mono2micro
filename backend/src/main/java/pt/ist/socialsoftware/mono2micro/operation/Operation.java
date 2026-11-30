@@ -32,7 +32,7 @@ public abstract class Operation {
 		Long newHistoryOperationDepth = history.incrementCurrentHistoryDepth();
 		this.setHistoryDepth(newHistoryOperationDepth);
 
-		// Remove conflicting Decomposition operations that have been overridden by the new operation
+		// Remove conflicting ClusterRepresentation operations that have been overridden by the new operation
 		history.removeOverriddenOperations(newHistoryOperationDepth);
 
 		history.addOperation(this);

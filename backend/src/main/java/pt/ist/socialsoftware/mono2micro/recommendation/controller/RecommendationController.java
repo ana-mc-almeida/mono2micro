@@ -62,10 +62,10 @@ public class RecommendationController {
 			@RequestParam List<String> clusterRepresentationNames
 	) {
 		try {
-			logger.debug("createDecompositions");
+			logger.debug("createClusterRepresentations");
 
 			recommendationService.createClusterRepresentations(recommendationId, clusterRepresentationNames);
-			logger.debug("decomposition creation ended");
+			logger.debug("cluster representation creation ended");
 			return new ResponseEntity<>(HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();

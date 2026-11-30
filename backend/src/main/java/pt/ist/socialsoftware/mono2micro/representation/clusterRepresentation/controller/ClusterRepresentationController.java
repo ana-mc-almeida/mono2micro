@@ -35,7 +35,7 @@ public class ClusterRepresentationController {
 			@RequestParam String expertName,
 			@RequestParam Optional<MultipartFile> expertFile
 	) {
-		logger.debug("createExpertDecomposition");
+		logger.debug("createExpertClusterRepresentation");
 
 		try {
 			clusterRepresentationService.createExpertClusterRepresentation(similarityId, expertName, expertFile);
@@ -55,7 +55,7 @@ public class ClusterRepresentationController {
 	public ResponseEntity<ClusterRepresentationDto> getClusterRepresentation(
 			@PathVariable String clusterRepresentationId
 	) {
-		logger.debug("getDecomposition");
+		logger.debug("getClusterRepresentation");
 
 		try {
 			return new ResponseEntity<>(
@@ -90,7 +90,7 @@ public class ClusterRepresentationController {
 			HttpServletResponse response,
 			@PathVariable String clusterRepresentationId
 	) {
-		logger.debug("exportDecomposition");
+		logger.debug("exportClusterRepresentation");
 
 		try {
 			response.setHeader("Content-Disposition", "attachment; filename=m2m_decomposition_data.zip");
@@ -112,7 +112,7 @@ public class ClusterRepresentationController {
 	public ResponseEntity<HttpStatus> deleteClusterRepresentation(
 			@PathVariable String clusterRepresentationId
 	) {
-		logger.debug("deleteDecomposition");
+		logger.debug("deleteClusterRepresentation");
 
 		try {
 			clusterRepresentationService.deleteSingleClusterRepresentation(clusterRepresentationId);
@@ -151,7 +151,7 @@ public class ClusterRepresentationController {
 	public ResponseEntity<HttpStatus> snapshotClusterRepresentation(
 			@PathVariable String clusterRepresentationId
 	) {
-		logger.debug("snapshotDecomposition");
+		logger.debug("snapshotClusterRepresentation");
 
 		try {
 			clusterRepresentationService.snapshotClusterRepresentation(clusterRepresentationId);

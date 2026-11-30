@@ -203,14 +203,14 @@ public class RecommendMatrixSciPy extends Recommendation {
 		// loops and comma-joined candidates")
 		int lastNumberOfClusters = requiresClusterTypeConversion() ? maxClusters + 1 : maxClusters;
 		int numberOfTotalSteps = similarityMatricesNames.size() * (1 + lastNumberOfClusters - MIN_CLUSTERS) / CLUSTER_STEP;
-		System.out.println("Number of decompositions to be made: " + numberOfTotalSteps);
+		System.out.println("Number of cluster representations to be made: " + numberOfTotalSteps);
 
 		similarityMatricesNames.parallelStream().forEach(similarityMatrixName -> {
 			for (int numberOfClusters = MIN_CLUSTERS; numberOfClusters <= lastNumberOfClusters; numberOfClusters += CLUSTER_STEP) {
 				try {
 					addRecommendationToJSON(recommendationJSON, measureCandidate(similarityMatrixName, numberOfClusters, idToEntity));
 
-					System.out.println("Decomposition " + recommendationJSON.length() + "/" + numberOfTotalSteps);
+					System.out.println("Cluster representation " + recommendationJSON.length() + "/" + numberOfTotalSteps);
 
 					// Every 20 candidates, updates the recommendation results file
 					if (recommendationJSON.length() % 20 == 0)
@@ -284,7 +284,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 			if (properties.length < 2)
 				continue;
 
-			System.out.println("Creating decomposition with name: " + name);
+			System.out.println("Creating cluster representation with name: " + name);
 
 			SimilarityDto similarityInformation = getSimilarityInformationDto(weightsOf(properties));
 

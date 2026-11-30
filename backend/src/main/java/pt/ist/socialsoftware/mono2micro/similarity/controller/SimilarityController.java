@@ -126,7 +126,7 @@ public class SimilarityController {
 	public ResponseEntity<List<ClusterRepresentationDto>> getClusterRepresentations(
 			@PathVariable String similarityId
 	) {
-		logger.debug("getDecompositions");
+		logger.debug("getClusterRepresentations");
 
 		try {
 			return new ResponseEntity<>(

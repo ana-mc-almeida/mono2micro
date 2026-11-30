@@ -39,8 +39,8 @@ func New(
 func (svc *DefaultHandler) HandleRefactorCodebase(ctx context.Context, request *values.RefactorCodebaseRequest) (*values.RefactorCodebaseResponse, error) {
 	clusterRepresentation, err := svc.databaseHandler.ReadClusterRepresentation(ctx, request.ClusterRepresentationID)
 	if err != nil {
-		svc.logger.Log("decomposition", request.ClusterRepresentationID, "error", "failed to read decomposition")
-		return nil, fmt.Errorf("failed to read decomposition %s", request.ClusterRepresentationID)
+		svc.logger.Log("clusterRepresentation", request.ClusterRepresentationID, "error", "failed to read cluster representation")
+		return nil, fmt.Errorf("failed to read cluster representation %s", request.ClusterRepresentationID)
 	}
 
 	response := svc.refactorHandler.RefactorClusterRepresentation(

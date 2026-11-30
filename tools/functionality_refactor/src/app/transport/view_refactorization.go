@@ -71,7 +71,7 @@ func (r *ViewRefactorizationHTTPHandler) extractParameters(req *http.Request) (s
 
 	clusterRepresentation, ok := vars["clusterRepresentation"]
 	if !ok {
-		err := fmt.Errorf("no decomposition provided as a path variable")
+		err := fmt.Errorf("no cluster representation provided as a path variable")
 		return "", err
 	}
 

@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Characterizes what the REST API does after the algorithm runs: manual editing, undo and redo,
- * metrics, comparison of two decompositions, expert import and the export to Context Mapper.
+ * metrics, comparison of two cluster representations, expert import and the export to Context Mapper.
  *
  * <p>This is the regression net for the part of the pipeline the Phase 1 restructure rebuilds
  * (seam 1 of the restructure spec). Every assertion is on paths, JSON and type strings, through
@@ -244,7 +244,7 @@ class PipelineCharacterizationE2ETest {
 	// Metrics.
 
 	@Test
-	@DisplayName("The algorithm run's decomposition, cluster and functionality metrics")
+	@DisplayName("The algorithm run's cluster representation, cluster and functionality metrics")
 	void metricsOfTheAlgorithmRun() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
@@ -274,7 +274,7 @@ class PipelineCharacterizationE2ETest {
 		Golden.assertMatches("metrics/" + CASE + "/accesses/cluster-representation-after-merge.json", metricsOf(updated));
 	}
 
-	// Each representation contributes its own decomposition metrics, so the metric set depends on
+	// Each representation contributes its own cluster representation metrics, so the metric set depends on
 	// the kind. Accesses is pinned above; these pin the two kinds that bring others.
 
 	@Test
@@ -354,7 +354,7 @@ class PipelineCharacterizationE2ETest {
 	// Expert import.
 
 	@Test
-	@DisplayName("An expert import creates a decomposition with the uploaded clusters")
+	@DisplayName("An expert import creates a cluster representation with the uploaded clusters")
 	void expertImport() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
@@ -391,12 +391,12 @@ class PipelineCharacterizationE2ETest {
 	// Deletion.
 
 	@Test
-	@DisplayName("Deleting a similarity deletes its decompositions")
+	@DisplayName("Deleting a similarity deletes its cluster representations")
 	void deleteSimilarity() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
 		// Through the service: deleting a representation or a software system deletes a
-		// Similarity's decompositions first, so no endpoint reaches this path with them still there.
+		// Similarity's cluster representations first, so no endpoint reaches this path with them still there.
 		similarityService.deleteSimilarity(similarityService.getSimilarityById(built.similarity));
 
 		assertThat(clusterRepresentationRepository.findBySimilarityId(built.similarity)).isEmpty();
@@ -405,7 +405,7 @@ class PipelineCharacterizationE2ETest {
 	// Export to Context Mapper.
 
 	@Test
-	@DisplayName("Export is refused for a decomposition without Structure data")
+	@DisplayName("Export is refused for a cluster representation without Structure data")
 	void exportWithoutStructure() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
@@ -423,7 +423,7 @@ class PipelineCharacterizationE2ETest {
 	}
 
 	@Test
-	@DisplayName("Export to Context Mapper, for a decomposition with Structure data and refactored functionalities")
+	@DisplayName("Export to Context Mapper, for a cluster representation with Structure data and refactored functionalities")
 	void export() throws IOException, InterruptedException {
 		Stack.assumeRefactorTool();
 		Built built = build(STRUCTURE_CASE, SimilarityCase.structure());
@@ -437,7 +437,7 @@ class PipelineCharacterizationE2ETest {
 		assertThat(contract.path("entities").size()).as("entities, from the Structure data").isGreaterThan(0);
 		assertThat(contract.path("functionalities").size()).as("functionalities, from the refactoring").isGreaterThan(0);
 
-		assertThat(HttpDecompositionPipeline.clusterNames(contract.path("clusters"))).as("the exported clusters are the decomposition's")
+		assertThat(HttpDecompositionPipeline.clusterNames(contract.path("clusters"))).as("the exported clusters are the cluster representation's")
 				.isEqualTo(built.clusters());
 	}
 
@@ -502,7 +502,7 @@ class PipelineCharacterizationE2ETest {
 		}
 	}
 
-	/** Decomposition metrics, and each cluster's metrics by cluster name. */
+	/** Cluster representation metrics, and each cluster's metrics by cluster name. */
 	private static JsonNode metricsOf(JsonNode clusterRepresentation) {
 		ObjectNode metrics = MAPPER.createObjectNode();
 		metrics.set("clusterRepresentation", clusterRepresentation.path("metrics"));
@@ -565,7 +565,7 @@ class PipelineCharacterizationE2ETest {
 		return node;
 	}
 
-	/** One software system's name, its similarity and decomposition ids, and the pipeline that built them. */
+	/** One software system's name, its similarity and cluster representation ids, and the pipeline that built them. */
 	private static final class Built {
 		final HttpDecompositionPipeline pipeline;
 		final String softwareSystemName;

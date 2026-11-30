@@ -16,7 +16,7 @@ export default abstract class Similarity {
         this.representationIds = similarity.representationIds;
     }
 
-    // This function is used to display the decomposition
+    // Draws this Similarity's card
     abstract printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element;
 }
 

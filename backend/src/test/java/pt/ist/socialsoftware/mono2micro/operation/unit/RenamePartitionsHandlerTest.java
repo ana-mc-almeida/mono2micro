@@ -298,7 +298,7 @@ class RenamePartitionsHandlerTest {
 		 * representation information attached, {@code executeOperation}'s {@code forEach} body
 		 * never runs, so {@code AccessesInformation.renameClusterInFunctionalities} — which
 		 * opens with {@code ContextManager.get().getBean(FunctionalityService.class)} — is never
-		 * reached. A decomposition carrying a real {@code AccessesInformation} could not be unit
+		 * reached. A cluster representation carrying a real {@code AccessesInformation} could not be unit
 		 * tested at all.
 		 */
 		@Test

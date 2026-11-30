@@ -235,12 +235,12 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 		try {
 			editingChainService.runAlgorithmOperation(similarityId, new SciPyOperation("N", 3));
 		} catch (Exception e) {
-			throw new AssertionError("Could not create decomposition for " + similarityId, e);
+			throw new AssertionError("Could not create cluster representation for " + similarityId, e);
 		}
 
 		List<ClusterRepresentation> clusterRepresentations = similarityService.getClusterRepresentations(similarityId);
 		if (clusterRepresentations.isEmpty())
-			throw new AssertionError("No decomposition was created for " + similarityId);
+			throw new AssertionError("No cluster representation was created for " + similarityId);
 
 		// The query has no order. ObjectIds sort by creation, so the greatest is the newest.
 		return clusterRepresentations.stream().map(ClusterRepresentation::getId).max(String::compareTo).get();

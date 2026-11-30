@@ -25,8 +25,8 @@ import static org.mockito.Mockito.when;
  * <p>Each request is the base {@code *Operation} a controller binds from JSON, handed to the
  * same {@code ClusterRepresentationService} method the controller calls; undo and redo go through the
  * real {@code HistoryService}. Only the two repositories are mocks: {@code getById} returns the
- * decomposition under test and every {@code save} does nothing. So a test written against this
- * says what an edit does to a decomposition and never which class did it.
+ * cluster representation under test and every {@code save} does nothing. So a test written against this
+ * says what an edit does to a cluster representation and never which class did it.
  *
  * <p>That is the point. Tickets 05, 11 and 12 replace the code behind these calls (the
  * double dispatch, then the whole {@code History}), and the tests built on this are how they show

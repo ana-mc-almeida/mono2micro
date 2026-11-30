@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Used to create a contract containing decomposition information for external use.
+ * Used to create a contract containing cluster representation information for external use.
  * Currently, only used for creating a contract for Context Mapper.
  */
 public abstract class ClusterRepresentationContractBuilder {

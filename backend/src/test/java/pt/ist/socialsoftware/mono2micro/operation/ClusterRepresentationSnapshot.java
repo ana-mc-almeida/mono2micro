@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  *
  * <p>Exists because {@code Cluster} declares no {@code equals}, so comparing two
  * {@code Map<String, Cluster>} values compares references and passes even when the contents
- * differ. Undo round-trip tests need a real comparison, so this projects a decomposition onto
+ * differ. Undo round-trip tests need a real comparison, so this projects a cluster representation onto
  * the two things the operations actually change:
  *
  * <ul>
@@ -56,7 +56,7 @@ public final class ClusterRepresentationSnapshot {
 					.map(Element::getId)
 					.collect(Collectors.toCollection(TreeSet::new)));
 
-			// Deep-copied: the maps and sets below are live in the decomposition, and an
+			// Deep-copied: the maps and sets below are live in the cluster representation, and an
 			// operation run after the snapshot would otherwise mutate it retroactively.
 			Map<String, Set<Short>> copied = new TreeMap<>();
 			((PartitionCluster) cluster).getCouplingDependencies()

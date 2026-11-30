@@ -252,7 +252,7 @@ class TransferPartitionsHandlerTest {
 		 *
 		 * <p>Documented current behaviour, recorded in the gap analysis. It matters because
 		 * coupling is the quantity the tool exists to minimize: a user who transfers an entity
-		 * and then undoes it is left with a decomposition that under-reports its own coupling.
+		 * and then undoes it is left with a cluster representation that under-reports its own coupling.
 		 */
 		@Test
 		@DisplayName("does not restore a dependency that the forward pass suppressed")

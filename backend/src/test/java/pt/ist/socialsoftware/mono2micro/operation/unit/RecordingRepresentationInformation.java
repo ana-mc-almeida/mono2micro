@@ -26,7 +26,7 @@ import java.util.TreeSet;
  *
  * <p>This is a <b>recorder, not a stand-in</b>: it captures what each operation reports
  * downstream and makes no attempt to reproduce {@code AccessesInformation}'s semantics of
- * deleting functionalities or flagging the decomposition outdated. What it pins is the contract
+ * deleting functionalities or flagging the cluster representation outdated. What it pins is the contract
  * — which entity IDs each operation considers affected — and that contract is not uniform.
  * {@code TransferPartitionsHandler} reports the IDs it was <em>asked</em> to move, including
  * any it silently skipped, while merge and split report actual cluster membership.

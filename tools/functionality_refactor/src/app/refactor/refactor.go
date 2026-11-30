@@ -49,15 +49,15 @@ func (svc *DefaultHandler) RefactorClusterRepresentation(
 	// Add to each cluster, the list of functionalities that use it
 	validFunctionalities := svc.extractValidFunctionalities(clusterRepresentation, request)
 
-	// store the initial decomposition data in the file system
+	// store the initial cluster representation data in the file system
 	clusterRepresentationData := svc.createInitialClusterRepresentationData(request, validFunctionalities)
 	err := svc.databaseHandler.StoreClusterRepresentationRefactorization(ctx, clusterRepresentationData)
 	if err != nil {
-		svc.logger.Log("decomposition", request.ClusterRepresentationID, "validFunctionalities", len(validFunctionalities), "error", err)
+		svc.logger.Log("clusterRepresentation", request.ClusterRepresentationID, "validFunctionalities", len(validFunctionalities), "error", err)
 		return nil
 	}
 
-	svc.logger.Log("decomposition", request.ClusterRepresentationID, "validFunctionalities", len(validFunctionalities))
+	svc.logger.Log("clusterRepresentation", request.ClusterRepresentationID, "validFunctionalities", len(validFunctionalities))
 
 	//fmt.Println(clusterRepresentation.StrategyType)
 	//fmt.Println(clusterRepresentation.Name)
@@ -108,7 +108,7 @@ func (svc *DefaultHandler) RefactorClusterRepresentation(
 		go func(request *values.RefactorCodebaseRequest, clusterRepresentation *mono2micro.ClusterRepresentation, functionality *mono2micro.Functionality) {
 			initialRedesign := functionality.GetFunctionalityRedesign()
 
-			svc.logger.Log("decomposition", request.ClusterRepresentationID, "functionality", functionality.Name, "status", "refactoring...")
+			svc.logger.Log("clusterRepresentation", request.ClusterRepresentationID, "functionality", functionality.Name, "status", "refactoring...")
 
 			timeoutChannel := make(chan bool, 1)
 			redesignChannel := make(chan []*mono2micro.FunctionalityRedesign, 1)
@@ -129,7 +129,7 @@ func (svc *DefaultHandler) RefactorClusterRepresentation(
 			// if the functionality takes too long to be refactored we want to timeout
 			select {
 			case sagaRedesigns := <-redesignChannel:
-				svc.logger.Log("decomposition", request.ClusterRepresentationID, "functionality", functionality.Name, "status", "finished refactoring!")
+				svc.logger.Log("clusterRepresentation", request.ClusterRepresentationID, "functionality", functionality.Name, "status", "finished refactoring!")
 
 				bestRedesign := sagaRedesigns[0]
 
@@ -141,7 +141,7 @@ func (svc *DefaultHandler) RefactorClusterRepresentation(
 				return
 			case <-timeoutChannel:
 				err := fmt.Sprintf("refactor operation timed out after %d seconds!", refactorTimeout)
-				svc.logger.Log("decomposition", request.ClusterRepresentationID, "functionality", functionality.Name, "error", err)
+				svc.logger.Log("clusterRepresentation", request.ClusterRepresentationID, "functionality", functionality.Name, "error", err)
 				svc.databaseHandler.UpdateFunctionalityRefactorization(
 					request.ClusterRepresentationID,
 					&values.Functionality{

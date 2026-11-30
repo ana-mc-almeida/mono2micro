@@ -84,7 +84,7 @@ public abstract class Similarity {
 		return representations == null ? null : representations.stream().map(Representation::getId).collect(Collectors.toList());
 	}
 
-	/** The information blocks of a decomposition clustered from this Similarity, as its kind declares them. */
+	/** The information blocks of a cluster representation clustered from this Similarity, as its kind declares them. */
 	public List<RepresentationInformation> informationBlocks() {
 		return SimilarityKind.getByName(kindName).informationBlocks();
 	}

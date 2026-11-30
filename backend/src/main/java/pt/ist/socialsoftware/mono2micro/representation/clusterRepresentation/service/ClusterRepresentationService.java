@@ -100,7 +100,7 @@ public class ClusterRepresentationService {
 		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}
 
-	/** Applies a manual operation to the decomposition, recording it in its history, and saves both. */
+	/** Applies a manual operation to the cluster representation, recording it in its history, and saves both. */
 	public void applyOperation(String clusterRepresentationId, Operation operation) {
 		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
 		operation.execute(clusterRepresentation);

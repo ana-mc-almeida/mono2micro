@@ -119,7 +119,7 @@ describe('the decomposition screen', () => {
         expect(screen.queryByRole('button', { name: /Decomposition$/ })).toBeNull();
     });
 
-    // Starts from one decomposition so the heading is there to lose: an empty
+    // Starts from one cluster representation so the heading is there to lose: an empty
     // list on opening would look the same whether or not it was read.
     it('shows no Decompositions heading once the similarity has none', async () => {
         const { user } = await open();

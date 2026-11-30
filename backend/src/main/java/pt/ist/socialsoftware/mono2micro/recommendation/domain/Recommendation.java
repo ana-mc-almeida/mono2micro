@@ -29,7 +29,7 @@ public abstract class Recommendation {
 	@DBRef(lazy = true)
 	Profile profile;
 	String recommendationResultName;
-	boolean isCompleted; // true when all the decompositions are calculated
+	boolean isCompleted; // true when all the cluster representations are calculated
 
 	public String getId() {
 		return id;

@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * What each manual operation does to a decomposition, and what undo and redo give back, pinned as
+ * What each manual operation does to a cluster representation, and what undo and redo give back, pinned as
  * the architect sees it: the resulting clusters, the functionalities and their redesigns, and
  * where the history stands.
  *
@@ -42,7 +42,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * detail, coupling dependencies included; this class pins one worked example per operation end
  * to end.
  *
- * <p>Every test starts from the same decomposition, with the real {@code AccessesInformation}
+ * <p>Every test starts from the same cluster representation, with the real {@code AccessesInformation}
  * attached (its hooks run offline through {@link StubContextManager} and
  * {@link InMemoryFunctionalityService}):
  *
@@ -62,7 +62,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * cluster's key in {@code entitiesPerCluster} and every local transaction in that cluster, in
  * every redesign. Every other operation keeps a functionality untouched if it touches none of the
  * entities the operation reports as affected, and otherwise drops it, deleting its redesigns,
- * and marks the decomposition outdated. An outdated decomposition recomputes its missing
+ * and marks the cluster representation outdated. An outdated cluster representation recomputes its missing
  * functionalities from the traces when {@code ClusterRepresentationService.updateClusterRepresentation} next runs
  * on it (not on every read: {@code getClusterRepresentation} does not), which is not reached offline;
  * "outdated" is what promises it here.
@@ -70,7 +70,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p><b>Known defect: undo does not restore dropped functionalities.</b> Undo replays the inverse
  * operation, which drops again rather than restoring, so after undo the clusters are back but the
  * functionalities dropped by the edit are still gone, their hand-made redesigns with them, and the
- * decomposition is still outdated. Undoing a split even drops more than the split did. Rename is
+ * cluster representation is still outdated. Undoing a split even drops more than the split did. Rename is
  * the exception, since its inverse is another rename.
  *
  * <p>The tests whose display name starts with "today" pin the defect, kept apart from the cluster

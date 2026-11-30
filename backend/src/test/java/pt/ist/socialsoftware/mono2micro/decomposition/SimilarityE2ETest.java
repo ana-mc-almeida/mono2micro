@@ -170,9 +170,9 @@ class SimilarityE2ETest {
 		assertThat(pipeline.getSimilarities(otherSystem)).extracting(s -> s.path("id").asText()).containsExactly(other);
 	}
 
-	/** Accesses and Repository is its own kind (D-026): it reads the four representations and its decompositions get both blocks. */
+	/** Accesses and Repository is its own kind (D-026): it reads the four representations and its cluster representations get both blocks. */
 	@Test
-	@DisplayName("An Accesses and Repository Similarity is clustered into a decomposition listed with the software system's")
+	@DisplayName("An Accesses and Repository Similarity is clustered into a cluster representation listed with the software system's")
 	void accessesAndRepositoryIsClustered() {
 		HttpDecompositionPipeline pipeline = pipeline(CASE);
 		String softwareSystem = system(pipeline, CASE, SimilarityCase.repository());

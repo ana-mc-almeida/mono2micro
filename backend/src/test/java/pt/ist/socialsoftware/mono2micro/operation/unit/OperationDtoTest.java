@@ -100,7 +100,7 @@ class OperationDtoTest {
 
 	/**
 	 * {@code cluster1Entities} and {@code cluster2Entities} are not request fields: they are undo
-	 * state, captured by {@code storeState} during {@code execute} against the decomposition as it
+	 * state, captured by {@code storeState} during {@code execute} against the cluster representation as it
 	 * stands, and only when still null. A request that could set them would skip the capture and
 	 * undo to whatever it carried, so JSON reads them as read-only.
 	 */

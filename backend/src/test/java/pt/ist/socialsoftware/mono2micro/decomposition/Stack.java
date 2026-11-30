@@ -47,7 +47,7 @@ final class Stack {
 
 	/**
 	 * The functionality refactoring tool, which the export to Context Mapper reads from. It
-	 * reads the decomposition straight from MongoDB, so it must share the backend's database.
+	 * reads the cluster representation straight from MongoDB, so it must share the backend's database.
 	 */
 	static void assumeRefactorTool() {
 		URI tool = URI.create(REFACTOR_TOOL_ADDRESS);

@@ -1,6 +1,6 @@
 # `operation/` tests
 
-Offline unit tests for the five decomposition edit operations, their handler registry, and
+Offline unit tests for the five cluster representation edit operations, their handler registry, and
 undo and redo.
 No Spring context, no Mongo, no Docker — a bare `mvn test` runs these and only these,
 because the stack-dependent classes elsewhere are tagged `@Tag("integration")` and
@@ -55,7 +55,7 @@ no special access to its parent. So:
 | `characterization/InMemoryFunctionalityService` | helper | fake `FunctionalityService`; keeps redesigns in memory instead of GridFS |
 | `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
-| `ClusterRepresentationSnapshot` | helper | reduces a decomposition to comparable maps, for round-trips |
+| `ClusterRepresentationSnapshot` | helper | reduces a cluster representation to comparable maps, for round-trips |
 | `InMemoryHistory` | helper | fake `History`; keeps `ContextManager` out of reach |
 <!-- prettier-ignore-end -->
 
@@ -67,8 +67,8 @@ cover. Read `InMemoryHistory` before writing a test that calls `execute()`, and
 
 1. Name it `SomethingTest` or surefire will skip it silently.
 2. Build inputs with `ClusterRepresentationFixture.with()`, not by hand. The exception is
-   `ManualOperationHandlersTest`, which needs only a decomposition's class, not its clusters.
-3. Compare decompositions with `ClusterRepresentationSnapshot`, not `assertEquals` — `Cluster`
+   `ManualOperationHandlersTest`, which needs only a cluster representation's class, not its clusters.
+3. Compare cluster representations with `ClusterRepresentationSnapshot`, not `assertEquals` — `Cluster`
    declares no `equals`, so direct comparison compares references and passes wrongly.
 4. Never let a test reach the real `ContextManager`. It caches a whole application context
    in a static field, which leaks into every later test in the same JVM fork. A test that

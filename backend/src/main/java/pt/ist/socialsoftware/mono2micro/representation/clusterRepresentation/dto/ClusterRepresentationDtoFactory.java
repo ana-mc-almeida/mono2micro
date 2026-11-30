@@ -15,7 +15,7 @@ public class ClusterRepresentationDtoFactory {
 		case PARTITIONS_CLUSTER_REPRESENTATION:
 			return new PartitionsClusterRepresentationDto((PartitionsClusterRepresentation) clusterRepresentation);
 		default:
-			throw new RuntimeException("The type \"" + clusterRepresentation.getType() + "\" is not a valid decomposition type.");
+			throw new RuntimeException("The type \"" + clusterRepresentation.getType() + "\" is not a valid cluster representation type.");
 		}
 	}
 

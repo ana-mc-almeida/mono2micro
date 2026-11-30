@@ -82,7 +82,7 @@ public class SoftwareSystemController {
 	public ResponseEntity<List<ClusterRepresentationDto>> getSoftwareSystemClusterRepresentations(
 			@PathVariable String softwareSystemId
 	) {
-		logger.debug("getSoftwareSystemDecompositions");
+		logger.debug("getSoftwareSystemClusterRepresentations");
 
 		try {
 			List<ClusterRepresentationDto> clusterRepresentationDtos = ClusterRepresentationDtoFactory.getClusterRepresentationDtos(

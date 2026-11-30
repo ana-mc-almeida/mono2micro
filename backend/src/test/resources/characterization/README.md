@@ -25,12 +25,12 @@ Every algorithm run uses the cut `N = 3` (`HttpDecompositionPipeline.java:173`).
 | File | Content| Test |
 | ---- | ------ | ---- |
 | `clusters/<case>/<kind-label>.json` | Cluster name → sorted entity names, from `getClusters` | `DecompositionE2ETest`, one per case × kind |
-| `metrics/quizzes-tutor/accesses/cluster-representation.json` | Decomposition and cluster metrics of the algorithm run, Silhouette Score included | `metricsOfTheAlgorithmRun` |
+| `metrics/quizzes-tutor/accesses/cluster-representation.json` | Cluster representation and cluster metrics of the algorithm run, Silhouette Score included | `metricsOfTheAlgorithmRun` |
 | `metrics/quizzes-tutor/accesses/functionalities.json` | Each functionality's metrics, and those of each of its redesigns | `metricsOfTheAlgorithmRun` |
 | `metrics/quizzes-tutor/accesses/cluster-representation-after-merge.json` | The metrics after a merge of `Cluster0` and `Cluster2`, and an `/update` | `metricsAfterAnEdit` |
 | `metrics/quizzes-tutor/accesses/expert-cluster-representation.json` | The metrics of the imported expert clustering (no Silhouette Score, since no algorithm ran) | `expertImport` |
-| `metrics/quizzes-tutor/repository/cluster-representation.json` | Decomposition and cluster metrics of the Accesses and Repository run, `TSR` included | `metricsOfTheRepositoryRun` |
-| `metrics/quizzes-tutor-structure/structure/cluster-representation.json` | Decomposition and cluster metrics of the Structure run | `metricsOfTheStructureRun` |
+| `metrics/quizzes-tutor/repository/cluster-representation.json` | Cluster representation and cluster metrics of the Accesses and Repository run, `TSR` included | `metricsOfTheRepositoryRun` |
+| `metrics/quizzes-tutor-structure/structure/cluster-representation.json` | Cluster representation and cluster metrics of the Structure run | `metricsOfTheStructureRun` |
 | `comparison/quizzes-tutor/accesses-vs-expert.json` | MoJo and Purity, algorithm run vs. expert clustering, keyed by analysis `type` | `comparison` |
 <!-- prettier-ignore-end -->
 
@@ -46,7 +46,7 @@ The edit tests (merge, split, transfer, rename, form cluster, undo/redo) assert 
 | `quizzes-tutor-structure` | accesses, structure                                                                                 |
 | `spring-petclinic`        | accesses, repository                                                                                |
 
-`PipelineCharacterizationE2ETest` builds the edits, the comparison and most metrics from one starting decomposition: `quizzes-tutor` with the Accesses kind. That gives a known three-cluster answer to start from. MoJo and Purity are computed from the clusters alone, so a single case is enough for them.
+`PipelineCharacterizationE2ETest` builds the edits, the comparison and most metrics from one starting cluster representation: `quizzes-tutor` with the Accesses kind. That gives a known three-cluster answer to start from. MoJo and Purity are computed from the clusters alone, so a single case is enough for them.
 
 Metrics are the exception. **The metric set depends on the kind**: each representation contributes its own cluster representation metrics (`RepresentationInformation.getClusterRepresentationMetrics()`). So `metrics/` also pins the two kinds that bring metrics of their own:
 
@@ -62,7 +62,7 @@ The code embeddings kinds use the Accesses metrics, so they need no file of thei
 
 On `quizzes-tutor` at `N = 3`, `class-vectorization`, `fv-callgraph` and `fv-sequence-accesses` put every entity in `Cluster0` and leave `Cluster1` and `Cluster2` empty. That is today's behavior, so it is what the files record.
 
-In `metrics/quizzes-tutor-structure/structure/cluster-representation.json`, the decomposition's Complexity (`4.509`) equals `Cluster0`'s, while the other two clusters are at `52.714` and `44.273`. That is also today's behavior. If the restructure changes either, the test goes red, and the change is either a regression or a fix that needs a decision.
+In `metrics/quizzes-tutor-structure/structure/cluster-representation.json`, the cluster representation's Complexity (`4.509`) equals `Cluster0`'s, while the other two clusters are at `52.714` and `44.273`. That is also today's behavior. If the restructure changes either, the test goes red, and the change is either a regression or a fix that needs a decision.
 
 ## How the comparison works
 

@@ -105,7 +105,7 @@ class ProfileE2ETest {
 		pipeline.moveUnits(accesses, selected.subList(0, 5), null);
 
 		assertThat(pipeline.functionalityNames(pipeline.createClusterRepresentation(similarity)))
-				.as("a decomposition made after the move")
+				.as("a cluster representation made after the move")
 				.isEqualTo(selected);
 	}
 
@@ -216,7 +216,7 @@ class ProfileE2ETest {
 	}
 
 	@Test
-	@DisplayName("A move leaves an existing decomposition's metrics unchanged")
+	@DisplayName("A move leaves an existing cluster representation's metrics unchanged")
 	void moveLeavesMetricsUnchanged() {
 		List<String> selected = strings(pipeline.getProfiles(accesses).path("unassigned")).subList(0, 20);
 		pipeline.moveUnits(accesses, selected, pipeline.createProfile(accesses, "Quizzes"));
@@ -232,7 +232,7 @@ class ProfileE2ETest {
 
 	/**
 	 * Functionality name → its metrics. Not the whole response: its {@code functionalitiesClusters} are hash sets, so
-	 * two reads of an unchanged decomposition can list them in different orders.
+	 * two reads of an unchanged cluster representation can list them in different orders.
 	 */
 	private Map<String, JsonNode> functionalityMetrics(String clusterRepresentation) {
 		Map<String, JsonNode> metrics = new TreeMap<>();

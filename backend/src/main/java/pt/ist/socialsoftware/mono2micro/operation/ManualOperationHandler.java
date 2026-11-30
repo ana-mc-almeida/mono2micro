@@ -9,7 +9,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
  *
  * <p>A new cluster kind needs no handler where its superclass's does the right thing, and a new manual operation needs one handler per kind
  * that no superclass covers, so neither edits the other. A handler that runs another operation, as an undo does, runs it through
- * {@link ManualOperationHandlers} too, so the other operation's handler for the decomposition's kind is the one that runs.
+ * {@link ManualOperationHandlers} too, so the other operation's handler for the cluster representation's kind is the one that runs.
  */
 public interface ManualOperationHandler<O extends Operation, CR extends ClusterRepresentation> {
 

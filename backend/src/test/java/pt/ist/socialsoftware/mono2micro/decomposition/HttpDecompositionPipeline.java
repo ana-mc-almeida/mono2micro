@@ -209,7 +209,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return names;
 	}
 
-	/** Entity name → id, read from the decomposition's clusters. Edit requests address entities by id. */
+	/** Entity name → id, read from the cluster representation's clusters. Edit requests address entities by id. */
 	Map<String, Short> entityIds(String clusterRepresentationId) {
 		Map<String, Short> ids = new TreeMap<>();
 		for (JsonNode cluster : getJson("/clusterRepresentation/{id}/getClusters", clusterRepresentationId))
@@ -279,12 +279,12 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	// Quality assessment.
 
-	/** The decomposition as stored: metrics are those of its last calculation. */
+	/** The cluster representation as stored: metrics are those of its last calculation. */
 	JsonNode getClusterRepresentation(String clusterRepresentationId) {
 		return getJson("/clusterRepresentation/{id}", clusterRepresentationId);
 	}
 
-	/** The decomposition after recalculating its metrics if an edit made them outdated. */
+	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
 	JsonNode updateClusterRepresentation(String clusterRepresentationId) {
 		return getJson("/clusterRepresentation/{id}/update", clusterRepresentationId);
 	}
@@ -294,7 +294,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/accesses/{id}/getFunctionalitiesAndFunctionalitiesClusters", clusterRepresentationId);
 	}
 
-	/** The names of the decomposition's functionalities, sorted. */
+	/** The names of the cluster representation's functionalities, sorted. */
 	List<String> functionalityNames(String clusterRepresentationId) {
 		List<String> names = new ArrayList<>();
 		getFunctionalities(clusterRepresentationId).path("functionalities").forEach(functionality -> names.add(functionality.path("name").asText()));
@@ -302,7 +302,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return names;
 	}
 
-	/** MoJo and Purity of the second decomposition against the first, under {@code analysisList}. */
+	/** MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. */
 	JsonNode compare(String clusterRepresentation1Id, String clusterRepresentation2Id) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
 				base + "/comparison/{one}/{two}", null, JsonNode.class, clusterRepresentation1Id, clusterRepresentation2Id);
@@ -313,7 +313,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	// Expert import.
 
 	/**
-	 * Uploads an expert clustering for a similarity, and returns the decomposition it creates.
+	 * Uploads an expert clustering for a similarity, and returns the cluster representation it creates.
 	 *
 	 * <p>The file is {@code {"clusters": {name: [entity id, ...]}}}.
 	 */
@@ -326,7 +326,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 			if (clusterRepresentation.path("expert").asBoolean() && clusterRepresentation.path("name").asText().endsWith(" " + expertName))
 				return clusterRepresentation.path("id").asText();
 
-		throw new AssertionError("The expert import of " + expertName + " returned success, but no expert decomposition exists for "
+		throw new AssertionError("The expert import of " + expertName + " returned success, but no expert cluster representation exists for "
 				+ similarityId + ".");
 	}
 
@@ -402,7 +402,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/**
 	 * Asks the functionality refactoring tool to refactor every functionality of a
-	 * decomposition, which is what the export reads alongside the Structure representation.
+	 * cluster representation, which is what the export reads alongside the Structure representation.
 	 *
 	 * <p>The tool answers at once and keeps working in the background, so the export is not
 	 * ready until it finishes. The body is what the frontend's {@code refactorSoftwareSystem} sends.

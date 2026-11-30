@@ -21,7 +21,7 @@ public class CohesionMetricCalculator extends ClusterRepresentationMetricCalcula
 
 	@Override
 	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
-		// It might be extended to adapt for other kinds of decompositions without functionalities
+		// It might be extended to adapt for other kinds of cluster representations without functionalities
 		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(clusterRepresentation);
 		return calculateMetric(clusterRepresentation, clustersFunctionalities);
 	}

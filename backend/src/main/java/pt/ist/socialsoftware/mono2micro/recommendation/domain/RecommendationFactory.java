@@ -15,7 +15,8 @@ public class RecommendationFactory {
 		case RECOMMEND_MATRIX_SCIPY:
 			return new RecommendMatrixSciPy((RecommendMatrixSciPyDto) recommendationDto);
 		default:
-			throw new RuntimeException("The type \"" + recommendationDto.getType() + "\" is not a valid decomposition type for recommendation creation.");
+			throw new RuntimeException(
+					"The type \"" + recommendationDto.getType() + "\" is not a valid cluster representation type for recommendation creation.");
 		}
 	}
 

@@ -34,7 +34,7 @@ public class ManualOperationHandlersTest {
 	class ChildPartitions extends PartitionsClusterRepresentation {
 	}
 
-	/** Records which (operation, decomposition) pairs it was asked to apply or undo. */
+	/** Records which (operation, cluster representation) pairs it was asked to apply or undo. */
 	class RecordingHandler<CR extends ClusterRepresentation> implements ManualOperationHandler<RenameOperation, CR> {
 		private final Class<CR> kind;
 		final List<String> calls = new ArrayList<>();
