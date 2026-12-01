@@ -23,7 +23,7 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 

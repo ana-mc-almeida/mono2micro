@@ -46,7 +46,7 @@ no special access to its parent. So:
 | File | Kind | Role |
 |---|---|---|
 | `unit/<Op>PartitionsHandlerTest` | test | one class per operation's partition handler, driven through the operation: its cluster arithmetic, coupling dependencies and guards |
-| `unit/ManualOperationHandlersTest` | test | the handler registry (D-014): lookup by (operation, cluster kind), fallback to the superclass, the boot check failing on a missing handler, and the scan covering every pair |
+| `unit/ManualOperationHandlersTest` | test | the handler registry (D-014): lookup by (operation, cluster representation kind), fallback to the superclass, the boot check failing on a missing handler, and the scan covering every pair |
 | `unit/OperationHistoryBookkeepingTest` | test | depth/undo/redo bookkeeping across operations |
 | `unit/OperationDtoTest` | test | type strings, a bound request executing as it is, and merge's undo state staying out of requests |
 | `unit/RecordingRepresentationInformation` | helper | records which hooks an operation calls |

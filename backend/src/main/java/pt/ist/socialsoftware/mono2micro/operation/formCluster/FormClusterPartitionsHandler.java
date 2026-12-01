@@ -27,7 +27,7 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 

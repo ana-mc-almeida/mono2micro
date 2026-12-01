@@ -20,7 +20,7 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 

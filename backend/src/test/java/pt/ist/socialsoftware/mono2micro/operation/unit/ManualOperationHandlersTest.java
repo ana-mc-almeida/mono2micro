@@ -23,14 +23,14 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The handler registry (D-014): a manual operation finds its code by (operation, cluster kind), a kind without a handler falls back to its
+ * The handler registry (D-014): a manual operation finds its code by (operation, cluster representation kind), a kind without a handler falls back to its
  * superclass's, and the boot check fails when some pair is covered neither way.
  *
- * <p>The cluster kinds and handlers here are inner classes, which the self-registration scan skips, so they never reach the real registry.
+ * <p>The cluster representation kinds and handlers here are inner classes, which the self-registration scan skips, so they never reach the real registry.
  */
 public class ManualOperationHandlersTest {
 
-	/** A cluster kind with no handlers of its own. */
+	/** A cluster representation kind with no handlers of its own. */
 	class ChildPartitions extends PartitionsClusterRepresentation {
 	}
 
@@ -49,7 +49,7 @@ public class ManualOperationHandlersTest {
 		}
 
 		@Override
-		public Class<CR> clusterKind() {
+		public Class<CR> clusterRepresentationKind() {
 			return kind;
 		}
 
@@ -136,7 +136,7 @@ public class ManualOperationHandlersTest {
 	}
 
 	@Test
-	public void theScannedHandlersCoverEveryManualOperationForEveryClusterKind() {
+	public void theScannedHandlersCoverEveryManualOperationForEveryClusterRepresentationKind() {
 		assertThat(SelfRegistration.types(Operation.class)).containsExactlyInAnyOrder(
 				FormClusterOperation.class, MergeOperation.class, RenameOperation.class, SplitOperation.class, TransferOperation.class);
 

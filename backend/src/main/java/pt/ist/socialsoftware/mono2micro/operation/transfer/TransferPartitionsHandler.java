@@ -19,7 +19,7 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 

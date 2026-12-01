@@ -17,7 +17,7 @@ public class RenamePartitionsHandler implements ManualOperationHandler<RenameOpe
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 
