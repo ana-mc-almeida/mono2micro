@@ -225,10 +225,10 @@ class PurityTest {
 
 	/** A cluster holding the given entity IDs. {@code int} to spare every call site a cast. */
 	private static PartitionCluster cluster(String name, int... entityIDs) {
-		PartitionCluster partition = new PartitionCluster(name);
+		PartitionCluster partitionCluster = new PartitionCluster(name);
 		for (int entityID : entityIDs)
-			partition.addElement(new DomainEntity((short) entityID, "E" + entityID));
-		return partition;
+			partitionCluster.addElement(new DomainEntity((short) entityID, "E" + entityID));
+		return partitionCluster;
 	}
 
 	private static PartitionCluster emptyCluster(String name) {

@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Moves entities from one partition to another; undo moves them back. */
+/** Moves entities from one cluster to another; undo moves them back. */
 public class TransferPartitionsHandler implements ManualOperationHandler<TransferOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -52,8 +52,8 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 		}
 
 		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
-			PartitionCluster partition = (PartitionCluster) cluster;
-			partition.transferCouplingDependencies(entitiesList, operation.getFromCluster(), operation.getToCluster());
+			PartitionCluster partitionCluster = (PartitionCluster) cluster;
+			partitionCluster.transferCouplingDependencies(entitiesList, operation.getFromCluster(), operation.getToCluster());
 		}
 	}
 }

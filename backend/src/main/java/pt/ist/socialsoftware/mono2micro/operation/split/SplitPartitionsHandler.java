@@ -11,7 +11,7 @@ import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.stream.Collectors;
 
-/** Moves some of a partition's entities into a new partition; undo merges it back under the original name. */
+/** Moves some of a cluster's entities into a new cluster; undo merges it back under the original name. */
 public class SplitPartitionsHandler implements ManualOperationHandler<SplitOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -57,8 +57,8 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 			}
 		}
 		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
-			PartitionCluster partition = (PartitionCluster) cluster;
-			partition.transferCouplingDependencies(createdCluster.getElementsIDs(), currentCluster.getName(), createdCluster.getName());
+			PartitionCluster partitionCluster = (PartitionCluster) cluster;
+			partitionCluster.transferCouplingDependencies(createdCluster.getElementsIDs(), currentCluster.getName(), createdCluster.getName());
 		}
 
 		clusterRepresentation.addCluster(createdCluster);

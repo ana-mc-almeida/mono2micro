@@ -8,7 +8,7 @@ import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Set;
 
-/** Renames a partition and the coupling dependencies and functionalities that name it. */
+/** Renames a cluster and the coupling dependencies and functionalities that name it. */
 public class RenamePartitionsHandler implements ManualOperationHandler<RenameOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -45,11 +45,11 @@ public class RenamePartitionsHandler implements ManualOperationHandler<RenameOpe
 
 		// Change coupling dependencies
 		clusterRepresentation.getClusters().forEach((s, cluster) -> {
-			PartitionCluster partition = (PartitionCluster) cluster;
-			Set<Short> dependencies = partition.getCouplingDependencies().get(clusterName);
+			PartitionCluster partitionCluster = (PartitionCluster) cluster;
+			Set<Short> dependencies = partitionCluster.getCouplingDependencies().get(clusterName);
 			if (dependencies != null) {
-				partition.getCouplingDependencies().remove(clusterName);
-				partition.addCouplingDependencies(newClusterName, dependencies);
+				partitionCluster.getCouplingDependencies().remove(clusterName);
+				partitionCluster.addCouplingDependencies(newClusterName, dependencies);
 			}
 		});
 	}

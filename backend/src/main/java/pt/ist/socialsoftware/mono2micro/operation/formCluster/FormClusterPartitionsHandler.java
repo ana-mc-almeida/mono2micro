@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Gathers entities from several partitions into a new one, dropping the partitions it empties; undo sends each back, splitting a dropped
- * partition out again.
+ * Gathers entities from several clusters into a new one, dropping the clusters it empties; undo sends each back, splitting a dropped
+ * cluster out again.
  */
 public class FormClusterPartitionsHandler implements ManualOperationHandler<FormClusterOperation, PartitionsClusterRepresentation> {
 
@@ -77,8 +77,8 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 			createdCluster.addElement(entity);
 			currentCluster.removeElement(entityID);
 			for (Cluster cluster : clusterRepresentation.getClusters().values()) {
-				PartitionCluster partition = (PartitionCluster) cluster;
-				partition.transferCouplingDependencies(Collections.singleton(entityID), currentCluster.getName(), createdCluster.getName());
+				PartitionCluster partitionCluster = (PartitionCluster) cluster;
+				partitionCluster.transferCouplingDependencies(Collections.singleton(entityID), currentCluster.getName(), createdCluster.getName());
 			}
 
 			if (currentCluster.getElements().size() == 0)

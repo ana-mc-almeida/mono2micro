@@ -59,10 +59,10 @@ public final class ClusterRepresentationFixture {
 
 	/** A cluster holding the given entity IDs. {@code int} to spare every call site a cast. */
 	public ClusterRepresentationFixture cluster(String name, int... entityIDs) {
-		PartitionCluster partition = new PartitionCluster(name);
+		PartitionCluster partitionCluster = new PartitionCluster(name);
 		for (int entityID : entityIDs)
-			partition.addElement(entity((short) entityID));
-		clusterRepresentation.addCluster(partition);
+			partitionCluster.addElement(entity((short) entityID));
+		clusterRepresentation.addCluster(partitionCluster);
 		return this;
 	}
 
@@ -81,9 +81,9 @@ public final class ClusterRepresentationFixture {
 	 * clusters' dependency sets and make an unrelated test fail in a baffling way.
 	 */
 	public ClusterRepresentationFixture dependency(String from, String to, int... entityIDs) {
-		PartitionCluster partition = (PartitionCluster) clusterRepresentation.getCluster(from);
+		PartitionCluster partitionCluster = (PartitionCluster) clusterRepresentation.getCluster(from);
 		for (int entityID : entityIDs)
-			partition.addCouplingDependency(to, (short) entityID);
+			partitionCluster.addCouplingDependency(to, (short) entityID);
 		return this;
 	}
 

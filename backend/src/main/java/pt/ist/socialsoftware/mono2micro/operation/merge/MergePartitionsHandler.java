@@ -14,7 +14,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Merges two partitions into one; undo splits the second one's entities back out and restores the first one's name. */
+/** Merges two clusters into one; undo splits the second one's entities back out and restores the first one's name. */
 public class MergePartitionsHandler implements ManualOperationHandler<MergeOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -63,9 +63,9 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 		mergedCluster.setElements(allEntities);
 
 		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
-			PartitionCluster partition = (PartitionCluster) cluster;
-			partition.transferCouplingDependencies(cluster1.getElementsIDs(), cluster1.getName(), mergedCluster.getName());
-			partition.transferCouplingDependencies(cluster2.getElementsIDs(), cluster2.getName(), mergedCluster.getName());
+			PartitionCluster partitionCluster = (PartitionCluster) cluster;
+			partitionCluster.transferCouplingDependencies(cluster1.getElementsIDs(), cluster1.getName(), mergedCluster.getName());
+			partitionCluster.transferCouplingDependencies(cluster2.getElementsIDs(), cluster2.getName(), mergedCluster.getName());
 		}
 
 		clusterRepresentation.removeCluster(operation.getCluster1Name());

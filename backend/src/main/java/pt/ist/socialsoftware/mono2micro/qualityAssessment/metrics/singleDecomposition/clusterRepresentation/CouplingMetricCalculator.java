@@ -22,10 +22,10 @@ public class CouplingMetricCalculator extends ClusterRepresentationMetricCalcula
 		int graphClustersAmount = clusterRepresentation.getClusters().size();
 		double coupling = 0;
 
-		for (Cluster cluster1 : clusterRepresentation.getClusters().values()) {
-			PartitionCluster partition1 = (PartitionCluster) cluster1;
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
+			PartitionCluster partitionCluster = (PartitionCluster) cluster;
 			double clusterCoupling = 0;
-			Map<String, Set<Short>> couplingDependencies = partition1.getCouplingDependencies();
+			Map<String, Set<Short>> couplingDependencies = partitionCluster.getCouplingDependencies();
 
 			for (Map.Entry<String, Set<Short>> entry : couplingDependencies.entrySet())
 				clusterCoupling += (double) entry.getValue().size() / clusterRepresentation.getCluster(entry.getKey()).getElements().size();
@@ -35,7 +35,7 @@ public class CouplingMetricCalculator extends ClusterRepresentationMetricCalcula
 					.setScale(3, RoundingMode.HALF_UP)
 					.doubleValue();
 
-			partition1.addMetric(COUPLING, clusterCoupling);
+			partitionCluster.addMetric(COUPLING, clusterCoupling);
 
 			coupling += clusterCoupling;
 		}
