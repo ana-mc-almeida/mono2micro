@@ -80,6 +80,7 @@ describe('the accesses view screen', () => {
     beforeEach(() => {
         resetNetworks();
         window.scrollTo = jest.fn();
+        // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
         backend = fakeBackend({
             'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
             'GET /accesses/cr1/getClustersAndClustersFunctionalities':
@@ -128,6 +129,7 @@ describe('the accesses view screen', () => {
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
         expect(within(nav).getAllByRole('listitem').map(i => i.textContent))
             .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'cr1']);
+        // Ticket 29: the Similarity's page route ends in clusterRepresentation (upstream: decomposition).
         expect(within(nav).getByText('sim1')).toHaveAttribute('href', '/softwareSystems/sys1/similarities/sim1/clusterRepresentation');
     });
 

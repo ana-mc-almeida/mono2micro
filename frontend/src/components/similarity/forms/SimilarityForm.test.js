@@ -141,6 +141,7 @@ function expectCardFrame(card, id) {
         .toMatch(new RegExp(`^http://localhost:8080/mono2micro//similarity/${id}/image\\?\\d+$`));
     expect(within(card).getAllByRole(/button|link/).map(b => b.textContent)).toEqual(['Decomposition Generation', 'Delete']);
     // Tickets 07 and 09: the decomposition screen lives under the software system's Similarities.
+    // Ticket 29: its route ends in clusterRepresentation (upstream: decomposition).
     expect(within(card).getByText('Decomposition Generation'))
         .toHaveAttribute('href', `/softwareSystems/sys1/similarities/${id}/clusterRepresentation`);
 }

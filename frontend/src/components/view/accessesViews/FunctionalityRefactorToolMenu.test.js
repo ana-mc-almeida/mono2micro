@@ -15,11 +15,13 @@ const CLUSTER_REPRESENTATION = {
 
 // The refactorization tool is a second service; the fake keeps its full URL.
 const REFACTOR_TOOL = 'http://localhost:5001/api/v1';
+// Ticket 29: both services' paths say clusterRepresentation (upstream: decomposition).
 const VIEW_REFACTOR = `GET ${REFACTOR_TOOL}/refactor/clusterRepresentation/cr1`;
 const REFACTOR = `POST ${REFACTOR_TOOL}/refactor`;
 
 // Shapes from tools/functionality_refactor/src/app/refactor/values/values.go;
-// ticket 07 changed the tool's decomposition_name to decomposition_id.
+// ticket 07 changed the tool's decomposition_name to decomposition_id, and
+// ticket 29 to cluster_representation_id.
 const COMPLETED = {
     name: 'lend', status: 'COMPLETED', error: '',
     monolith: { complexity_metrics: { functionality_complexity: 10, system_complexity: 20, invocations_count: 5, accesses_count: 9 } },
@@ -71,6 +73,8 @@ describe('the functionality refactorization tool screen', () => {
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
         expect(within(nav).getAllByRole('listitem').map(i => i.textContent))
             .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'cr1']);
+        // Ticket 29: the Similarity's page route ends in clusterRepresentation (upstream: decomposition).
+        expect(within(nav).getByText('sim1')).toHaveAttribute('href', '/softwareSystems/sys1/similarities/sim1/clusterRepresentation');
     });
 
     describe('with the duplicate-key warning held back', () => {

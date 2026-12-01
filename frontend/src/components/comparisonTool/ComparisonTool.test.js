@@ -52,6 +52,7 @@ describe('the comparison tool screen', () => {
     beforeEach(() => {
         backend = fakeBackend({
             'GET /softwareSystems': SOFTWARE_SYSTEMS,
+            // Ticket 29: the path says ClusterRepresentations (upstream: Decompositions).
             'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations': [CR1, EXPERT, CR2],
             // the backend answers 200, and the screen accepts nothing else
             'POST /comparison/expert-id/cr1-id': reply(200, COMPARISON),

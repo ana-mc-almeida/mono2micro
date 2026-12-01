@@ -46,6 +46,7 @@ describe('the repository view screen', () => {
     quietConsole({ error: [UNMOUNTED_TOAST_WARNING] });
     beforeEach(() => {
         resetNetworks();
+        // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
         backend = fakeBackend({
             'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
             'GET /clusterRepresentation/cr1/Repository%20Based/getEdgeWeights': EDGE_WEIGHTS,
@@ -83,6 +84,8 @@ describe('the repository view screen', () => {
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
         expect(within(nav).getAllByRole('listitem').map(i => i.textContent))
             .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'cr1']);
+        // Ticket 29: the Similarity's page route ends in clusterRepresentation (upstream: decomposition).
+        expect(within(nav).getByText('sim1')).toHaveAttribute('href', '/softwareSystems/sys1/similarities/sim1/clusterRepresentation');
     });
 
     it('weighs the edges by the commits their entities share, and saves positions under that property', async () => {

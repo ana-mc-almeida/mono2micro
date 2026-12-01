@@ -7,7 +7,9 @@ import { cardOf, tableRows } from '../../testing/screenReaders';
 // on the software system for a Similarity kind it offers, with no strategy, and
 // lists the software system's cluster representations. Ticket 08: the profile is a record,
 // chosen by id, with "No profile" as the default. Ticket 23: the kind's default
-// weights come from its description (D-029), not from a per-type form.
+// weights come from its description (D-029), not from a per-type form. Ticket 29:
+// the backend paths say clusterRepresentation (upstream: decomposition), while
+// every label still says Decomposition (D-033).
 const SOFTWARE_SYSTEM = { id: 'sys1', name: 'ldod', representations: [] };
 
 const KIND = 'Accesses and Repository';

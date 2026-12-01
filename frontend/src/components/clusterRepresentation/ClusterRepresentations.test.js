@@ -6,7 +6,9 @@ import { cardOf } from '../../testing/screenReaders';
 // Ticket 07: everything is addressed by id. Ticket 09: a Similarity belongs to
 // the software system, with no strategy between them. Ticket 10: decompositions
 // are cluster representations, made by an algorithm operation the Similarity
-// offers (D-013), through its own endpoint.
+// offers (D-013), through its own endpoint. Ticket 29: the screen's route and
+// the backend paths say clusterRepresentation (upstream: decomposition), while
+// every label still says Decomposition (D-033).
 const SOFTWARE_SYSTEM = { id: 'sys1', name: 'ldod', representations: [] };
 
 const SIMILARITY = {
