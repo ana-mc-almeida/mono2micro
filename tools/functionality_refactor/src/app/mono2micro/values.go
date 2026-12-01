@@ -17,18 +17,18 @@ type Representation struct {
 }
 
 type Strategy struct {
-	Type                 string   `json:"type,omitempty"`
-	Name                 string   `json:"name,omitempty"`
-	CodebaseName         string   `json:"codebaseName,omitempty"`
-	ClusterRepresentationNames   []string `json:"clusterRepresentationNames,omitempty"`
-	Profile              string   `json:"profile,omitempty"`
-	TracesMaxLimit       string   `json:"tracesMaxLimit,omitempty"`
-	TraceType            string   `json:"traceType,omitempty"`
-	AccessMetricWeight   string   `json:"accessMetricWeight,omitempty"`
-	WriteMetricWeight    string   `json:"writeMetricWeight,omitempty"`
-	ReadMetricWeight     string   `json:"readMetricWeight,omitempty"`
-	SequenceMetricWeight string   `json:"sequenceMetricWeight,omitempty"`
-	LinkageType          string   `json:"linkageType,omitempty"`
+	Type                       string   `json:"type,omitempty"`
+	Name                       string   `json:"name,omitempty"`
+	CodebaseName               string   `json:"codebaseName,omitempty"`
+	ClusterRepresentationNames []string `json:"clusterRepresentationNames,omitempty"`
+	Profile                    string   `json:"profile,omitempty"`
+	TracesMaxLimit             string   `json:"tracesMaxLimit,omitempty"`
+	TraceType                  string   `json:"traceType,omitempty"`
+	AccessMetricWeight         string   `json:"accessMetricWeight,omitempty"`
+	WriteMetricWeight          string   `json:"writeMetricWeight,omitempty"`
+	ReadMetricWeight           string   `json:"readMetricWeight,omitempty"`
+	SequenceMetricWeight       string   `json:"sequenceMetricWeight,omitempty"`
+	LinkageType                string   `json:"linkageType,omitempty"`
 }
 
 type ClusterRepresentation struct {
