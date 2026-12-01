@@ -53,7 +53,7 @@ Metrics are the exception. **The metric set depends on the kind**: each represen
 | Kind                    | Case                      | Why it is pinned separately                                                 |
 | ----------------------- | ------------------------- | --------------------------------------------------------------------------- |
 | Accesses                | `quizzes-tutor`           | The base set: Cohesion, Complexity, Coupling, Performance                   |
-| Accesses and Repository | `quizzes-tutor`           | Adds `TSR` (`RepositoryInformation.java:63`)                                |
+| Accesses and Repository | `quizzes-tutor`           | Adds `TSR` (`RepositoryInformation.java:65`)                                |
 | Structure               | `quizzes-tutor-structure` | Computes the base set through `StructureInformation`, a different code path |
 
 The code embeddings kinds use the Accesses metrics, so they need no file of their own.
