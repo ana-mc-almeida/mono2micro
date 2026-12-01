@@ -26,7 +26,7 @@ func NewViewRefactorizationHandler(logger log.Logger, view ViewRefactorizationPr
 }
 
 func (r *ViewRefactorizationHTTPHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	clusterRepresentation, err := r.extractParameters(req)
+	clusterRepresentationID, err := r.extractParameters(req)
 	if err != nil {
 		r.logger.Log("transport", "view/HTTP", "error", err.Error())
 		http.Error(
@@ -37,7 +37,7 @@ func (r *ViewRefactorizationHTTPHandler) ServeHTTP(w http.ResponseWriter, req *h
 		return
 	}
 
-	response, err := r.view.HandleViewRefactorization(req.Context(), clusterRepresentation)
+	response, err := r.view.HandleViewRefactorization(req.Context(), clusterRepresentationID)
 	if err != nil {
 		r.logger.Log("transport", "refactor/handleViewRefactorization", "error", err.Error())
 		http.Error(
@@ -69,11 +69,11 @@ func (r *ViewRefactorizationHTTPHandler) ServeHTTP(w http.ResponseWriter, req *h
 func (r *ViewRefactorizationHTTPHandler) extractParameters(req *http.Request) (string, error) {
 	vars := mux.Vars(req)
 
-	clusterRepresentation, ok := vars["clusterRepresentation"]
+	clusterRepresentationID, ok := vars["clusterRepresentationId"]
 	if !ok {
 		err := fmt.Errorf("no cluster representation provided as a path variable")
 		return "", err
 	}
 
-	return clusterRepresentation, nil
+	return clusterRepresentationID, nil
 }
