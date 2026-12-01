@@ -24,7 +24,7 @@ public class SystemComplexityMetricCalculator extends FunctionalityRedesignMetri
 
 	@Override
 	public Integer calculateMetric(
-			ClusterRepresentation decomposition,
+			ClusterRepresentation clusterRepresentation,
 			AccessesInformation accessesInformation,
 			Functionality functionality,
 			FunctionalityRedesign functionalityRedesign
@@ -35,8 +35,8 @@ public class SystemComplexityMetricCalculator extends FunctionalityRedesignMetri
 			return value;
 
 		Map<String, Set<Cluster>> functionalitiesClusters = Utils.getFunctionalitiesClusters(
-				decomposition.getEntityIDToClusterName(),
-				decomposition.getClusters(),
+				clusterRepresentation.getEntityIDToClusterName(),
+				clusterRepresentation.getClusters(),
 				accessesInformation.getFunctionalities().values());
 
 		for (int i = 0; i < functionalityRedesign.getRedesign().size(); i++) {

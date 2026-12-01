@@ -48,8 +48,8 @@ export class APIService {
     }
 
     //Analysis
-    analysis(decomposition1Id: string, decomposition2Id: string) {
-        return this.axios.post<ComparisonToolDto>("/comparison/" + decomposition1Id + "/" + decomposition2Id);
+    analysis(clusterRepresentation1Id: string, clusterRepresentation2Id: string) {
+        return this.axios.post<ComparisonToolDto>("/comparison/" + clusterRepresentation1Id + "/" + clusterRepresentation2Id);
     }
 
     // Recommendation
@@ -71,18 +71,18 @@ export class APIService {
             });
     }
 
-    createRecommendationDecompositions(
+    createRecommendationClusterRepresentations(
         recommendationId: string,
-        decompositionNames: string[]
+        clusterRepresentationNames: string[]
     ) {
         const data = new FormData();
-        for (const name of decompositionNames)
-            data.append('decompositionNames', name);
+        for (const name of clusterRepresentationNames)
+            data.append('clusterRepresentationNames', name);
 
         // unfortunately, this is needed so that data.append does not interpret the commas as an array separation
-        data.append('decompositionNames', "");
+        data.append('clusterRepresentationNames', "");
 
-        return this.axios.post<null>("/recommendation/" + recommendationId + "/createDecompositions", data);
+        return this.axios.post<null>("/recommendation/" + recommendationId + "/createClusterRepresentations", data);
     }
 
     //Software Systems
@@ -94,8 +94,8 @@ export class APIService {
         return this.axios.get("/softwareSystems/" + softwareSystemId).then(response => new SoftwareSystem(response.data));
     }
 
-    getSoftwareSystemDecompositions(softwareSystemId: string) {
-        return this.axios.get<ClusterRepresentation[]>("/softwareSystems/" + softwareSystemId + "/getSoftwareSystemDecompositions");
+    getSoftwareSystemClusterRepresentations(softwareSystemId: string) {
+        return this.axios.get<ClusterRepresentation[]>("/softwareSystems/" + softwareSystemId + "/getSoftwareSystemClusterRepresentations");
     }
 
     deleteSoftwareSystem(softwareSystemId: string) {
@@ -249,20 +249,20 @@ export class APIService {
             response => response.data.map((similarity: any) => SimilarityFactory.getSimilarity(similarity)));
     }
 
-    getEdgeWeights(decompositionId: string, viewType: string) {
-        return this.axios.get<Edges>("/decomposition/" + decompositionId + "/" + viewType + "/getEdgeWeights");
+    getEdgeWeights(clusterRepresentationId: string, viewType: string) {
+        return this.axios.get<Edges>("/clusterRepresentation/" + clusterRepresentationId + "/" + viewType + "/getEdgeWeights");
     }
 
-    getGraphPositions(decompositionId: string) {
-        return this.axios.get("/positionHistory/" + decompositionId + "/getGraphPositions");
+    getGraphPositions(clusterRepresentationId: string) {
+        return this.axios.get("/positionHistory/" + clusterRepresentationId + "/getGraphPositions");
     }
 
-    saveGraphPositions(decompositionId: string, graphPositions: any) {
-        return this.axios.post<null>("/positionHistory/" + decompositionId + "/saveGraphPositions", graphPositions);
+    saveGraphPositions(clusterRepresentationId: string, graphPositions: any) {
+        return this.axios.post<null>("/positionHistory/" + clusterRepresentationId + "/saveGraphPositions", graphPositions);
     }
 
-    snapshotDecomposition(decompositionId: string) {
-        return this.axios.get<null>("/decomposition/" + decompositionId + "/snapshotDecomposition");
+    snapshotClusterRepresentation(clusterRepresentationId: string) {
+        return this.axios.get<null>("/clusterRepresentation/" + clusterRepresentationId + "/snapshotClusterRepresentation");
     }
 
     /** The names of the algorithm operations the Similarity offers, from its derivation record (D-013). */
@@ -276,7 +276,7 @@ export class APIService {
         return this.axios.post<ClusterRepresentation>("/similarities/" + similarityId + "/operations", operation);
     }
 
-    createExpertDecomposition(
+    createExpertClusterRepresentation(
         similarityId: string,
         expertName: string,
         expertFile: any
@@ -290,12 +290,12 @@ export class APIService {
         data.append('expertName', expertName);
         data.append('expertFile', expertFile);
 
-        return this.axios.post<null>("/similarity/" + similarityId + "/createExpertDecomposition", data, config);
+        return this.axios.post<null>("/similarity/" + similarityId + "/createExpertClusterRepresentation", data, config);
     }
 
-    //Decomposition
+    //ClusterRepresentation
 
-    getDecompositions(
+    getClusterRepresentations(
         similarityId: string
     ) {
         return this.axios.get<ClusterRepresentation[]>(
@@ -309,49 +309,49 @@ export class APIService {
         });
     }
 
-    getDecomposition(
-        decompositionId: string
+    getClusterRepresentation(
+        clusterRepresentationId: string
     ) {
-        return this.axios.get<ClusterRepresentation>("/decomposition/" + decompositionId)
+        return this.axios.get<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId)
             .then(response => ClusterRepresentationFactory.getClusterRepresentation(response.data));
     }
 
     getClusters(
-        decompositionId: string
+        clusterRepresentationId: string
     ) {
-        return this.axios.get<Record<number, Cluster>>("/decomposition/" + decompositionId + "/getClusters");
+        return this.axios.get<Record<number, Cluster>>("/clusterRepresentation/" + clusterRepresentationId + "/getClusters");
     }
 
-    updateDecomposition(
-        decompositionId: string
+    updateClusterRepresentation(
+        clusterRepresentationId: string
     ) {
         return this.axios.get<ClusterRepresentation>(
-            "/decomposition/" + decompositionId + "/update"
+            "/clusterRepresentation/" + clusterRepresentationId + "/update"
         );
     }
 
-    async exportDecomposition(decompositionId: string) {
+    async exportClusterRepresentation(clusterRepresentationId: string) {
         return await this.axios.get(
-            "/decomposition/" + decompositionId + "/export",
+            "/clusterRepresentation/" + clusterRepresentationId + "/export",
             {responseType: 'blob',}
         );
     }
 
-    deleteDecomposition(
-        decompositionId: string
+    deleteClusterRepresentation(
+        clusterRepresentationId: string
     ) {
         return this.axios.delete<null>(
-            "/decomposition/" + decompositionId + "/delete"
+            "/clusterRepresentation/" + clusterRepresentationId + "/delete"
         );
     }
 
     getLocalTransactionsGraphForFunctionality(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string
     ) {
         return this.axios.get<LocalTransactionsGraph>(
             addSearchParamsToUrl(
-                "/accesses/" + decompositionId + "/getLocalTransactionsGraphForFunctionality",
+                "/accesses/" + clusterRepresentationId + "/getLocalTransactionsGraphForFunctionality",
                 { functionalityName: functionalityName },
             )
         );
@@ -360,52 +360,52 @@ export class APIService {
     //Cluster
 
     applyOperation(
-        decompositionId: string,
+        clusterRepresentationId: string,
         data: any
     ) {
-        return this.axios.post<null>("/decomposition/" + decompositionId + "/operations", data);
+        return this.axios.post<null>("/clusterRepresentation/" + clusterRepresentationId + "/operations", data);
     }
 
     undoOperation(
-        decompositionId: string
+        clusterRepresentationId: string
     ) {
-        return this.axios.get("/history/" + decompositionId + "/undoOperation");
+        return this.axios.get("/history/" + clusterRepresentationId + "/undoOperation");
     }
 
     redoOperation(
-        decompositionId: string
+        clusterRepresentationId: string
     ) {
-        return this.axios.get("/history/" + decompositionId + "/redoOperation");
+        return this.axios.get("/history/" + clusterRepresentationId + "/redoOperation");
     }
 
     canUndoRedo(
-        decompositionId: string
+        clusterRepresentationId: string
     ) {
-        return this.axios.get<Record<string, Boolean>>("/history/" + decompositionId + "/canUndoRedo");
+        return this.axios.get<Record<string, Boolean>>("/history/" + clusterRepresentationId + "/canUndoRedo");
     }
 
     getFunctionalitiesAndFunctionalitiesClusters(
-        decompositionId: string,
+        clusterRepresentationId: string,
     ) {
         return this.axios.get<Record<string, any>>(
-            "/accesses/" + decompositionId + "/getFunctionalitiesAndFunctionalitiesClusters"
+            "/accesses/" + clusterRepresentationId + "/getFunctionalitiesAndFunctionalitiesClusters"
         );
     }
 
     getClustersAndClustersFunctionalities(
-        decompositionId: string
+        clusterRepresentationId: string
     ) {
         return this.axios.get<Record<string, any>>(
-            "/accesses/" + decompositionId + "/getClustersAndClustersFunctionalities"
+            "/accesses/" + clusterRepresentationId + "/getClustersAndClustersFunctionalities"
         );
     }
 
     getSearchItems(
-        decompositionId: string,
+        clusterRepresentationId: string,
         viewType: string
 ) {
         return this.axios.get<any[]>(
-            "/decomposition/" + decompositionId + "/" + viewType + "/getSearchItems"
+            "/clusterRepresentation/" + clusterRepresentationId + "/" + viewType + "/getSearchItems"
         );
     }
 
@@ -413,7 +413,7 @@ export class APIService {
     //FunctionalityRedesign
 
     addCompensating(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string,
         redesignName: string,
         clusterID: number,
@@ -421,7 +421,7 @@ export class APIService {
         fromID: string
     ) {
         return this.axios.post(
-            "/decomposition/" + decompositionId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/addCompensating",
+            "/clusterRepresentation/" + clusterRepresentationId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/addCompensating",
             {
                 fromID: fromID,
                 cluster : clusterID,
@@ -431,14 +431,14 @@ export class APIService {
     }
 
     sequenceChange(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string,
         redesignName: string,
         localTransaction: string,
         newCaller: string
     ) {
         return this.axios.post(
-            "/decomposition/" + decompositionId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/sequenceChange",
+            "/clusterRepresentation/" + clusterRepresentationId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/sequenceChange",
             {
                 localTransactionID: localTransaction,
                 newCaller: newCaller
@@ -447,7 +447,7 @@ export class APIService {
     }
 
     dcgi(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string,
         redesignName: string,
         fromClusterID: number,
@@ -455,7 +455,7 @@ export class APIService {
         localTransactions: string
     ) {
         return this.axios.post(
-            "/decomposition/" + decompositionId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/dcgi",
+            "/clusterRepresentation/" + clusterRepresentationId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/dcgi",
             {
                 fromCluster: fromClusterID,
                 toCluster: toClusterID,
@@ -465,55 +465,55 @@ export class APIService {
     }
 
     selectPivotTransaction(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string,
         redesignName: string,
         transactionID: string,
         newRedesignName: string
     ) {
         return this.axios.post(
-            "/decomposition/" + decompositionId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/pivotTransaction",
+            "/clusterRepresentation/" + clusterRepresentationId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/pivotTransaction",
             null,
             { params: {"transactionID" : transactionID, "newRedesignName": newRedesignName}}
         );
     }
 
     changeLTName(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string,
         redesignName: string,
         transactionID: string,
         newName: string
     ) {
         return this.axios.post(
-            "/decomposition/" + decompositionId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/changeLTName",
+            "/clusterRepresentation/" + clusterRepresentationId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/changeLTName",
             null,
             { params: {"transactionID" : transactionID, "newName": newName}}
         );
     }
 
     deleteRedesign(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string,
         redesignName: string
     ){
         return this.axios.delete(
-            "/decomposition/" + decompositionId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/deleteRedesign"
+            "/clusterRepresentation/" + clusterRepresentationId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/deleteRedesign"
         );
     }
 
     setUseForMetrics(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityName: string,
         redesignName: string
     ){
         return this.axios.post(
-            "/decomposition/" + decompositionId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/useForMetrics"
+            "/clusterRepresentation/" + clusterRepresentationId + "/functionality/" + functionalityName + "/redesign/" + redesignName + "/useForMetrics"
         );
     }
 
     refactorSoftwareSystem(
-        decompositionId: string,
+        clusterRepresentationId: string,
         functionalityNames: string[],
         dataDependenceThreshold: number,
         minimizeSumOfComplexities: boolean,
@@ -522,7 +522,7 @@ export class APIService {
     ) {
 
         const refactorRequest: RefactorSoftwareSystem = {
-            decomposition_id: decompositionId,
+            cluster_representation_id: clusterRepresentationId,
             functionality_names: functionalityNames,
             data_dependence_threshold: dataDependenceThreshold,
             minimize_sum_of_complexities: minimizeSumOfComplexities,
@@ -537,11 +537,11 @@ export class APIService {
     }
 
     viewRefactor(
-        decompositionId: string,
+        clusterRepresentationId: string,
     ) {
 
         return this.refactorizationToolAxios.get(
-            "/refactor/decomposition/" + decompositionId ,
+            "/refactor/clusterRepresentation/" + clusterRepresentationId ,
         );
     }
 }

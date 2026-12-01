@@ -10,7 +10,7 @@ import {APIService} from "../../../services/APIService";
 import HttpStatus from "http-status-codes";
 
 
-export const SciPyDecompositionForm = ({loadDecompositions}) => {
+export const SciPyClusterRepresentationForm = ({loadClusterRepresentations}) => {
     let { similarityId } = useParams();
 
     const [createExpert, setCreateExpert] = useState(undefined);
@@ -56,7 +56,7 @@ export const SciPyDecompositionForm = ({loadDecompositions}) => {
             cutValue
         }).then(response => {
             if (response.status === HttpStatus.CREATED) {
-                loadDecompositions();
+                loadClusterRepresentations();
                 setIsUploaded("");
                 setCreateExpert(undefined);
             } else {
@@ -78,13 +78,13 @@ export const SciPyDecompositionForm = ({loadDecompositions}) => {
         setIsUploaded("Uploading...");
 
         const service = new APIService();
-        service.createExpertDecomposition(
+        service.createExpertClusterRepresentation(
             similarityId,
             expertName,
             expertFile
         ).then(response => {
             if (response.status === HttpStatus.OK) {
-                loadDecompositions();
+                loadClusterRepresentations();
                 setIsUploaded("");
                 setCreateExpert(undefined);
                 setExpertName("");

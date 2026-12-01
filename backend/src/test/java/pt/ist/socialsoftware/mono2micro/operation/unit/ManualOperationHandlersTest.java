@@ -23,23 +23,23 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The handler registry (D-014): a manual operation finds its code by (operation, cluster kind), a kind without a handler falls back to its
+ * The handler registry (D-014): a manual operation finds its code by (operation, cluster representation kind), a kind without a handler falls back to its
  * superclass's, and the boot check fails when some pair is covered neither way.
  *
- * <p>The cluster kinds and handlers here are inner classes, which the self-registration scan skips, so they never reach the real registry.
+ * <p>The cluster representation kinds and handlers here are inner classes, which the self-registration scan skips, so they never reach the real registry.
  */
 public class ManualOperationHandlersTest {
 
-	/** A cluster kind with no handlers of its own. */
+	/** A cluster representation kind with no handlers of its own. */
 	class ChildPartitions extends PartitionsClusterRepresentation {
 	}
 
-	/** Records which (operation, decomposition) pairs it was asked to apply or undo. */
-	class RecordingHandler<D extends ClusterRepresentation> implements ManualOperationHandler<RenameOperation, D> {
-		private final Class<D> kind;
+	/** Records which (operation, cluster representation) pairs it was asked to apply or undo. */
+	class RecordingHandler<CR extends ClusterRepresentation> implements ManualOperationHandler<RenameOperation, CR> {
+		private final Class<CR> kind;
 		final List<String> calls = new ArrayList<>();
 
-		RecordingHandler(Class<D> kind) {
+		RecordingHandler(Class<CR> kind) {
 			this.kind = kind;
 		}
 
@@ -49,18 +49,18 @@ public class ManualOperationHandlersTest {
 		}
 
 		@Override
-		public Class<D> clusterKind() {
+		public Class<CR> clusterRepresentationKind() {
 			return kind;
 		}
 
 		@Override
-		public void apply(RenameOperation operation, D decomposition) {
-			calls.add("apply " + operation.getClusterName() + " on " + decomposition.getClass().getSimpleName());
+		public void apply(RenameOperation operation, CR clusterRepresentation) {
+			calls.add("apply " + operation.getClusterName() + " on " + clusterRepresentation.getClass().getSimpleName());
 		}
 
 		@Override
-		public void undo(RenameOperation operation, D decomposition) {
-			calls.add("undo " + operation.getClusterName() + " on " + decomposition.getClass().getSimpleName());
+		public void undo(RenameOperation operation, CR clusterRepresentation) {
+			calls.add("undo " + operation.getClusterName() + " on " + clusterRepresentation.getClass().getSimpleName());
 		}
 	}
 
@@ -136,7 +136,7 @@ public class ManualOperationHandlersTest {
 	}
 
 	@Test
-	public void theScannedHandlersCoverEveryManualOperationForEveryClusterKind() {
+	public void theScannedHandlersCoverEveryManualOperationForEveryClusterRepresentationKind() {
 		assertThat(SelfRegistration.types(Operation.class)).containsExactlyInAnyOrder(
 				FormClusterOperation.class, MergeOperation.class, RenameOperation.class, SplitOperation.class, TransferOperation.class);
 

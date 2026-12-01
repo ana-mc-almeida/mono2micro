@@ -170,19 +170,20 @@ class SimilarityE2ETest {
 		assertThat(pipeline.getSimilarities(otherSystem)).extracting(s -> s.path("id").asText()).containsExactly(other);
 	}
 
-	/** Accesses and Repository is its own kind (D-026): it reads the four representations and its decompositions get both blocks. */
+	/** Accesses and Repository is its own kind (D-026): it reads the four representations and its cluster representations get both blocks. */
 	@Test
-	@DisplayName("An Accesses and Repository Similarity is clustered into a decomposition listed with the software system's")
+	@DisplayName("An Accesses and Repository Similarity is clustered into a cluster representation listed with the software system's")
 	void accessesAndRepositoryIsClustered() {
 		HttpDecompositionPipeline pipeline = pipeline(CASE);
 		String softwareSystem = system(pipeline, CASE, SimilarityCase.repository());
 
 		String similarity = pipeline.createSimilarity(softwareSystem, SimilarityCase.repository());
-		String decomposition = pipeline.createDecomposition(similarity);
+		String clusterRepresentation = pipeline.createClusterRepresentation(similarity);
 
 		assertThat(pipeline.getSimilarities(softwareSystem).get(0).path("representationIds")).hasSize(4);
-		assertThat(pipeline.getClusters(decomposition)).isNotEmpty();
-		assertThat(pipeline.getSoftwareSystemDecompositions(softwareSystem)).extracting(d -> d.path("id").asText()).containsExactly(decomposition);
+		assertThat(pipeline.getClusters(clusterRepresentation)).isNotEmpty();
+		assertThat(pipeline.getSoftwareSystemClusterRepresentations(softwareSystem)).extracting(cr -> cr.path("id").asText())
+				.containsExactly(clusterRepresentation);
 	}
 
 	@Test
@@ -191,13 +192,13 @@ class SimilarityE2ETest {
 		HttpDecompositionPipeline pipeline = pipeline(CASE);
 		String softwareSystem = system(pipeline, CASE, SimilarityCase.accesses());
 		String similarity = pipeline.createSimilarity(softwareSystem, SimilarityCase.accesses());
-		pipeline.createDecomposition(similarity);
+		pipeline.createClusterRepresentation(similarity);
 		assertThat(pipeline.getSimilarities(softwareSystem)).extracting(s -> s.path("id").asText()).containsExactly(similarity);
 
 		pipeline.deleteRepresentation(pipeline.representationId(softwareSystem, "Accesses"));
 
 		assertThat(pipeline.getSimilarities(softwareSystem)).isEmpty();
-		assertThat(pipeline.getSoftwareSystemDecompositions(softwareSystem)).isEmpty();
+		assertThat(pipeline.getSoftwareSystemClusterRepresentations(softwareSystem)).isEmpty();
 	}
 
 	private HttpDecompositionPipeline pipeline(String caseName) {

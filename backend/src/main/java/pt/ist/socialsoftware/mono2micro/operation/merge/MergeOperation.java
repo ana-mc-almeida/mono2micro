@@ -32,15 +32,15 @@ public class MergeOperation extends Operation {
 	}
 
 	@Override
-	public void execute(ClusterRepresentation decomposition) {
-		storeState(decomposition); // needed so that when doing undo, the original entities are restored
-		super.execute(decomposition);
+	public void execute(ClusterRepresentation clusterRepresentation) {
+		storeState(clusterRepresentation); // needed so that when doing undo, the original entities are restored
+		super.execute(clusterRepresentation);
 	}
 
-	protected void storeState(ClusterRepresentation decomposition) {
+	protected void storeState(ClusterRepresentation clusterRepresentation) {
 		if (cluster1Entities == null) { // First time doing the operation sets up the original cluster entities
-			Cluster cluster1 = decomposition.getCluster(this.cluster1Name);
-			Cluster cluster2 = decomposition.getCluster(this.cluster2Name);
+			Cluster cluster1 = clusterRepresentation.getCluster(this.cluster1Name);
+			Cluster cluster2 = clusterRepresentation.getCluster(this.cluster2Name);
 			cluster1Entities = cluster1.getElementsIDs().stream().map(Object::toString).collect(Collectors.joining(","));
 			cluster2Entities = cluster2.getElementsIDs().stream().map(Object::toString).collect(Collectors.joining(","));
 		}

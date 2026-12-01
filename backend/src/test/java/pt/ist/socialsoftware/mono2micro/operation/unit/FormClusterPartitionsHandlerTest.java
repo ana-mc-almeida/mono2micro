@@ -3,10 +3,10 @@ package pt.ist.socialsoftware.mono2micro.operation.unit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionSnapshot;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 
@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * and {@code undo} depends on that: an absent source means "split it back out", a present one
  * means "transfer back". The same removal is what lets a cluster be re-formed under its own name.
  *
- * <p>Runs entirely in memory — see {@link DecompositionFixture}.
+ * <p>Runs entirely in memory — see {@link ClusterRepresentationFixture}.
  */
 @DisplayName("Form cluster operation")
 class FormClusterPartitionsHandlerTest {
@@ -49,32 +49,32 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("gathers entities from several clusters")
 		void gathersFromSeveralClusters() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3, 4)
 					.build();
 
 			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }))
-					.executeOperation(decomposition);
+					.executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getCluster("NC").getElementsIDs())
+			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 3);
-			assertThat(decomposition.getCluster("C1").getElementsIDs()).containsExactly((short) 2);
-			assertThat(decomposition.getCluster("C2").getElementsIDs()).containsExactly((short) 4);
+			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 2);
+			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 4);
 		}
 
 		/** Contrast {@code split}, which leaves the emptied cluster in place. */
 		@Test
 		@DisplayName("removes a source cluster it empties")
 		void removesEmptiedSourceCluster() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.build();
 
-			operation("NC", entities("C1", 1)).executeOperation(decomposition);
+			operation("NC", entities("C1", 1)).executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("NC", "C2");
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC", "C2");
 		}
 
 		/**
@@ -85,37 +85,37 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("ignores the map keys and finds entities by scanning")
 		void ignoresMapKeys() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.build();
 
-			operation("NC", entities("Wrong", 1)).executeOperation(decomposition);
+			operation("NC", entities("Wrong", 1)).executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
-			assertThat(decomposition.getCluster("C1").getElementsIDs()).containsExactly((short) 2);
+			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
+			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 2);
 		}
 
 		@Test
 		@DisplayName("creates an empty cluster when given no entities")
 		void emptyEntityMapCreatesEmptyCluster() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.build();
 
-			operation("NC", new LinkedHashMap<>()).executeOperation(decomposition);
+			operation("NC", new LinkedHashMap<>()).executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getCluster("NC").getElements()).isEmpty();
-			assertThat(decomposition.getCluster("C1").getElementsIDs()).containsExactly((short) 1);
+			assertThat(clusterRepresentation.getCluster("NC").getElements()).isEmpty();
+			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 1);
 		}
 
 		@Test
 		@DisplayName("throws when no cluster holds a requested entity")
 		void throwsOnUnknownEntity() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> operation("NC", entities("C1", 99)).executeOperation(decomposition))
+			assertThatThrownBy(() -> operation("NC", entities("C1", 99)).executeOperation(clusterRepresentation))
 					.isInstanceOf(RuntimeException.class)
 					.hasMessage("No cluster contains entity 99");
 		}
@@ -134,34 +134,34 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("is allowed with a superset of the existing entities")
 		void allowsSupersetReForm() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("NC", 1, 2)
 					.cluster("C2", 3)
 					.build();
 
 			operation("NC", entities("NC", new int[] { 1, 2 }, "C2", new int[] { 3 }))
-					.executeOperation(decomposition);
+					.executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("NC");
-			assertThat(decomposition.getCluster("NC").getElementsIDs())
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC");
+			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 2, (short) 3);
 		}
 
 		@Test
 		@DisplayName("is rejected with only a subset, changing nothing")
 		void rejectsSubsetReForm() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("NC", 1, 2)
 					.cluster("C2", 3)
 					.dependency("C2", "NC", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> operation("NC", entities("NC", 1)).executeOperation(decomposition))
+			assertThatThrownBy(() -> operation("NC", entities("NC", 1)).executeOperation(clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("NC");
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -174,7 +174,7 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("retargets a third party's dependencies onto the new cluster")
 		void retargetsThirdPartyDependencies() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 3)
 					.cluster("C3", 5)
@@ -183,9 +183,9 @@ class FormClusterPartitionsHandlerTest {
 					.build();
 
 			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }))
-					.executeOperation(decomposition);
+					.executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "C3"))
+			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("NC")
 					.containsEntry("NC", setOf((short) 1, (short) 3));
 		}
@@ -193,15 +193,15 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("leaves dependencies on entities that stayed put")
 		void leavesDependenciesOnRemainingEntities() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1, 2)
 					.build();
 
-			operation("NC", entities("C1", 1)).executeOperation(decomposition);
+			operation("NC", entities("C1", 1)).executeOperation(clusterRepresentation);
 
-			assertThat(dependenciesOf(decomposition, "C3"))
+			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("C1", "NC")
 					.containsEntry("C1", Collections.singleton((short) 2))
 					.containsEntry("NC", Collections.singleton((short) 1));
@@ -216,7 +216,7 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("survives emptying a source cluster mid-iteration")
 		void survivesSourceRemovalDuringIteration() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2)
 					.cluster("C3", 5)
@@ -225,10 +225,10 @@ class FormClusterPartitionsHandlerTest {
 					.build();
 
 			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 2 }))
-					.executeOperation(decomposition);
+					.executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("NC", "C3");
-			assertThat(dependenciesOf(decomposition, "C3")).containsOnlyKeys("NC");
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC", "C3");
+			assertThat(dependenciesOf(clusterRepresentation, "C3")).containsOnlyKeys("NC");
 		}
 	}
 
@@ -240,18 +240,18 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("restores the original when the source cluster survived")
 		void undoRestoresWhenSourceSurvived() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			FormClusterOperation operation = operation("NC", entities("C1", 1));
-			operation.executeOperation(decomposition);
-			operation.undo(decomposition);
+			operation.executeOperation(clusterRepresentation);
+			operation.undo(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -260,20 +260,20 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("restores the original when the source cluster was removed")
 		void undoRestoresWhenSourceWasRemoved() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			FormClusterOperation operation = operation("NC", entities("C1", 1));
-			operation.executeOperation(decomposition);
-			assertThat(decomposition.getClusters()).doesNotContainKey("C1");
+			operation.executeOperation(clusterRepresentation);
+			assertThat(clusterRepresentation.getClusters()).doesNotContainKey("C1");
 
-			operation.undo(decomposition);
+			operation.undo(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -282,17 +282,17 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("restores the original across both undo paths at once")
 		void undoRestoresAcrossBothPaths() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.cluster("C2", 2, 3)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			FormClusterOperation operation = operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 2 }));
-			operation.executeOperation(decomposition);
-			operation.undo(decomposition);
+			operation.executeOperation(clusterRepresentation);
+			operation.undo(clusterRepresentation);
 
-			DecompositionSnapshot after = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
@@ -311,20 +311,20 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("misplaces entities when the map key names the wrong source")
 		void undoWithAWrongKeyMisplacesEntities() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 9)
 					.build();
 
 			FormClusterOperation operation = operation("NC", entities("C2", 1));
-			operation.executeOperation(decomposition);
-			operation.undo(decomposition);
+			operation.executeOperation(clusterRepresentation);
+			operation.undo(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("C1", "C2");
-			assertThat(decomposition.getCluster("C1").getElementsIDs())
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1", "C2");
+			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs())
 					.as("entity 1 did not come home")
 					.containsExactly((short) 2);
-			assertThat(decomposition.getCluster("C2").getElementsIDs())
+			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.as("it landed in the cluster the key named instead")
 					.containsExactlyInAnyOrder((short) 1, (short) 9);
 		}
@@ -332,42 +332,42 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("removes the empty cluster when undoing a form with no entities")
 		void undoOfEmptyFormRemovesTheCluster() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1)
 					.build();
 
 			FormClusterOperation operation = operation("NC", new LinkedHashMap<>());
-			operation.executeOperation(decomposition);
-			operation.undo(decomposition);
+			operation.executeOperation(clusterRepresentation);
+			operation.undo(clusterRepresentation);
 
-			assertThat(decomposition.getClusters()).containsOnlyKeys("C1");
+			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1");
 		}
 
 		@Test
 		@DisplayName("round-trips again after a redo")
 		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.cluster("C3", 5)
 					.dependency("C3", "C1", 1)
 					.build();
-			DecompositionSnapshot before = DecompositionSnapshot.of(decomposition);
+			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
 			FormClusterOperation operation = operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }));
-			operation.execute(decomposition);
-			DecompositionSnapshot formed = DecompositionSnapshot.of(decomposition);
+			operation.execute(clusterRepresentation);
+			ClusterRepresentationSnapshot formed = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			operation.undo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(before.clusters());
+			operation.undo(clusterRepresentation);
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
 
-			operation.redo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(formed.clusters());
-			assertThat(DecompositionSnapshot.of(decomposition).dependencies()).isEqualTo(formed.dependencies());
+			operation.redo(clusterRepresentation);
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(formed.clusters());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(formed.dependencies());
 
-			operation.undo(decomposition);
-			assertThat(DecompositionSnapshot.of(decomposition).clusters()).isEqualTo(before.clusters());
-			assertThat(DecompositionSnapshot.of(decomposition).dependencies()).isEqualTo(before.dependencies());
+			operation.undo(clusterRepresentation);
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
+			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
 		}
 	}
 
@@ -378,29 +378,29 @@ class FormClusterPartitionsHandlerTest {
 		@Test
 		@DisplayName("does nothing when no representation information is attached")
 		void noRepresentationInformation() {
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.build();
 
-			assertThat(decomposition.getRepresentationInformations()).isEmpty();
+			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			operation("NC", entities("C1", 1)).executeOperation(decomposition);
+			operation("NC", entities("C1", 1)).executeOperation(clusterRepresentation);
 
-			assertThat(decomposition.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
+			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 		}
 
 		@Test
 		@DisplayName("reports every entity named in the map")
 		void reportsEveryMappedEntity() {
 			RecordingRepresentationInformation recorder = new RecordingRepresentationInformation();
-			PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 					.cluster("C1", 1, 2)
 					.cluster("C2", 3)
 					.representationInformation(recorder)
 					.build();
 
 			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }))
-					.executeOperation(decomposition);
+					.executeOperation(clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs()).containsExactly((short) 1, (short) 3);
 			assertThat(recorder.renames()).isEmpty();
@@ -438,8 +438,8 @@ class FormClusterPartitionsHandlerTest {
 	}
 
 	private static Map<String, Set<Short>> dependenciesOf(
-			PartitionsClusterRepresentation decomposition, String clusterName) {
-		return ((Partition) decomposition.getCluster(clusterName)).getCouplingDependencies();
+			PartitionsClusterRepresentation clusterRepresentation, String clusterName) {
+		return ((PartitionCluster) clusterRepresentation.getCluster(clusterName)).getCouplingDependencies();
 	}
 
 	private static Set<Short> setOf(short... ids) {

@@ -15,7 +15,7 @@ import java.util.Map;
 public class HistoryService {
 
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	@Autowired
 	HistoryRepository historyRepository;
@@ -29,35 +29,35 @@ public class HistoryService {
 		historyRepository.deleteById(history.getId());
 	}
 
-	public void undoOperation(ClusterRepresentation decomposition) {
-		History history = decomposition.getHistory();
+	public void undoOperation(ClusterRepresentation clusterRepresentation) {
+		History history = clusterRepresentation.getHistory();
 		if (history.getCurrentHistoryOperationDepth() == 0)
 			throw new RuntimeException("No more operations to undo");
 
 		Operation operation = history.getCurrentHistoryOperation();
-		operation.undo(decomposition);
+		operation.undo(clusterRepresentation);
 
 		history.decrementCurrentHistoryDepth();
 
 		historyRepository.save(history);
-		decompositionRepository.save(decomposition);
+		clusterRepresentationRepository.save(clusterRepresentation);
 	}
 
-	public void redoOperation(ClusterRepresentation decomposition) {
-		History history = decomposition.getHistory();
+	public void redoOperation(ClusterRepresentation clusterRepresentation) {
+		History history = clusterRepresentation.getHistory();
 		if (history.getCurrentHistoryOperationDepth() == history.getMaxHistoryDepth())
 			throw new RuntimeException("No more operations to redo");
 		history.incrementCurrentHistoryDepth();
 
 		Operation operation = history.getCurrentHistoryOperation();
-		operation.redo(decomposition);
+		operation.redo(clusterRepresentation);
 
 		historyRepository.save(history);
-		decompositionRepository.save(decomposition);
+		clusterRepresentationRepository.save(clusterRepresentation);
 	}
 
-	public Map<String, Boolean> canUndoRedo(ClusterRepresentation decomposition) {
-		History history = decomposition.getHistory();
+	public Map<String, Boolean> canUndoRedo(ClusterRepresentation clusterRepresentation) {
+		History history = clusterRepresentation.getHistory();
 		Map<String, Boolean> canUndoRedo = new HashMap<>();
 		if (history.getMaxHistoryDepth() == history.getCurrentHistoryOperationDepth())
 			canUndoRedo.put("redo", false);

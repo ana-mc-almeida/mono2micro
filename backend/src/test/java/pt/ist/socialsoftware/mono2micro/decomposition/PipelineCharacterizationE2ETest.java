@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Characterizes what the REST API does after the algorithm runs: manual editing, undo and redo,
- * metrics, comparison of two decompositions, expert import and the export to Context Mapper.
+ * metrics, comparison of two cluster representations, expert import and the export to Context Mapper.
  *
  * <p>This is the regression net for the part of the pipeline the Phase 1 restructure rebuilds
  * (seam 1 of the restructure spec). Every assertion is on paths, JSON and type strings, through
@@ -80,7 +80,7 @@ class PipelineCharacterizationE2ETest {
 	@Autowired
 	private SimilarityService similarityService;
 	@Autowired
-	private ClusterRepresentationRepository decompositionRepository;
+	private ClusterRepresentationRepository clusterRepresentationRepository;
 
 	private final List<Runnable> cleanups = new ArrayList<>();
 
@@ -112,7 +112,7 @@ class PipelineCharacterizationE2ETest {
 	void merge() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		built.pipeline.merge(built.decomposition, "Cluster0", "Cluster2", "Merged");
+		built.pipeline.merge(built.clusterRepresentation, "Cluster0", "Cluster2", "Merged");
 
 		assertThat(built.clusters()).isEqualTo(clusters(
 				"Cluster1", "CourseExecution, QuestionAnswer, Quiz, QuizAnswer, QuizQuestion, User",
@@ -124,7 +124,7 @@ class PipelineCharacterizationE2ETest {
 	void split() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		built.pipeline.split(built.decomposition, "Cluster0", "Media", built.ids("Image", "Option"));
+		built.pipeline.split(built.clusterRepresentation, "Cluster0", "Media", built.ids("Image", "Option"));
 
 		assertThat(built.clusters()).isEqualTo(clusters(
 				"Cluster0", "Course, Question, Topic",
@@ -138,7 +138,7 @@ class PipelineCharacterizationE2ETest {
 	void transfer() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		built.pipeline.transfer(built.decomposition, "Cluster1", "Cluster2", built.ids("User"));
+		built.pipeline.transfer(built.clusterRepresentation, "Cluster1", "Cluster2", built.ids("User"));
 
 		assertThat(built.clusters()).isEqualTo(clusters(
 				"Cluster0", "Course, Image, Option, Question, Topic",
@@ -151,7 +151,7 @@ class PipelineCharacterizationE2ETest {
 	void rename() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		built.pipeline.rename(built.decomposition, "Cluster2", "Assessments");
+		built.pipeline.rename(built.clusterRepresentation, "Cluster2", "Assessments");
 
 		assertThat(built.clusters()).isEqualTo(clusters(
 				"Assessments", "Assessment, TopicConjunction",
@@ -167,7 +167,7 @@ class PipelineCharacterizationE2ETest {
 		Map<String, List<Short>> entities = new LinkedHashMap<>();
 		entities.put("Cluster0", built.ids("Course"));
 		entities.put("Cluster1", built.ids("CourseExecution", "User"));
-		built.pipeline.formCluster(built.decomposition, "Core", entities);
+		built.pipeline.formCluster(built.clusterRepresentation, "Core", entities);
 
 		assertThat(built.clusters()).isEqualTo(clusters(
 				"Cluster0", "Image, Option, Question, Topic",
@@ -184,33 +184,33 @@ class PipelineCharacterizationE2ETest {
 		Built built = build(CASE, SimilarityCase.accesses());
 		Map<String, List<String>> original = built.clusters();
 
-		assertThat(built.pipeline.canUndoRedo(built.decomposition)).as("before any edit").isEqualTo(undoRedo(false, false));
-		assertThat(built.pipeline.undo(built.decomposition)).as("undo with nothing to undo").isEqualTo(HttpStatus.BAD_REQUEST);
-		assertThat(built.pipeline.redo(built.decomposition)).as("redo with nothing to redo").isEqualTo(HttpStatus.BAD_REQUEST);
+		assertThat(built.pipeline.canUndoRedo(built.clusterRepresentation)).as("before any edit").isEqualTo(undoRedo(false, false));
+		assertThat(built.pipeline.undo(built.clusterRepresentation)).as("undo with nothing to undo").isEqualTo(HttpStatus.BAD_REQUEST);
+		assertThat(built.pipeline.redo(built.clusterRepresentation)).as("redo with nothing to redo").isEqualTo(HttpStatus.BAD_REQUEST);
 		assertThat(built.clusters()).as("after the empty undo and redo").isEqualTo(original);
 
-		built.pipeline.merge(built.decomposition, "Cluster0", "Cluster2", "Merged");
+		built.pipeline.merge(built.clusterRepresentation, "Cluster0", "Cluster2", "Merged");
 		Map<String, List<String>> merged = built.clusters();
-		built.pipeline.rename(built.decomposition, "Merged", "Content");
+		built.pipeline.rename(built.clusterRepresentation, "Merged", "Content");
 		Map<String, List<String>> renamed = clusters(
 				"Cluster1", "CourseExecution, QuestionAnswer, Quiz, QuizAnswer, QuizQuestion, User",
 				"Content", "Assessment, Course, Image, Option, Question, Topic, TopicConjunction");
 		assertThat(built.clusters()).as("after merge and rename").isEqualTo(renamed);
 
-		assertThat(built.pipeline.undo(built.decomposition)).isEqualTo(HttpStatus.OK);
+		assertThat(built.pipeline.undo(built.clusterRepresentation)).isEqualTo(HttpStatus.OK);
 		assertThat(built.clusters()).as("after undoing the rename").isEqualTo(merged);
-		assertThat(built.pipeline.canUndoRedo(built.decomposition)).isEqualTo(undoRedo(true, true));
+		assertThat(built.pipeline.canUndoRedo(built.clusterRepresentation)).isEqualTo(undoRedo(true, true));
 
-		assertThat(built.pipeline.undo(built.decomposition)).isEqualTo(HttpStatus.OK);
+		assertThat(built.pipeline.undo(built.clusterRepresentation)).isEqualTo(HttpStatus.OK);
 		assertThat(built.clusters()).as("after undoing the merge too").isEqualTo(original);
-		assertThat(built.pipeline.canUndoRedo(built.decomposition)).isEqualTo(undoRedo(false, true));
+		assertThat(built.pipeline.canUndoRedo(built.clusterRepresentation)).isEqualTo(undoRedo(false, true));
 
-		assertThat(built.pipeline.redo(built.decomposition)).isEqualTo(HttpStatus.OK);
+		assertThat(built.pipeline.redo(built.clusterRepresentation)).isEqualTo(HttpStatus.OK);
 		assertThat(built.clusters()).as("after redoing the merge").isEqualTo(merged);
 
-		assertThat(built.pipeline.redo(built.decomposition)).isEqualTo(HttpStatus.OK);
+		assertThat(built.pipeline.redo(built.clusterRepresentation)).isEqualTo(HttpStatus.OK);
 		assertThat(built.clusters()).as("after redoing the rename").isEqualTo(renamed);
-		assertThat(built.pipeline.canUndoRedo(built.decomposition)).isEqualTo(undoRedo(true, false));
+		assertThat(built.pipeline.canUndoRedo(built.clusterRepresentation)).isEqualTo(undoRedo(true, false));
 	}
 
 	@Test
@@ -218,9 +218,9 @@ class PipelineCharacterizationE2ETest {
 	void newEditAfterUndoDiscardsTheUndoneBranch() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		built.pipeline.merge(built.decomposition, "Cluster0", "Cluster2", "Merged");
-		built.pipeline.undo(built.decomposition);
-		built.pipeline.rename(built.decomposition, "Cluster2", "Assessments");
+		built.pipeline.merge(built.clusterRepresentation, "Cluster0", "Cluster2", "Merged");
+		built.pipeline.undo(built.clusterRepresentation);
+		built.pipeline.rename(built.clusterRepresentation, "Cluster2", "Assessments");
 
 		Map<String, List<String>> renamed = clusters(
 				"Assessments", "Assessment, TopicConjunction",
@@ -228,34 +228,34 @@ class PipelineCharacterizationE2ETest {
 				"Cluster1", "CourseExecution, QuestionAnswer, Quiz, QuizAnswer, QuizQuestion, User");
 
 		assertThat(built.clusters()).isEqualTo(renamed);
-		assertThat(built.pipeline.canUndoRedo(built.decomposition)).as("the merge can no longer be redone").isEqualTo(undoRedo(true, false));
+		assertThat(built.pipeline.canUndoRedo(built.clusterRepresentation)).as("the merge can no longer be redone").isEqualTo(undoRedo(true, false));
 
-		assertThat(built.pipeline.redo(built.decomposition)).as("redo after the branch was discarded").isEqualTo(HttpStatus.BAD_REQUEST);
+		assertThat(built.pipeline.redo(built.clusterRepresentation)).as("redo after the branch was discarded").isEqualTo(HttpStatus.BAD_REQUEST);
 		assertThat(built.clusters()).as("a redo has nothing to bring back").isEqualTo(renamed);
 
-		assertThat(built.pipeline.undo(built.decomposition)).isEqualTo(HttpStatus.OK);
+		assertThat(built.pipeline.undo(built.clusterRepresentation)).isEqualTo(HttpStatus.OK);
 		assertThat(built.clusters()).as("undo returns to the algorithm's clusters, not to the merge").isEqualTo(clusters(
 				"Cluster0", "Course, Image, Option, Question, Topic",
 				"Cluster1", "CourseExecution, QuestionAnswer, Quiz, QuizAnswer, QuizQuestion, User",
 				"Cluster2", "Assessment, TopicConjunction"));
-		assertThat(built.pipeline.canUndoRedo(built.decomposition)).isEqualTo(undoRedo(false, true));
+		assertThat(built.pipeline.canUndoRedo(built.clusterRepresentation)).isEqualTo(undoRedo(false, true));
 	}
 
 	// Metrics.
 
 	@Test
-	@DisplayName("The algorithm run's decomposition, cluster and functionality metrics")
+	@DisplayName("The algorithm run's cluster representation, cluster and functionality metrics")
 	void metricsOfTheAlgorithmRun() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		JsonNode decomposition = built.pipeline.getDecomposition(built.decomposition);
+		JsonNode clusterRepresentation = built.pipeline.getClusterRepresentation(built.clusterRepresentation);
 
 		// Silhouette Score is written by the algorithm run itself, beside the calculated metrics.
-		assertThat(decomposition.path("metrics").has("Silhouette Score")).isTrue();
+		assertThat(clusterRepresentation.path("metrics").has("Silhouette Score")).isTrue();
 
-		Golden.assertMatches("metrics/" + CASE + "/accesses/decomposition.json", metricsOf(decomposition));
+		Golden.assertMatches("metrics/" + CASE + "/accesses/cluster-representation.json", metricsOf(clusterRepresentation));
 		Golden.assertMatches("metrics/" + CASE + "/accesses/functionalities.json",
-				functionalityMetrics(built.pipeline.getFunctionalities(built.decomposition)));
+				functionalityMetrics(built.pipeline.getFunctionalities(built.clusterRepresentation)));
 	}
 
 	@Test
@@ -263,18 +263,18 @@ class PipelineCharacterizationE2ETest {
 	void metricsAfterAnEdit() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		built.pipeline.merge(built.decomposition, "Cluster0", "Cluster2", "Merged");
+		built.pipeline.merge(built.clusterRepresentation, "Cluster0", "Cluster2", "Merged");
 
-		JsonNode stored = built.pipeline.getDecomposition(built.decomposition);
+		JsonNode stored = built.pipeline.getClusterRepresentation(built.clusterRepresentation);
 		assertThat(stored.path("outdated").asBoolean()).as("outdated after the merge").isTrue();
 
-		JsonNode updated = built.pipeline.updateDecomposition(built.decomposition);
+		JsonNode updated = built.pipeline.updateClusterRepresentation(built.clusterRepresentation);
 		assertThat(updated.path("outdated").asBoolean()).as("outdated after the update").isFalse();
 
-		Golden.assertMatches("metrics/" + CASE + "/accesses/decomposition-after-merge.json", metricsOf(updated));
+		Golden.assertMatches("metrics/" + CASE + "/accesses/cluster-representation-after-merge.json", metricsOf(updated));
 	}
 
-	// Each representation contributes its own decomposition metrics, so the metric set depends on
+	// Each representation contributes its own cluster representation metrics, so the metric set depends on
 	// the kind. Accesses is pinned above; these pin the two kinds that bring others.
 
 	@Test
@@ -282,10 +282,10 @@ class PipelineCharacterizationE2ETest {
 	void metricsOfTheRepositoryRun() {
 		Built built = build(CASE, SimilarityCase.repository());
 
-		JsonNode decomposition = built.pipeline.getDecomposition(built.decomposition);
-		assertThat(decomposition.path("metrics").has("TSR")).as("TSR, from the Repository representation").isTrue();
+		JsonNode clusterRepresentation = built.pipeline.getClusterRepresentation(built.clusterRepresentation);
+		assertThat(clusterRepresentation.path("metrics").has("TSR")).as("TSR, from the Repository representation").isTrue();
 
-		Golden.assertMatches("metrics/" + CASE + "/repository/decomposition.json", metricsOf(decomposition));
+		Golden.assertMatches("metrics/" + CASE + "/repository/cluster-representation.json", metricsOf(clusterRepresentation));
 	}
 
 	@Test
@@ -293,8 +293,8 @@ class PipelineCharacterizationE2ETest {
 	void metricsOfTheStructureRun() {
 		Built built = build(STRUCTURE_CASE, SimilarityCase.structure());
 
-		Golden.assertMatches("metrics/" + STRUCTURE_CASE + "/structure/decomposition.json",
-				metricsOf(built.pipeline.getDecomposition(built.decomposition)));
+		Golden.assertMatches("metrics/" + STRUCTURE_CASE + "/structure/cluster-representation.json",
+				metricsOf(built.pipeline.getClusterRepresentation(built.clusterRepresentation)));
 	}
 
 	// Comparison.
@@ -303,9 +303,9 @@ class PipelineCharacterizationE2ETest {
 	@DisplayName("MoJoFM and Purity between the algorithm run and an expert clustering")
 	void comparison() {
 		Built built = build(CASE, SimilarityCase.accesses());
-		String expert = built.pipeline.createExpertDecomposition(built.similarity, "Expert", expertClustering(built));
+		String expert = built.pipeline.createExpertClusterRepresentation(built.similarity, "Expert", expertClustering(built));
 
-		JsonNode comparison = built.pipeline.compare(built.decomposition, expert);
+		JsonNode comparison = built.pipeline.compare(built.clusterRepresentation, expert);
 
 		ObjectNode analyses = MAPPER.createObjectNode();
 		for (JsonNode analysis : comparison.path("analysisList")) {
@@ -321,39 +321,69 @@ class PipelineCharacterizationE2ETest {
 		Golden.assertMatches("comparison/" + CASE + "/accesses-vs-expert.json", analyses);
 	}
 
+	@Test
+	@DisplayName("The comparison response holds the two cluster representations under the names the comparison screen reads")
+	void comparisonResponseNames() {
+		Built built = build(CASE, SimilarityCase.accesses());
+		String expert = built.pipeline.createExpertClusterRepresentation(built.similarity, "Expert", expertClustering(built));
+
+		JsonNode comparison = built.pipeline.compare(built.clusterRepresentation, expert);
+
+		// The comparison screen reads these names (DefaultComparisonTool.js, MoJoResults.js), and its
+		// tests only mock the response, so the names are pinned here, on the backend's side.
+		List<String> names = new ArrayList<>();
+		comparison.fieldNames().forEachRemaining(names::add);
+		assertThat(names).as("the response's top-level names").containsExactlyInAnyOrder("clusterRepresentation1", "clusterRepresentation2", "analysisList");
+
+		JsonNode first = comparison.path("clusterRepresentation1");
+		assertThat(first.path("id").asText()).as("clusterRepresentation1 is the first one compared").isEqualTo(built.clusterRepresentation);
+		assertThat(first.path("name").asText()).as("clusterRepresentation1's name")
+				.isEqualTo(built.pipeline.getClusterRepresentation(built.clusterRepresentation).path("name").asText());
+		assertThat(HttpDecompositionPipeline.clusterNames(first.path("clusters"))).as("clusterRepresentation1's clusters").isEqualTo(built.clusters());
+		assertThat(first.path("metrics").size()).as("clusterRepresentation1's metrics").isGreaterThan(0);
+
+		JsonNode second = comparison.path("clusterRepresentation2");
+		assertThat(second.path("id").asText()).as("clusterRepresentation2 is the second one compared").isEqualTo(expert);
+		assertThat(second.path("name").asText()).as("clusterRepresentation2's name")
+				.isEqualTo(built.pipeline.getClusterRepresentation(expert).path("name").asText());
+		assertThat(HttpDecompositionPipeline.clusterNames(second.path("clusters"))).as("clusterRepresentation2's clusters")
+				.isEqualTo(built.pipeline.getClusters(expert));
+		assertThat(second.path("metrics").size()).as("clusterRepresentation2's metrics").isGreaterThan(0);
+	}
+
 	// Expert import.
 
 	@Test
-	@DisplayName("An expert import creates a decomposition with the uploaded clusters")
+	@DisplayName("An expert import creates a cluster representation with the uploaded clusters")
 	void expertImport() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		String expert = built.pipeline.createExpertDecomposition(built.similarity, "Expert", expertClustering(built));
+		String expert = built.pipeline.createExpertClusterRepresentation(built.similarity, "Expert", expertClustering(built));
 
 		assertThat(built.pipeline.getClusters(expert)).isEqualTo(clusters(
 				"Content", "Course, Image, Option, Question, Topic, TopicConjunction",
 				"Quizzes", "Assessment, CourseExecution, QuestionAnswer, Quiz, QuizAnswer, QuizQuestion, User"));
 
-		JsonNode decomposition = built.pipeline.getDecomposition(expert);
-		assertThat(decomposition.path("expert").asBoolean()).isTrue();
-		assertThat(decomposition.path("metrics").has("Silhouette Score")).as("no algorithm ran, so no Silhouette Score").isFalse();
+		JsonNode clusterRepresentation = built.pipeline.getClusterRepresentation(expert);
+		assertThat(clusterRepresentation.path("expert").asBoolean()).isTrue();
+		assertThat(clusterRepresentation.path("metrics").has("Silhouette Score")).as("no algorithm ran, so no Silhouette Score").isFalse();
 
-		Golden.assertMatches("metrics/" + CASE + "/accesses/expert-decomposition.json", metricsOf(decomposition));
+		Golden.assertMatches("metrics/" + CASE + "/accesses/expert-cluster-representation.json", metricsOf(clusterRepresentation));
 	}
 
 	@Test
 	@DisplayName("A second expert import under the same name is refused")
 	void expertImportTwice() {
 		Built built = build(CASE, SimilarityCase.accesses());
-		built.pipeline.createExpertDecomposition(built.similarity, "Expert", expertClustering(built));
+		built.pipeline.createExpertClusterRepresentation(built.similarity, "Expert", expertClustering(built));
 
 		// Before ids, the second import overwrote the first, because the name was the _id.
 		assertThat(built.pipeline.importExpertClustering(built.similarity, "Expert", expertClustering(built)).getStatusCode())
 				.isEqualTo(HttpStatus.UNAUTHORIZED);
 
 		int experts = 0;
-		for (JsonNode decomposition : built.pipeline.getDecompositions(built.similarity))
-			if (decomposition.path("expert").asBoolean())
+		for (JsonNode clusterRepresentation : built.pipeline.getClusterRepresentations(built.similarity))
+			if (clusterRepresentation.path("expert").asBoolean())
 				experts++;
 		assertThat(experts).isEqualTo(1);
 	}
@@ -361,27 +391,27 @@ class PipelineCharacterizationE2ETest {
 	// Deletion.
 
 	@Test
-	@DisplayName("Deleting a similarity deletes its decompositions")
+	@DisplayName("Deleting a similarity deletes its cluster representations")
 	void deleteSimilarity() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
 		// Through the service: deleting a representation or a software system deletes a
-		// Similarity's decompositions first, so no endpoint reaches this path with them still there.
+		// Similarity's cluster representations first, so no endpoint reaches this path with them still there.
 		similarityService.deleteSimilarity(similarityService.getSimilarityById(built.similarity));
 
-		assertThat(decompositionRepository.findBySimilarityId(built.similarity)).isEmpty();
+		assertThat(clusterRepresentationRepository.findBySimilarityId(built.similarity)).isEmpty();
 	}
 
 	// Export to Context Mapper.
 
 	@Test
-	@DisplayName("Export is refused for a decomposition without Structure data")
+	@DisplayName("Export is refused for a cluster representation without Structure data")
 	void exportWithoutStructure() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
 		// Today the frontend hides the button and the backend fails with a 400 (D-018 moves the
 		// gate to the backend).
-		assertThat(built.pipeline.export(built.decomposition).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+		assertThat(built.pipeline.export(built.clusterRepresentation).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 	}
 
 	@Test
@@ -389,16 +419,16 @@ class PipelineCharacterizationE2ETest {
 	void exportBeforeRefactoring() {
 		Built built = build(STRUCTURE_CASE, SimilarityCase.structure());
 
-		assertThat(built.pipeline.export(built.decomposition).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+		assertThat(built.pipeline.export(built.clusterRepresentation).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 	}
 
 	@Test
-	@DisplayName("Export to Context Mapper, for a decomposition with Structure data and refactored functionalities")
+	@DisplayName("Export to Context Mapper, for a cluster representation with Structure data and refactored functionalities")
 	void export() throws IOException, InterruptedException {
 		Stack.assumeRefactorTool();
 		Built built = build(STRUCTURE_CASE, SimilarityCase.structure());
 
-		built.pipeline.refactorFunctionalities(Stack.REFACTOR_TOOL_ADDRESS, built.decomposition);
+		built.pipeline.refactorFunctionalities(Stack.REFACTOR_TOOL_ADDRESS, built.clusterRepresentation);
 		ResponseEntity<byte[]> response = exportOnceRefactored(built);
 
 		JsonNode contract = zipEntry(response.getBody(), "m2m_decomposition.json");
@@ -407,7 +437,7 @@ class PipelineCharacterizationE2ETest {
 		assertThat(contract.path("entities").size()).as("entities, from the Structure data").isGreaterThan(0);
 		assertThat(contract.path("functionalities").size()).as("functionalities, from the refactoring").isGreaterThan(0);
 
-		assertThat(HttpDecompositionPipeline.clusterNames(contract.path("clusters"))).as("the exported clusters are the decomposition's")
+		assertThat(HttpDecompositionPipeline.clusterNames(contract.path("clusters"))).as("the exported clusters are the cluster representation's")
 				.isEqualTo(built.clusters());
 	}
 
@@ -419,15 +449,15 @@ class PipelineCharacterizationE2ETest {
 	 */
 	private ResponseEntity<byte[]> exportOnceRefactored(Built built) throws InterruptedException {
 		long deadline = System.currentTimeMillis() + REFACTOR_DEADLINE_MILLIS;
-		ResponseEntity<byte[]> response = built.pipeline.export(built.decomposition);
+		ResponseEntity<byte[]> response = built.pipeline.export(built.clusterRepresentation);
 
 		while (notYetRefactored(response.getStatusCode()) && System.currentTimeMillis() < deadline) {
 			Thread.sleep(1000);
-			response = built.pipeline.export(built.decomposition);
+			response = built.pipeline.export(built.clusterRepresentation);
 		}
 
 		assertThat(response.getStatusCode())
-				.as("export within %d s of refactoring %s", REFACTOR_DEADLINE_MILLIS / 1000, built.decomposition)
+				.as("export within %d s of refactoring %s", REFACTOR_DEADLINE_MILLIS / 1000, built.clusterRepresentation)
 				.isEqualTo(HttpStatus.OK);
 		return response;
 	}
@@ -452,9 +482,9 @@ class PipelineCharacterizationE2ETest {
 		pipeline.addRepresentations(softwareSystem, similarityCase);
 
 		String similarity = pipeline.createSimilarity(softwareSystem, similarityCase);
-		String decomposition = pipeline.createDecomposition(similarity);
+		String clusterRepresentation = pipeline.createClusterRepresentation(similarity);
 
-		return new Built(pipeline, softwareSystemName, similarity, decomposition);
+		return new Built(pipeline, softwareSystemName, similarity, clusterRepresentation);
 	}
 
 	/** Two clusters that cut across the algorithm's three, so the comparison has something to find. */
@@ -472,13 +502,13 @@ class PipelineCharacterizationE2ETest {
 		}
 	}
 
-	/** Decomposition metrics, and each cluster's metrics by cluster name. */
-	private static JsonNode metricsOf(JsonNode decomposition) {
+	/** Cluster representation metrics, and each cluster's metrics by cluster name. */
+	private static JsonNode metricsOf(JsonNode clusterRepresentation) {
 		ObjectNode metrics = MAPPER.createObjectNode();
-		metrics.set("decomposition", decomposition.path("metrics"));
+		metrics.set("clusterRepresentation", clusterRepresentation.path("metrics"));
 
 		ObjectNode clusters = metrics.putObject("clusters");
-		for (Iterator<Map.Entry<String, JsonNode>> it = decomposition.path("clusters").fields(); it.hasNext();) {
+		for (Iterator<Map.Entry<String, JsonNode>> it = clusterRepresentation.path("clusters").fields(); it.hasNext();) {
 			Map.Entry<String, JsonNode> cluster = it.next();
 			clusters.set(cluster.getKey(), cluster.getValue().path("metrics"));
 		}
@@ -535,36 +565,36 @@ class PipelineCharacterizationE2ETest {
 		return node;
 	}
 
-	/** One software system's name, its similarity and decomposition ids, and the pipeline that built them. */
+	/** One software system's name, its similarity and cluster representation ids, and the pipeline that built them. */
 	private static final class Built {
 		final HttpDecompositionPipeline pipeline;
 		final String softwareSystemName;
 		final String similarity;
-		final String decomposition;
+		final String clusterRepresentation;
 
 		private Map<String, Short> ids;
 
-		Built(HttpDecompositionPipeline pipeline, String softwareSystemName, String similarity, String decomposition) {
+		Built(HttpDecompositionPipeline pipeline, String softwareSystemName, String similarity, String clusterRepresentation) {
 			this.pipeline = pipeline;
 			this.softwareSystemName = softwareSystemName;
 			this.similarity = similarity;
-			this.decomposition = decomposition;
+			this.clusterRepresentation = clusterRepresentation;
 		}
 
 		Map<String, List<String>> clusters() {
-			return pipeline.getClusters(decomposition);
+			return pipeline.getClusters(clusterRepresentation);
 		}
 
 		/** Entity ids by name, from the algorithm run. Ids do not change with edits. */
 		List<Short> ids(String... entityNames) {
 			if (ids == null)
-				ids = pipeline.entityIds(decomposition);
+				ids = pipeline.entityIds(clusterRepresentation);
 
 			List<Short> result = new ArrayList<>();
 			for (String name : entityNames) {
 				Short id = ids.get(name);
 				if (id == null)
-					throw new IllegalArgumentException("No entity " + name + " in " + decomposition + "; it has " + ids.keySet());
+					throw new IllegalArgumentException("No entity " + name + " in " + clusterRepresentation + "; it has " + ids.keySet());
 				result.add(id);
 			}
 			return result;

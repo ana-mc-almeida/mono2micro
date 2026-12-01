@@ -71,7 +71,7 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public abstract void calculateMetrics();
 
-	public abstract ClusterRepresentation snapshotDecomposition(String decompositionName) throws Exception;
+	public abstract ClusterRepresentation snapshotClusterRepresentation(String clusterRepresentationName) throws Exception;
 
 	@Override
 	public String getType() {

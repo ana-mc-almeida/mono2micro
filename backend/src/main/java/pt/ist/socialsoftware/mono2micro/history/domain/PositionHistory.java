@@ -18,7 +18,7 @@ public class PositionHistory extends History {
 
 	public PositionHistory() {}
 
-	public PositionHistory(ClusterRepresentation decomposition) {
+	public PositionHistory(ClusterRepresentation clusterRepresentation) {
 		this.historyOperationList = new ArrayList<>();
 		this.currentHistoryOperationDepth = 0L;
 		this.depthGraphPositions = new HashMap<>();

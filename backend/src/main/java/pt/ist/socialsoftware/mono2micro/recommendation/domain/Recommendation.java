@@ -29,7 +29,7 @@ public abstract class Recommendation {
 	@DBRef(lazy = true)
 	Profile profile;
 	String recommendationResultName;
-	boolean isCompleted; // true when all the decompositions are calculated
+	boolean isCompleted; // true when all the cluster representations are calculated
 
 	public String getId() {
 		return id;
@@ -111,6 +111,9 @@ public abstract class Recommendation {
 
 	public abstract void generateRecommendation(RecommendationRepository recommendationRepository);
 
-	public abstract void createDecompositions(List<Similarity> similarities, List<String> decompositionNames, EditingChainService editingChainService)
-			throws Exception;
+	public abstract void createClusterRepresentations(
+			List<Similarity> similarities,
+			List<String> clusterRepresentationNames,
+			EditingChainService editingChainService
+	) throws Exception;
 }

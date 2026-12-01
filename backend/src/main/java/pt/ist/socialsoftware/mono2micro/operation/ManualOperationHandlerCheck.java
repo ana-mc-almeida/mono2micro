@@ -6,7 +6,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 /**
- * Stops the boot when some manual operation has no handler for some registered cluster kind, directly or by fallback (D-014), so the gap is
+ * Stops the boot when some manual operation has no handler for some registered cluster representation kind, directly or by fallback (D-014), so the gap is
  * found when the application starts and not by a user's edit.
  */
 @Component

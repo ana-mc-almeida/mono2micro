@@ -71,7 +71,7 @@ class RecommendationE2ETest {
 		JsonNode similarities = pipeline.getSimilarities(softwareSystem);
 		assertThat(similarities).hasSize(1);
 		assertThat(similarities.get(0).path("kindName").asText()).isEqualTo(KIND);
-		JsonNode outputs = pipeline.getDecompositions(similarities.get(0).path("id").asText());
+		JsonNode outputs = pipeline.getClusterRepresentations(similarities.get(0).path("id").asText());
 		assertThat(outputs).hasSize(1);
 
 		Operation operation = operationRepository.findByOutput_Id(outputs.get(0).path("id").asText()).orElseThrow(AssertionError::new);

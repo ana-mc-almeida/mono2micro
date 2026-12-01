@@ -1,7 +1,7 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
@@ -13,7 +13,7 @@ import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
-public class ComplexityMetricCalculator extends DecompositionMetricCalculator {
+public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalculator {
 	public static final String COMPLEXITY = "Complexity";
 
 	@Override
@@ -22,18 +22,18 @@ public class ComplexityMetricCalculator extends DecompositionMetricCalculator {
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation decomposition) {
-		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(decomposition);
-		return calculateMetric(decomposition, clustersFunctionalities);
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(clusterRepresentation);
+		return calculateMetric(clusterRepresentation, clustersFunctionalities);
 	}
 
-	public static Double calculateMetric(ClusterRepresentation decomposition, Map<String, List<Functionality>> clustersFunctionalities) {
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public static Double calculateMetric(ClusterRepresentation clusterRepresentation, Map<String, List<Functionality>> clustersFunctionalities) {
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		double complexity;
 
 		// Set cluster complexity
-		for (Cluster c : decomposition.getClusters().values()) {
-			Partition cluster = (Partition) c;
+		for (Cluster c : clusterRepresentation.getClusters().values()) {
+			PartitionCluster cluster = (PartitionCluster) c;
 			List<Functionality> functionalitiesThatAccessThisCluster = clustersFunctionalities.get(cluster.getName());
 
 			complexity = 0;

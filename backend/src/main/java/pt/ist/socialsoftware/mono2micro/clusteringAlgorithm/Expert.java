@@ -24,26 +24,30 @@ public class Expert {
 		return EXPERT;
 	}
 
-	public ClusterRepresentation generateClusters(Similarity similarity, String expertName, Optional<MultipartFile> expertFile, Set<String> decompositionNames)
-			throws Exception {
-		PartitionsClusterRepresentation decomposition = new PartitionsClusterRepresentation(similarity);
-		decomposition.setExpert(true);
+	public ClusterRepresentation generateClusters(
+			Similarity similarity,
+			String expertName,
+			Optional<MultipartFile> expertFile,
+			Set<String> clusterRepresentationNames
+	) throws Exception {
+		PartitionsClusterRepresentation clusterRepresentation = new PartitionsClusterRepresentation(similarity);
+		clusterRepresentation.setExpert(true);
 
 		Map<Short, String> idToEntity;
 
 		String name = similarity.getName() + " " + expertName;
-		if (decompositionNames.contains(name))
+		if (clusterRepresentationNames.contains(name))
 			throw new KeyAlreadyExistsException();
-		decomposition.setName(name);
-		decomposition.setExpert(true);
+		clusterRepresentation.setName(name);
+		clusterRepresentation.setExpert(true);
 
 		idToEntity = similarity.getIDToEntityName();
 
 		InputStream is = new BufferedInputStream(expertFile.get().getInputStream());
 		JSONObject clustersJSON = new JSONObject(IOUtils.toString(is, StandardCharsets.UTF_8)).getJSONObject("clusters");
-		decomposition.addClusters(clustersJSON, idToEntity);
+		clusterRepresentation.addClusters(clustersJSON, idToEntity);
 		is.close();
 
-		return decomposition;
+		return clusterRepresentation;
 	}
 }

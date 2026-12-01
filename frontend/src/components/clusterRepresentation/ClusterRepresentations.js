@@ -3,19 +3,19 @@ import { APIService } from '../../services/APIService';
 import Row from 'react-bootstrap/Row';
 import Breadcrumb from 'react-bootstrap/Breadcrumb';
 import {useParams} from "react-router-dom";
-import {SciPyDecompositionForm} from "./forms/SciPyDecompositionForm";
+import {SciPyClusterRepresentationForm} from "./forms/SciPyClusterRepresentationForm";
 import {toast, ToastContainer} from "react-toastify";
 
 /** The form of each algorithm operation, by the operation's name. A new operation needs its form here and nothing else. */
 const operationForms = {
-    "SciPy Clustering": SciPyDecompositionForm,
+    "SciPy Clustering": SciPyClusterRepresentationForm,
 };
 
-export const Decompositions = () => {
+export const ClusterRepresentations = () => {
     let { softwareSystemId, similarityId } = useParams();
     const [softwareSystemName, setSoftwareSystemName] = useState("");
     const [similarity, setSimilarity] = useState({});
-    const [decompositions, setDecompositions] = useState([]);
+    const [clusterRepresentations, setClusterRepresentations] = useState([]);
     const [operations, setOperations] = useState([]);
 
     //Executed on mount
@@ -24,18 +24,18 @@ export const Decompositions = () => {
         service.getSoftwareSystem(softwareSystemId).then(response => setSoftwareSystemName(response.name));
         service.getSimilarity(similarityId).then(response => {
             setSimilarity(response);
-            loadDecompositions();
+            loadClusterRepresentations();
         });
         service.getAvailableOperationNames(similarityId).then(setOperations);
     }, []);
 
-    function loadDecompositions() {
+    function loadClusterRepresentations() {
         const service = new APIService();
         const toastId = toast.loading("Fetching Decompositions...");
-        service.getDecompositions(
+        service.getClusterRepresentations(
             similarityId
         ).then(response => {
-            setDecompositions(response);
+            setClusterRepresentations(response);
             toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decompositions Loaded.", isLoading: false});
             setTimeout(() => {toast.dismiss(toastId)}, 1000);
         }).catch(() => {
@@ -43,38 +43,38 @@ export const Decompositions = () => {
         });
     }
 
-    function handleDeleteDecomposition(decomposition) {
-        const decompositionName = decomposition.name;
-        const toastId = toast.loading("Deleting " + decompositionName + "...");
+    function handleDeleteClusterRepresentation(clusterRepresentation) {
+        const clusterRepresentationName = clusterRepresentation.name;
+        const toastId = toast.loading("Deleting " + clusterRepresentationName + "...");
         const service = new APIService();
-        service.deleteDecomposition(decomposition.id).then(() => {
-            loadDecompositions();
+        service.deleteClusterRepresentation(clusterRepresentation.id).then(() => {
+            loadClusterRepresentations();
             toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decomposition deleted.", isLoading: false});
             setTimeout(() => {toast.dismiss(toastId)}, 1000);
         }).catch(() => {
-            toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error deleting " + decompositionName + ".", isLoading: false});
+            toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error deleting " + clusterRepresentationName + ".", isLoading: false});
         });
     }
 
-    function handleExportDecomposition(decomposition) {
-        const decompositionName = decomposition.name;
-        const toastId = toast.loading("Exporting " + decompositionName + "...");
+    function handleExportClusterRepresentation(clusterRepresentation) {
+        const clusterRepresentationName = clusterRepresentation.name;
+        const toastId = toast.loading("Exporting " + clusterRepresentationName + "...");
         const service = new APIService();
-        service.exportDecomposition(decomposition.id).then(response => {
-            downloadDecompositionData(response);
+        service.exportClusterRepresentation(clusterRepresentation.id).then(response => {
+            downloadClusterRepresentationData(response);
             toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decomposition exported.", isLoading: false});
             setTimeout(() => {toast.dismiss(toastId)}, 1000);
         }).catch((error) => {
             if (error.response && error.response.status === 404) {
                 toast.update(toastId, {type: toast.TYPE.INFO, render: "Please use the Refactorization Tool first to create the data to export.", isLoading: false})
             } else {
-                toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error exporting " + decompositionName + ".", isLoading: false});
+                toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error exporting " + clusterRepresentationName + ".", isLoading: false});
             }
             setTimeout(() => {toast.dismiss(toastId)}, 5000);
         });
     }
 
-    function downloadDecompositionData(response) {
+    function downloadClusterRepresentationData(response) {
         const url = window.URL.createObjectURL(
             new Blob([response.data], {type: "application/zip"})
         );
@@ -123,17 +123,17 @@ export const Decompositions = () => {
 
             {operations.filter(name => operationForms[name]).map(name => {
                 const OperationForm = operationForms[name];
-                return <OperationForm key={name} loadDecompositions={loadDecompositions}/>;
+                return <OperationForm key={name} loadClusterRepresentations={loadClusterRepresentations}/>;
             })}
 
-            {decompositions.length !== 0 &&
+            {clusterRepresentations.length !== 0 &&
                 <h4 style={{color: "#666666", marginTop: "16px"}}>
                     Decompositions
                 </h4>
             }
 
             <Row className={"d-flex flex-wrap mw-100"} style={{gap: '1rem 1rem'}}>
-                {decompositions.map(decomposition => decomposition.printCard(loadDecompositions, handleDeleteDecomposition, handleExportDecomposition))}
+                {clusterRepresentations.map(clusterRepresentation => clusterRepresentation.printCard(loadClusterRepresentations, handleDeleteClusterRepresentation, handleExportClusterRepresentation))}
             </Row>
         </div>
     );

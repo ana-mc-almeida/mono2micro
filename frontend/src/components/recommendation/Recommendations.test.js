@@ -5,9 +5,11 @@ import { cardOf, tableRows } from '../../testing/screenReaders';
 
 // Ticket 07: everything is addressed by id. Ticket 09: a recommendation is made
 // on the software system for a Similarity kind it offers, with no strategy, and
-// lists the software system's decompositions. Ticket 08: the profile is a record,
+// lists the software system's cluster representations. Ticket 08: the profile is a record,
 // chosen by id, with "No profile" as the default. Ticket 23: the kind's default
-// weights come from its description (D-029), not from a per-type form.
+// weights come from its description (D-029), not from a per-type form. Ticket 29:
+// the backend paths say clusterRepresentation (upstream: decomposition), while
+// every label still says Decomposition (D-033).
 const SOFTWARE_SYSTEM = { id: 'sys1', name: 'ldod', representations: [] };
 
 const KIND = 'Accesses and Repository';
@@ -50,7 +52,7 @@ const PROFILES = [
     { id: 'p2', name: 'Admin', units: ['f3'] },
 ];
 
-function decomposition(name, overrides = {}) {
+function clusterRepresentation(name, overrides = {}) {
     return {
         id: name,
         name,
@@ -77,7 +79,7 @@ const RECOMMENDATION = {
     completed: false 
 };
 
-// One row per candidate decomposition, as SciPyClustering writes them: the
+// One row per candidate cluster representation, as SciPyClustering writes them: the
 // weights and the number of clusters as strings, the metrics as numbers.
 function resultRow(name, numberOfClusters, complexity) {
     return {
@@ -94,8 +96,8 @@ const RESULT = [
     resultRow('sim_a,4', '4', 22),
 ];
 
-const LOAD_DECOMPOSITIONS = 'GET /softwareSystems/sys1/getSoftwareSystemDecompositions';
-const OPENING = ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', LOAD_DECOMPOSITIONS];
+const LOAD_CLUSTER_REPRESENTATIONS = 'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations';
+const OPENING = ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', LOAD_CLUSTER_REPRESENTATIONS];
 
 const KIND_KEY = 'GET /similarityKinds/Accesses%20and%20Repository';
 const PROFILES_OFFERED = 'GET /softwareSystems/sys1/profiles/available';
@@ -107,7 +109,7 @@ const CHOOSING = [
 ];
 
 const RECOMMENDING = ['PUT /recommendation/createRecommendation', 'GET /recommendation/rec1/getRecommendationResult'];
-const CREATE = 'POST /recommendation/rec1/createDecompositions';
+const CREATE = 'POST /recommendation/rec1/createClusterRepresentations';
 
 const ALL_COLUMNS = [
     'Access Weight', 'Write Weight', 'Read Weight', 'Sequence Weight', 'Author Weight', 'Commit Weight',
@@ -138,14 +140,14 @@ describe('the recommendation screen', () => {
         backend = fakeBackend({
             'GET /softwareSystems/sys1': SOFTWARE_SYSTEM,
             'GET /softwareSystems/sys1/similarities/available': OFFERED_KINDS,
-            [LOAD_DECOMPOSITIONS]: [decomposition('d1')],
+            [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
             [KIND_KEY]: KIND_DESCRIPTION,
             [PROFILES_OFFERED]: offered(true),
             [PROFILES_LIST]: PROFILES,
             'PUT /recommendation/createRecommendation': reply(201, RECOMMENDATION),
             'GET /recommendation/rec1/getRecommendationResult': RESULT,
             [CREATE]: reply(200),
-            'DELETE /decomposition/d1/delete': reply(200),
+            'DELETE /clusterRepresentation/cr1/delete': reply(200),
         });
     });
 
@@ -185,7 +187,7 @@ describe('the recommendation screen', () => {
         expect(within(crumbs).getByText('Recommendation').closest('a')).toBeNull();
     });
 
-    // Ticket 09: the form waits for a kind. The decompositions show on opening, as
+    // Ticket 09: the form waits for a kind. The cluster representations show on opening, as
     // upstream's did once its strategy loaded (P2 fixed: they had waited for a kind too).
     it('offers the available kinds, none chosen, and shows the decompositions but not the form until one is', async () => {
         await open();
@@ -195,7 +197,7 @@ describe('the recommendation screen', () => {
         ]);
         expect(screen.queryByRole('button', { name: 'Recommend Decompositions' })).toBeNull();
         expect(await screen.findByRole('heading', { name: 'Decompositions' })).toBeInTheDocument();
-        expect(screen.getByText('d1')).toBeInTheDocument();
+        expect(screen.getByText('cr1')).toBeInTheDocument();
     });
 
     it('loads the kind and whether it takes a profile once chosen', async () => {
@@ -430,10 +432,10 @@ describe('the recommendation screen', () => {
 
         expect(await within(dialog).findByText('Decompositions created.')).toBeInTheDocument();
         await waitFor(() => expect(backend.sent()).toEqual([
-            ...OPENING, ...CHOOSING, ...RECOMMENDING, CREATE, LOAD_DECOMPOSITIONS,
+            ...OPENING, ...CHOOSING, ...RECOMMENDING, CREATE, LOAD_CLUSTER_REPRESENTATIONS,
         ]));
         // The trailing empty name keeps Spring from splitting names on commas.
-        expect(backend.bodyOf(CREATE)).toEqual({ decompositionNames: ['sim_a,4', ''] });
+        expect(backend.bodyOf(CREATE)).toEqual({ clusterRepresentationNames: ['sim_a,4', ''] });
     });
 
     it('creates every candidate when all are selected from the header', async () => {
@@ -444,7 +446,7 @@ describe('the recommendation screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Create' }));
 
         await within(dialog).findByText('Decompositions created.');
-        expect(backend.bodyOf(CREATE)).toEqual({ decompositionNames: ['sim_a,3', 'sim_a,4', ''] });
+        expect(backend.bodyOf(CREATE)).toEqual({ clusterRepresentationNames: ['sim_a,3', 'sim_a,4', ''] });
     });
 
     it('says when the decompositions could not be created', async () => {
@@ -464,7 +466,7 @@ describe('the recommendation screen', () => {
         await openWithKind();
 
         expect(screen.getByRole('heading', { name: 'Decompositions' })).toBeInTheDocument();
-        const card = cardOf('d1');
+        const card = cardOf('cr1');
         expect(card).toHaveTextContent(
             'Type: Partitions Cluster Representation Number of Clusters: 2 Number of Entities: 3 ' +
             'Singleton Clusters: 1 Maximum Cluster Size: 2 Complexity: 12.5 Cohesion: 0.75');
@@ -472,26 +474,26 @@ describe('the recommendation screen', () => {
             .toEqual(['View Accesses', 'View Repository', 'Refactorization Tool', 'Delete']);
     });
 
-    // Starts from one decomposition so the heading is there to lose: an empty
+    // Starts from one cluster representation so the heading is there to lose: an empty
     // list on opening would look the same whether or not it was read.
     it('shows no Decompositions heading once the software system has none', async () => {
         const { user } = await openWithKind();
         expect(screen.getByRole('heading', { name: 'Decompositions' })).toBeInTheDocument();
 
-        backend.on(LOAD_DECOMPOSITIONS, []);
-        await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
+        backend.on(LOAD_CLUSTER_REPRESENTATIONS, []);
+        await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(screen.queryByRole('heading', { name: 'Decompositions' })).toBeNull());
-        expect(screen.queryByText('d1')).toBeNull();
+        expect(screen.queryByText('cr1')).toBeNull();
     });
 
     it('deletes a decomposition by id, then reloads the decompositions', async () => {
         const { user } = await openWithKind();
 
-        await user.click(within(cardOf('d1')).getByRole('button', { name: 'Delete' }));
+        await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(backend.sent()).toEqual([
-            ...OPENING, ...CHOOSING, 'DELETE /decomposition/d1/delete', LOAD_DECOMPOSITIONS,
+            ...OPENING, ...CHOOSING, 'DELETE /clusterRepresentation/cr1/delete', LOAD_CLUSTER_REPRESENTATIONS,
         ]));
     });
 });

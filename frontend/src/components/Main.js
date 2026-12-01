@@ -1,7 +1,7 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Home } from './Home';
-import { Decompositions } from './decomposition/Decompositions';
+import { ClusterRepresentations } from './clusterRepresentation/ClusterRepresentations';
 import { SoftwareSystems } from './softwareSystem/SoftwareSystems';
 import { SoftwareSystemPage } from './softwareSystem/SoftwareSystemPage';
 import { ComparisonTool } from './comparisonTool/ComparisonTool';
@@ -20,11 +20,11 @@ export const Main = () => (
       <Route exact path='/softwareSystems' element={<SoftwareSystems/>} />
       <Route exact path='/softwareSystems/:softwareSystemId' element={<SoftwareSystemPage/>} />
       <Route exact path='/softwareSystems/:softwareSystemId/recommendation' element={<Recommendations/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/decomposition' element={<Decompositions/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:decompositionId/accessesViews' element={<AccessesViews/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:decompositionId/repositoryView' element={<RepositoryView/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:decompositionId/structureView' element={<StructureView/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:decompositionId/functionalityRefactor' element={<FunctionalityRefactorToolMenu/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/clusterRepresentation' element={<ClusterRepresentations/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/accessesViews' element={<AccessesViews/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/repositoryView' element={<RepositoryView/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/structureView' element={<StructureView/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/functionalityRefactor' element={<FunctionalityRefactorToolMenu/>} />
 
       <Route exact path='/softwareSystems/:softwareSystemId/:representationId/profiles' element={<Profiles/>} />
 

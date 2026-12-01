@@ -10,7 +10,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
@@ -21,7 +21,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dom
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.TraceDto;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.*;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation;
@@ -50,17 +50,17 @@ public class StructureInformation extends RepresentationInformation {
 	public StructureInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation decomposition) throws IOException, JSONException {
-		this.decompositionId = decomposition.getId();
-		decomposition.addRepresentationInformation(this);
-		setupEntities(decomposition);
+	public void setup(ClusterRepresentation clusterRepresentation) throws IOException, JSONException {
+		this.clusterRepresentationId = clusterRepresentation.getId();
+		clusterRepresentation.addRepresentationInformation(this);
+		setupEntities(clusterRepresentation);
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) {
-		this.decompositionId = snapshotDecomposition.getId();
-		snapshotDecomposition.addRepresentationInformation(this);
-		StructureInformation structureInformation = (StructureInformation) decomposition.getRepresentationInformationByType(STRUCTURE_TYPE);
+	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
+		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
+		snapshotClusterRepresentation.addRepresentationInformation(this);
+		StructureInformation structureInformation = (StructureInformation) clusterRepresentation.getRepresentationInformationByType(STRUCTURE_TYPE);
 		this.entitiesContained = structureInformation.getEntitiesContained();
 		this.totalEntities = structureInformation.getTotalEntities();
 	}
@@ -71,10 +71,10 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation decomposition) throws Exception {}
+	public void update(ClusterRepresentation clusterRepresentation) throws Exception {}
 
 	@Override
-	public List<DecompositionMetricCalculator> getDecompositionMetrics() {
+	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
 		return new ArrayList<>(Arrays.asList(
 				new CohesionMetricCalculator(),
 				new ComplexityMetricCalculator(),
@@ -117,10 +117,10 @@ public class StructureInformation extends RepresentationInformation {
 		this.totalEntities = totalEntities;
 	}
 
-	private void setupEntities(ClusterRepresentation decomposition) throws IOException, JSONException {
+	private void setupEntities(ClusterRepresentation clusterRepresentation) throws IOException, JSONException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		StructureRepresentation structureRepresentation = (StructureRepresentation) Representation.ofSoftwareSystem(
-				decomposition.getSoftwareSystem(),
+				clusterRepresentation.getSoftwareSystem(),
 				STRUCTURE);
 		String structureFile = gridFsService.getFileAsString(structureRepresentation.getId());
 		Map<String, Object> jsonData = new ObjectMapper().readValue(
@@ -131,9 +131,9 @@ public class StructureInformation extends RepresentationInformation {
 		Map<String, ArrayList<String>> entitiesContainedMap = mapEntitiesContained(jsonData);
 
 		/* Filter out all the primitive types */
-		SimilarityScipyStructure s = (SimilarityScipyStructure) decomposition.getSimilarity();
+		SimilarityScipyStructure s = (SimilarityScipyStructure) clusterRepresentation.getSimilarity();
 		StructureRepresentation structure = (StructureRepresentation) Representation.ofSoftwareSystem(
-				decomposition.getSimilarity().getSoftwareSystem(),
+				clusterRepresentation.getSimilarity().getSoftwareSystem(),
 				STRUCTURE);
 		Set<String> entities = Profile.unitsOf(s.getProfile(), structure, structureFile.getBytes(StandardCharsets.UTF_8));
 		filterEntities(entitiesContainedMap, entities);
@@ -217,16 +217,16 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation decomposition) throws JSONException, IOException {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
 
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		Dendrogram dendrogram = ((SimilarityScipy) decomposition.getSimilarity()).getDendrogram();
+		Dendrogram dendrogram = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getDendrogram();
 		JSONArray copheneticDistances = new JSONArray(IOUtils.toString(gridFsService.getFile(dendrogram.getCopheneticDistanceName()), StandardCharsets.UTF_8));
 
-		ArrayList<Short> entitiesShorts = new ArrayList<>(decomposition.getEntityIDToClusterName().keySet());
+		ArrayList<Short> entitiesShorts = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
 		JSONArray edgesJSON = new JSONArray();
-		Map<Short, String> id2entity = ((SimilarityScipy) decomposition.getSimilarity()).getIDToEntityName();
+		Map<Short, String> id2entity = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getIDToEntityName();
 		ArrayList<String> entitiesStrings = new ArrayList<>();
 		for (short id : entitiesShorts) {
 			entitiesStrings.add(id2entity.get(id));
@@ -295,10 +295,10 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getSearchItems(ClusterRepresentation decomposition) throws JSONException {
+	public String getSearchItems(ClusterRepresentation clusterRepresentation) throws JSONException {
 		JSONArray searchItems = new JSONArray();
 
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			JSONObject clusterItem = new JSONObject();
 			clusterItem.put("name", cluster.getName());
 			clusterItem.put("type", "Cluster");

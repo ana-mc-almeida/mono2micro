@@ -103,7 +103,7 @@ make build
   Run `backend/test-summary.py` after `mvn test` for a per-case pass/skip/fail list with
   reasons; surefire's console output names a parameterized case only by index.
   Two kinds of suite, split by a **JUnit tag**, not by location:
-  - **Offline unit tests** — `<pkg>/operation/` (the five decomposition edit operations,
+  - **Offline unit tests** — `<pkg>/operation/` (the five cluster representation edit operations,
     their undo/redo and history bookkeeping). No Spring context, no Mongo, no Docker, so
     a bare **`mvn test` runs these and only these** (~2s). Possible because a hand-built
     `PartitionsClusterRepresentation` has an empty `representationInformations` list, which keeps
@@ -111,7 +111,7 @@ make build
     the same reason. `ManualOperationCharacterizationTest` does attach the real
     `AccessesInformation`, and keeps the real `ContextManager` out by caching a stub in
     its place (`StubContextManager`, serving an in-memory `FunctionalityService`). See
-    that package's `README.md`, plus `DecompositionFixture` and
+    that package's `README.md`, plus `ClusterRepresentationFixture` and
     `InMemoryHistory`, and **Gap 7** in `../implementation/docs/gap-analysis.md` for the
     findings they pin.
   - **Stack tests** — `Mono2microApplicationTests` (context-load smoke test),
@@ -365,7 +365,7 @@ SoftwareSystem
 │   │                                         Dendrogram (built by SciPy), Profile? (null: every unit)
 │   └── ClusterRepresentation*  (a Representation too, of the Similarity's software system — D-010, D-015)
 │       ├── Operation?            (the one that produced it, holding it as output; none if collected — D-016)
-│       ├── Cluster / Partition ──► Element (DomainEntity)
+│       ├── Cluster / PartitionCluster ──► Element (DomainEntity)
 │       ├── RepresentationInformation*
 │       ├── manual edits          (undo/redo via History, until tickets 11–12)
 │       └── metrics: Map<String, Object>
@@ -395,10 +395,10 @@ A service that needs a software system's representation of some kind calls
 | **Weights** | `<pkg>/similarity/domain/similarityMatrix/weights/` | Abstract + factory, 5 subclasses. Each fills a slice of a 3-D matrix, flattened as `metric += matrix[i][j][k] * weights[k] / 100` |
 | **Operation** | `<pkg>/refactoring/servicesRefactoring/` | `Operation` `{id, output, undone}` reads one input and produces one new `ClusterRepresentation` (D-010, D-016); a representation is _collected_ when no operation has it as output (`EditingChainService.isCollected`). `AlgorithmOperation` adds its input `similarity` and runs as `apply(similarity)`; it is a `VariableFeature` of `AlgorithmOperationFamily`, and its `@JsonTypeName` is the request type, so `POST /similarities/{id}/operations` runs any of them (422 when not offered) and `GET …/operations/available` is their derivation record. `algorithms/SciPyOperation` (cut type and value) is the only one. `EditingChainService.run` sets the output up, saves it and links it on the operation; `OperationOutputDeletion` deletes an operation when its output is deleted, since `representation/` never imports the operations |
 | **ClusterRepresentation** | `<pkg>/representation/clusterRepresentation/` | Abstract `Representation`, stored in the `representation` collection; one subclass `PartitionsClusterRepresentation`. Its `similarity` is required and of its own software system, checked on every save (`ClusterRepresentationSaveCheck`, D-015). `metrics` is a `Map<String,Object>` keyed by metric type. Listed per Similarity (`GET /similarities/{id}/clusterRepresentations`), never with the uploaded files (`findUploadedBySoftwareSystemId`). `clusteringAlgorithm/Expert.java` still imports expert clusterings until ticket 14 |
-| **Cluster / Element** | `<pkg>/representation/clusterRepresentation/domain/`, `<pkg>/granularity/` | `Partition` adds `couplingDependencies` — the cross-cluster reaches that become distributed transactions. `DomainEntity` is the only `Element` |
-| **RepresentationInformation** | `<pkg>/representation/clusterRepresentation/domain/representationInformation/` | Per-group decomposition state **and the metric registry** |
-| **Metrics** | `<pkg>/qualityAssessment/metrics/` | `singleDecomposition/` (Cohesion, Complexity, Coupling, Performance, TSR), with `functionality/` and `functionalityRedesign/` under it |
-| **Manual operation** | `<pkg>/operation/` | merge, split, rename, transfer, formCluster, still edited in place until tickets 11–12; undo/redo via `<pkg>/history/`. An operation runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way |
+| **Cluster / Element** | `<pkg>/representation/clusterRepresentation/domain/`, `<pkg>/granularity/` | `PartitionCluster` adds `couplingDependencies` — the cross-cluster reaches that become distributed transactions. `DomainEntity` is the only `Element` |
+| **RepresentationInformation** | `<pkg>/representation/clusterRepresentation/domain/representationInformation/` | Per-group cluster representation state **and the metric registry** |
+| **Metrics** | `<pkg>/qualityAssessment/metrics/` | `singleDecomposition/`, with one package per thing measured: `clusterRepresentation/` (Cohesion, Complexity, Coupling, Performance, TSR), `functionality/` and `functionalityRedesign/` |
+| **Manual operation** | `<pkg>/operation/` | merge, split, rename, transfer, formCluster, still edited in place until tickets 11–12; undo/redo via `<pkg>/history/`. An operation runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way |
 | **comparisonTool** | `<pkg>/qualityAssessment/metrics/severalDecompositions/` | MoJoFM and Purity; vendored MoJo in `mojo/` |
 | **VariableFeature** | `<pkg>/feature/` | A feature's `requirements()` and an always-empty `excludes()`, read by the one `AvailabilityCheck` into a derivation record (D-019, D-025). The context is the set of present features: built once per software system by asking each family which of its features the system holds, and extended by `withInput`, which asks the families again for an input; every requirement is then a lookup in that set. A requirement has three shapes, all built in `feature/`: `Requires.of(FeatureClass.class)` (that feature), `Requires.of(MemberType.class)` (some feature of that family, as SciPy's `Requires.of(SimilarityKind.class)`), and `Requires.anyOf(...)` over either. Its record line is generated from the family's label. Every feature belongs to one `FeatureFamily`, which lives with the data and decides presence: `representation/RepresentationKindFamily`, `similarity/kind/SimilarityKindFamily` (shares IDToEntity and Accesses), `refactoring/servicesRefactoring/AlgorithmOperationFamily`, `refactoring/domainKnowledge/expertKnowledge/ExpertKnowledgeFamily`. A feature's id is its class and its name its `@JsonTypeName`; `utils/SelfRegistration` scans features and families. `feature/` imports no module (D-022), and `FeatureRegistrationCheck` fails the boot when the families do not add up |
 <!-- prettier-ignore-end -->
@@ -430,7 +430,7 @@ The Python side documents its own seam in `scripts/main.py`:
    the new class without an edit.
 2. New numerics: add a router in `scripts/`, `include_router` it in `scripts/main.py`,
    call it over `WebClient` the way `SciPyOperation` does.
-3. Frontend: its form, under its name in `operationForms` in `Decompositions.js`. The
+3. Frontend: its form, under its name in `operationForms` in `ClusterRepresentations.js`. The
    screen shows the forms of the operations the Similarity's record offers.
 
 That requirement is how "not every algorithm supports every Similarity kind" is
@@ -447,9 +447,9 @@ kind the Similarity-kind family reads from its `kindName`
    scan registers it.
 3. Frontend: its type string beside the others `ClusterView.js` sends (`OperationTypes`),
    and the dialog that builds its body. It posts to the one
-   `POST /decomposition/{id}/operations` endpoint, which needs no edit.
+   `POST /clusterRepresentation/{id}/operations` endpoint, which needs no edit.
 
-A new cluster kind (a `ClusterRepresentation` subclass) needs a handler only for the operations
+A new cluster representation kind (a `ClusterRepresentation` subclass) needs a handler only for the operations
 whose partition code is wrong for it; the rest fall back. `ManualOperationHandlerCheck`
 stops the boot if any pair is left uncovered.
 
@@ -457,7 +457,7 @@ stops the boot if any pair is left uncovered.
 
 1. Subclass the appropriate `*MetricCalculator`.
 2. Add it to the list returned by the relevant
-   `RepresentationInformation.getDecompositionMetrics()` — `AccessesInformation`,
+   `RepresentationInformation.getClusterRepresentationMetrics()` — `AccessesInformation`,
    `RepositoryInformation`, or `StructureInformation`.
 
 `PartitionsClusterRepresentation.calculateMetrics()` then collects it automatically. Because

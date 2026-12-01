@@ -16,26 +16,26 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
     outdated: boolean;
     representationInformationsTypes: string;
 
-    constructor(decomposition: any) {
-        super(decomposition);
-        this.outdated = decomposition.outdated;
-        this.representationInformationsTypes = decomposition.representationInformations.map((rep:any) => rep.type);
+    constructor(clusterRepresentation: any) {
+        super(clusterRepresentation);
+        this.outdated = clusterRepresentation.outdated;
+        this.representationInformationsTypes = clusterRepresentation.representationInformations.map((rep:any) => rep.type);
     }
 
-    handleUpdate(reloadDecompositions: () => void) {
+    handleUpdate(reloadClusterRepresentations: () => void) {
         const service = new APIService();
-        const promise = service.updateDecomposition(this.id);
+        const promise = service.updateClusterRepresentation(this.id);
         toast.promise(promise, {
             pending: "Updating Decomposition...",
             success: {render: "Success updating decomposition!", autoClose: 2000},
             error: {render: "Error while updating decomposition.", autoClose: 5000}
-        }).then(() => reloadDecompositions());
+        }).then(() => reloadClusterRepresentations());
     }
 
     printCard(
-        reloadDecompositions: () => void,
-        handleDeleteDecomposition: (decomposition: ClusterRepresentation) => void,
-        handleExportDecomposition: (decomposition: ClusterRepresentation) => void
+        reloadClusterRepresentations: () => void,
+        handleDeleteClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void,
+        handleExportClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void
     ): JSX.Element {
         let amountOfSingletonClusters = 0;
         let maxClusterSize = 0;
@@ -64,7 +64,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                     </Card.Text>
                     {this.outdated &&
                         <Button
-                            onClick={() => this.handleUpdate(reloadDecompositions)}
+                            onClick={() => this.handleUpdate(reloadClusterRepresentations)}
                             className="mb-2"
                             variant={"warning"}
                         >
@@ -123,7 +123,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                     {this.representationInformationsTypes.includes(RepresentationType.STRUCTURE_TYPE) &&
                         <>
                             <Button
-                                onClick={() => handleExportDecomposition(this)}
+                                onClick={() => handleExportClusterRepresentation(this)}
                                 className="mb-2"
                                 variant={"primary"}
                             >
@@ -133,7 +133,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                         </>
                     }
                     <Button
-                        onClick={() => handleDeleteDecomposition(this)}
+                        onClick={() => handleDeleteClusterRepresentation(this)}
                         variant="danger"
                     >
                         Delete

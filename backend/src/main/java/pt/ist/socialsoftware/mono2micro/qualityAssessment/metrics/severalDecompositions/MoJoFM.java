@@ -36,8 +36,11 @@ public class MoJoFM extends Analysis {
 		return MOJO;
 	}
 
-	public MoJoFM(ClusterRepresentation decomposition1, ClusterRepresentation decomposition2) throws IOException {
-		analyse(decomposition1, decomposition2);
+	public MoJoFM(
+			ClusterRepresentation clusterRepresentation1,
+			ClusterRepresentation clusterRepresentation2
+	) throws IOException {
+		analyse(clusterRepresentation1, clusterRepresentation2);
 	}
 
 	public float getPrecision() {
@@ -157,25 +160,25 @@ public class MoJoFM extends Analysis {
 	}
 
 	@Override
-	public void analyse(ClusterRepresentation decomposition1, ClusterRepresentation decomposition2) throws IOException {
-		Map<String, Set<Short>> decomposition1ClusterEntities = new HashMap<>();
-		for (Cluster cluster : decomposition1.getClusters().values()) {
-			decomposition1ClusterEntities.put(cluster.getName(), cluster.getElementsIDs());
+	public void analyse(ClusterRepresentation clusterRepresentation1, ClusterRepresentation clusterRepresentation2) throws IOException {
+		Map<String, Set<Short>> clusterEntities1 = new HashMap<>();
+		for (Cluster cluster : clusterRepresentation1.getClusters().values()) {
+			clusterEntities1.put(cluster.getName(), cluster.getElementsIDs());
 		}
 
-		Map<String, Set<Short>> decomposition2_CommonEntitiesOnly = new HashMap<>();
-		for (Cluster cluster : decomposition2.getClusters().values()) {
-			decomposition2_CommonEntitiesOnly.put(cluster.getName(), cluster.getElementsIDs());
+		Map<String, Set<Short>> clusterEntities2_CommonEntitiesOnly = new HashMap<>();
+		for (Cluster cluster : clusterRepresentation2.getClusters().values()) {
+			clusterEntities2_CommonEntitiesOnly.put(cluster.getName(), cluster.getElementsIDs());
 		}
 
 		List<Short> entities = new ArrayList<>();
 		List<Short> notSharedEntities = new ArrayList<>();
 
-		for (Set<Short> l1 : decomposition1ClusterEntities.values()) {
+		for (Set<Short> l1 : clusterEntities1.values()) {
 			for (short e1ID : l1) {
 				boolean inBoth = false;
 
-				for (Set<Short> l2 : decomposition2_CommonEntitiesOnly.values()) {
+				for (Set<Short> l2 : clusterEntities2_CommonEntitiesOnly.values()) {
 					if (l2.contains(e1ID)) {
 						inBoth = true;
 						break;
@@ -191,10 +194,10 @@ public class MoJoFM extends Analysis {
 		}
 
 		// ------------------------------------------------------------------------------------------
-		Map<String, Set<Short>> decomposition2_UnassignedInBigger = decompositionCopyOf(decomposition2_CommonEntitiesOnly);
+		Map<String, Set<Short>> clusterEntities2_UnassignedInBigger = copyOf(clusterEntities2_CommonEntitiesOnly);
 		Map.Entry<String, Set<Short>> biggerClusterEntry = null;
 
-		for (Map.Entry<String, Set<Short>> clusterEntry : decomposition2_UnassignedInBigger.entrySet()) {
+		for (Map.Entry<String, Set<Short>> clusterEntry : clusterEntities2_UnassignedInBigger.entrySet()) {
 			if (biggerClusterEntry == null)
 				biggerClusterEntry = clusterEntry;
 
@@ -205,16 +208,16 @@ public class MoJoFM extends Analysis {
 		biggerClusterEntry.getValue().addAll(notSharedEntities);
 
 		// ------------------------------------------------------------------------------------------
-		Map<String, Set<Short>> decomposition2_UnassignedInNew = decompositionCopyOf(decomposition2_CommonEntitiesOnly);
+		Map<String, Set<Short>> clusterEntities2_UnassignedInNew = copyOf(clusterEntities2_CommonEntitiesOnly);
 		Set<Short> newClusterForUnassignedEntities = new HashSet<>(notSharedEntities);
-		decomposition2_UnassignedInNew.put("newClusterForUnnasignedEntities", newClusterForUnassignedEntities);
+		clusterEntities2_UnassignedInNew.put("newClusterForUnnasignedEntities", newClusterForUnassignedEntities);
 
 		// ------------------------------------------------------------------------------------------
-		Map<String, Set<Short>> decomposition2_UnassignedInSingletons = decompositionCopyOf(decomposition2_CommonEntitiesOnly);
+		Map<String, Set<Short>> clusterEntities2_UnassignedInSingletons = copyOf(clusterEntities2_CommonEntitiesOnly);
 		for (int i = 0; i < notSharedEntities.size(); i++) {
 			Set<Short> clusterSingletonEntity = new HashSet<>();
 			clusterSingletonEntity.add(notSharedEntities.get(i));
-			decomposition2_UnassignedInSingletons.put("singletonCluster" + i, clusterSingletonEntity);
+			clusterEntities2_UnassignedInSingletons.put("singletonCluster" + i, clusterSingletonEntity);
 		}
 
 		for (int i = 0; i < entities.size(); i++) {
@@ -227,20 +230,20 @@ public class MoJoFM extends Analysis {
 				String e1ClusterG2 = "";
 				String e2ClusterG2 = "";
 
-				for (String cluster : decomposition1ClusterEntities.keySet()) {
-					if (decomposition1ClusterEntities.get(cluster).contains(e1ID)) {
+				for (String cluster : clusterEntities1.keySet()) {
+					if (clusterEntities1.get(cluster).contains(e1ID)) {
 						e1ClusterG1 = cluster;
 					}
-					if (decomposition1ClusterEntities.get(cluster).contains(e2ID)) {
+					if (clusterEntities1.get(cluster).contains(e2ID)) {
 						e2ClusterG1 = cluster;
 					}
 				}
 
-				for (String cluster : decomposition2_CommonEntitiesOnly.keySet()) {
-					if (decomposition2_CommonEntitiesOnly.get(cluster).contains(e1ID)) {
+				for (String cluster : clusterEntities2_CommonEntitiesOnly.keySet()) {
+					if (clusterEntities2_CommonEntitiesOnly.get(cluster).contains(e1ID)) {
 						e1ClusterG2 = cluster;
 					}
-					if (decomposition2_CommonEntitiesOnly.get(cluster).contains(e2ID)) {
+					if (clusterEntities2_CommonEntitiesOnly.get(cluster).contains(e2ID)) {
 						e2ClusterG2 = cluster;
 					}
 				}
@@ -305,34 +308,34 @@ public class MoJoFM extends Analysis {
 		 *******************************************
 		 */
 		mojoCommon = getMojoValue(
-				decomposition2_CommonEntitiesOnly,
-				decomposition1ClusterEntities,
-				decomposition2_CommonEntitiesOnly.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
+				clusterEntities2_CommonEntitiesOnly,
+				clusterEntities1,
+				clusterEntities2_CommonEntitiesOnly.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
 		);
 
 		mojoBiggest = getMojoValue(
-				decomposition2_UnassignedInBigger,
-				decomposition1ClusterEntities,
-				decomposition2_UnassignedInBigger.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
+				clusterEntities2_UnassignedInBigger,
+				clusterEntities1,
+				clusterEntities2_UnassignedInBigger.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
 		);
 
 		mojoNew = getMojoValue(
-				decomposition2_UnassignedInNew,
-				decomposition1ClusterEntities,
-				decomposition2_UnassignedInNew.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
+				clusterEntities2_UnassignedInNew,
+				clusterEntities1,
+				clusterEntities2_UnassignedInNew.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
 		);
 
 		mojoSingletons = getMojoValue(
-				decomposition2_UnassignedInSingletons,
-				decomposition1ClusterEntities,
-				decomposition2_UnassignedInSingletons.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
+				clusterEntities2_UnassignedInSingletons,
+				clusterEntities1,
+				clusterEntities2_UnassignedInSingletons.values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
 		);
 	}
 
-	private static Map<String, Set<Short>> decompositionCopyOf(Map<String, Set<Short>> decomposition) {
+	private static Map<String, Set<Short>> copyOf(Map<String, Set<Short>> clusterEntities) {
 		HashMap<String, Set<Short>> copy = new HashMap<>();
 
-		for (Map.Entry<String, Set<Short>> entry : decomposition.entrySet())
+		for (Map.Entry<String, Set<Short>> entry : clusterEntities.entrySet())
 			copy.put(
 					entry.getKey(),
 					new HashSet<>(entry.getValue())
@@ -342,13 +345,13 @@ public class MoJoFM extends Analysis {
 	}
 
 	private static double getMojoValue(
-			Map<String, Set<Short>> decomposition1ClusterEntities,
-			Map<String, Set<Short>> decomposition2,
+			Map<String, Set<Short>> sourceClusterEntities,
+			Map<String, Set<Short>> targetClusterEntities,
 			Set<Short> entities
 	)
 			throws IOException {
 		StringBuilder sbSource = new StringBuilder();
-		for (Map.Entry<String, Set<Short>> clusterEntry : decomposition1ClusterEntities.entrySet()) {
+		for (Map.Entry<String, Set<Short>> clusterEntry : sourceClusterEntities.entrySet()) {
 			String clusterName = clusterEntry.getKey();
 			Set<Short> clusterEntities = clusterEntry.getValue();
 
@@ -364,7 +367,7 @@ public class MoJoFM extends Analysis {
 		}
 
 		StringBuilder sbTarget = new StringBuilder();
-		for (Map.Entry<String, Set<Short>> clusterEntry : decomposition2.entrySet()) {
+		for (Map.Entry<String, Set<Short>> clusterEntry : targetClusterEntities.entrySet()) {
 			String clusterName = clusterEntry.getKey();
 			Set<Short> clusterEntities = clusterEntry.getValue();
 

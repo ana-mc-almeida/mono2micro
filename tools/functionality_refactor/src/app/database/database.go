@@ -19,10 +19,10 @@ import (
 var fileMutex sync.Mutex
 
 type DatabaseHandler interface {
-	ReadDecomposition(context.Context, string) (*mono2micro.Decomposition, error)
-	ReadDecompositionRefactorization(context.Context, string) (*values.RefactorCodebaseResponse, error)
+	ReadClusterRepresentation(context.Context, string) (*mono2micro.ClusterRepresentation, error)
+	ReadClusterRepresentationRefactorization(context.Context, string) (*values.RefactorCodebaseResponse, error)
 	UpdateFunctionalityRefactorization(string, *values.Functionality) error
-	StoreDecompositionRefactorization(context.Context, *values.RefactorCodebaseResponse) error
+	StoreClusterRepresentationRefactorization(context.Context, *values.RefactorCodebaseResponse) error
 }
 
 type DefaultHandler struct {
@@ -55,14 +55,14 @@ func (svc *DefaultHandler) CloseDbClient(ctx context.Context, client *mongo.Clie
 	}
 }
 
-func (svc *DefaultHandler) ReadDecompositionRefactorization(ctx context.Context, decompositionID string) (*values.RefactorCodebaseResponse, error) {
+func (svc *DefaultHandler) ReadClusterRepresentationRefactorization(ctx context.Context, clusterRepresentationID string) (*values.RefactorCodebaseResponse, error) {
 	client, err := svc.GetDbClient(ctx)
 	defer svc.CloseDbClient(ctx, client)
 	if err != nil {
 		return nil, err
 	}
 
-	refactorizationFileName := fmt.Sprintf(decompositionID + "_refactorization")
+	refactorizationFileName := fmt.Sprintf(clusterRepresentationID + "_refactorization")
 
 	bucket, err := gridfs.NewBucket(client.Database(svc.mongodbName))
 	if err != nil {
@@ -81,14 +81,14 @@ func (svc *DefaultHandler) ReadDecompositionRefactorization(ctx context.Context,
 	return &response, nil
 }
 
-func (svc *DefaultHandler) RemoveDecompositionRefactorization(ctx context.Context, decompositionID string) error {
+func (svc *DefaultHandler) RemoveClusterRepresentationRefactorization(ctx context.Context, clusterRepresentationID string) error {
 	client, err := svc.GetDbClient(ctx)
 	defer svc.CloseDbClient(ctx, client)
 	if err != nil {
 		return err
 	}
 
-	fileName := decompositionID + "_refactorization"
+	fileName := clusterRepresentationID + "_refactorization"
 
 	cursor, err := client.Database(svc.mongodbName).Collection("fs.files").Find(ctx, bson.D{{"filename", fileName}})
 	if err != nil {
@@ -112,14 +112,14 @@ func (svc *DefaultHandler) RemoveDecompositionRefactorization(ctx context.Contex
 	return nil
 }
 
-func (svc *DefaultHandler) StoreDecompositionRefactorization(ctx context.Context, refactorization *values.RefactorCodebaseResponse) error {
+func (svc *DefaultHandler) StoreClusterRepresentationRefactorization(ctx context.Context, refactorization *values.RefactorCodebaseResponse) error {
 	client, err := svc.GetDbClient(ctx)
 	defer svc.CloseDbClient(ctx, client)
 	if err != nil {
 		return err
 	}
 
-	refactorizationFileName := fmt.Sprintf(refactorization.DecompositionID + "_refactorization")
+	refactorizationFileName := fmt.Sprintf(refactorization.ClusterRepresentationID + "_refactorization")
 
 	bucket, err := gridfs.NewBucket(client.Database(svc.mongodbName))
 	if err != nil {
@@ -143,45 +143,45 @@ func (svc *DefaultHandler) StoreDecompositionRefactorization(ctx context.Context
 	return nil
 }
 
-func (svc *DefaultHandler) UpdateFunctionalityRefactorization(decompositionID string, functionality *values.Functionality) error {
+func (svc *DefaultHandler) UpdateFunctionalityRefactorization(clusterRepresentationID string, functionality *values.Functionality) error {
 	// we lock the mutex so that only one goroutine reads and updates the file at a time
 	fileMutex.Lock()
 	defer fileMutex.Unlock()
 
-	refactorization, err := svc.ReadDecompositionRefactorization(context.TODO(), decompositionID)
+	refactorization, err := svc.ReadClusterRepresentationRefactorization(context.TODO(), clusterRepresentationID)
 	if err != nil {
 		return err
 	}
 	refactorization.Functionalities[functionality.Name] = functionality
 
-	if err := svc.RemoveDecompositionRefactorization(context.TODO(), refactorization.DecompositionID); err != nil {
+	if err := svc.RemoveClusterRepresentationRefactorization(context.TODO(), refactorization.ClusterRepresentationID); err != nil {
 		return err
 	}
 
-	if err := svc.StoreDecompositionRefactorization(context.TODO(), refactorization); err != nil {
+	if err := svc.StoreClusterRepresentationRefactorization(context.TODO(), refactorization); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (svc *DefaultHandler) ReadDecomposition(ctx context.Context, decompositionID string) (*mono2micro.Decomposition, error) {
+func (svc *DefaultHandler) ReadClusterRepresentation(ctx context.Context, clusterRepresentationID string) (*mono2micro.ClusterRepresentation, error) {
 	client, err := svc.GetDbClient(ctx)
 	defer svc.CloseDbClient(ctx, client)
 	if err != nil {
 		return nil, err
 	}
 
-	objectID, err := primitive.ObjectIDFromHex(decompositionID)
+	objectID, err := primitive.ObjectIDFromHex(clusterRepresentationID)
 	if err != nil {
 		return nil, err
 	}
 
-	var databaseDecomposition Decomposition
-	err = client.Database(svc.mongodbName).Collection("representation").FindOne(ctx, bson.D{{"_id", objectID}}).Decode(&databaseDecomposition)
+	var databaseClusterRepresentation ClusterRepresentation
+	err = client.Database(svc.mongodbName).Collection("representation").FindOne(ctx, bson.D{{"_id", objectID}}).Decode(&databaseClusterRepresentation)
 	if err != nil {
 		return nil, err
 	}
-	decomposition := newDecomposition(databaseDecomposition)
+	clusterRepresentation := newClusterRepresentation(databaseClusterRepresentation)
 
 	functionalityCollection := client.Database(svc.mongodbName).Collection("functionality")
 	bucket, err := gridfs.NewBucket(client.Database(svc.mongodbName))
@@ -190,7 +190,7 @@ func (svc *DefaultHandler) ReadDecomposition(ctx context.Context, decompositionI
 	}
 
 	var representationInformation RepresentationInformations
-	for _, representationInfo := range databaseDecomposition.RepresentationInformations {
+	for _, representationInfo := range databaseClusterRepresentation.RepresentationInformations {
 		if len(representationInfo.Functionalities) != 0 {
 			representationInformation = representationInfo
 			break
@@ -209,24 +209,24 @@ func (svc *DefaultHandler) ReadDecomposition(ctx context.Context, decompositionI
 			return nil, err
 		}
 	}
-	decomposition.Functionalities = functionalities
+	clusterRepresentation.Functionalities = functionalities
 
-	return decomposition, err
+	return clusterRepresentation, err
 }
 
-func newDecomposition(databaseDecomposition Decomposition) *mono2micro.Decomposition {
-	decomposition := mono2micro.Decomposition{
-		Name:       databaseDecomposition.Name,
-		Expert:     databaseDecomposition.Expert,
-		Complexity: databaseDecomposition.Metrics["Complexity"],
-		Coupling:   databaseDecomposition.Metrics["Coupling"],
-		Cohesion:   databaseDecomposition.Metrics["Cohesion"],
+func newClusterRepresentation(databaseClusterRepresentation ClusterRepresentation) *mono2micro.ClusterRepresentation {
+	clusterRepresentation := mono2micro.ClusterRepresentation{
+		Name:       databaseClusterRepresentation.Name,
+		Expert:     databaseClusterRepresentation.Expert,
+		Complexity: databaseClusterRepresentation.Metrics["Complexity"],
+		Coupling:   databaseClusterRepresentation.Metrics["Coupling"],
+		Cohesion:   databaseClusterRepresentation.Metrics["Cohesion"],
 	}
 
 	clusters := map[string]*mono2micro.Cluster{}
 	entityIDToClusterName := map[int]string{}
 
-	for key, cluster := range databaseDecomposition.Clusters {
+	for key, cluster := range databaseClusterRepresentation.Clusters {
 		var entities []mono2micro.Entity
 		for _, entity := range cluster.Entities {
 			entities = append(entities, newEntity(entity))
@@ -242,10 +242,10 @@ func newDecomposition(databaseDecomposition Decomposition) *mono2micro.Decomposi
 			Entities:             entities,
 		}
 	}
-	decomposition.Clusters = clusters
-	decomposition.EntityIDToClusterName = entityIDToClusterName
+	clusterRepresentation.Clusters = clusters
+	clusterRepresentation.EntityIDToClusterName = entityIDToClusterName
 
-	return &decomposition
+	return &clusterRepresentation
 }
 
 func newEntity(entity Entity) mono2micro.Entity {

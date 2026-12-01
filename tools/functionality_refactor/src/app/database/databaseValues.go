@@ -2,7 +2,7 @@ package database
 
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
-type Decomposition struct {
+type ClusterRepresentation struct {
 	ID                         primitive.ObjectID           `bson:"_id,omitempty"`
 	Name                       string                       `bson:"name,omitempty"`
 	Expert                     bool                         `bson:"expert,omitempty"`
@@ -12,9 +12,9 @@ type Decomposition struct {
 }
 
 type RepresentationInformations struct {
-	Functionalities map[string]*DBRef `bson:"functionalities,omitempty"`
-	DecompositionID string            `bson:"decompositionId,omitempty"`
-	Name            string            `bson:"_class,omitempty"`
+	Functionalities         map[string]*DBRef `bson:"functionalities,omitempty"`
+	ClusterRepresentationID string            `bson:"clusterRepresentationId,omitempty"`
+	Name                    string            `bson:"_class,omitempty"`
 }
 
 type DBRef struct {

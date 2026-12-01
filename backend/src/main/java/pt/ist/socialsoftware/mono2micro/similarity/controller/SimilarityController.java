@@ -123,14 +123,14 @@ public class SimilarityController {
 
 	/** The cluster representations measured with the Similarity: those its operations produced and those imported with it (D-015). */
 	@GetMapping(value = "/similarities/{similarityId}/clusterRepresentations")
-	public ResponseEntity<List<ClusterRepresentationDto>> getDecompositions(
+	public ResponseEntity<List<ClusterRepresentationDto>> getClusterRepresentations(
 			@PathVariable String similarityId
 	) {
-		logger.debug("getDecompositions");
+		logger.debug("getClusterRepresentations");
 
 		try {
 			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory.getDecompositionDtos(similarityService.getDecompositions(similarityId)),
+					ClusterRepresentationDtoFactory.getClusterRepresentationDtos(similarityService.getClusterRepresentations(similarityId)),
 					HttpStatus.OK
 			);
 
@@ -169,7 +169,7 @@ public class SimilarityController {
 
 		try {
 			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory.getDecompositionDto(editingChainService.runAlgorithmOperation(similarityId, operation)),
+					ClusterRepresentationDtoFactory.getClusterRepresentationDto(editingChainService.runAlgorithmOperation(similarityId, operation)),
 					HttpStatus.CREATED);
 		} catch (UnavailableFeatureException e) {
 			logger.debug(e.getMessage());

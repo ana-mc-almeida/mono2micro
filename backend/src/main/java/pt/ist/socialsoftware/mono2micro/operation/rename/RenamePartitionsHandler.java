@@ -1,14 +1,14 @@
 package pt.ist.socialsoftware.mono2micro.operation.rename;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Set;
 
-/** Renames a partition and the coupling dependencies and functionalities that name it. */
+/** Renames a cluster and the coupling dependencies and functionalities that name it. */
 public class RenamePartitionsHandler implements ManualOperationHandler<RenameOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -17,39 +17,39 @@ public class RenamePartitionsHandler implements ManualOperationHandler<RenameOpe
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 
 	@Override
-	public void apply(RenameOperation operation, PartitionsClusterRepresentation decomposition) {
-		rename(operation.getClusterName(), operation.getNewClusterName(), decomposition);
-		decomposition.getRepresentationInformations()
+	public void apply(RenameOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		rename(operation.getClusterName(), operation.getNewClusterName(), clusterRepresentation);
+		clusterRepresentation.getRepresentationInformations()
 				.forEach(representationInformation -> representationInformation.renameClusterInFunctionalities(operation.getClusterName(),
 						operation.getNewClusterName())
 				);
 	}
 
 	@Override
-	public void undo(RenameOperation operation, PartitionsClusterRepresentation decomposition) {
-		apply(new RenameOperation(operation.getNewClusterName(), operation.getClusterName()), decomposition);
+	public void undo(RenameOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		apply(new RenameOperation(operation.getNewClusterName(), operation.getClusterName()), clusterRepresentation);
 	}
 
-	private void rename(String clusterName, String newClusterName, PartitionsClusterRepresentation decomposition) {
-		if (decomposition.clusterNameExists(newClusterName) && !clusterName.equals(newClusterName))
+	private void rename(String clusterName, String newClusterName, PartitionsClusterRepresentation clusterRepresentation) {
+		if (clusterRepresentation.clusterNameExists(newClusterName) && !clusterName.equals(newClusterName))
 			throw new KeyAlreadyExistsException("Cluster with name: " + newClusterName + " already exists");
 
-		Cluster oldCluster = decomposition.removeCluster(clusterName);
+		Cluster oldCluster = clusterRepresentation.removeCluster(clusterName);
 		oldCluster.setName(newClusterName);
-		decomposition.addCluster(oldCluster);
+		clusterRepresentation.addCluster(oldCluster);
 
 		// Change coupling dependencies
-		decomposition.getClusters().forEach((s, cluster) -> {
-			Partition partition = (Partition) cluster;
-			Set<Short> dependencies = partition.getCouplingDependencies().get(clusterName);
+		clusterRepresentation.getClusters().forEach((s, cluster) -> {
+			PartitionCluster partitionCluster = (PartitionCluster) cluster;
+			Set<Short> dependencies = partitionCluster.getCouplingDependencies().get(clusterName);
 			if (dependencies != null) {
-				partition.getCouplingDependencies().remove(clusterName);
-				partition.addCouplingDependencies(newClusterName, dependencies);
+				partitionCluster.getCouplingDependencies().remove(clusterName);
+				partitionCluster.addCouplingDependencies(newClusterName, dependencies);
 			}
 		});
 	}

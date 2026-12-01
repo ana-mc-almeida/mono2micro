@@ -9,33 +9,33 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Used to create a contract containing decomposition information for external use.
+ * Used to create a contract containing cluster representation information for external use.
  * Currently, only used for creating a contract for Context Mapper.
  */
-public abstract class DecompositionContractBuilder {
+public abstract class ClusterRepresentationContractBuilder {
 
-	protected ClusterRepresentation decomposition;
+	protected ClusterRepresentation clusterRepresentation;
 	protected JSONObject accessesRepresentationAsJSON;
 	protected JSONObject structureRepresentationAsJSON;
 	protected JSONObject sagaRefactorizationAsJSON;
 
-	public DecompositionContractBuilder(ClusterRepresentation decomposition) {
-		this.decomposition = decomposition;
+	public ClusterRepresentationContractBuilder(ClusterRepresentation clusterRepresentation) {
+		this.clusterRepresentation = clusterRepresentation;
 	}
 
-	public DecompositionContractBuilder addAccessRepresentationData(InputStream accessRepresentationData) throws IOException, JSONException {
+	public ClusterRepresentationContractBuilder addAccessRepresentationData(InputStream accessRepresentationData) throws IOException, JSONException {
 		this.accessesRepresentationAsJSON = new JSONObject(new String(IOUtils.toByteArray(accessRepresentationData)));
 		accessRepresentationData.close();
 		return this;
 	}
 
-	public DecompositionContractBuilder addStructureRepresentationData(InputStream structureRepresentationData) throws IOException, JSONException {
+	public ClusterRepresentationContractBuilder addStructureRepresentationData(InputStream structureRepresentationData) throws IOException, JSONException {
 		this.structureRepresentationAsJSON = new JSONObject(new String(IOUtils.toByteArray(structureRepresentationData)));
 		structureRepresentationData.close();
 		return this;
 	}
 
-	public DecompositionContractBuilder addSagaRefactorizationData(InputStream sagaRefactorizationData) throws IOException, JSONException {
+	public ClusterRepresentationContractBuilder addSagaRefactorizationData(InputStream sagaRefactorizationData) throws IOException, JSONException {
 		this.sagaRefactorizationAsJSON = new JSONObject(new String(IOUtils.toByteArray(sagaRefactorizationData)));
 		sagaRefactorizationData.close();
 		return this;

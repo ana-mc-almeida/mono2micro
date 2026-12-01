@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.split;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
@@ -11,7 +11,7 @@ import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.stream.Collectors;
 
-/** Moves some of a partition's entities into a new partition; undo merges it back under the original name. */
+/** Moves some of a cluster's entities into a new cluster; undo merges it back under the original name. */
 public class SplitPartitionsHandler implements ManualOperationHandler<SplitOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -20,33 +20,33 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 
 	@Override
-	public void apply(SplitOperation operation, PartitionsClusterRepresentation decomposition) {
-		split(operation, decomposition);
-		decomposition.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				decomposition,
-				decomposition.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
+	public void apply(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		split(operation, clusterRepresentation);
+		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+				clusterRepresentation,
+				clusterRepresentation.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
 		)
 		);
 	}
 
 	@Override
-	public void undo(SplitOperation operation, PartitionsClusterRepresentation decomposition) {
+	public void undo(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		ManualOperationHandlers.scanned().apply(
-				new MergeOperation(operation.getOriginalCluster(), operation.getNewCluster(), operation.getOriginalCluster()), decomposition);
+				new MergeOperation(operation.getOriginalCluster(), operation.getNewCluster(), operation.getOriginalCluster()), clusterRepresentation);
 	}
 
-	private void split(SplitOperation operation, PartitionsClusterRepresentation decomposition) {
+	private void split(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		String[] entitiesList = operation.getEntities().split(",");
-		if (decomposition.clusterNameExists(operation.getNewCluster()))
+		if (clusterRepresentation.clusterNameExists(operation.getNewCluster()))
 			throw new KeyAlreadyExistsException("Cluster with name: " + operation.getNewCluster() + " already exists");
 
-		Cluster currentCluster = decomposition.getCluster(operation.getOriginalCluster());
-		Cluster createdCluster = new Partition(operation.getNewCluster());
+		Cluster currentCluster = clusterRepresentation.getCluster(operation.getOriginalCluster());
+		Cluster createdCluster = new PartitionCluster(operation.getNewCluster());
 
 		for (String stringifiedEntityID : entitiesList) {
 			Element entity = currentCluster.getElementByID(Short.parseShort(stringifiedEntityID));
@@ -56,11 +56,11 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 				currentCluster.removeElement(entity);
 			}
 		}
-		for (Cluster cluster : decomposition.getClusters().values()) {
-			Partition partition = (Partition) cluster;
-			partition.transferCouplingDependencies(createdCluster.getElementsIDs(), currentCluster.getName(), createdCluster.getName());
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
+			PartitionCluster partitionCluster = (PartitionCluster) cluster;
+			partitionCluster.transferCouplingDependencies(createdCluster.getElementsIDs(), currentCluster.getName(), createdCluster.getName());
 		}
 
-		decomposition.addCluster(createdCluster);
+		clusterRepresentation.addCluster(createdCluster);
 	}
 }

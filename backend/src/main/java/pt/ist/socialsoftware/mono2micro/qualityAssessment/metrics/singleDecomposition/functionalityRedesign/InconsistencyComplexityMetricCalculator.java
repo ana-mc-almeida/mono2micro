@@ -17,8 +17,12 @@ public class InconsistencyComplexityMetricCalculator extends FunctionalityRedesi
 	}
 
 	@Override
-	public Integer calculateMetric(ClusterRepresentation decomposition, AccessesInformation accessesInformation, Functionality functionality,
-			FunctionalityRedesign functionalityRedesign) {
+	public Integer calculateMetric(
+			ClusterRepresentation clusterRepresentation,
+			AccessesInformation accessesInformation,
+			Functionality functionality,
+			FunctionalityRedesign functionalityRedesign
+	) {
 		int value = 0;
 
 		if (functionality.getType() != FunctionalityType.QUERY)

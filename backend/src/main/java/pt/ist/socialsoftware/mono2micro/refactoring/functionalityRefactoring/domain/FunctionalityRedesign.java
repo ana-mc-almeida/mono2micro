@@ -69,7 +69,7 @@ public class FunctionalityRedesign {
 
 	public void calculateMetrics(
 			GridFsService gridFsService,
-			ClusterRepresentation decomposition,
+			ClusterRepresentation clusterRepresentation,
 			AccessesInformation accessesInformation,
 			Functionality functionality
 	) throws Exception {
@@ -81,7 +81,7 @@ public class FunctionalityRedesign {
 
 		Map<String, Object> newMetrics = new HashMap<>();
 		for (FunctionalityRedesignMetricCalculator metric : metricObjects)
-			newMetrics.put(metric.getType(), metric.calculateMetric(decomposition, accessesInformation, functionality, this));
+			newMetrics.put(metric.getType(), metric.calculateMetric(clusterRepresentation, accessesInformation, functionality, this));
 		metrics = newMetrics;
 	}
 

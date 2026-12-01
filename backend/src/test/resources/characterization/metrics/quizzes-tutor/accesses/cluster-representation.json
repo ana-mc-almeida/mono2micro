@@ -16,12 +16,11 @@
       "Coupling" : 0.367
     }
   },
-  "decomposition" : {
+  "clusterRepresentation" : {
     "Cohesion" : 0.582,
     "Complexity" : 57.043,
     "Coupling" : 0.672,
     "Performance" : 8.106,
-    "Silhouette Score" : 0.25,
-    "TSR" : 0.667
+    "Silhouette Score" : 0.3
   }
 }

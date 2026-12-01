@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The five steps that turn uploaded representations into a decomposition, as one interface so
+ * The five steps that turn uploaded representations into a cluster representation, as one interface so
  * the same assertions can run against more than one layer of the backend.
  *
  * <p>There are two implementations, and they are not equally valuable:
@@ -25,7 +25,7 @@ import java.util.Map;
  * edit to the test. That is why the HTTP implementation is the one to keep untouched.
  *
  * <p>Every {@code create*} method on the services returns {@code void}, and the backend
- * generates the names of the similarity and the decomposition itself. Both implementations
+ * generates the names of the similarity and the cluster representation itself. Both implementations
  * therefore read the generated name back rather than reconstructing it: the formatting rules
  * live in separate classes ({@code SimilarityScipyAccessesAndRepositoryDto},
  * {@code AccessesWeights}) and duplicating them here would pin the test to internals it is
@@ -54,17 +54,17 @@ interface DecompositionPipeline {
 	/** Step 3. Returns the similarity's id: a Similarity of the case's kind, created on the software system. */
 	String createSimilarity(String softwareSystemId, SimilarityCase similarityCase);
 
-	/** Step 4. Returns the generated decomposition's id, read back from the similarity. */
-	String createDecomposition(String similarityId);
+	/** Step 4. Returns the generated cluster representation's id, read back from the similarity. */
+	String createClusterRepresentation(String similarityId);
 
 	/**
-	 * Step 5. The clusters of the finished decomposition, as cluster name → entity names, both
+	 * Step 5. The clusters of the finished cluster representation, as cluster name → entity names, both
 	 * sorted. A list rather than a set, so that an entity listed twice shows.
 	 *
 	 * <p>Plain strings rather than the domain's cluster class, so that an assertion on them
 	 * survives that class being renamed or moved.
 	 */
-	Map<String, List<String>> getClusters(String decompositionId);
+	Map<String, List<String>> getClusters(String clusterRepresentationId);
 
 	/**
 	 * How many representations the software system currently holds.

@@ -251,8 +251,8 @@
 						<usePhrasedClassNameInRunning>true</usePhrasedClassNameInRunning>
 						<usePhrasedClassNameInTestCaseSummary>true</usePhrasedClassNameInTestCaseSummary>
 					</statelessTestsetInfoReporter>
-					<!-- Report the @ParameterizedTest display names ("structure produces a
-					     decomposition for quizzes-tutor") instead of the method signature.
+					<!-- Report the @ParameterizedTest display names ("structure produces today's
+					     clusters for quizzes-tutor") instead of the method signature.
 					     Without this, DecompositionE2ETest's per-strategy cases are reported
 					     as [1]..[7] and a failure does not say which strategy broke. -->
 					<statelessTestsetReporter

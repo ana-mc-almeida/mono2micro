@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.formCluster;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Gathers entities from several partitions into a new one, dropping the partitions it empties; undo sends each back, splitting a dropped
- * partition out again.
+ * Gathers entities from several clusters into a new one, dropping the clusters it empties; undo sends each back, splitting a dropped
+ * cluster out again.
  */
 public class FormClusterPartitionsHandler implements ManualOperationHandler<FormClusterOperation, PartitionsClusterRepresentation> {
 
@@ -27,63 +27,63 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 	}
 
 	@Override
-	public Class<PartitionsClusterRepresentation> clusterKind() {
+	public Class<PartitionsClusterRepresentation> clusterRepresentationKind() {
 		return PartitionsClusterRepresentation.class;
 	}
 
 	@Override
-	public void apply(FormClusterOperation operation, PartitionsClusterRepresentation decomposition) {
-		formCluster(operation, decomposition);
-		decomposition.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				decomposition,
+	public void apply(FormClusterOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		formCluster(operation, clusterRepresentation);
+		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+				clusterRepresentation,
 				operation.getEntities().values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
 		)
 		);
 	}
 
 	@Override
-	public void undo(FormClusterOperation operation, PartitionsClusterRepresentation decomposition) {
+	public void undo(FormClusterOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		operation.getEntities().forEach((clusterName, entitiesID) -> {
-			Cluster toCluster = decomposition.getClusters().get(clusterName);
+			Cluster toCluster = clusterRepresentation.getClusters().get(clusterName);
 			String entities = entitiesID.stream().map(Object::toString).collect(Collectors.joining(","));
 			if (toCluster == null) // If there is no cluster, the operation is a split, if there is, it is a transfer
-				ManualOperationHandlers.scanned().apply(new SplitOperation(operation.getNewCluster(), clusterName, entities), decomposition);
+				ManualOperationHandlers.scanned().apply(new SplitOperation(operation.getNewCluster(), clusterName, entities), clusterRepresentation);
 			else
-				ManualOperationHandlers.scanned().apply(new TransferOperation(operation.getNewCluster(), toCluster.getName(), entities), decomposition);
+				ManualOperationHandlers.scanned().apply(new TransferOperation(operation.getNewCluster(), toCluster.getName(), entities), clusterRepresentation);
 		});
 
-		decomposition.removeCluster(operation.getNewCluster());
+		clusterRepresentation.removeCluster(operation.getNewCluster());
 	}
 
-	private void formCluster(FormClusterOperation operation, PartitionsClusterRepresentation decomposition) {
+	private void formCluster(FormClusterOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		String newCluster = operation.getNewCluster();
 		List<Short> entitiesIDs = operation.getEntities().values().stream().flatMap(Collection::stream).collect(Collectors.toList());
 
-		if (decomposition.clusterNameExists(newCluster)) {
-			Cluster previousCluster = decomposition.getClusters().values().stream().filter(cluster -> cluster.getName().equals(newCluster)).findFirst()
+		if (clusterRepresentation.clusterNameExists(newCluster)) {
+			Cluster previousCluster = clusterRepresentation.getClusters().values().stream().filter(cluster -> cluster.getName().equals(newCluster)).findFirst()
 					.orElseThrow(() -> new KeyAlreadyExistsException("Cluster with name: " + newCluster + " already exists"));
 			if (!entitiesIDs.containsAll(previousCluster.getElementsIDs()))
 				throw new KeyAlreadyExistsException("Cluster with name: " + newCluster + " already exists");
 		}
 
-		Cluster createdCluster = new Partition(newCluster);
+		Cluster createdCluster = new PartitionCluster(newCluster);
 
 		for (Short entityID : entitiesIDs) {
-			Cluster currentCluster = decomposition.getClusters().values().stream()
+			Cluster currentCluster = clusterRepresentation.getClusters().values().stream()
 					.filter(cluster -> cluster.containsElement(entityID)).findFirst()
 					.orElseThrow(() -> new RuntimeException("No cluster contains entity " + entityID));
 
 			Element entity = currentCluster.getElementByID(entityID);
 			createdCluster.addElement(entity);
 			currentCluster.removeElement(entityID);
-			for (Cluster cluster : decomposition.getClusters().values()) {
-				Partition partition = (Partition) cluster;
-				partition.transferCouplingDependencies(Collections.singleton(entityID), currentCluster.getName(), createdCluster.getName());
+			for (Cluster cluster : clusterRepresentation.getClusters().values()) {
+				PartitionCluster partitionCluster = (PartitionCluster) cluster;
+				partitionCluster.transferCouplingDependencies(Collections.singleton(entityID), currentCluster.getName(), createdCluster.getName());
 			}
 
 			if (currentCluster.getElements().size() == 0)
-				decomposition.removeCluster(currentCluster.getName());
+				clusterRepresentation.removeCluster(currentCluster.getName());
 		}
-		decomposition.addCluster(createdCluster);
+		clusterRepresentation.addCluster(createdCluster);
 	}
 }

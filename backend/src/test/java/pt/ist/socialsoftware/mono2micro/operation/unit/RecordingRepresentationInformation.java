@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.operation.unit;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.DecompositionMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,7 +15,7 @@ import java.util.TreeSet;
  * nothing else.
  *
  * <p>Every {@code executeOperation} ends by walking
- * {@code decomposition.getRepresentationInformations()} and calling either
+ * {@code clusterRepresentation.getRepresentationInformations()} and calling either
  * {@code removeFunctionalitiesWithEntityIDs} or {@code renameClusterInFunctionalities}. Both are
  * <b>empty non-abstract</b> methods on the base class
  * {@code RepresentationInformation}, and only {@code AccessesInformation} overrides
@@ -26,7 +26,7 @@ import java.util.TreeSet;
  *
  * <p>This is a <b>recorder, not a stand-in</b>: it captures what each operation reports
  * downstream and makes no attempt to reproduce {@code AccessesInformation}'s semantics of
- * deleting functionalities or flagging the decomposition outdated. What it pins is the contract
+ * deleting functionalities or flagging the cluster representation outdated. What it pins is the contract
  * — which entity IDs each operation considers affected — and that contract is not uniform.
  * {@code TransferPartitionsHandler} reports the IDs it was <em>asked</em> to move, including
  * any it silently skipped, while merge and split report actual cluster membership.
@@ -39,7 +39,7 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	private final List<String> renames = new ArrayList<>();
 
 	@Override
-	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation decomposition, Set<Short> elements) {
+	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation clusterRepresentation, Set<Short> elements) {
 		// Sorted and copied: the caller's set is built from live cluster state.
 		removedEntityIDs.add(new TreeSet<>(elements));
 	}
@@ -76,19 +76,19 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void setup(ClusterRepresentation decomposition) {
+	public void setup(ClusterRepresentation clusterRepresentation) {
 	}
 
 	@Override
-	public void update(ClusterRepresentation decomposition) {
+	public void update(ClusterRepresentation clusterRepresentation) {
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) {
+	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
 	}
 
 	@Override
-	public List<DecompositionMetricCalculator> getDecompositionMetrics() {
+	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
 		return Collections.emptyList();
 	}
 
@@ -98,12 +98,12 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation decomposition) {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) {
 		return "{}";
 	}
 
 	@Override
-	public String getSearchItems(ClusterRepresentation decomposition) {
+	public String getSearchItems(ClusterRepresentation clusterRepresentation) {
 		return "{}";
 	}
 }

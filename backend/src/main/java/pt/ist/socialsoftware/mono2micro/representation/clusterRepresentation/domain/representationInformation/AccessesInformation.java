@@ -8,7 +8,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Partition;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
@@ -20,7 +20,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dom
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.TraceDto;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.*;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.dendrogram.Dendrogram;
@@ -44,17 +44,17 @@ public class AccessesInformation extends RepresentationInformation {
 	public AccessesInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation decomposition) throws Exception {
-		this.decompositionId = decomposition.getId();
-		decomposition.addRepresentationInformation(this);
-		setupFunctionalities(decomposition);
+	public void setup(ClusterRepresentation clusterRepresentation) throws Exception {
+		this.clusterRepresentationId = clusterRepresentation.getId();
+		clusterRepresentation.addRepresentationInformation(this);
+		setupFunctionalities(clusterRepresentation);
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotDecomposition, ClusterRepresentation decomposition) throws IOException {
-		this.decompositionId = snapshotDecomposition.getId();
-		snapshotDecomposition.addRepresentationInformation(this);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) throws IOException {
+		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
+		snapshotClusterRepresentation.addRepresentationInformation(this);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		copyFunctionalities(accessesInformation);
 	}
 
@@ -64,12 +64,12 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation decomposition) throws Exception {
-		setupFunctionalities(decomposition);
+	public void update(ClusterRepresentation clusterRepresentation) throws Exception {
+		setupFunctionalities(clusterRepresentation);
 	}
 
 	@Override
-	public List<DecompositionMetricCalculator> getDecompositionMetrics() {
+	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
 		return new ArrayList<>(Arrays.asList(
 				new CohesionMetricCalculator(),
 				new ComplexityMetricCalculator(),
@@ -91,7 +91,7 @@ public class AccessesInformation extends RepresentationInformation {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 
 		functionalityService.deleteFunctionalities(getFunctionalities().values());
-		gridFsService.deleteFile(getDecompositionId() + "_refactorization");
+		gridFsService.deleteFile(getClusterRepresentationId() + "_refactorization");
 	}
 
 	public Map<String, Functionality> getFunctionalities() {
@@ -118,12 +118,12 @@ public class AccessesInformation extends RepresentationInformation {
 		getFunctionalities().put(functionality.getName().replace(".", "_"), functionality);
 	}
 
-	public void setupFunctionalities(ClusterRepresentation decomposition) throws Exception {
+	public void setupFunctionalities(ClusterRepresentation clusterRepresentation) throws Exception {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		FunctionalityRepository functionalityRepository = ContextManager.get().getBean(FunctionalityRepository.class);
 
-		SimilarityScipy similarity = (SimilarityScipy) decomposition.getSimilarity();
-		AccessesRepresentation accesses = (AccessesRepresentation) Representation.ofSoftwareSystem(decomposition.getSoftwareSystem(), ACCESSES);
+		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
+		AccessesRepresentation accesses = (AccessesRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(), ACCESSES);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
 		Set<String> profileFunctionalities = Profile.unitsOf(similarity.getProfile(), accesses, accessesFile);
 
@@ -145,12 +145,12 @@ public class AccessesInformation extends RepresentationInformation {
 			functionality.setTraces(traceDtos);
 
 			DirectedAcyclicGraph<LocalTransaction, DefaultEdge> localTransactionGraph = functionality.createLocalTransactionGraph(
-					decomposition.getEntityIDToClusterName()
+					clusterRepresentation.getEntityIDToClusterName()
 			);
 
 			localTransactionsGraphs.put(functionality.getName(), localTransactionGraph);
 
-			findClusterDependencies(decomposition, localTransactionGraph);
+			findClusterDependencies(clusterRepresentation, localTransactionGraph);
 
 			newFunctionalities.add(functionality);
 			this.addFunctionality(functionality);
@@ -160,13 +160,13 @@ public class AccessesInformation extends RepresentationInformation {
 
 		for (Functionality functionality : newFunctionalities) {
 			functionality.defineFunctionalityType();
-			functionality.calculateMetrics(this, decomposition);
+			functionality.calculateMetrics(this, clusterRepresentation);
 
 			// Functionality Redesigns
 			if (similarity.getName() != null) { // If it does not have name, it means recommendation is using the similarity as a DTO
 				FunctionalityService.createFunctionalityRedesign(
 						gridFsService,
-						decomposition,
+						clusterRepresentation,
 						functionality,
 						Constants.DEFAULT_REDESIGN_NAME,
 						true,
@@ -177,14 +177,15 @@ public class AccessesInformation extends RepresentationInformation {
 			functionalityRepository.saveAll(newFunctionalities);
 	}
 
-	public void findClusterDependencies(ClusterRepresentation decomposition, DirectedAcyclicGraph<LocalTransaction, DefaultEdge> localTransactionsGraph) {
+	public void findClusterDependencies(ClusterRepresentation clusterRepresentation,
+			DirectedAcyclicGraph<LocalTransaction, DefaultEdge> localTransactionsGraph) {
 		Set<LocalTransaction> allLocalTransactions = localTransactionsGraph.vertexSet();
 
 		for (LocalTransaction lt : allLocalTransactions) {
 			// ClusterDependencies
 			String clusterName = lt.getClusterName();
 			if (!clusterName.equals("-1")) { // not root node
-				Partition fromCluster = (Partition) decomposition.getCluster(clusterName);
+				PartitionCluster fromCluster = (PartitionCluster) clusterRepresentation.getCluster(clusterName);
 
 				List<LocalTransaction> nextLocalTransactions = successorListOf(localTransactionsGraph, lt);
 
@@ -195,12 +196,12 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation decomposition) throws JSONException, IOException {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		Dendrogram dendrogram = ((SimilarityScipy) decomposition.getSimilarity()).getDendrogram();
+		Dendrogram dendrogram = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getDendrogram();
 		JSONArray copheneticDistances = new JSONArray(IOUtils.toString(gridFsService.getFile(dendrogram.getCopheneticDistanceName()), StandardCharsets.UTF_8));
 
-		ArrayList<Short> entities = new ArrayList<>(decomposition.getEntityIDToClusterName().keySet());
+		ArrayList<Short> entities = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
 		JSONArray edgesJSON = new JSONArray();
 		int k = 0;
@@ -259,10 +260,10 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getSearchItems(ClusterRepresentation decomposition) throws JSONException {
+	public String getSearchItems(ClusterRepresentation clusterRepresentation) throws JSONException {
 		JSONArray searchItems = new JSONArray();
 
-		for (Cluster cluster : decomposition.getClusters().values()) {
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			JSONObject clusterItem = new JSONObject();
 			clusterItem.put("name", cluster.getName());
 			clusterItem.put("type", "Cluster");
@@ -341,11 +342,11 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation decomposition, Set<Short> elements) {
+	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation clusterRepresentation, Set<Short> elements) {
 		FunctionalityService functionalityService = ContextManager.get().getBean(FunctionalityService.class);
 		for (Short entityId : elements)
 			functionalityService.deleteFunctionalities(removeFunctionalityWithEntity(entityId));
-		decomposition.setOutdated(true);
+		clusterRepresentation.setOutdated(true);
 	}
 
 	private List<Functionality> removeFunctionalityWithEntity(short entityID) {

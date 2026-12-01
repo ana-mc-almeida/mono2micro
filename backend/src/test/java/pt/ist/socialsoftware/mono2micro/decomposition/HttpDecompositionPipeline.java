@@ -152,8 +152,8 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/softwareSystems/{id}/similarities", softwareSystemId);
 	}
 
-	JsonNode getSoftwareSystemDecompositions(String softwareSystemId) {
-		return getJson("/softwareSystems/{id}/getSoftwareSystemDecompositions", softwareSystemId);
+	JsonNode getSoftwareSystemClusterRepresentations(String softwareSystemId) {
+		return getJson("/softwareSystems/{id}/getSoftwareSystemClusterRepresentations", softwareSystemId);
 	}
 
 	void deleteRepresentation(String representationId) {
@@ -161,13 +161,13 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	/** Deletes one cluster representation, as the frontend's delete button does. */
-	void deleteDecomposition(String decompositionId) {
-		rest.delete(base + "/decomposition/{id}/delete", decompositionId);
+	void deleteClusterRepresentation(String clusterRepresentationId) {
+		rest.delete(base + "/clusterRepresentation/{id}/delete", clusterRepresentationId);
 	}
 
 	/** Runs the SciPy operation on the Similarity, cut into 3 clusters, and returns its output's id. */
 	@Override
-	public String createDecomposition(String similarityId) {
+	public String createClusterRepresentation(String similarityId) {
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("type", "SciPy Clustering");
 		body.put("cutType", "N");
@@ -189,8 +189,8 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	@Override
-	public Map<String, List<String>> getClusters(String decompositionId) {
-		return clusterNames(getJson("/decomposition/{id}/getClusters", decompositionId));
+	public Map<String, List<String>> getClusters(String clusterRepresentationId) {
+		return clusterNames(getJson("/clusterRepresentation/{id}/getClusters", clusterRepresentationId));
 	}
 
 	/**
@@ -209,14 +209,14 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return names;
 	}
 
-	/** Entity name → id, read from the decomposition's clusters. Edit requests address entities by id. */
-	Map<String, Short> entityIds(String decompositionId) {
+	/** Entity name → id, read from the cluster representation's clusters. Edit requests address entities by id. */
+	Map<String, Short> entityIds(String clusterRepresentationId) {
 		Map<String, Short> ids = new TreeMap<>();
-		for (JsonNode cluster : getJson("/decomposition/{id}/getClusters", decompositionId))
+		for (JsonNode cluster : getJson("/clusterRepresentation/{id}/getClusters", clusterRepresentationId))
 			for (JsonNode element : cluster.path("elements")) {
 				Short previous = ids.put(element.path("name").asText(), (short) element.path("id").asInt());
 				if (previous != null)
-					throw new AssertionError("Entity " + element.path("name").asText() + " appears more than once in " + decompositionId);
+					throw new AssertionError("Entity " + element.path("name").asText() + " appears more than once in " + clusterRepresentationId);
 			}
 		return ids;
 	}
@@ -224,109 +224,109 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	// Manual editing. Each body is the one ClusterView.js sends. The entity lists of split and
 	// transfer are comma-joined id strings, while form cluster takes cluster name → id array.
 
-	void merge(String decompositionId, String cluster1, String cluster2, String newName) {
+	void merge(String clusterRepresentationId, String cluster1, String cluster2, String newName) {
 		Map<String, Object> body = operation("MergeOperation");
 		body.put("cluster1Name", cluster1);
 		body.put("cluster2Name", cluster2);
 		body.put("newName", newName);
-		edit(decompositionId, body);
+		edit(clusterRepresentationId, body);
 	}
 
-	void split(String decompositionId, String originalCluster, String newCluster, List<Short> entityIds) {
+	void split(String clusterRepresentationId, String originalCluster, String newCluster, List<Short> entityIds) {
 		Map<String, Object> body = operation("SplitOperation");
 		body.put("originalCluster", originalCluster);
 		body.put("newCluster", newCluster);
 		body.put("entities", joined(entityIds));
-		edit(decompositionId, body);
+		edit(clusterRepresentationId, body);
 	}
 
-	void transfer(String decompositionId, String fromCluster, String toCluster, List<Short> entityIds) {
+	void transfer(String clusterRepresentationId, String fromCluster, String toCluster, List<Short> entityIds) {
 		Map<String, Object> body = operation("TransferOperation");
 		body.put("fromCluster", fromCluster);
 		body.put("toCluster", toCluster);
 		body.put("entities", joined(entityIds));
-		edit(decompositionId, body);
+		edit(clusterRepresentationId, body);
 	}
 
-	void rename(String decompositionId, String clusterName, String newClusterName) {
+	void rename(String clusterRepresentationId, String clusterName, String newClusterName) {
 		Map<String, Object> body = operation("RenameOperation");
 		body.put("clusterName", clusterName);
 		body.put("newClusterName", newClusterName);
-		edit(decompositionId, body);
+		edit(clusterRepresentationId, body);
 	}
 
-	void formCluster(String decompositionId, String newCluster, Map<String, List<Short>> entityIdsByCluster) {
+	void formCluster(String clusterRepresentationId, String newCluster, Map<String, List<Short>> entityIdsByCluster) {
 		Map<String, Object> body = operation("FormClusterOperation");
 		body.put("newCluster", newCluster);
 		body.put("entities", entityIdsByCluster);
-		edit(decompositionId, body);
+		edit(clusterRepresentationId, body);
 	}
 
 	/** Returns the status, since an undo with nothing to undo is itself characterized. */
-	HttpStatus undo(String decompositionId) {
-		return rest.getForEntity(base + "/history/{id}/undoOperation", String.class, decompositionId).getStatusCode();
+	HttpStatus undo(String clusterRepresentationId) {
+		return rest.getForEntity(base + "/history/{id}/undoOperation", String.class, clusterRepresentationId).getStatusCode();
 	}
 
 	/** Returns the status, since a redo with nothing to redo is itself characterized. */
-	HttpStatus redo(String decompositionId) {
-		return rest.getForEntity(base + "/history/{id}/redoOperation", String.class, decompositionId).getStatusCode();
+	HttpStatus redo(String clusterRepresentationId) {
+		return rest.getForEntity(base + "/history/{id}/redoOperation", String.class, clusterRepresentationId).getStatusCode();
 	}
 
 	/** {@code {"undo": bool, "redo": bool}}. */
-	JsonNode canUndoRedo(String decompositionId) {
-		return getJson("/history/{id}/canUndoRedo", decompositionId);
+	JsonNode canUndoRedo(String clusterRepresentationId) {
+		return getJson("/history/{id}/canUndoRedo", clusterRepresentationId);
 	}
 
 	// Quality assessment.
 
-	/** The decomposition as stored: metrics are those of its last calculation. */
-	JsonNode getDecomposition(String decompositionId) {
-		return getJson("/decomposition/{id}", decompositionId);
+	/** The cluster representation as stored: metrics are those of its last calculation. */
+	JsonNode getClusterRepresentation(String clusterRepresentationId) {
+		return getJson("/clusterRepresentation/{id}", clusterRepresentationId);
 	}
 
-	/** The decomposition after recalculating its metrics if an edit made them outdated. */
-	JsonNode updateDecomposition(String decompositionId) {
-		return getJson("/decomposition/{id}/update", decompositionId);
+	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
+	JsonNode updateClusterRepresentation(String clusterRepresentationId) {
+		return getJson("/clusterRepresentation/{id}/update", clusterRepresentationId);
 	}
 
 	/** Functionality metrics, keyed by functionality name under {@code functionalities}. */
-	JsonNode getFunctionalities(String decompositionId) {
-		return getJson("/accesses/{id}/getFunctionalitiesAndFunctionalitiesClusters", decompositionId);
+	JsonNode getFunctionalities(String clusterRepresentationId) {
+		return getJson("/accesses/{id}/getFunctionalitiesAndFunctionalitiesClusters", clusterRepresentationId);
 	}
 
-	/** The names of the decomposition's functionalities, sorted. */
-	List<String> functionalityNames(String decompositionId) {
+	/** The names of the cluster representation's functionalities, sorted. */
+	List<String> functionalityNames(String clusterRepresentationId) {
 		List<String> names = new ArrayList<>();
-		getFunctionalities(decompositionId).path("functionalities").forEach(functionality -> names.add(functionality.path("name").asText()));
+		getFunctionalities(clusterRepresentationId).path("functionalities").forEach(functionality -> names.add(functionality.path("name").asText()));
 		Collections.sort(names);
 		return names;
 	}
 
-	/** MoJo and Purity of the second decomposition against the first, under {@code analysisList}. */
-	JsonNode compare(String decomposition1Id, String decomposition2Id) {
+	/** MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. */
+	JsonNode compare(String clusterRepresentation1Id, String clusterRepresentation2Id) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
-				base + "/comparison/{one}/{two}", null, JsonNode.class, decomposition1Id, decomposition2Id);
-		require(response, HttpStatus.OK, "compare " + decomposition1Id + " with " + decomposition2Id);
+				base + "/comparison/{one}/{two}", null, JsonNode.class, clusterRepresentation1Id, clusterRepresentation2Id);
+		require(response, HttpStatus.OK, "compare " + clusterRepresentation1Id + " with " + clusterRepresentation2Id);
 		return response.getBody();
 	}
 
 	// Expert import.
 
 	/**
-	 * Uploads an expert clustering for a similarity, and returns the decomposition it creates.
+	 * Uploads an expert clustering for a similarity, and returns the cluster representation it creates.
 	 *
 	 * <p>The file is {@code {"clusters": {name: [entity id, ...]}}}.
 	 */
-	String createExpertDecomposition(String similarityId, String expertName, byte[] expertFile) {
+	String createExpertClusterRepresentation(String similarityId, String expertName, byte[] expertFile) {
 		ResponseEntity<String> response = importExpertClustering(similarityId, expertName, expertFile);
 
 		require(response, HttpStatus.OK, "import expert clustering " + expertName + " for " + similarityId);
 
-		for (JsonNode decomposition : getDecompositions(similarityId))
-			if (decomposition.path("expert").asBoolean() && decomposition.path("name").asText().endsWith(" " + expertName))
-				return decomposition.path("id").asText();
+		for (JsonNode clusterRepresentation : getClusterRepresentations(similarityId))
+			if (clusterRepresentation.path("expert").asBoolean() && clusterRepresentation.path("name").asText().endsWith(" " + expertName))
+				return clusterRepresentation.path("id").asText();
 
-		throw new AssertionError("The expert import of " + expertName + " returned success, but no expert decomposition exists for "
+		throw new AssertionError("The expert import of " + expertName + " returned success, but no expert cluster representation exists for "
 				+ similarityId + ".");
 	}
 
@@ -340,7 +340,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		return rest.exchange(
-				base + "/similarity/{id}/createExpertDecomposition",
+				base + "/similarity/{id}/createExpertClusterRepresentation",
 				HttpMethod.POST,
 				new HttpEntity<>(form, headers),
 				String.class,
@@ -367,17 +367,17 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/recommendation/{id}/getRecommendationResult", recommendationId);
 	}
 
-	/** Saves the named candidates of the recommendation, as the frontend's Create button does (APIService.createRecommendationDecompositions). */
+	/** Saves the named candidates of the recommendation, as the frontend's Create button does (APIService.createRecommendationClusterRepresentations). */
 	void saveRecommendationCandidates(String recommendationId, List<String> names) {
 		MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
-		names.forEach(name -> form.add("decompositionNames", name));
+		names.forEach(name -> form.add("clusterRepresentationNames", name));
 		// As the frontend does: Spring splits a lone value on its commas, and a candidate's name has some
-		form.add("decompositionNames", "");
+		form.add("clusterRepresentationNames", "");
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		ResponseEntity<String> response = rest.exchange(
-				base + "/recommendation/{id}/createDecompositions",
+				base + "/recommendation/{id}/createClusterRepresentations",
 				HttpMethod.POST,
 				new HttpEntity<>(form, headers),
 				String.class,
@@ -389,27 +389,27 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		rest.delete(base + "/similarity/{id}/delete", similarityId);
 	}
 
-	JsonNode getDecompositions(String similarityId) {
+	JsonNode getClusterRepresentations(String similarityId) {
 		return getJson("/similarities/{id}/clusterRepresentations", similarityId);
 	}
 
 	// Export to Context Mapper.
 
 	/** The raw response: the status is the export gate, and the body is a zip when it opens. */
-	ResponseEntity<byte[]> export(String decompositionId) {
-		return rest.getForEntity(base + "/decomposition/{id}/export", byte[].class, decompositionId);
+	ResponseEntity<byte[]> export(String clusterRepresentationId) {
+		return rest.getForEntity(base + "/clusterRepresentation/{id}/export", byte[].class, clusterRepresentationId);
 	}
 
 	/**
 	 * Asks the functionality refactoring tool to refactor every functionality of a
-	 * decomposition, which is what the export reads alongside the Structure representation.
+	 * cluster representation, which is what the export reads alongside the Structure representation.
 	 *
 	 * <p>The tool answers at once and keeps working in the background, so the export is not
 	 * ready until it finishes. The body is what the frontend's {@code refactorSoftwareSystem} sends.
 	 */
-	void refactorFunctionalities(String refactorToolAddress, String decompositionId) {
+	void refactorFunctionalities(String refactorToolAddress, String clusterRepresentationId) {
 		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("decomposition_id", decompositionId);
+		body.put("cluster_representation_id", clusterRepresentationId);
 		body.put("functionality_names", new ArrayList<>());
 		body.put("data_dependence_threshold", 0);
 		body.put("minimize_sum_of_complexities", false);
@@ -422,7 +422,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 				new HttpEntity<>(body, jsonHeaders()),
 				String.class);
 
-		require(response, HttpStatus.OK, "refactor the functionalities of " + decompositionId);
+		require(response, HttpStatus.OK, "refactor the functionalities of " + clusterRepresentationId);
 	}
 
 	String representationId(String softwareSystemId, String representationType) {
@@ -478,15 +478,15 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return body;
 	}
 
-	private void edit(String decompositionId, Map<String, Object> body) {
+	private void edit(String clusterRepresentationId, Map<String, Object> body) {
 		ResponseEntity<String> response = rest.exchange(
-				base + "/decomposition/{id}/operations",
+				base + "/clusterRepresentation/{id}/operations",
 				HttpMethod.POST,
 				new HttpEntity<>(body, jsonHeaders()),
 				String.class,
-				decompositionId);
+				clusterRepresentationId);
 
-		require(response, HttpStatus.OK, body.get("type") + " on " + decompositionId + " with " + body);
+		require(response, HttpStatus.OK, body.get("type") + " on " + clusterRepresentationId + " with " + body);
 	}
 
 	private static String joined(List<Short> ids) {

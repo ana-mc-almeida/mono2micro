@@ -79,8 +79,8 @@ public class SoftwareSystemService {
 		return representationRepository.findUploadedBySoftwareSystemId(softwareSystemId);
 	}
 
-	/** The decompositions of the software system: those of its Similarities. */
-	public List<ClusterRepresentation> getDecompositions(String softwareSystemId) {
+	/** The cluster representations of the software system: those of its Similarities. */
+	public List<ClusterRepresentation> getClusterRepresentations(String softwareSystemId) {
 		return similarityService.getSimilarities(softwareSystemId).stream()
 				.flatMap(similarity -> clusterRepresentationRepository.findBySimilarityId(similarity.getId()).stream())
 				.collect(Collectors.toList());

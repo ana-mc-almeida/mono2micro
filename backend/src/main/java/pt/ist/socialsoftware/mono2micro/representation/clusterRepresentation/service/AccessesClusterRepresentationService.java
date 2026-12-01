@@ -33,10 +33,10 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
 @Service
 public class AccessesClusterRepresentationService {
 	@Autowired
-	ClusterRepresentationService decompositionService;
+	ClusterRepresentationService clusterRepresentationService;
 
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	@Autowired
 	FunctionalityService functionalityService;
@@ -47,13 +47,13 @@ public class AccessesClusterRepresentationService {
 	@Autowired
 	GridFsService gridFsService;
 
-	public Map<String, Object> getFunctionalitiesAndFunctionalitiesClusters(String decompositionId) throws Exception {
-		ClusterRepresentation decomposition = decompositionService.updateDecomposition(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+	public Map<String, Object> getFunctionalitiesAndFunctionalitiesClusters(String clusterRepresentationId) throws Exception {
+		ClusterRepresentation clusterRepresentation = clusterRepresentationService.updateClusterRepresentation(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 
 		Map<String, Set<Cluster>> functionalitiesClusters = Utils.getFunctionalitiesClusters(
-				decomposition.getEntityIDToClusterName(),
-				decomposition.getClusters(),
+				clusterRepresentation.getEntityIDToClusterName(),
+				clusterRepresentation.getClusters(),
 				accessesInformation.getFunctionalities().values()
 		);
 
@@ -70,23 +70,23 @@ public class AccessesClusterRepresentationService {
 		return response;
 	}
 
-	public Map<String, Object> getClustersAndClustersFunctionalities(String decompositionId) throws Exception {
-		ClusterRepresentation decomposition = decompositionService.updateDecomposition(decompositionId);
+	public Map<String, Object> getClustersAndClustersFunctionalities(String clusterRepresentationId) throws Exception {
+		ClusterRepresentation clusterRepresentation = clusterRepresentationService.updateClusterRepresentation(clusterRepresentationId);
 
-		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(decomposition);
+		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(clusterRepresentation);
 
 		Map<String, Object> response = new HashMap<>();
-		response.put("clusters", decomposition.getClusters());
+		response.put("clusters", clusterRepresentation.getClusters());
 		response.put("clustersFunctionalities", clustersFunctionalities);
 
 		return response;
 	}
 
-	public Utils.GetSerializableLocalTransactionsGraphResult getLocalTransactionGraphForFunctionality(String decompositionId, String functionalityName)
+	public Utils.GetSerializableLocalTransactionsGraphResult getLocalTransactionGraphForFunctionality(String clusterRepresentationId, String functionalityName)
 			throws JSONException, IOException {
-		ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
-		SimilarityScipy similarity = (SimilarityScipy) decomposition.getSimilarity();
+		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
 		AccessesRepresentation representation = (AccessesRepresentation) representationRepository
 				.findBySoftwareSystemIdAndType(similarity.getSoftwareSystem().getId(), ACCESSES)
 				.orElseThrow(() -> new RuntimeException("No representation with type " + ACCESSES));
@@ -96,7 +96,7 @@ public class AccessesClusterRepresentationService {
 						gridFsService.getFile(representation.getId()),
 						similarity.getTracesMaxLimit(),
 						similarity.getTraceType(),
-						decomposition.getEntityIDToClusterName());
+						clusterRepresentation.getEntityIDToClusterName());
 
 		return Utils.getSerializableLocalTransactionsGraph(functionalityLocalTransactionsGraph);
 	}

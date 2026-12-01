@@ -13,26 +13,26 @@ import pt.ist.socialsoftware.mono2micro.history.service.PositionHistoryService;
 import java.io.IOException;
 
 @RestController
-@RequestMapping(value = "/mono2micro/positionHistory/{decompositionId}")
+@RequestMapping(value = "/mono2micro/positionHistory/{clusterRepresentationId}")
 public class PositionHistoryController {
 	@Autowired
 	PositionHistoryService historyService;
 
 	@Autowired
-	ClusterRepresentationRepository decompositionRepository;
+	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(PositionHistoryController.class);
 
 	@PostMapping(value = "/saveGraphPositions")
 	public ResponseEntity<HttpStatus> saveGraphPositions(
-			@PathVariable String decompositionId,
+			@PathVariable String clusterRepresentationId,
 			@RequestBody String graphPositions
 	) {
 		logger.debug("saveGraphPositions");
 		try {
-			ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
+			ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
 
-			historyService.saveGraphPositions(decomposition, graphPositions);
+			historyService.saveGraphPositions(clusterRepresentation, graphPositions);
 			return new ResponseEntity<>(HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -42,14 +42,14 @@ public class PositionHistoryController {
 
 	@GetMapping(value = "/getGraphPositions")
 	public ResponseEntity<String> getGraphPositions(
-			@PathVariable String decompositionId
+			@PathVariable String clusterRepresentationId
 	) {
 		logger.debug("getGraphPositions");
 
 		try {
-			ClusterRepresentation decomposition = decompositionRepository.getById(decompositionId);
+			ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
 
-			String graphPositions = historyService.getGraphPositions(decomposition);
+			String graphPositions = historyService.getGraphPositions(clusterRepresentation);
 
 			if (graphPositions == null)
 				return new ResponseEntity<>(HttpStatus.NOT_FOUND);

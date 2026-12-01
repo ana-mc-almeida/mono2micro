@@ -68,10 +68,10 @@ public class RecommendationService {
 	 * Saves the chosen candidates, each as a SciPy operation and its output on the Similarity of its weights, found among the software system's
 	 * of the same kind or created (D-016).
 	 */
-	public void createDecompositions(String recommendationId, List<String> decompositionNames) throws Exception {
+	public void createClusterRepresentations(String recommendationId, List<String> clusterRepresentationNames) throws Exception {
 		Recommendation recommendation = getRecommendationById(recommendationId);
-		recommendation.createDecompositions(
-				similarityService.getSimilaritiesOfKind(recommendation.getSoftwareSystem().getId(), recommendation.getKindName()), decompositionNames,
+		recommendation.createClusterRepresentations(
+				similarityService.getSimilaritiesOfKind(recommendation.getSoftwareSystem().getId(), recommendation.getKindName()), clusterRepresentationNames,
 				editingChainService);
 	}
 

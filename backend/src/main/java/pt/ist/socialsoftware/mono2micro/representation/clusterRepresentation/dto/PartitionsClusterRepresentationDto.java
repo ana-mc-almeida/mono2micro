@@ -7,19 +7,19 @@ public class PartitionsClusterRepresentationDto extends ClusterRepresentationDto
 	private boolean outdated;
 	private boolean expert;
 
-	public PartitionsClusterRepresentationDto(PartitionsClusterRepresentation decomposition) {
-		this.setId(decomposition.getId());
-		this.setSoftwareSystemId(decomposition.getSoftwareSystem().getId());
-		this.setSoftwareSystemName(decomposition.getSoftwareSystem().getName());
-		this.setSimilarityId(decomposition.getSimilarity().getId());
-		this.setSimilarityName(decomposition.getSimilarity().getName());
-		this.setName(decomposition.getName());
-		this.type = decomposition.getType();
-		this.setMetrics(decomposition.getMetrics());
-		this.outdated = decomposition.isOutdated();
-		this.expert = decomposition.isExpert();
-		this.clusters = decomposition.getClusters();
-		this.representationInformations = RepresentationInfoDtoFactory.getRepresentationInfoDtos(decomposition.getRepresentationInformations());
+	public PartitionsClusterRepresentationDto(PartitionsClusterRepresentation clusterRepresentation) {
+		this.setId(clusterRepresentation.getId());
+		this.setSoftwareSystemId(clusterRepresentation.getSoftwareSystem().getId());
+		this.setSoftwareSystemName(clusterRepresentation.getSoftwareSystem().getName());
+		this.setSimilarityId(clusterRepresentation.getSimilarity().getId());
+		this.setSimilarityName(clusterRepresentation.getSimilarity().getName());
+		this.setName(clusterRepresentation.getName());
+		this.type = clusterRepresentation.getType();
+		this.setMetrics(clusterRepresentation.getMetrics());
+		this.outdated = clusterRepresentation.isOutdated();
+		this.expert = clusterRepresentation.isExpert();
+		this.clusters = clusterRepresentation.getClusters();
+		this.representationInformations = RepresentationInfoDtoFactory.getRepresentationInfoDtos(clusterRepresentation.getRepresentationInformations());
 	}
 
 	public boolean isOutdated() {

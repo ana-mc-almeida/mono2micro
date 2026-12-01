@@ -4,22 +4,24 @@ import { renderAt } from '../../../testing/renderAt';
 import { tableRows } from '../../../testing/screenReaders';
 import { quietConsole } from '../../../testing/quietConsole';
 
-const URL = '/softwareSystems/sys1/similarities/sim1/dec1/functionalityRefactor';
+const URL = '/softwareSystems/sys1/similarities/sim1/cr1/functionalityRefactor';
 
-// Ticket 07: the view loads its decomposition by id, for the breadcrumbs' names.
-const DECOMPOSITION = {
-    id: 'dec1', name: 'dec1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
+// Ticket 07: the view loads its cluster representation by id, for the breadcrumbs' names.
+const CLUSTER_REPRESENTATION = {
+    id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
     type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false, clusters: {},
     representationInformations: [{ type: 'Accesses Based' }],
 };
 
 // The refactorization tool is a second service; the fake keeps its full URL.
 const REFACTOR_TOOL = 'http://localhost:5001/api/v1';
-const VIEW_REFACTOR = `GET ${REFACTOR_TOOL}/refactor/decomposition/dec1`;
+// Ticket 29: both services' paths say clusterRepresentation (upstream: decomposition).
+const VIEW_REFACTOR = `GET ${REFACTOR_TOOL}/refactor/clusterRepresentation/cr1`;
 const REFACTOR = `POST ${REFACTOR_TOOL}/refactor`;
 
 // Shapes from tools/functionality_refactor/src/app/refactor/values/values.go;
-// ticket 07 changed the tool's decomposition_name to decomposition_id.
+// ticket 07 changed the tool's decomposition_name to decomposition_id, and
+// ticket 29 to cluster_representation_id.
 const COMPLETED = {
     name: 'lend', status: 'COMPLETED', error: '',
     monolith: { complexity_metrics: { functionality_complexity: 10, system_complexity: 20, invocations_count: 5, accesses_count: 9 } },
@@ -37,7 +39,7 @@ const FAILED = { name: 'getBook', status: 'FAILED', error: 'functionality is a q
 const REFACTORING = { name: 'returnBook', status: 'REFACTORING', error: '' };
 
 function refactorization(functionalities) {
-    return { decomposition_id: 'dec1', data_dependence_threshold: 0, status: 'COMPLETED', functionalities };
+    return { cluster_representation_id: 'cr1', data_dependence_threshold: 0, status: 'COMPLETED', functionalities };
 }
 
 describe('the functionality refactorization tool screen', () => {
@@ -47,7 +49,7 @@ describe('the functionality refactorization tool screen', () => {
     quietConsole({ log: [/^\d+$/] });
     beforeEach(() => {
         backend = fakeBackend({
-            'GET /decomposition/dec1': DECOMPOSITION,
+            'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
             [VIEW_REFACTOR]: refactorization({ lend: COMPLETED, getBook: FAILED }),
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader' },
             [REFACTOR]: refactorization({ lend: COMPLETED }),
@@ -59,7 +61,7 @@ describe('the functionality refactorization tool screen', () => {
 
         const table = await screen.findByRole('table');
         // U22: the refactorization is fetched twice, the effect on translateEntity also runs on mount
-        expect(backend.sent()).toEqual(['GET /decomposition/dec1', VIEW_REFACTOR, 'GET /representation/sys1/getIdToEntity', VIEW_REFACTOR]);
+        expect(backend.sent()).toEqual(['GET /clusterRepresentation/cr1', VIEW_REFACTOR, 'GET /representation/sys1/getIdToEntity', VIEW_REFACTOR]);
         expect(within(table).getByText('Results of last estimation for the valid Saga functionalities:')).toBeInTheDocument();
         expect(tableRows(table)).toEqual([
             ['Functionality', 'Status', 'Orch.', 'FRC', 'SAC', 'Invocations', 'Accesses', 'FRC Reduction', 'SAC Reduction', 'Merges'],
@@ -70,7 +72,9 @@ describe('the functionality refactorization tool screen', () => {
 
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
         expect(within(nav).getAllByRole('listitem').map(i => i.textContent))
-            .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'dec1']);
+            .toEqual(['Home', 'Software Systems', 'ldod', 'sim1', 'cr1']);
+        // Ticket 29: the Similarity's page route ends in clusterRepresentation (upstream: decomposition).
+        expect(within(nav).getByText('sim1')).toHaveAttribute('href', '/softwareSystems/sys1/similarities/sim1/clusterRepresentation');
     });
 
     describe('with the duplicate-key warning held back', () => {
@@ -165,7 +169,7 @@ describe('the functionality refactorization tool screen', () => {
         // the timeout slider is commented out, so the timeout is Number(null) = 0;
         // override_previous is not a field the refactorization tool reads.
         expect(backend.bodyOf(REFACTOR)).toEqual({
-            decomposition_id: 'dec1',
+            cluster_representation_id: 'cr1',
             functionality_names: [],
             data_dependence_threshold: 2,
             minimize_sum_of_complexities: false,

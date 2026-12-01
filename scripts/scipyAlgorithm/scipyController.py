@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from scipyAlgorithm.createDendrogram import createDendrogram as createDendrogramScipy
-from scipyAlgorithm.createDecomposition import createDecomposition as createDecompositionScipy
+from scipyAlgorithm.createClusterRepresentation import createClusterRepresentation as createSciPyClusterRepresentation
 
 scipyRouter = APIRouter()
 
@@ -10,6 +10,6 @@ async def createDendrogram(similarityName, similarityMatrixName, linkageType):
     return createDendrogramScipy(similarityName, similarityMatrixName, linkageType)
 
 
-@scipyRouter.get("/scipy/{similarityMatrixName}/{linkageType}/{cutType}/{cutValue}/createDecomposition")
-async def createDecomposition(similarityMatrixName, linkageType, cutType, cutValue):
-    return createDecompositionScipy(similarityMatrixName, linkageType, cutType, float(cutValue))
+@scipyRouter.get("/scipy/{similarityMatrixName}/{linkageType}/{cutType}/{cutValue}/createClusterRepresentation")
+async def createClusterRepresentation(similarityMatrixName, linkageType, cutType, cutValue):
+    return createSciPyClusterRepresentation(similarityMatrixName, linkageType, cutType, float(cutValue))

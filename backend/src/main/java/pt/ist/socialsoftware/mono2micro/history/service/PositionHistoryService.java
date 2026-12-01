@@ -21,8 +21,8 @@ public class PositionHistoryService {
 	@Autowired
 	GridFsService gridFsService;
 
-	public void saveGraphPositions(ClusterRepresentation decomposition, String graphPositions) {
-		PositionHistory history = (PositionHistory) decomposition.getHistory();
+	public void saveGraphPositions(ClusterRepresentation clusterRepresentation, String graphPositions) {
+		PositionHistory history = (PositionHistory) clusterRepresentation.getHistory();
 		Long depth = history.getCurrentHistoryOperationDepth();
 		String fileName = history.getId() + "_depth_" + depth;
 
@@ -31,8 +31,8 @@ public class PositionHistoryService {
 		historyRepository.save(history);
 	}
 
-	public String getGraphPositions(ClusterRepresentation decomposition) throws IOException {
-		PositionHistory history = (PositionHistory) decomposition.getHistory();
+	public String getGraphPositions(ClusterRepresentation clusterRepresentation) throws IOException {
+		PositionHistory history = (PositionHistory) clusterRepresentation.getHistory();
 		String fileName = history.getDepthGraphPosition(history.getCurrentHistoryOperationDepth());
 		if (fileName == null)
 			return null;

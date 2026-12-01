@@ -10,8 +10,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.CohesionMetricCalculator;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.CouplingMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.CohesionMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.CouplingMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
@@ -80,7 +80,7 @@ class AlgorithmOperationE2ETest {
 		HttpDecompositionPipeline pipeline = pipeline();
 		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
 
-		String output = pipeline.createDecomposition(similarity);
+		String output = pipeline.createClusterRepresentation(similarity);
 
 		Operation operation = operationRepository.findByOutput_Id(output).orElseThrow(AssertionError::new);
 		assertThat(operation).isInstanceOf(SciPyOperation.class);
@@ -89,8 +89,8 @@ class AlgorithmOperationE2ETest {
 		assertThat(((SciPyOperation) operation).getSimilarity().getId()).isEqualTo(similarity);
 		assertThat(operation.isUndone()).isFalse();
 		assertThat(editingChainService.isCollected(representationRepository.getById(output))).isFalse();
-		JsonNode listed = pipeline.getDecompositions(similarity);
-		assertThat(listed).extracting(d -> d.path("id").asText()).containsExactly(output);
+		JsonNode listed = pipeline.getClusterRepresentations(similarity);
+		assertThat(listed).extracting(cr -> cr.path("id").asText()).containsExactly(output);
 		assertThat(listed.get(0).path("metrics").has("Silhouette Score")).as("the cut's score, from the operation").isTrue();
 		assertThat(listed.get(0).path("metrics").has(CohesionMetricCalculator.COHESION)).as("set up: metrics calculated").isTrue();
 		assertThat(listed.get(0).path("metrics").has(CouplingMetricCalculator.COUPLING)).as("set up: metrics calculated").isTrue();
@@ -101,7 +101,7 @@ class AlgorithmOperationE2ETest {
 	void deletingTheSimilarityDeletesItsOperations() {
 		HttpDecompositionPipeline pipeline = pipeline();
 		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
-		String output = pipeline.createDecomposition(similarity);
+		String output = pipeline.createClusterRepresentation(similarity);
 
 		pipeline.deleteSimilarity(similarity);
 
@@ -113,14 +113,14 @@ class AlgorithmOperationE2ETest {
 	void deletingTheOutputDeletesItsOperation() {
 		HttpDecompositionPipeline pipeline = pipeline();
 		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
-		String output = pipeline.createDecomposition(similarity);
-		String other = pipeline.createDecomposition(similarity);
+		String output = pipeline.createClusterRepresentation(similarity);
+		String other = pipeline.createClusterRepresentation(similarity);
 
-		pipeline.deleteDecomposition(output);
+		pipeline.deleteClusterRepresentation(output);
 
 		assertThat(operationRepository.findByOutput_Id(output)).isEmpty();
 		assertThat(operationRepository.findByOutput_Id(other)).as("the other run's operation").isPresent();
-		assertThat(pipeline.getDecompositions(similarity)).extracting(d -> d.path("id").asText()).containsExactly(other);
+		assertThat(pipeline.getClusterRepresentations(similarity)).extracting(cr -> cr.path("id").asText()).containsExactly(other);
 	}
 
 	@Test
@@ -132,7 +132,7 @@ class AlgorithmOperationE2ETest {
 		body.put("type", "No Such Algorithm");
 
 		assertThat(pipeline.runOperation(similarity, body).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-		assertThat(pipeline.getDecompositions(similarity)).isEmpty();
+		assertThat(pipeline.getClusterRepresentations(similarity)).isEmpty();
 	}
 
 	private HttpDecompositionPipeline pipeline() {

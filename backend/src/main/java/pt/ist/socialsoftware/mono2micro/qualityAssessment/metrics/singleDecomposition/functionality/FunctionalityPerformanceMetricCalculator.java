@@ -22,9 +22,9 @@ public class FunctionalityPerformanceMetricCalculator extends FunctionalityMetri
 	}
 
 	@Override
-	public Double calculateMetric(AccessesInformation accessesInformation, ClusterRepresentation decomposition, Functionality functionality) {
+	public Double calculateMetric(AccessesInformation accessesInformation, ClusterRepresentation clusterRepresentation, Functionality functionality) {
 		double functionalityPerformance = 0;
-		Map<Short, String> entityIDToClusterName = decomposition.getEntityIDToClusterName();
+		Map<Short, String> entityIDToClusterName = clusterRepresentation.getEntityIDToClusterName();
 		for (TraceDto t : functionality.getTraces()) {
 			List<ReducedTraceElementDto> traceElements = t.getElements();
 

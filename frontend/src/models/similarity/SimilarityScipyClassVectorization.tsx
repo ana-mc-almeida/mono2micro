@@ -28,7 +28,7 @@ export default class SimilarityScipyClassVectorization extends Similarity {
                 <Card.Text>
                     Linkage Type: {this.linkageType} < br />
                 </Card.Text>
-                <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/decomposition`}
+                <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/clusterRepresentation`}
                         variant={"success"}
                         className="mb-2">
                     Decomposition Generation

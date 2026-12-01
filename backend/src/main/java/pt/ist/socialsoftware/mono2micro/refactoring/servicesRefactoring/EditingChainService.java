@@ -67,7 +67,7 @@ public class EditingChainService {
 		AvailabilityCheck.requireAvailable(operation, contextOf(input));
 		ClusterRepresentation output = operation.apply(input);
 		output.setName(uniqueName(output.getName(), clusterRepresentationRepository.findNamesBySimilarityId(input.getId())));
-		clusterRepresentationService.setupDecomposition(output);
+		clusterRepresentationService.setupClusterRepresentation(output);
 
 		operation.setSimilarity(input);
 		operation.setOutput(output);

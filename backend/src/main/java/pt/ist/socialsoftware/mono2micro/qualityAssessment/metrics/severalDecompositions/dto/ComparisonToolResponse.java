@@ -7,25 +7,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class ComparisonToolResponse {
-	protected ClusterRepresentationDto decomposition1;
-	protected ClusterRepresentationDto decomposition2;
+	protected ClusterRepresentationDto clusterRepresentation1;
+	protected ClusterRepresentationDto clusterRepresentation2;
 
 	protected List<Analysis> analysisList = new ArrayList<>();
 
-	public ClusterRepresentationDto getDecomposition2() {
-		return decomposition2;
+	public ClusterRepresentationDto getClusterRepresentation2() {
+		return clusterRepresentation2;
 	}
 
-	public void setDecomposition2(ClusterRepresentationDto decomposition2) {
-		this.decomposition2 = decomposition2;
+	public void setClusterRepresentation2(ClusterRepresentationDto clusterRepresentation2) {
+		this.clusterRepresentation2 = clusterRepresentation2;
 	}
 
-	public ClusterRepresentationDto getDecomposition1() {
-		return decomposition1;
+	public ClusterRepresentationDto getClusterRepresentation1() {
+		return clusterRepresentation1;
 	}
 
-	public void setDecomposition1(ClusterRepresentationDto decomposition1) {
-		this.decomposition1 = decomposition1;
+	public void setClusterRepresentation1(ClusterRepresentationDto clusterRepresentation1) {
+		this.clusterRepresentation1 = clusterRepresentation1;
 	}
 
 	public List<Analysis> getAnalysisList() {

@@ -233,19 +233,19 @@ public class Utils {
 	}
 
 	public static Map<String, List<Functionality>> getClustersFunctionalities(
-			ClusterRepresentation decomposition
+			ClusterRepresentation clusterRepresentation
 	) {
 		Map<String, List<Functionality>> clustersFunctionalities = new HashMap<>();
-		Map<Short, String> entityIDToClusterName = decomposition.getEntityIDToClusterName();
-		AccessesInformation accessesInformation = (AccessesInformation) decomposition.getRepresentationInformationByType(ACCESSES_TYPE);
+		Map<Short, String> entityIDToClusterName = clusterRepresentation.getEntityIDToClusterName();
+		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 
-		for (String clusterkey : decomposition.getClusters().keySet()) {
-			clustersFunctionalities.put(decomposition.getClusters().get(clusterkey).getName(), new ArrayList<>());
+		for (String clusterkey : clusterRepresentation.getClusters().keySet()) {
+			clustersFunctionalities.put(clusterRepresentation.getClusters().get(clusterkey).getName(), new ArrayList<>());
 		}
 
 		for (Functionality functionality : accessesInformation.getFunctionalities().values()) {
 			for (short entityID : functionality.getEntities().keySet()) {
-				Cluster cluster = decomposition.getClusters().get(entityIDToClusterName.get(entityID));
+				Cluster cluster = clusterRepresentation.getClusters().get(entityIDToClusterName.get(entityID));
 
 				List<Functionality> clusterFunctionalities = clustersFunctionalities.getOrDefault(cluster.getName(), new ArrayList<>());
 				if (clusterFunctionalities.size() == 0)

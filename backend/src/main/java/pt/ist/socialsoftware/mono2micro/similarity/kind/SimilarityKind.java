@@ -25,7 +25,7 @@ public abstract class SimilarityKind implements VariableFeature {
 	public abstract String similarityType();
 
 	/**
-	 * The information blocks a decomposition gets when it is clustered from a Similarity of this kind, built afresh on each call.
+	 * The information blocks a cluster representation gets when it is clustered from a Similarity of this kind, built afresh on each call.
 	 *
 	 * <p>Provisional (D-019 point 5): a plain method, not a requirement, replacing the map it came from. Every kind keeps Accesses.
 	 */

@@ -18,8 +18,11 @@ public class Purity extends Analysis {
 		return PURITY;
 	}
 
-	public Purity(ClusterRepresentation decomposition1, ClusterRepresentation decomposition2) throws IOException {
-		analyse(decomposition1, decomposition2);
+	public Purity(
+			ClusterRepresentation clusterRepresentation1,
+			ClusterRepresentation clusterRepresentation2
+	) throws IOException {
+		analyse(clusterRepresentation1, clusterRepresentation2);
 	}
 
 	public float getPurity() { return purity; }
@@ -29,11 +32,14 @@ public class Purity extends Analysis {
 	public Map<String, String> getClusterMapping() { return clusterMapping; }
 
 	@Override
-	public void analyse(ClusterRepresentation decomposition1, ClusterRepresentation decomposition2) throws IOException {
-		Map<String, Set<Short>> expertDecompositionClusterEntities = decomposition1.getClusters().values().stream()
+	public void analyse(
+			ClusterRepresentation clusterRepresentation1,
+			ClusterRepresentation clusterRepresentation2
+	) throws IOException {
+		Map<String, Set<Short>> expertClusterEntities = clusterRepresentation1.getClusters().values().stream()
 				.collect(Collectors.toMap(Cluster::getName, Cluster::getElementsIDs));
 
-		Map<String, Set<Short>> proposedDecompositionClusterEntities = decomposition2.getClusters().values().stream()
+		Map<String, Set<Short>> proposedClusterEntities = clusterRepresentation2.getClusters().values().stream()
 				.collect(Collectors.toMap(Cluster::getName, Cluster::getElementsIDs));
 
 		int totalEntities = 0;
@@ -41,13 +47,13 @@ public class Purity extends Analysis {
 		clusterPurityMap = new HashMap<>();
 		clusterMapping = new HashMap<>();
 
-		for (Map.Entry<String, Set<Short>> proposedEntry : proposedDecompositionClusterEntities.entrySet()) {
+		for (Map.Entry<String, Set<Short>> proposedEntry : proposedClusterEntities.entrySet()) {
 			String proposedClusterName = proposedEntry.getKey();
 			Set<Short> proposedEntities = proposedEntry.getValue();
 			int maxOverlap = 0;
 			String bestMatchingExpertCluster = null;
 
-			for (Map.Entry<String, Set<Short>> expertEntry : expertDecompositionClusterEntities.entrySet()) {
+			for (Map.Entry<String, Set<Short>> expertEntry : expertClusterEntities.entrySet()) {
 				Set<Short> expertEntities = expertEntry.getValue();
 				Set<Short> commonEntities = new HashSet<>(proposedEntities);
 				commonEntities.retainAll(expertEntities);

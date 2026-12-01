@@ -21,17 +21,17 @@ public class FunctionalityComplexityMetricCalculator extends FunctionalityMetric
 	}
 
 	@Override
-	public Double calculateMetric(AccessesInformation accessesInformation, ClusterRepresentation decomposition, Functionality functionality) {
+	public Double calculateMetric(AccessesInformation accessesInformation, ClusterRepresentation clusterRepresentation, Functionality functionality) {
 		double value;
 
 		// Since metric calculation is always done during the creation of the functionalities, we can use createLocalTransactionGraph,
 		// otherwise, if traces == null, use createLocalTransactionGraphFromScratch
 		DirectedAcyclicGraph<LocalTransaction, DefaultEdge> localTransactionsGraph = functionality
-				.createLocalTransactionGraph(decomposition.getEntityIDToClusterName());
+				.createLocalTransactionGraph(clusterRepresentation.getEntityIDToClusterName());
 
 		Map<String, Set<Cluster>> functionalityClusters = Utils.getFunctionalitiesClusters(
-				decomposition.getEntityIDToClusterName(),
-				decomposition.getClusters(),
+				clusterRepresentation.getEntityIDToClusterName(),
+				clusterRepresentation.getClusters(),
 				accessesInformation.getFunctionalities().values());
 
 		Set<LocalTransaction> allLocalTransactions = localTransactionsGraph.vertexSet();

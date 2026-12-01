@@ -189,7 +189,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	/**
 	 * Cuts every matrix into 3 up to the maximum number of clusters, through {@link SciPyOperation}, and writes each candidate's weights, size and
 	 * metrics to the result file. A candidate is measured with an unsaved Similarity of its own weights, whose id is its matrix's name, and neither
-	 * is kept: saving a candidate is {@link #createDecompositions}.
+	 * is kept: saving a candidate is {@link #createClusterRepresentations}.
 	 */
 	private void generateCandidates(GridFsService gridFsService) throws Exception {
 		JSONArray recommendationJSON = new JSONArray();
@@ -203,14 +203,14 @@ public class RecommendMatrixSciPy extends Recommendation {
 		// loops and comma-joined candidates")
 		int lastNumberOfClusters = requiresClusterTypeConversion() ? maxClusters + 1 : maxClusters;
 		int numberOfTotalSteps = similarityMatricesNames.size() * (1 + lastNumberOfClusters - MIN_CLUSTERS) / CLUSTER_STEP;
-		System.out.println("Number of decompositions to be made: " + numberOfTotalSteps);
+		System.out.println("Number of cluster representations to be made: " + numberOfTotalSteps);
 
 		similarityMatricesNames.parallelStream().forEach(similarityMatrixName -> {
 			for (int numberOfClusters = MIN_CLUSTERS; numberOfClusters <= lastNumberOfClusters; numberOfClusters += CLUSTER_STEP) {
 				try {
 					addRecommendationToJSON(recommendationJSON, measureCandidate(similarityMatrixName, numberOfClusters, idToEntity));
 
-					System.out.println("Decomposition " + recommendationJSON.length() + "/" + numberOfTotalSteps);
+					System.out.println("Cluster representation " + recommendationJSON.length() + "/" + numberOfTotalSteps);
 
 					// Every 20 candidates, updates the recommendation results file
 					if (recommendationJSON.length() % 20 == 0)
@@ -238,16 +238,16 @@ public class RecommendMatrixSciPy extends Recommendation {
 		candidate.setup();
 		candidate.calculateMetrics();
 
-		JSONObject decompositionJSON = new JSONObject();
-		decompositionJSON.put("name", candidate.getName());
+		JSONObject clusterRepresentationJSON = new JSONObject();
+		clusterRepresentationJSON.put("name", candidate.getName());
 		int i = 1;
 		for (String weightName : getWeightsNames())
-			decompositionJSON.put(weightName, weights[i++]);
-		decompositionJSON.put("numberOfClusters", weights[i]);
-		decompositionJSON.put("maxClusterSize", candidate.maxClusterSize());
+			clusterRepresentationJSON.put(weightName, weights[i++]);
+		clusterRepresentationJSON.put("numberOfClusters", weights[i]);
+		clusterRepresentationJSON.put("maxClusterSize", candidate.maxClusterSize());
 		for (Map.Entry<String, Object> metric : candidate.getMetrics().entrySet())
-			decompositionJSON.put(metric.getKey(), metric.getValue());
-		return decompositionJSON;
+			clusterRepresentationJSON.put(metric.getKey(), metric.getValue());
+		return clusterRepresentationJSON;
 	}
 
 	// This function was created to be sure that no writes are made at the same time
@@ -255,8 +255,8 @@ public class RecommendMatrixSciPy extends Recommendation {
 		gridFsService.replaceFile(new ByteArrayInputStream(recommendationResult.toString().getBytes()), getRecommendationResultName());
 	}
 
-	private synchronized void addRecommendationToJSON(JSONArray arrayJSON, JSONObject decompositionJSON) {
-		arrayJSON.put(decompositionJSON);
+	private synchronized void addRecommendationToJSON(JSONArray arrayJSON, JSONObject clusterRepresentationJSON) {
+		arrayJSON.put(clusterRepresentationJSON);
 	}
 
 	private static int getMaxClusters(int totalNumberOfEntities) {
@@ -274,17 +274,17 @@ public class RecommendMatrixSciPy extends Recommendation {
 	 * Similarity is the equal one among {@code similarities}, or a new one that reuses the candidate's matrix.
 	 */
 	@Override
-	public void createDecompositions(List<Similarity> similarities, List<String> decompositionNames, EditingChainService editingChainService)
+	public void createClusterRepresentations(List<Similarity> similarities, List<String> clusterRepresentationNames, EditingChainService editingChainService)
 			throws Exception {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 
-		for (String name : decompositionNames) {
+		for (String name : clusterRepresentationNames) {
 			String[] properties = name.split(",");
 
 			if (properties.length < 2)
 				continue;
 
-			System.out.println("Creating decomposition with name: " + name);
+			System.out.println("Creating cluster representation with name: " + name);
 
 			SimilarityDto similarityInformation = getSimilarityInformationDto(weightsOf(properties));
 

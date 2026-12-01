@@ -6,11 +6,11 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 
 public class DefaultComparisonToolResponse extends ComparisonToolResponse {
-	public DefaultComparisonToolResponse(ClusterRepresentation decomposition1, ClusterRepresentation decomposition2) throws Exception {
-		this.decomposition1 = ClusterRepresentationDtoFactory.getDecompositionDto(decomposition1);
-		this.decomposition2 = ClusterRepresentationDtoFactory.getDecompositionDto(decomposition2);
+	public DefaultComparisonToolResponse(ClusterRepresentation clusterRepresentation1, ClusterRepresentation clusterRepresentation2) throws Exception {
+		this.clusterRepresentation1 = ClusterRepresentationDtoFactory.getClusterRepresentationDto(clusterRepresentation1);
+		this.clusterRepresentation2 = ClusterRepresentationDtoFactory.getClusterRepresentationDto(clusterRepresentation2);
 
-		this.addAnalysis(new MoJoFM(decomposition1, decomposition2));
-		this.addAnalysis(new Purity(decomposition1, decomposition2));
+		this.addAnalysis(new MoJoFM(clusterRepresentation1, clusterRepresentation2));
+		this.addAnalysis(new Purity(clusterRepresentation1, clusterRepresentation2));
 	}
 }

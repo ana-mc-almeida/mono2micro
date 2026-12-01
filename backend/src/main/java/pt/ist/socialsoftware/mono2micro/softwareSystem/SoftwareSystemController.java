@@ -78,16 +78,16 @@ public class SoftwareSystemController {
 		}
 	}
 
-	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getSoftwareSystemDecompositions")
-	public ResponseEntity<List<ClusterRepresentationDto>> getSoftwareSystemDecompositions(
+	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getSoftwareSystemClusterRepresentations")
+	public ResponseEntity<List<ClusterRepresentationDto>> getSoftwareSystemClusterRepresentations(
 			@PathVariable String softwareSystemId
 	) {
-		logger.debug("getSoftwareSystemDecompositions");
+		logger.debug("getSoftwareSystemClusterRepresentations");
 
 		try {
-			List<ClusterRepresentationDto> decompositionDtos = ClusterRepresentationDtoFactory.getDecompositionDtos(
-					softwareSystemService.getDecompositions(softwareSystemId));
-			return new ResponseEntity<>(decompositionDtos, HttpStatus.OK);
+			List<ClusterRepresentationDto> clusterRepresentationDtos = ClusterRepresentationDtoFactory.getClusterRepresentationDtos(
+					softwareSystemService.getClusterRepresentations(softwareSystemId));
+			return new ResponseEntity<>(clusterRepresentationDtos, HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();

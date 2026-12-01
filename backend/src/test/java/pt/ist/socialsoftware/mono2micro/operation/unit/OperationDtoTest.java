@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.operation.DecompositionFixture;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
@@ -51,9 +51,9 @@ class OperationDtoTest {
 		request.setClusterName("C1");
 		request.setNewClusterName("Renamed");
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with().cluster("C1", 1).build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getClusters()).containsOnlyKeys("Renamed");
+		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1).build();
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed");
 	}
 
 	@Test
@@ -64,9 +64,9 @@ class OperationDtoTest {
 		request.setNewCluster("C2");
 		request.setEntities("1");
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with().cluster("C1", 1, 2).build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
+		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1, 2).build();
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
 	}
 
 	@Test
@@ -77,12 +77,12 @@ class OperationDtoTest {
 		request.setToCluster("C2");
 		request.setEntities("1");
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 				.cluster("C1", 1)
 				.cluster("C2", 2)
 				.build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getCluster("C2").getElementsIDs())
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 				.containsExactlyInAnyOrder((short) 1, (short) 2);
 	}
 
@@ -93,14 +93,14 @@ class OperationDtoTest {
 		request.setNewCluster("NC");
 		request.setEntities(Collections.singletonMap("C1", Arrays.asList((short) 1)));
 
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with().cluster("C1", 1, 2).build();
-		request.executeOperation(decomposition);
-		assertThat(decomposition.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
+		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1, 2).build();
+		request.executeOperation(clusterRepresentation);
+		assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 	}
 
 	/**
 	 * {@code cluster1Entities} and {@code cluster2Entities} are not request fields: they are undo
-	 * state, captured by {@code storeState} during {@code execute} against the decomposition as it
+	 * state, captured by {@code storeState} during {@code execute} against the cluster representation as it
 	 * stands, and only when still null. A request that could set them would skip the capture and
 	 * undo to whatever it carried, so JSON reads them as read-only.
 	 */
@@ -120,13 +120,13 @@ class OperationDtoTest {
 	@Test
 	@DisplayName("merge captures the pre-merge membership on execute, once")
 	void mergeCapturesStateOnExecute() {
-		PartitionsClusterRepresentation decomposition = DecompositionFixture.with()
+		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
 				.cluster("C1", 1, 2)
 				.cluster("C2", 3)
 				.build();
 
 		MergeOperation operation = new MergeOperation("C1", "C2", "M");
-		operation.execute(decomposition);
+		operation.execute(clusterRepresentation);
 
 		// Captured as a comma-separated entity list, in whatever order the set yields.
 		assertThat(operation.getCluster1Entities().split(",")).containsExactlyInAnyOrder("1", "2");

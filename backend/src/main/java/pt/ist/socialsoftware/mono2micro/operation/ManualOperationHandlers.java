@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The registry keyed by (operation, cluster kind) that a manual operation finds its code in (D-014). A kind with no handler of its own falls
+ * The registry keyed by (operation, cluster representation kind) that a manual operation finds its code in (D-014). A kind with no handler of its own falls
  * back to its superclass's, up to {@link ClusterRepresentation}.
  */
 public final class ManualOperationHandlers {
@@ -23,11 +23,11 @@ public final class ManualOperationHandlers {
 
 	/**
 	 * @throws IllegalStateException
-	 * if two handlers claim the same (operation, cluster kind)
+	 * if two handlers claim the same (operation, cluster representation kind)
 	 */
 	public ManualOperationHandlers(Collection<? extends ManualOperationHandler<?, ?>> handlers) {
 		for (ManualOperationHandler<?, ?> handler : handlers) {
-			Key key = new Key(handler.operation(), handler.clusterKind());
+			Key key = new Key(handler.operation(), handler.clusterRepresentationKind());
 			ManualOperationHandler<?, ?> previous = this.handlers.putIfAbsent(key, handler);
 			if (previous != null)
 				throw new IllegalStateException(previous.getClass().getName() + " and " + handler.getClass().getName() + " both handle " + key);
@@ -47,18 +47,18 @@ public final class ManualOperationHandlers {
 		return registry;
 	}
 
-	/** Runs {@code operation}'s handler for {@code decomposition}'s cluster kind. */
-	public void apply(Operation operation, ClusterRepresentation decomposition) {
-		apply(handlerFor(operation.getClass(), decomposition.getClass()), operation, decomposition);
+	/** Runs {@code operation}'s handler for {@code clusterRepresentation}'s cluster representation kind. */
+	public void apply(Operation operation, ClusterRepresentation clusterRepresentation) {
+		apply(handlerFor(operation.getClass(), clusterRepresentation.getClass()), operation, clusterRepresentation);
 	}
 
-	/** Runs the undo of {@code operation}'s handler for {@code decomposition}'s cluster kind. */
-	public void undo(Operation operation, ClusterRepresentation decomposition) {
-		undo(handlerFor(operation.getClass(), decomposition.getClass()), operation, decomposition);
+	/** Runs the undo of {@code operation}'s handler for {@code clusterRepresentation}'s cluster representation kind. */
+	public void undo(Operation operation, ClusterRepresentation clusterRepresentation) {
+		undo(handlerFor(operation.getClass(), clusterRepresentation.getClass()), operation, clusterRepresentation);
 	}
 
 	/**
-	 * Fails when some operation has no handler for some cluster kind, directly or by fallback, so a gap stops the boot instead of a user's edit.
+	 * Fails when some operation has no handler for some cluster representation kind, directly or by fallback, so a gap stops the boot instead of a user's edit.
 	 *
 	 * @throws IllegalStateException
 	 * naming the first uncovered pair
@@ -71,7 +71,7 @@ public final class ManualOperationHandlers {
 
 	private ManualOperationHandler<?, ?> handlerFor(Class<?> operation, Class<?> kind) {
 		return find(operation, kind).orElseThrow(() -> new IllegalStateException("No handler runs " + operation.getSimpleName() + " on "
-				+ kind.getSimpleName() + " or any cluster kind it extends"));
+				+ kind.getSimpleName() + " or any cluster representation kind it extends"));
 	}
 
 	private Optional<ManualOperationHandler<?, ?>> find(Class<?> operation, Class<?> kind) {
@@ -83,14 +83,14 @@ public final class ManualOperationHandlers {
 		return Optional.empty();
 	}
 
-	private static <O extends Operation, D extends ClusterRepresentation> void apply(ManualOperationHandler<O, D> handler, Operation operation,
-			ClusterRepresentation decomposition) {
-		handler.apply(handler.operation().cast(operation), handler.clusterKind().cast(decomposition));
+	private static <O extends Operation, CR extends ClusterRepresentation> void apply(ManualOperationHandler<O, CR> handler, Operation operation,
+			ClusterRepresentation clusterRepresentation) {
+		handler.apply(handler.operation().cast(operation), handler.clusterRepresentationKind().cast(clusterRepresentation));
 	}
 
-	private static <O extends Operation, D extends ClusterRepresentation> void undo(ManualOperationHandler<O, D> handler, Operation operation,
-			ClusterRepresentation decomposition) {
-		handler.undo(handler.operation().cast(operation), handler.clusterKind().cast(decomposition));
+	private static <O extends Operation, CR extends ClusterRepresentation> void undo(ManualOperationHandler<O, CR> handler, Operation operation,
+			ClusterRepresentation clusterRepresentation) {
+		handler.undo(handler.operation().cast(operation), handler.clusterRepresentationKind().cast(clusterRepresentation));
 	}
 
 	private static final class Key {

@@ -12,12 +12,12 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-public class ContextMapperContractBuilder extends DecompositionContractBuilder {
+public class ContextMapperContractBuilder extends ClusterRepresentationContractBuilder {
 
 	Map<Short, String> idToEntityMap;
 
-	public ContextMapperContractBuilder(ClusterRepresentation decomposition) {
-		super(decomposition);
+	public ContextMapperContractBuilder(ClusterRepresentation clusterRepresentation) {
+		super(clusterRepresentation);
 		this.idToEntityMap = new HashMap<>();
 	}
 
@@ -25,8 +25,8 @@ public class ContextMapperContractBuilder extends DecompositionContractBuilder {
 	public String parseContractData() throws JSONException {
 		JSONObject contractAsJSON = new JSONObject();
 
-		contractAsJSON.put("name", decomposition.getSoftwareSystem().getName());
-		contractAsJSON.put("clusters", createClusterList(decomposition.getClusters().values()));
+		contractAsJSON.put("name", clusterRepresentation.getSoftwareSystem().getName());
+		contractAsJSON.put("clusters", createClusterList(clusterRepresentation.getClusters().values()));
 		contractAsJSON.put("functionalities", createFunctionalitiesList(
 				sagaRefactorizationAsJSON.getJSONObject("functionalities")));
 		contractAsJSON.put("entities", structureRepresentationAsJSON.getJSONArray("entities"));
