@@ -21,7 +21,8 @@ public class InconsistencyComplexityMetricCalculator extends FunctionalityRedesi
 			ClusterRepresentation clusterRepresentation,
 			AccessesInformation accessesInformation,
 			Functionality functionality,
-			FunctionalityRedesign functionalityRedesign) {
+			FunctionalityRedesign functionalityRedesign
+	) {
 		int value = 0;
 
 		if (functionality.getType() != FunctionalityType.QUERY)

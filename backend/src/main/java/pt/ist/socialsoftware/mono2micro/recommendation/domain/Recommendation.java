@@ -114,6 +114,6 @@ public abstract class Recommendation {
 	public abstract void createClusterRepresentations(
 			List<Similarity> similarities,
 			List<String> clusterRepresentationNames,
-			EditingChainService editingChainService)
-			throws Exception;
+			EditingChainService editingChainService
+	) throws Exception;
 }
