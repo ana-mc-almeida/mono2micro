@@ -23,7 +23,8 @@ import java.util.Set;
  *
  * <p>Manual operations make an <em>editing chain</em>: what the architect sees as one cluster representation is the chain of edits from its
  * root, the representation no manual operation produced. Its current position is reached from the root by following the operations that are not
- * undone. The endpoints still go through {@code History} until ticket 12.
+ * undone. Undo marks the operation that produced the current position as undone, and redo clears it; nothing is deleted. The endpoints still go
+ * through {@code History} until ticket 12.
  */
 @Service
 public class EditingChainService {
@@ -97,6 +98,42 @@ public class EditingChainService {
 		return output;
 	}
 
+	/**
+	 * Undoes the edit that produced the chain's current position, so its input is current again, and returns it.
+	 *
+	 * @throws IllegalStateException
+	 * if the current position is the root
+	 */
+	public ClusterRepresentation undo(String representationId) {
+		ManualOperation operation = producerOf(currentPosition(representationId))
+				.orElseThrow(() -> new IllegalStateException("No more operations to undo"));
+		operation.setUndone(true);
+		operationRepository.save(operation);
+		return operation.getInput();
+	}
+
+	/**
+	 * Redoes the edit undone at the chain's current position, so its output is current again, and returns it.
+	 *
+	 * @throws IllegalStateException
+	 * if no edit was undone there
+	 */
+	public ClusterRepresentation redo(String representationId) {
+		ManualOperation operation = undoneFrom(currentPosition(representationId))
+				.orElseThrow(() -> new IllegalStateException("No more operations to redo"));
+		operation.setUndone(false);
+		operationRepository.save(operation);
+		return operation.getOutput();
+	}
+
+	public boolean canUndo(String representationId) {
+		return producerOf(currentPosition(representationId)).isPresent();
+	}
+
+	public boolean canRedo(String representationId) {
+		return undoneFrom(currentPosition(representationId)).isPresent();
+	}
+
 	/** The root of the chain {@code representationId} belongs to: the representation reached by walking back through the manual operations. */
 	public ClusterRepresentation rootOf(String representationId) {
 		ClusterRepresentation representation = clusterRepresentationRepository.getById(representationId);
@@ -137,6 +174,10 @@ public class EditingChainService {
 
 	private Optional<ManualOperation> liveFrom(ClusterRepresentation representation) {
 		return manualOperationRepository.findByInput_Id(representation.getId()).filter(operation -> !operation.isUndone());
+	}
+
+	private Optional<ManualOperation> undoneFrom(ClusterRepresentation representation) {
+		return manualOperationRepository.findByInput_Id(representation.getId()).filter(Operation::isUndone);
 	}
 
 	/** The context of the Similarity's software system, with the Similarity as input. */

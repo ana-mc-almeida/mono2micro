@@ -39,10 +39,11 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
 
 /**
  * {@link ManualOperationCharacterizationTest}'s scenarios, run through the editing chain (ticket 11): each manual operation produces a new cluster
- * representation and leaves its input unchanged (D-010, D-016).
+ * representation and leaves its input unchanged, and undo and redo move the chain's current position (D-010, D-016).
  *
- * <p>The cluster and functionality assertions are ticket 03's, unchanged. Assertions read the chain's current position, which is what the
- * architect sees.
+ * <p>The cluster assertions are ticket 03's, unchanged. The functionality assertions are too, except after undo: the editing chain gives back the
+ * edit's input, so undo restores what the edit dropped, as the {@code @Disabled} twins in ticket 03's class expect (D-023). The "today, …" tests
+ * that pin the old defect have no counterpart here. Assertions read the chain's current position, which is what the architect sees.
  *
  * <p>The tests ticket 03 did not need: the input is unchanged, the output's functionalities and redesigns are deep copies with new ids, and a
  * refused edit leaves nothing behind.
@@ -164,6 +165,30 @@ class EditingChainCharacterizationTest {
 		void historyPosition() {
 			assertPosition(1, 1);
 		}
+
+		@Test
+		@DisplayName("undo makes the input current again, functionalities and redesigns included")
+		void undo() {
+			editing.undo();
+
+			assertThat(editing.current()).isSameAs(root);
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertOriginalFunctionalities();
+			assertPosition(0, 1);
+		}
+
+		@Test
+		@DisplayName("redo makes the output current again")
+		void redo() {
+			ClusterRepresentation output = editing.current();
+
+			editing.undo().redo();
+
+			assertThat(editing.current()).isSameAs(output);
+			assertThat(clusters()).isEqualTo(MERGED);
+			assertThat(functionalities()).containsExactly(F3);
+			assertPosition(1, 1);
+		}
 	}
 
 	@Nested
@@ -202,6 +227,26 @@ class EditingChainCharacterizationTest {
 		void historyPosition() {
 			assertPosition(1, 1);
 		}
+
+		@Test
+		@DisplayName("undo makes the input current again, functionalities and redesigns included")
+		void undo() {
+			editing.undo();
+
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertOriginalFunctionalities();
+			assertPosition(0, 1);
+		}
+
+		@Test
+		@DisplayName("redo gives back what the split kept")
+		void redo() {
+			editing.undo().redo();
+
+			assertThat(clusters()).isEqualTo(SPLIT);
+			assertThat(functionalities()).containsExactly(F12, F23, F3);
+			assertPosition(1, 1);
+		}
 	}
 
 	@Nested
@@ -238,6 +283,26 @@ class EditingChainCharacterizationTest {
 		@Test
 		@DisplayName("is one step of history")
 		void historyPosition() {
+			assertPosition(1, 1);
+		}
+
+		@Test
+		@DisplayName("undo makes the input current again, functionalities and redesigns included")
+		void undo() {
+			editing.undo();
+
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertOriginalFunctionalities();
+			assertPosition(0, 1);
+		}
+
+		@Test
+		@DisplayName("redo transfers again")
+		void redo() {
+			editing.undo().redo();
+
+			assertThat(clusters()).isEqualTo(TRANSFERRED);
+			assertThat(functionalities()).containsExactly(F1, F12, F3);
 			assertPosition(1, 1);
 		}
 	}
@@ -282,6 +347,26 @@ class EditingChainCharacterizationTest {
 		void historyPosition() {
 			assertPosition(1, 1);
 		}
+
+		@Test
+		@DisplayName("undo restores the clusters and the functionalities")
+		void undo() {
+			editing.undo();
+
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertOriginalFunctionalities();
+			assertPosition(0, 1);
+		}
+
+		@Test
+		@DisplayName("redo renames again")
+		void redo() {
+			editing.undo().redo();
+
+			assertThat(clusters()).isEqualTo(RENAMED);
+			assertThat(functionalities()).containsExactly(F1, F12_RENAMED, F23_RENAMED, F3);
+			assertPosition(1, 1);
+		}
 	}
 
 	@Nested
@@ -321,6 +406,26 @@ class EditingChainCharacterizationTest {
 		@Test
 		@DisplayName("is one step of history")
 		void historyPosition() {
+			assertPosition(1, 1);
+		}
+
+		@Test
+		@DisplayName("undo makes the input current again, the removed cluster and the functionalities included")
+		void undo() {
+			editing.undo();
+
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertOriginalFunctionalities();
+			assertPosition(0, 1);
+		}
+
+		@Test
+		@DisplayName("redo forms the cluster again")
+		void redo() {
+			editing.undo().redo();
+
+			assertThat(clusters()).isEqualTo(FORMED);
+			assertThat(functionalities()).containsExactly(F3);
 			assertPosition(1, 1);
 		}
 	}
@@ -383,6 +488,59 @@ class EditingChainCharacterizationTest {
 	@DisplayName("history")
 	class EditHistory {
 
+		private static final String AFTER_SPLIT = Split.SPLIT;
+		private static final String AFTER_SPLIT_AND_RENAME = "{C1=[1], C2=[3, 4], N=[2], R=[5]}";
+		private static final String AFTER_RENAME = "{C1=[1, 2], C2=[3, 4], R=[5]}";
+
+		@Test
+		@DisplayName("undo and redo walk several edits in order")
+		void walksSeveralEdits() {
+			editing.split("C1", "N", "2").rename("C3", "R");
+			assertThat(clusters()).isEqualTo(AFTER_SPLIT_AND_RENAME);
+			assertPosition(2, 2);
+
+			editing.undo();
+			assertThat(clusters()).isEqualTo(AFTER_SPLIT);
+			assertPosition(1, 2);
+
+			editing.undo();
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertPosition(0, 2);
+
+			editing.redo().redo();
+			assertThat(clusters()).isEqualTo(AFTER_SPLIT_AND_RENAME);
+			assertPosition(2, 2);
+		}
+
+		@Test
+		@DisplayName("undo and redo delete nothing")
+		void undoDeletesNothing() {
+			editing.split("C1", "N", "2").rename("C3", "R").undo().undo();
+
+			assertThat(editing.representations()).hasSize(3);
+			assertThat(editing.operations()).hasSize(2).allMatch(operation -> operation.isUndone());
+		}
+
+		@Test
+		@DisplayName("undo with nothing applied fails and changes nothing")
+		void undoAtStartFails() {
+			assertThatThrownBy(editing::undo).hasMessage("No more operations to undo");
+
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertPosition(0, 0);
+		}
+
+		@Test
+		@DisplayName("redo with nothing undone fails and changes nothing")
+		void redoAtEndFails() {
+			editing.rename("C3", "R");
+
+			assertThatThrownBy(editing::redo).hasMessage("No more operations to redo");
+
+			assertThat(clusters()).isEqualTo(AFTER_RENAME);
+			assertPosition(1, 1);
+		}
+
 		/** {@code ClusterRepresentation.getCluster} throws {@code java.lang.Error}, not an exception, for a cluster that does not exist. */
 		@Test
 		@DisplayName("an edit naming a missing cluster saves nothing and leaves no copied redesigns behind")
@@ -393,6 +551,17 @@ class EditingChainCharacterizationTest {
 			assertPosition(0, 0);
 			assertThat(editing.representations()).containsExactly(root);
 			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("any representation of the chain leads to the same root and current position")
+		void anyRepresentationOfTheChain() {
+			editing.split("C1", "N", "2");
+			ClusterRepresentation split = editing.current();
+			editing.rename("C3", "R").undo();
+
+			assertThat(editing.rootOf(split.getId())).isSameAs(root);
+			assertThat(editing.currentPositionOf(split.getId())).isSameAs(split);
 		}
 	}
 
@@ -425,6 +594,8 @@ class EditingChainCharacterizationTest {
 	private void assertPosition(int applied, int reachable) {
 		assertThat(editing.position()).as("edits applied").isEqualTo(applied);
 		assertThat(editing.reachable()).as("edits reachable").isEqualTo(reachable);
+		assertThat(editing.canUndo()).as("can undo").isEqualTo(applied > 0);
+		assertThat(editing.canRedo()).as("can redo").isEqualTo(applied < reachable);
 	}
 
 	private String clusters() {

@@ -369,7 +369,7 @@ SoftwareSystem
 │       ├── Cluster / PartitionCluster ──► Element (DomainEntity)
 │       ├── RepresentationInformation*
 │       ├── manual edits          (undo/redo via History until ticket 12; beside it, the editing chain:
-│       │                          each ManualOperation holds input + output — ticket 11)
+│       │                          each ManualOperation holds input + output, undo sets `undone` — ticket 11)
 │       └── metrics: Map<String, Object>
 └── Recommendation*        (of one kind)  ──►  Representation+, Profile? (null: every unit)
 ```

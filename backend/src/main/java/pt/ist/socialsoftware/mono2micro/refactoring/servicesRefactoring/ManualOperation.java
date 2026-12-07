@@ -6,7 +6,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 
 /**
  * An architect's edit of a cluster representation, such as a merge or a rename (D-010, D-016). It reads one cluster representation and produces a
- * new one, leaving its input unchanged.
+ * new one, leaving its input unchanged, so undoing it is making its input current again.
  *
  * <p>The input is the editing chain's, never a request's, so JSON ignores it.
  */

@@ -29,7 +29,8 @@ import static org.mockito.Mockito.mock;
 
 /**
  * {@link ManualEditing}'s counterpart for the editing chain (ticket 11): the same five requests,
- * issued to {@link EditingChainService} for the chain of one root cluster representation.
+ * undo and redo, issued to {@link EditingChainService} for the chain of one root cluster
+ * representation.
  *
  * <p>The three repositories it reads are mocks backed by two maps, representations and operations
  * by id, so a test can see what was saved. A save stores the object itself, not a copy, which is
@@ -119,6 +120,16 @@ final class ChainEditing {
 		return apply(request);
 	}
 
+	ChainEditing undo() {
+		service.undo(rootId);
+		return this;
+	}
+
+	ChainEditing redo() {
+		service.redo(rootId);
+		return this;
+	}
+
 	/** The representation the architect sees: the chain's current position. */
 	ClusterRepresentation current() {
 		return service.currentPosition(rootId);
@@ -138,6 +149,24 @@ final class ChainEditing {
 	/** How many edits can be reached by redo from the root, the applied ones included. */
 	int reachable() {
 		return chain().size();
+	}
+
+	boolean canUndo() {
+		return service.canUndo(rootId);
+	}
+
+	boolean canRedo() {
+		return service.canRedo(rootId);
+	}
+
+	/** The root of the chain {@code representationId} belongs to. */
+	ClusterRepresentation rootOf(String representationId) {
+		return service.rootOf(representationId);
+	}
+
+	/** The current position of the chain {@code representationId} belongs to. */
+	ClusterRepresentation currentPositionOf(String representationId) {
+		return service.currentPosition(representationId);
 	}
 
 	/** Every cluster representation stored, the root included. */
