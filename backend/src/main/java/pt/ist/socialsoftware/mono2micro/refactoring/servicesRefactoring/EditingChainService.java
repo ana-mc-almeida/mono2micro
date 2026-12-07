@@ -85,8 +85,9 @@ public class EditingChainService {
 
 	/**
 	 * Applies {@code operation} to the current position of the chain {@code representationId} belongs to, and saves its output, which becomes the
-	 * new current position. The undone branch that started at the old position is deleted, but only once the edit has succeeded, so a refused edit
-	 * leaves redo as it was.
+	 * new current position. The undone branch that started at the old position is deleted after the edit is applied, so a refused edit leaves redo
+	 * as it was, and before the output and the operation are saved, so the chain never holds two edits from one position. There is no transaction:
+	 * if a save fails, redo is lost and the functionalities and redesigns the edit copied are left behind.
 	 */
 	public ClusterRepresentation applyManualOperation(String representationId, ManualOperation operation) throws Exception {
 		ClusterRepresentation input = currentPosition(representationId);
