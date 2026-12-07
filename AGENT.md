@@ -110,7 +110,8 @@ make build
     `AccessesInformation`'s `ContextManager` lookup out of reach; `History` is faked for
     the same reason. `ManualOperationCharacterizationTest` does attach the real
     `AccessesInformation`, and keeps the real `ContextManager` out by caching a stub in
-    its place (`StubContextManager`, serving an in-memory `FunctionalityService`). See
+    its place (`StubContextManager`, serving an in-memory `FunctionalityService`), and so
+    does `EditingChainCharacterizationTest`, its port to the editing chain. See
     that package's `README.md`, plus `ClusterRepresentationFixture` and
     `InMemoryHistory`, and **Gap 7** in `../implementation/docs/gap-analysis.md` for the
     findings they pin.
@@ -367,7 +368,8 @@ SoftwareSystem
 │       ├── Operation?            (the one that produced it, holding it as output; none if collected — D-016)
 │       ├── Cluster / PartitionCluster ──► Element (DomainEntity)
 │       ├── RepresentationInformation*
-│       ├── manual edits          (undo/redo via History, until tickets 11–12)
+│       ├── manual edits          (undo/redo via History until ticket 12; beside it, the editing chain:
+│       │                          each ManualOperation holds input + output — ticket 11)
 │       └── metrics: Map<String, Object>
 └── Recommendation*        (of one kind)  ──►  Representation+, Profile? (null: every unit)
 ```
@@ -376,7 +378,7 @@ The tree reads parent → child, but each arrow is stored the other way, as a `@
 child. A Similarity stores no software system: its software system is its representations'
 (D-016), so the system's Similarities are those that read its representations. References to
 concrete types (`SoftwareSystem`, `Profile`) are lazy; references to abstract types
-(`ClusterRepresentation.similarity`, `Operation.output`, `AlgorithmOperation.similarity`, `Similarity.representations`,
+(`ClusterRepresentation.similarity`, `Operation.output`, `AlgorithmOperation.similarity`, `ManualOperation.input`, `Similarity.representations`,
 `Profile.representation`) stay
 eager, because a lazy proxy subclasses the declared type and cannot be downcast (D-024).
 A service that needs a software system's representation of some kind calls

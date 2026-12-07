@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.operation.characterization;
 
 import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -9,8 +10,9 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 /**
- * Puts a {@link ContextManager} that hands out one bean, a {@link FunctionalityService}, into
- * {@code ContextManager}'s static cache, and takes it out again.
+ * Puts a {@link ContextManager} that hands out a {@link FunctionalityService}, and a
+ * {@link GridFsService} when one is given, into {@code ContextManager}'s static cache, and takes it
+ * out again.
  *
  * <p>{@code ContextManager.get()} returns the cached instance when there is one, and only builds
  * the real, whole-package {@code AnnotationConfigApplicationContext} when there is not. Filling
@@ -38,15 +40,25 @@ final class StubContextManager {
 	}
 
 	static void install(FunctionalityService functionalityService) {
+		install(functionalityService, null);
+	}
+
+	/**
+	 * Also serves {@code gridFsService}, which deleting a cluster representation's information
+	 * blocks reaches for: a manual operation that fails does that to the copy it made.
+	 */
+	static void install(FunctionalityService functionalityService, GridFsService gridFsService) {
 		if (installed)
 			throw new IllegalStateException("A stub ContextManager is already installed");
 
 		ContextManager stub = mock(ContextManager.class);
 		doAnswer(invocation -> {
 			Class<?> beanClass = invocation.getArgument(0);
-			if (beanClass != FunctionalityService.class)
-				throw new AssertionError("Unexpected bean requested from ContextManager: " + beanClass.getName());
-			return functionalityService;
+			if (beanClass == FunctionalityService.class)
+				return functionalityService;
+			if (beanClass == GridFsService.class && gridFsService != null)
+				return gridFsService;
+			throw new AssertionError("Unexpected bean requested from ContextManager: " + beanClass.getName());
 		}).when(stub).getBean(any());
 
 		previous = (ContextManager) ReflectionTestUtils.getField(ContextManager.class, CACHE_FIELD);

@@ -4,6 +4,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
+import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -96,6 +97,15 @@ public final class ClusterRepresentationFixture {
 	 */
 	public ClusterRepresentationFixture representationInformation(RepresentationInformation representationInformation) {
 		clusterRepresentation.addRepresentationInformation(representationInformation);
+		return this;
+	}
+
+	/**
+	 * Measures it with {@code similarity}, whose information blocks a copy is given: the editing
+	 * chain copies a cluster representation for every edit. Left null by default.
+	 */
+	public ClusterRepresentationFixture similarity(Similarity similarity) {
+		clusterRepresentation.setSimilarity(similarity);
 		return this;
 	}
 

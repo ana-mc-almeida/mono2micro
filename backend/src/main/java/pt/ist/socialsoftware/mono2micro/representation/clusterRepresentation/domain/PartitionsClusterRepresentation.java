@@ -91,6 +91,11 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	}
 
 	@Override
+	public ClusterRepresentation copy() throws Exception {
+		return new PartitionsClusterRepresentation(this, name);
+	}
+
+	@Override
 	public ClusterRepresentation snapshotClusterRepresentation(String snapshotName) throws Exception {
 		HistoryService historyService = ContextManager.get().getBean(HistoryService.class);
 		PositionHistoryService positionHistoryService = ContextManager.get().getBean(PositionHistoryService.class);

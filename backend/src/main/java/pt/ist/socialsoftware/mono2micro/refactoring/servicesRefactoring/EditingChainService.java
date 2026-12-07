@@ -15,11 +15,15 @@ import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
+import java.util.Optional;
 import java.util.Set;
 
 /**
- * Runs operations: it applies an operation to its input, saves the output and links it on the operation (D-012, D-016, D-018). Manual operations
- * and undo still go through {@code History} until tickets 11 and 12.
+ * Runs operations: it applies an operation to its input, saves the output and links it on the operation (D-012, D-016, D-018).
+ *
+ * <p>Manual operations make an <em>editing chain</em>: what the architect sees as one cluster representation is the chain of edits from its
+ * root, the representation no manual operation produced. Its current position is reached from the root by following the operations that are not
+ * undone. The endpoints still go through {@code History} until ticket 12.
  */
 @Service
 public class EditingChainService {
@@ -38,6 +42,9 @@ public class EditingChainService {
 
 	@Autowired
 	ClusterRepresentationService clusterRepresentationService;
+
+	@Autowired
+	ManualOperationRepository manualOperationRepository;
 
 	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
 	public DerivationRecord getAvailableAlgorithmOperations(String similarityId) {
@@ -75,6 +82,37 @@ public class EditingChainService {
 		return output;
 	}
 
+	/**
+	 * Applies {@code operation} to the current position of the chain {@code representationId} belongs to, and saves its output, which becomes the
+	 * new current position.
+	 */
+	public ClusterRepresentation applyManualOperation(String representationId, ManualOperation operation) throws Exception {
+		ClusterRepresentation input = currentPosition(representationId);
+		ClusterRepresentation output = operation.apply(input);
+
+		clusterRepresentationRepository.save(output);
+		operation.setInput(input);
+		operation.setOutput(output);
+		operationRepository.save(operation);
+		return output;
+	}
+
+	/** The root of the chain {@code representationId} belongs to: the representation reached by walking back through the manual operations. */
+	public ClusterRepresentation rootOf(String representationId) {
+		ClusterRepresentation representation = clusterRepresentationRepository.getById(representationId);
+		for (Optional<ManualOperation> producer = producerOf(representation); producer.isPresent(); producer = producerOf(representation))
+			representation = producer.get().getInput();
+		return representation;
+	}
+
+	/** The current position of the chain {@code representationId} belongs to: from its root, the end of the operations that are not undone. */
+	public ClusterRepresentation currentPosition(String representationId) {
+		ClusterRepresentation representation = rootOf(representationId);
+		for (Optional<ManualOperation> live = liveFrom(representation); live.isPresent(); live = liveFrom(representation))
+			representation = live.get().getOutput();
+		return representation;
+	}
+
 	/** Whether the representation was collected: no operation has it as output (D-016). Otherwise an operation produced it. */
 	public boolean isCollected(Representation representation) {
 		return !operationRepository.existsByOutput_Id(representation.getId());
@@ -88,6 +126,17 @@ public class EditingChainService {
 		while (taken.contains(name + "(" + i + ")"))
 			i++;
 		return name + "(" + i + ")";
+	}
+
+	/** The manual operation that produced the representation, if one did. An algorithm operation's output is a chain's root. */
+	private Optional<ManualOperation> producerOf(ClusterRepresentation representation) {
+		return operationRepository.findByOutput_Id(representation.getId())
+				.filter(ManualOperation.class::isInstance)
+				.map(ManualOperation.class::cast);
+	}
+
+	private Optional<ManualOperation> liveFrom(ClusterRepresentation representation) {
+		return manualOperationRepository.findByInput_Id(representation.getId()).filter(operation -> !operation.isUndone());
 	}
 
 	/** The context of the Similarity's software system, with the Similarity as input. */

@@ -22,6 +22,8 @@ operation/                               shared helpers, public
 └── characterization/                    the manual operations end to end, through the services
     ├── ManualOperationCharacterizationTest
     ├── ManualEditing
+    ├── EditingChainCharacterizationTest
+    ├── ChainEditing
     ├── StubContextManager
     └── InMemoryFunctionalityService
 ```
@@ -52,8 +54,10 @@ no special access to its parent. So:
 | `unit/RecordingRepresentationInformation` | helper | records which hooks an operation calls |
 | `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, history position. Undo losing functionalities is a known defect: the "today" tests pin it, and `@Disabled` twins assert the fix ticket 12 brings |
 | `characterization/ManualEditing` | helper | issues edits, undo and redo through the services the controllers call |
+| `characterization/EditingChainCharacterizationTest` | test | the same scenarios through the editing chain (ticket 11), with the same cluster assertions: each edit produces a new cluster representation and leaves its input unchanged |
+| `characterization/ChainEditing` | helper | issues the same edits to `EditingChainService`, over in-memory repositories; ticket 12 folds it into `ManualEditing` |
 | `characterization/InMemoryFunctionalityService` | helper | fake `FunctionalityService`; keeps redesigns in memory instead of GridFS |
-| `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake |
+| `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake, and a `GridFsService` when given one |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
 | `ClusterRepresentationSnapshot` | helper | reduces a cluster representation to comparable maps, for round-trips |
 | `InMemoryHistory` | helper | fake `History`; keeps `ContextManager` out of reach |
