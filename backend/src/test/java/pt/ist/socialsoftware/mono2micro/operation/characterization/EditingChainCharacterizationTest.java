@@ -18,6 +18,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
+import javax.management.openmbean.KeyAlreadyExistsException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
@@ -45,8 +47,8 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  * edit's input, so undo restores what the edit dropped, as the {@code @Disabled} twins in ticket 03's class expect (D-023). The "today, …" tests
  * that pin the old defect have no counterpart here. Assertions read the chain's current position, which is what the architect sees.
  *
- * <p>The tests ticket 03 did not need: the input is unchanged, the output's functionalities and redesigns are deep copies with new ids, and a
- * refused edit leaves nothing behind.
+ * <p>The tests ticket 03 did not need: the input is unchanged, the output's functionalities and redesigns are deep copies with new ids, a new edit
+ * deletes the undone branch, and a refused edit leaves nothing behind.
  *
  * <p>Same starting point as ticket 03:
  *
@@ -522,6 +524,48 @@ class EditingChainCharacterizationTest {
 		}
 
 		@Test
+		@DisplayName("a new edit after undo discards the undone edits")
+		void newEditDiscardsUndoneBranch() {
+			editing.split("C1", "N", "2").transfer("C2", "C3", "4");
+			ClusterRepresentation transferred = editing.current();
+			editing.undo();
+			assertPosition(1, 2);
+
+			editing.rename("C3", "R");
+
+			assertThat(clusters()).isEqualTo(AFTER_SPLIT_AND_RENAME);
+			assertPosition(2, 2);
+
+			// Walking back and forward again never reaches the transfer.
+			editing.undo().undo();
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			editing.redo().redo();
+			assertThat(clusters()).isEqualTo(AFTER_SPLIT_AND_RENAME);
+			assertPosition(2, 2);
+
+			// The transfer's output is deleted, its functionalities and redesigns with it.
+			assertThat(editing.representations()).hasSize(3).doesNotContain(transferred);
+			assertThat(editing.operations()).hasSize(2);
+			verify(gridFsService).deleteFile(transferred.getId() + "_refactorization");
+			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("a new edit after undoing everything deletes the undone edits, recursively")
+		void newEditAfterUndoingEverything() {
+			editing.split("C1", "N", "2").transfer("C2", "C3", "4").undo().undo();
+			assertPosition(0, 2);
+
+			editing.rename("C3", "R");
+
+			assertThat(clusters()).isEqualTo(AFTER_RENAME);
+			assertPosition(1, 1);
+			assertThat(editing.representations()).containsExactlyInAnyOrder(root, editing.current());
+			assertThat(editing.operations()).hasSize(1);
+			assertEveryRedesignIsOwned();
+		}
+
+		@Test
 		@DisplayName("undo with nothing applied fails and changes nothing")
 		void undoAtStartFails() {
 			assertThatThrownBy(editing::undo).hasMessage("No more operations to undo");
@@ -539,6 +583,19 @@ class EditingChainCharacterizationTest {
 
 			assertThat(clusters()).isEqualTo(AFTER_RENAME);
 			assertPosition(1, 1);
+		}
+
+		@Test
+		@DisplayName("a refused edit saves nothing, keeps what can be redone, and leaves no copied redesigns behind")
+		void refusedEdit() {
+			editing.split("C1", "N", "2").undo();
+
+			assertThatThrownBy(() -> editing.merge("C1", "C2", "C3")).isInstanceOf(KeyAlreadyExistsException.class);
+
+			assertThat(editing.current()).isSameAs(root);
+			assertPosition(0, 1);
+			assertThat(editing.representations()).hasSize(2);
+			assertEveryRedesignIsOwned();
 		}
 
 		/** {@code ClusterRepresentation.getCluster} throws {@code java.lang.Error}, not an exception, for a cluster that does not exist. */

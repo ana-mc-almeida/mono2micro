@@ -45,7 +45,8 @@ final class StubContextManager {
 
 	/**
 	 * Also serves {@code gridFsService}, which deleting a cluster representation's information
-	 * blocks reaches for: a manual operation that fails does that to the copy it made.
+	 * blocks reaches for: a manual operation that fails does that to the copy it made, and the
+	 * editing chain when it deletes an undone branch.
 	 */
 	static void install(FunctionalityService functionalityService, GridFsService gridFsService) {
 		if (installed)

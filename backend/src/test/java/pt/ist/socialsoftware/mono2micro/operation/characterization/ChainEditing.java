@@ -33,8 +33,8 @@ import static org.mockito.Mockito.mock;
  * representation.
  *
  * <p>The three repositories it reads are mocks backed by two maps, representations and operations
- * by id, so a test can see what was saved. A save stores the object itself, not a copy, which is
- * why "the input is unchanged" is checked on the object a test holds.
+ * by id, so a test can see what was saved and what was deleted. A save stores the object itself,
+ * not a copy, which is why "the input is unchanged" is checked on the object a test holds.
  *
  * <p>Ticket 12 points {@code ManualEditing} at the editing chain and deletes this class: the two
  * then issue the same calls.
@@ -59,6 +59,8 @@ final class ChainEditing {
 			representations.put(representation.getId(), representation);
 			return representation;
 		}).when(clusterRepresentationRepository).save(any());
+		doAnswer(invocation -> representations.remove(invocation.<ClusterRepresentation>getArgument(0).getId()))
+				.when(clusterRepresentationRepository).delete(any());
 
 		OperationRepository operationRepository = mock(OperationRepository.class);
 		doAnswer(invocation -> {
@@ -66,6 +68,7 @@ final class ChainEditing {
 			operations.put(operation.getId(), operation);
 			return operation;
 		}).when(operationRepository).save(any());
+		doAnswer(invocation -> operations.remove(invocation.<Operation>getArgument(0).getId())).when(operationRepository).delete(any());
 		doAnswer(invocation -> atMostOne(operations.values().stream()
 				.filter(operation -> operation.getOutput() != null && operation.getOutput().getId().equals(invocation.getArgument(0)))
 				.collect(Collectors.toList())))

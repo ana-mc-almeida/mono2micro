@@ -23,8 +23,8 @@ import java.util.Set;
  *
  * <p>Manual operations make an <em>editing chain</em>: what the architect sees as one cluster representation is the chain of edits from its
  * root, the representation no manual operation produced. Its current position is reached from the root by following the operations that are not
- * undone. Undo marks the operation that produced the current position as undone, and redo clears it; nothing is deleted. The endpoints still go
- * through {@code History} until ticket 12.
+ * undone. Undo marks the operation that produced the current position as undone, and redo clears it; nothing is deleted. A new edit from a
+ * position deletes the undone branch that starts there (D-016). The endpoints still go through {@code History} until ticket 12.
  */
 @Service
 public class EditingChainService {
@@ -85,12 +85,14 @@ public class EditingChainService {
 
 	/**
 	 * Applies {@code operation} to the current position of the chain {@code representationId} belongs to, and saves its output, which becomes the
-	 * new current position.
+	 * new current position. The undone branch that started at the old position is deleted, but only once the edit has succeeded, so a refused edit
+	 * leaves redo as it was.
 	 */
 	public ClusterRepresentation applyManualOperation(String representationId, ManualOperation operation) throws Exception {
 		ClusterRepresentation input = currentPosition(representationId);
 		ClusterRepresentation output = operation.apply(input);
 
+		undoneFrom(input).ifPresent(this::deleteBranch);
 		clusterRepresentationRepository.save(output);
 		operation.setInput(input);
 		operation.setOutput(output);
@@ -178,6 +180,15 @@ public class EditingChainService {
 
 	private Optional<ManualOperation> undoneFrom(ClusterRepresentation representation) {
 		return manualOperationRepository.findByInput_Id(representation.getId()).filter(Operation::isUndone);
+	}
+
+	/** Deletes {@code operation}, its output, and every edit made from that output, recursively. Similarities are kept (D-016). */
+	private void deleteBranch(ManualOperation operation) {
+		ClusterRepresentation output = operation.getOutput();
+		manualOperationRepository.findByInput_Id(output.getId()).ifPresent(this::deleteBranch);
+		operationRepository.delete(operation);
+		output.deleteProperties();
+		clusterRepresentationRepository.delete(output);
 	}
 
 	/** The context of the Similarity's software system, with the Similarity as input. */

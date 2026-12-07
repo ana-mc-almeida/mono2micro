@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface ManualOperationRepository extends MongoRepository<ManualOperation, String> {
 	/**
 	 * The operation that edited the representation, if one did. There is at most one: a new edit is made only from the chain's current position,
-	 * where no operation is live.
+	 * where no operation is live, and it first deletes the undone one (D-016).
 	 */
 	Optional<ManualOperation> findByInput_Id(String representationId);
 }
