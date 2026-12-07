@@ -75,7 +75,7 @@ final class ChainEditing {
 				.when(operationRepository).findByOutput_Id(anyString());
 
 		ManualOperationRepository manualOperationRepository = mock(ManualOperationRepository.class);
-		doAnswer(invocation -> from(invocation.<String>getArgument(0))).when(manualOperationRepository).findByInput_Id(anyString());
+		doAnswer(invocation -> editFrom(invocation.<String>getArgument(0))).when(manualOperationRepository).findByInput_Id(anyString());
 
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
@@ -196,13 +196,13 @@ final class ChainEditing {
 	/** The edits from the root, in order: each one's input is the previous one's output. */
 	private List<ManualOperation> chain() {
 		List<ManualOperation> chain = new ArrayList<>();
-		for (Optional<ManualOperation> next = from(rootId); next.isPresent(); next = from(next.get().getOutput().getId()))
+		for (Optional<ManualOperation> next = editFrom(rootId); next.isPresent(); next = editFrom(next.get().getOutput().getId()))
 			chain.add(next.get());
 		return chain;
 	}
 
 	/** The edit made from the representation, if any: what the mocked {@code ManualOperationRepository.findByInput_Id} returns too. */
-	private Optional<ManualOperation> from(String representationId) {
+	private Optional<ManualOperation> editFrom(String representationId) {
 		return atMostOne(operations.values().stream()
 				.filter(ManualOperation.class::isInstance)
 				.map(ManualOperation.class::cast)
