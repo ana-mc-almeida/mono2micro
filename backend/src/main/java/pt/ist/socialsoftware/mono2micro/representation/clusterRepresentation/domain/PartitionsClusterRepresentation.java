@@ -31,10 +31,11 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 		this.name = snapshotName;
 		setSimilarity(clusterRepresentation.getSimilarity());
-		this.metrics = clusterRepresentation.getMetrics();
+		this.metrics = new HashMap<>(clusterRepresentation.getMetrics());
 		this.outdated = clusterRepresentation.isOutdated();
 		this.expert = clusterRepresentation.isExpert();
-		this.clusters = clusterRepresentation.getClusters();
+		for (Cluster cluster : clusterRepresentation.getClusters().values())
+			addCluster(new PartitionCluster((PartitionCluster) cluster));
 		List<RepresentationInformation> representationInformations = clusterRepresentation.getSimilarity().informationBlocks();
 		for (RepresentationInformation representationInformation : representationInformations)
 			representationInformation.snapshot(this, clusterRepresentation);

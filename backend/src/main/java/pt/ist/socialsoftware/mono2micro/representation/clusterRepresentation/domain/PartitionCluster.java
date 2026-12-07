@@ -14,6 +14,14 @@ public class PartitionCluster extends Cluster {
 		this.name = name;
 	}
 
+	/** A copy that shares nothing it could change with {@code cluster}: its elements, metrics and coupling dependencies are new collections. */
+	public PartitionCluster(PartitionCluster cluster) {
+		this.name = cluster.getName();
+		this.metrics = new HashMap<>(cluster.getMetrics());
+		this.elements = new HashSet<>(cluster.getElements());
+		cluster.getCouplingDependencies().forEach((toCluster, entityIDs) -> couplingDependencies.put(toCluster, new HashSet<>(entityIDs)));
+	}
+
 	public Map<String, Set<Short>> getCouplingDependencies() { return couplingDependencies; }
 
 	public void setCouplingDependencies(Map<String, Set<Short>> couplingDependencies) { this.couplingDependencies = couplingDependencies; }
