@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -33,7 +34,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * The editing chain runs an algorithm operation on a Similarity: it saves the output and links it on the operation (D-012, D-016), and refuses an
- * operation the Similarity does not offer before anything is computed (D-003). A representation no operation has as output was collected.
+ * operation the Similarity does not offer before anything is computed (D-003). A representation no operation has as output was collected. The
+ * manual operations' chain is {@code EditingChainCharacterizationTest}'s.
  */
 public class EditingChainServiceTest {
 
@@ -132,6 +134,24 @@ public class EditingChainServiceTest {
 
 		assertThat(service.isCollected(produced)).isFalse();
 		assertThat(service.isCollected(imported)).isTrue();
+	}
+
+	/** An algorithm operation's output starts an editing chain: walking back stops there, and there is nothing to undo. */
+	@Test
+	public void anAlgorithmOutputIsTheRootOfItsChain() throws Exception {
+		when(clusterRepresentationRepository.findNamesBySimilarityId(SIMILARITY)).thenReturn(Collections.emptySet());
+		SciPyOperation operation = cutWithoutPython();
+		ClusterRepresentation output = service.runAlgorithmOperation(SIMILARITY, operation);
+		when(clusterRepresentationRepository.getById(output.getId())).thenReturn(output);
+		when(operationRepository.findByOutput_Id(output.getId())).thenReturn(Optional.of(operation));
+		ManualOperationRepository manualOperationRepository = mock(ManualOperationRepository.class);
+		when(manualOperationRepository.findByInput_Id(output.getId())).thenReturn(Optional.empty());
+		service.manualOperationRepository = manualOperationRepository;
+
+		assertThat(service.rootOf(output.getId())).isSameAs(output);
+		assertThat(service.currentPosition(output.getId())).isSameAs(output);
+		assertThat(service.canUndo(output.getId())).isFalse();
+		assertThatThrownBy(() -> service.undo(output.getId())).hasMessage("No more operations to undo");
 	}
 
 	/** SciPy requires only a Similarity kind; this one also requires a Structure representation, which the Accesses uploads lack. */

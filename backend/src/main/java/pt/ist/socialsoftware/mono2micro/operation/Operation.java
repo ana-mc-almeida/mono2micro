@@ -9,7 +9,12 @@ import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
 import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 
+/**
+ * The five manual operations as {@code History} runs them, editing a cluster representation in place. They are also {@link ManualOperation}s, which
+ * the editing chain runs without editing their input (ticket 11). Ticket 12 moves the endpoints to the editing chain and deletes this class.
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
 		@JsonSubTypes.Type(value = RenameOperation.class, name = RenameOperation.RENAME_OPERATION),
@@ -18,7 +23,7 @@ import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
 		@JsonSubTypes.Type(value = TransferOperation.class, name = TransferOperation.TRANSFER_OPERATION),
 		@JsonSubTypes.Type(value = FormClusterOperation.class, name = FormClusterOperation.FORM_CLUSTER_OPERATION),
 })
-public abstract class Operation {
+public abstract class Operation extends ManualOperation {
 	protected Long historyDepth;
 
 	public abstract String getOperationType();
@@ -49,6 +54,12 @@ public abstract class Operation {
 	}
 
 	public void redo(ClusterRepresentation clusterRepresentation) { executeOperation(clusterRepresentation); }
+
+	/** The editing chain's edit, on a copy of its input: the same handler as {@link #executeOperation}, without the history. */
+	@Override
+	protected void edit(ClusterRepresentation output) {
+		executeOperation(output);
+	}
 
 	public Long getHistoryDepth() {
 		return historyDepth;

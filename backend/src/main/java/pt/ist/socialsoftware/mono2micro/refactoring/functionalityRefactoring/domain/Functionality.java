@@ -47,13 +47,17 @@ public class Functionality {
 		this.name = name;
 	}
 
-	public Functionality(Functionality functionality) { // A copy with a new id. Useful when redesigns are not needed
+	/**
+	 * A copy with a new id and no redesigns, sharing nothing it could change with {@code functionality}: a rename edits the copy's
+	 * {@code entitiesPerCluster} in place.
+	 */
+	public Functionality(Functionality functionality) {
 		this.id = new ObjectId().toHexString();
 		this.name = functionality.getName();
 		this.type = functionality.getType();
-		this.metrics = functionality.getMetrics();
-		this.entities = functionality.getEntities();
-		this.entitiesPerCluster = functionality.getEntitiesPerCluster();
+		this.metrics = new HashMap<>(functionality.getMetrics());
+		this.entities = new HashMap<>(functionality.getEntities());
+		functionality.getEntitiesPerCluster().forEach((cluster, entityIDs) -> entitiesPerCluster.put(cluster, new HashSet<>(entityIDs)));
 	}
 
 	public String getId() {
