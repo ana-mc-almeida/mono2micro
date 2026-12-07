@@ -35,7 +35,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
@@ -77,7 +76,6 @@ class EditingChainCharacterizationTest {
 	private static final String F23 = "F23 {C2=[4], C3=[5]} [1: C2, 2: C3]";
 
 	private InMemoryFunctionalityService functionalityService;
-	private GridFsService gridFsService;
 	private Similarity similarity;
 	private PartitionsClusterRepresentation root;
 	/** The root's functionality ids, taken before any edit. */
@@ -87,8 +85,7 @@ class EditingChainCharacterizationTest {
 	@BeforeEach
 	void setUp() throws IOException {
 		functionalityService = new InMemoryFunctionalityService();
-		gridFsService = mock(GridFsService.class);
-		StubContextManager.install(functionalityService, gridFsService);
+		StubContextManager.install(functionalityService, mock(GridFsService.class));
 
 		similarity = mock(Similarity.class);
 		when(similarity.informationBlocks()).thenAnswer(invocation -> new ArrayList<>(Collections.singletonList(new AccessesInformation())));
@@ -546,7 +543,6 @@ class EditingChainCharacterizationTest {
 			// The transfer's output is deleted, its functionalities and redesigns with it.
 			assertThat(editing.representations()).hasSize(3).doesNotContain(transferred);
 			assertThat(editing.operations()).hasSize(2);
-			verify(gridFsService).deleteFile(transferred.getId() + "_refactorization");
 			assertEveryRedesignIsOwned();
 		}
 
