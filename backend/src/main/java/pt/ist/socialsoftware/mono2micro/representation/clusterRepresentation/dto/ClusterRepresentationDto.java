@@ -8,6 +8,7 @@ import java.util.Map;
 
 public abstract class ClusterRepresentationDto {
 	String id;
+	String chainId;
 	String name;
 	String softwareSystemId;
 	String softwareSystemName;
@@ -32,6 +33,14 @@ public abstract class ClusterRepresentationDto {
 
 	public void setId(String id) {
 		this.id = id;
+	}
+
+	public String getChainId() {
+		return chainId;
+	}
+
+	public void setChainId(String chainId) {
+		this.chainId = chainId;
 	}
 
 	public String getSoftwareSystemId() {

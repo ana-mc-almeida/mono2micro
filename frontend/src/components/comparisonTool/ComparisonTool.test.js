@@ -12,7 +12,7 @@ const SOFTWARE_SYSTEMS = [
 function clusterRepresentation(name, expert, clusters, metrics) {
     return {
         // Ticket 07: ids differ from names, so a request by name would show; ticket 10: the type
-        id: name + '-id', name, softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
+        id: name + '-id', chainId: name + '-id', name, softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
         type: 'Partitions Cluster Representation', metrics, outdated: false, expert,
         clusters: Object.fromEntries(Object.entries(clusters).map(([clusterName, elements]) =>
             [clusterName, { name: clusterName, metrics: {}, couplingDependencies: {}, elements }])),
@@ -53,9 +53,11 @@ describe('the comparison tool screen', () => {
         backend = fakeBackend({
             'GET /softwareSystems': SOFTWARE_SYSTEMS,
             // Ticket 29: the path says ClusterRepresentations (upstream: Decompositions).
-            'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations': [CR1, EXPERT, CR2],
+            // Ticket 12: a card is its editing chain's current position. cr1 was edited, so its card's id,
+            // cr1-edited, is not its chain's, cr1-id, and the comparison reads the card's id.
+            'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations': [{ ...CR1, id: 'cr1-edited' }, EXPERT, CR2],
             // the backend answers 200, and the screen accepts nothing else
-            'POST /comparison/expert-id/cr1-id': reply(200, COMPARISON),
+            'POST /comparison/expert-id/cr1-edited': reply(200, COMPARISON),
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
         });
     });
@@ -131,10 +133,10 @@ describe('the comparison tool screen', () => {
         await waitFor(() => expect(backend.sent()).toEqual([
             'GET /softwareSystems',
             'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations',
-            'POST /comparison/expert-id/cr1-id',
+            'POST /comparison/expert-id/cr1-edited',
             'GET /representation/sys1/getIdToEntity',
         ]));
-        expect(backend.bodyOf('POST /comparison/expert-id/cr1-id')).toBeUndefined();
+        expect(backend.bodyOf('POST /comparison/expert-id/cr1-edited')).toBeUndefined();
         // U19: the comparison reports itself in upload wording
         expect(screen.getByText('Upload completed successfully.')).toBeInTheDocument();
         expect(sectionTitles()).toEqual(
@@ -142,7 +144,7 @@ describe('the comparison tool screen', () => {
     });
 
     it('says when the comparison fails, and shows no results', async () => {
-        backend.on('POST /comparison/expert-id/cr1-id', reply(400));
+        backend.on('POST /comparison/expert-id/cr1-edited', reply(400));
         const { user } = renderAt('/comparisonTool');
 
         await choose(user, 'Software System', 'ldod');

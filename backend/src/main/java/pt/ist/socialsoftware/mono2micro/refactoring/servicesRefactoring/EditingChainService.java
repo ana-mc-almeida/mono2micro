@@ -7,6 +7,8 @@ import pt.ist.socialsoftware.mono2micro.feature.AvailabilityContext;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
@@ -16,6 +18,8 @@ import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityReposito
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -23,9 +27,10 @@ import java.util.Set;
  * Runs operations: it applies an operation to its input, saves the output and links it on the operation (D-012, D-016, D-018).
  *
  * <p>Manual operations make an <em>editing chain</em>: what the architect sees as one cluster representation is the chain of edits from its
- * root, the representation no manual operation produced. Its current position is reached from the root by following the operations that are not
- * undone. Undo marks the operation that produced the current position as undone, and redo clears it; nothing is deleted. A new edit from a
- * position deletes the undone branch that starts there (D-016). The endpoints still go through {@code History} until ticket 12.
+ * root, the representation no manual operation produced. The chain is known by its root's id, which the cluster representation's card holds.
+ * Its current position is reached from the root by following the operations that are not undone. Undo marks the operation that produced the
+ * current position as undone, and redo clears it; nothing is deleted. A new edit from a position deletes the undone branch that starts there
+ * (D-016). The endpoints still go through {@code History} until ticket 12.
  */
 @Service
 public class EditingChainService {
@@ -150,6 +155,22 @@ public class EditingChainService {
 		return undoneFrom(currentPosition(representationId)).isPresent();
 	}
 
+	/**
+	 * What the architect sees of {@code representations}: one card per editing chain among them, in the order their roots come. A card is the
+	 * chain's current position, with its root's id as {@code chainId}, which stays the same across edits. A representation a manual operation
+	 * produced gets no card of its own.
+	 */
+	public List<ClusterRepresentationDto> chainCards(List<ClusterRepresentation> representations) {
+		List<ClusterRepresentationDto> cards = new ArrayList<>();
+		for (ClusterRepresentation representation : representations)
+			if (!producerOf(representation).isPresent()) {
+				ClusterRepresentationDto card = ClusterRepresentationDtoFactory.getClusterRepresentationDto(currentPositionFrom(representation));
+				card.setChainId(representation.getId());
+				cards.add(card);
+			}
+		return cards;
+	}
+
 	/** The root of the chain {@code representationId} belongs to: the representation reached by walking back through the manual operations. */
 	public ClusterRepresentation rootOf(String representationId) {
 		ClusterRepresentation representation = clusterRepresentationRepository.getById(representationId);
@@ -160,10 +181,7 @@ public class EditingChainService {
 
 	/** The current position of the chain {@code representationId} belongs to: from its root, the end of the operations that are not undone. */
 	public ClusterRepresentation currentPosition(String representationId) {
-		ClusterRepresentation representation = rootOf(representationId);
-		for (Optional<ManualOperation> live = liveFrom(representation); live.isPresent(); live = liveFrom(representation))
-			representation = live.get().getOutput();
-		return representation;
+		return currentPositionFrom(rootOf(representationId));
 	}
 
 	/** Whether the representation was collected: no operation has it as output (D-016). Otherwise an operation produced it. */
@@ -179,6 +197,13 @@ public class EditingChainService {
 		while (taken.contains(name + "(" + i + ")"))
 			i++;
 		return name + "(" + i + ")";
+	}
+
+	private ClusterRepresentation currentPositionFrom(ClusterRepresentation root) {
+		ClusterRepresentation representation = root;
+		for (Optional<ManualOperation> live = liveFrom(representation); live.isPresent(); live = liveFrom(representation))
+			representation = live.get().getOutput();
+		return representation;
 	}
 
 	/** The manual operation that produced the representation, if one did. An algorithm operation's output is a chain's root. */

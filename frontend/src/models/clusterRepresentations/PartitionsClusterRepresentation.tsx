@@ -49,7 +49,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
         })
 
         return (
-            <Card key={this.id} style={{ width: '16rem', marginBottom: "16px" }}>
+            <Card key={this.chainId} style={{ width: '16rem', marginBottom: "16px" }}>
                 <Card.Body>
                     <Card.Title>
                         {this.name}
@@ -75,7 +75,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                     {this.representationInformationsTypes.includes(RepresentationType.ACCESSES_TYPE) &&
                         <>
                             <Button
-                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.id}/accessesViews`}
+                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/accessesViews`}
                                 className="mb-2"
                                 variant={"success"}
                             >
@@ -87,7 +87,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                     {this.representationInformationsTypes.includes(RepresentationType.REPOSITORY_TYPE) &&
                         <>
                             <Button
-                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.id}/repositoryView`}
+                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/repositoryView`}
                                 className="mb-2"
                                 variant={"success"}
                             >
@@ -99,7 +99,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                     {this.representationInformationsTypes.includes(RepresentationType.STRUCTURE_TYPE) &&
                         <>
                             <Button
-                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.id}/structureView`}
+                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/structureView`}
                                 className="mb-2"
                                 variant={"success"}
                             >
@@ -111,7 +111,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                     {this.representationInformationsTypes.includes(RepresentationType.ACCESSES_TYPE) &&
                         <>
                             <Button
-                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.id}/functionalityRefactor`}
+                                href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/functionalityRefactor`}
                                 className="mb-2"
                                 variant={"primary"}
                             >

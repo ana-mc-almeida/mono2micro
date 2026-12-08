@@ -18,6 +18,7 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.Accesse
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
@@ -34,6 +35,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -43,7 +45,8 @@ import static org.mockito.Mockito.when;
 /**
  * The editing chain runs an algorithm operation on a Similarity: it saves the output and links it on the operation (D-012, D-016), and refuses an
  * operation the Similarity does not offer before anything is computed (D-003). A representation no operation has as output was collected. A manual
- * operation is offered for its input's kind. The manual operations' chain is {@code EditingChainCharacterizationTest}'s.
+ * operation is offered for its input's kind, and the cards list one entry per chain. The manual operations' chain is
+ * {@code EditingChainCharacterizationTest}'s.
  */
 public class EditingChainServiceTest {
 
@@ -200,6 +203,30 @@ public class EditingChainServiceTest {
 				.hasMessageContaining("requires a Structure representation");
 		verify(input, never()).copy();
 		verify(operationRepository, never()).save(any());
+	}
+
+	/** A card is the chain's current position, with its root's id as the chain's, and an edit's output gets none of its own. */
+	@Test
+	public void theCardsListOneEntryPerChain() throws Exception {
+		ClusterRepresentation edited = new PartitionsClusterRepresentation(similarity);
+		edited.setName("Edited");
+		ClusterRepresentation output = new PartitionsClusterRepresentation(similarity);
+		output.setName("Edited, after a rename");
+		ClusterRepresentation untouched = new PartitionsClusterRepresentation(similarity);
+		untouched.setName("Untouched");
+		ManualOperation rename = new RenameOperation("C1", "C2");
+		rename.setInput(edited);
+		rename.setOutput(output);
+		when(operationRepository.findByOutput_Id(anyString())).thenReturn(Optional.empty());
+		when(operationRepository.findByOutput_Id(output.getId())).thenReturn(Optional.of(rename));
+		when(manualOperationRepository.findByInput_Id(anyString())).thenReturn(Optional.empty());
+		when(manualOperationRepository.findByInput_Id(edited.getId())).thenReturn(Optional.of(rename));
+
+		List<ClusterRepresentationDto> cards = service.chainCards(Arrays.asList(edited, output, untouched));
+
+		assertThat(cards).extracting(ClusterRepresentationDto::getChainId).containsExactly(edited.getId(), untouched.getId());
+		assertThat(cards).extracting(ClusterRepresentationDto::getId).containsExactly(output.getId(), untouched.getId());
+		assertThat(cards).extracting(ClusterRepresentationDto::getName).containsExactly("Edited, after a rename", "Untouched");
 	}
 
 	/** SciPy requires only a Similarity kind; this one also requires a Structure representation, which the Accesses uploads lack. */

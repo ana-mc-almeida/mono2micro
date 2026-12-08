@@ -121,7 +121,10 @@ public class SimilarityController {
 		}
 	}
 
-	/** The cluster representations measured with the Similarity: those its operations produced and those imported with it (D-015). */
+	/**
+	 * The cluster representations measured with the Similarity, those its operations produced and those imported with it (D-015): one card per
+	 * editing chain, its current position under its root's id.
+	 */
 	@GetMapping(value = "/similarities/{similarityId}/clusterRepresentations")
 	public ResponseEntity<List<ClusterRepresentationDto>> getClusterRepresentations(
 			@PathVariable String similarityId
@@ -130,7 +133,7 @@ public class SimilarityController {
 
 		try {
 			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory.getClusterRepresentationDtos(similarityService.getClusterRepresentations(similarityId)),
+					editingChainService.chainCards(similarityService.getClusterRepresentations(similarityId)),
 					HttpStatus.OK
 			);
 
