@@ -5,11 +5,17 @@ import pt.ist.socialsoftware.mono2micro.feature.FeatureId;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The representation kinds, as features other features require (D-025). A kind has an id, its class, but is not a variable feature, because
- * nothing offers it: the architect collects it. A kind is present when the software system collected a representation of it.
+ * nothing offers it: the architect collects it.
+ *
+ * <p>A kind is present in a software system when the system uploaded a representation of it. A cluster representation is imported or produced,
+ * never uploaded, so it makes no kind present there. For an input, the family answers with the input's own kind, which is what a manual
+ * operation requires.
  */
 public class RepresentationKindFamily extends FeatureFamily<Representation> {
 
@@ -19,6 +25,13 @@ public class RepresentationKindFamily extends FeatureFamily<Representation> {
 
 	@Override
 	public Set<FeatureId> presentInSystem(Collection<?> holdings) {
-		return featuresAmong(holdings);
+		return featuresAmong(holdings.stream()
+				.filter(holding -> holding instanceof Representation && ((Representation) holding).isUploaded())
+				.collect(Collectors.toList()));
+	}
+
+	@Override
+	public Set<FeatureId> presentInInput(Object input) {
+		return featuresAmong(Collections.singleton(input));
 	}
 }

@@ -1,7 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.representation.repository;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 
 import java.util.List;
@@ -21,9 +20,7 @@ public interface RepresentationRepository extends MongoRepository<Representation
 
 	/** Those of {@code representations} read from uploaded files. */
 	static List<Representation> uploaded(List<Representation> representations) {
-		return representations.stream()
-				.filter(representation -> !(representation instanceof ClusterRepresentation))
-				.collect(Collectors.toList());
+		return representations.stream().filter(Representation::isUploaded).collect(Collectors.toList());
 	}
 
 	/** A kind is the class's constant, not a stored field, so the filter runs here rather than in the query. */

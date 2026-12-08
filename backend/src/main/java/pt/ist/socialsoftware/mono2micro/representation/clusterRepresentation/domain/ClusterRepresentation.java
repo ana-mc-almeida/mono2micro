@@ -1,5 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
@@ -98,6 +99,13 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public boolean isOutdated() {
 		return outdated;
+	}
+
+	/** A cluster representation is imported or produced, never uploaded. */
+	@JsonIgnore
+	@Override
+	public boolean isUploaded() {
+		return false;
 	}
 
 	public void setOutdated(boolean outdated) {
