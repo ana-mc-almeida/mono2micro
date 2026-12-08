@@ -48,7 +48,7 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  * that pin the old defect have no counterpart here. Assertions read the chain's current position, which is what the architect sees.
  *
  * <p>The tests ticket 03 did not need: the input is unchanged, the output's functionalities and redesigns are deep copies with new ids, a new edit
- * deletes the undone branch, and a refused edit leaves nothing behind.
+ * deletes the undone branch, a refused edit leaves nothing behind, and only the root deletes the chain (ticket 12).
  *
  * <p>Same starting point as ticket 03:
  *
@@ -617,6 +617,36 @@ class EditingChainCharacterizationTest {
 
 			assertThat(editing.rootOf(split.getId())).isSameAs(root);
 			assertThat(editing.currentPositionOf(split.getId())).isSameAs(split);
+		}
+	}
+
+	/** The card's delete button: only a chain's root can be deleted, and it takes the whole chain with it (ticket 12). */
+	@Nested
+	@DisplayName("deleting")
+	class Deletion {
+
+		@Test
+		@DisplayName("the root deletes every position on every branch, undone ones included, with their functionalities and redesigns")
+		void theRootDeletesTheWholeChain() {
+			editing.split("C1", "N", "2").transfer("C2", "C3", "4").undo();
+
+			editing.deleteChain();
+
+			assertThat(editing.representations()).isEmpty();
+			assertThat(editing.operations()).isEmpty();
+			assertThat(functionalityService.redesignFileNames()).isEmpty();
+		}
+
+		@Test
+		@DisplayName("a position that is not the root is refused, and nothing is deleted")
+		void aPositionThatIsNotTheRootIsRefused() {
+			ClusterRepresentation split = editing.split("C1", "N", "2").current();
+
+			assertThatThrownBy(() -> editing.deleteChain(split.getId())).isInstanceOf(IllegalArgumentException.class);
+
+			assertThat(editing.representations()).containsExactlyInAnyOrder(root, split);
+			assertThat(editing.operations()).hasSize(1);
+			assertEveryRedesignIsOwned();
 		}
 	}
 

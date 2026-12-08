@@ -160,9 +160,19 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		rest.delete(base + "/representation/{id}/delete", representationId);
 	}
 
-	/** Deletes one cluster representation, as the frontend's delete button does. */
+	/** Deletes one cluster representation's editing chain, as the card's delete button does with the root's id. */
 	void deleteClusterRepresentation(String clusterRepresentationId) {
 		rest.delete(base + "/clusterRepresentation/{id}/delete", clusterRepresentationId);
+	}
+
+	/** The status of a request to delete the chain {@code clusterRepresentationId} is the root of, for a test that expects it refused. */
+	HttpStatus requestClusterRepresentationDeletion(String clusterRepresentationId) {
+		return rest.exchange(base + "/clusterRepresentation/{id}/delete", HttpMethod.DELETE, null, String.class, clusterRepresentationId).getStatusCode();
+	}
+
+	/** The status of a request to delete a representation as an uploaded one, for a test that expects it refused. */
+	HttpStatus requestRepresentationDeletion(String representationId) {
+		return rest.exchange(base + "/representation/{id}/delete", HttpMethod.DELETE, null, String.class, representationId).getStatusCode();
 	}
 
 	/** Runs the SciPy operation on the Similarity, cut into 3 clusters, and returns its output's id. */

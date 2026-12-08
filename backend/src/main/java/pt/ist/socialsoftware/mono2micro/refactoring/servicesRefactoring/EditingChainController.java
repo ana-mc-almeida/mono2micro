@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,8 +15,8 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 
 /**
- * The editing chain's endpoints: for now, which manual operations a representation offers as input, and a chain's current position, which the
- * view reads with. A chain is addressed by the id of any of its positions, its root's as the card's {@code chainId} holds it.
+ * The editing chain's endpoints: for now, which manual operations a representation offers as input, a chain's current position, which the view
+ * reads with, and deleting a chain. A chain is addressed by the id of any of its positions, its root's as the card's {@code chainId} holds it.
  *
  * <p>They live here, not beside the cluster representation's other endpoints, because {@code representation/} never imports the operations
  * (D-016).
@@ -55,6 +56,22 @@ public class EditingChainController {
 			return new ResponseEntity<>(
 					ClusterRepresentationDtoFactory.getClusterRepresentationDto(editingChainService.currentPosition(clusterRepresentationId)),
 					HttpStatus.OK);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	/** Deletes the chain whose root this is, every position with it; 400 for a position that is not the root. */
+	@DeleteMapping(value = "/clusterRepresentation/{clusterRepresentationId}/delete")
+	public ResponseEntity<HttpStatus> deleteChain(
+			@PathVariable String clusterRepresentationId
+	) {
+		logger.debug("deleteChain");
+
+		try {
+			editingChainService.deleteChain(clusterRepresentationId);
+			return new ResponseEntity<>(HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

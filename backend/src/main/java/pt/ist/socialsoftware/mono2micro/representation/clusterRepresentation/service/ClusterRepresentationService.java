@@ -90,10 +90,10 @@ public class ClusterRepresentationService {
 		zipOutputStream.close();
 	}
 
-	public void deleteSingleClusterRepresentation(String clusterRepresentationId) {
-		deleteClusterRepresentation(getClusterRepresentationById(clusterRepresentationId));
-	}
-
+	/**
+	 * Deletes the cluster representation and its information blocks' files. It knows nothing of editing chains: deleting one through the REST API
+	 * goes through the editing chain, which deletes the whole chain.
+	 */
 	public void deleteClusterRepresentation(ClusterRepresentation clusterRepresentation) {
 		clusterRepresentation.deleteProperties();
 		historyService.deleteHistory(clusterRepresentation.getHistory());

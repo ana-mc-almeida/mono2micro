@@ -156,6 +156,21 @@ public class EditingChainService {
 	}
 
 	/**
+	 * Deletes the chain whose root is {@code representationId}: every position on every branch, undone ones included, with the manual operations
+	 * between them and their information blocks. The operation that produced the root goes with it.
+	 *
+	 * @throws IllegalArgumentException
+	 * if {@code representationId} is not a chain's root
+	 */
+	public void deleteChain(String representationId) {
+		ClusterRepresentation root = clusterRepresentationRepository.getById(representationId);
+		if (producerOf(root).isPresent())
+			throw new IllegalArgumentException("Cluster representation " + representationId + " is not the root of its editing chain.");
+		manualOperationRepository.findByInput_Id(root.getId()).ifPresent(this::deleteBranch);
+		clusterRepresentationService.deleteClusterRepresentation(root);
+	}
+
+	/**
 	 * What the architect sees of {@code representations}: one card per editing chain among them, in the order their roots come. A card is the
 	 * chain's current position, with its root's id as {@code chainId}, which stays the same across edits. A representation a manual operation
 	 * produced gets no card of its own.

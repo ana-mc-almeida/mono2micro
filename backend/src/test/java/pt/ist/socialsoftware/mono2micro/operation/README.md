@@ -1,7 +1,7 @@
 # `operation/` tests
 
 Offline unit tests for the five cluster representation edit operations, their handler registry, and
-undo and redo, both through `History` and through the editing chain (ticket 11).
+undo and redo, both through `History` and through the editing chain (ticket 11), and deleting a chain (ticket 12).
 No Spring context, no Mongo, no Docker — a bare `mvn test` runs these and only these,
 because the stack-dependent classes elsewhere are tagged `@Tag("integration")` and
 excluded by default. See `AGENT.md`'s Testing section.
@@ -54,8 +54,8 @@ no special access to its parent. So:
 | `unit/RecordingRepresentationInformation` | helper | records which hooks an operation calls |
 | `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, history position. Undo losing functionalities is a known defect: the "today" tests pin it, and `@Disabled` twins assert the fix ticket 12 brings |
 | `characterization/ManualEditing` | helper | issues edits, undo and redo through the services the controllers call |
-| `characterization/EditingChainCharacterizationTest` | test | the same scenarios through the editing chain (ticket 11), with the same cluster assertions: each edit produces a new cluster representation and leaves its input unchanged, undo restores the input's functionalities (D-023), and a new edit deletes the undone branch |
-| `characterization/ChainEditing` | helper | issues the same edits, undo and redo to `EditingChainService`, over in-memory repositories; ticket 12 folds it into `ManualEditing` |
+| `characterization/EditingChainCharacterizationTest` | test | the same scenarios through the editing chain (ticket 11), with the same cluster assertions: each edit produces a new cluster representation and leaves its input unchanged, undo restores the input's functionalities (D-023), a new edit deletes the undone branch, and only a chain's root can be deleted (ticket 12) |
+| `characterization/ChainEditing` | helper | issues the same edits, undo and redo, and deletes, to `EditingChainService`, over in-memory repositories; ticket 12 folds it into `ManualEditing` |
 | `characterization/InMemoryFunctionalityService` | helper | fake `FunctionalityService`; keeps redesigns in memory instead of GridFS |
 | `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake, and a `GridFsService` when given one |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |

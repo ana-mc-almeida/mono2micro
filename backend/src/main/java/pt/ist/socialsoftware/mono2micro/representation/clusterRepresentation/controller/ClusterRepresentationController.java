@@ -108,22 +108,6 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@DeleteMapping(value = "/clusterRepresentation/{clusterRepresentationId}/delete")
-	public ResponseEntity<HttpStatus> deleteClusterRepresentation(
-			@PathVariable String clusterRepresentationId
-	) {
-		logger.debug("deleteClusterRepresentation");
-
-		try {
-			clusterRepresentationService.deleteSingleClusterRepresentation(clusterRepresentationId);
-			return new ResponseEntity<>(HttpStatus.OK);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
 	/**
 	 * Applies one manual operation, whichever it is: the body's {@code type} picks the {@link Operation} subclass, and the operation finds its
 	 * handler (D-014), so a new manual operation needs no endpoint of its own.

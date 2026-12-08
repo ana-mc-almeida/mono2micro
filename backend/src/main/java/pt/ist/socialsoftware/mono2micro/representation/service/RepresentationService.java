@@ -81,8 +81,16 @@ public class RepresentationService {
 		representationRepository.deleteById(representationId);
 	}
 
+	/**
+	 * Deletes an uploaded representation, with the Similarities and recommendations that read it.
+	 *
+	 * @throws IllegalArgumentException
+	 * if it is a cluster representation, which may be part of an editing chain: the editing chain deletes those, a whole chain at a time
+	 */
 	public void deleteSingleRepresentation(String representationId) {
 		Representation representation = getRepresentationById(representationId);
+		if (!representation.isUploaded())
+			throw new IllegalArgumentException("Cluster representation " + representationId + " is deleted through its editing chain.");
 		similarityService.deleteSimilaritiesReading(representationId);
 		recommendationService.deleteRecommendationsReading(representationId);
 
