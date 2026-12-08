@@ -453,7 +453,9 @@ kind the Similarity-kind family reads from its `kindName`
    no undo to write. The scan registers it.
 3. Frontend: its type string beside the others `ClusterView.js` sends (`OperationTypes`),
    and the dialog that builds its body. It posts to the one
-   `POST /clusterRepresentation/{id}/operations` endpoint, which needs no edit.
+   `POST /clusterRepresentation/{id}/operations` endpoint with the chain's id, which needs
+   no edit, and moves the view to the answer, the chain's new current position
+   (`moveToPosition`).
 
 A new cluster representation kind (a `ClusterRepresentation` subclass) needs a handler only for the operations
 whose partition code is wrong for it; the rest fall back. `ManualOperationHandlerCheck`
@@ -521,7 +523,13 @@ known finding, not an accident of your change — see
 
 New folder under `frontend/src/components/view/` alongside `accessesViews/`,
 `repositoryView/`, `structureView/`, backed by the `getEdgeWeights` / `getSearchItems`
-endpoints that delegate to the matching `RepresentationInformation`.
+endpoints that delegate to the matching `RepresentationInformation`. Its route in
+`Main.js` holds the chain's id as `:chainId`. The view asks for the chain's current
+position once (`getCurrentPosition(chainId)`), keeps its id as `currentPositionId`, and
+reads with that id. It passes `currentPositionId` and `setCurrentPositionId` to
+`ClusterView`, and `currentPositionId` to `ViewSearchBar`. Undo, redo and `canUndoRedo`
+take `chainId`; undo and redo answer with the new current position, which the view then
+shows (`showPosition`).
 
 ## Frontend
 
