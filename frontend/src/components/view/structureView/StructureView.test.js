@@ -46,10 +46,10 @@ describe('the structure view screen', () => {
     quietConsole({ error: [UNMOUNTED_TOAST_WARNING] });
     beforeEach(() => {
         resetNetworks();
-        // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition),
-        // snapshotClusterRepresentation included.
+        // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
         // Ticket 12: the view asks for the editing chain's current position (here its root, cr1) and reads
-        // with its id; undo/redo and the graph positions moved off /history and /positionHistory.
+        // with its id; undo/redo and the graph positions moved off /history and /positionHistory, and the
+        // snapshot is a POST to /snapshot.
         backend = fakeBackend({
             'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
             'GET /clusterRepresentation/cr1/Structure%20Based/getEdgeWeights': EDGE_WEIGHTS,
@@ -116,7 +116,7 @@ describe('the structure view screen', () => {
     });
 
     it('offers the same graph operations on the background, and snapshots through the same request', async () => {
-        backend.on('GET /clusterRepresentation/cr1/snapshotClusterRepresentation', null);
+        backend.on('POST /clusterRepresentation/cr1/snapshot', null);
         const { user, network } = await open();
 
         rightClick(network);
@@ -125,7 +125,7 @@ describe('the structure view screen', () => {
         await user.click(screen.getByRole('button', { name: 'Snapshot Decomposition' }));
 
         expect(await screen.findByText('Successfully snapshot decomposition!')).toBeInTheDocument();
-        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/snapshotClusterRepresentation']);
+        expect(backend.sent().slice(-1)).toEqual(['POST /clusterRepresentation/cr1/snapshot']);
     });
 
     it('offers only the entity list on double-clicking a cluster', async () => {

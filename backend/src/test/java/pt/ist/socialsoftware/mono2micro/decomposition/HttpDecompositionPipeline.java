@@ -302,8 +302,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** Takes a snapshot of the chain's current position, as the Snapshot button does. */
 	void snapshot(String clusterRepresentationId) {
-		ResponseEntity<String> response = rest.getForEntity(base + "/clusterRepresentation/{id}/snapshotClusterRepresentation", String.class,
-				clusterRepresentationId);
+		ResponseEntity<String> response = rest.postForEntity(base + "/clusterRepresentation/{id}/snapshot", null, String.class, clusterRepresentationId);
 		require(response, HttpStatus.OK, "snapshot " + clusterRepresentationId);
 	}
 

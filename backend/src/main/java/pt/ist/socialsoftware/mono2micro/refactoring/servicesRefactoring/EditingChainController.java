@@ -142,8 +142,8 @@ public class EditingChainController {
 		}
 	}
 
-	/** Copies the chain's current position into a new chain: the Snapshot button. The request is the one the button sent before ticket 12. */
-	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/snapshotClusterRepresentation")
+	/** Copies the chain's current position into a new chain: the Snapshot button. A {@code POST}, as it creates a cluster representation. */
+	@PostMapping(value = "/clusterRepresentation/{clusterRepresentationId}/snapshot")
 	public ResponseEntity<HttpStatus> snapshot(
 			@PathVariable String clusterRepresentationId
 	) {

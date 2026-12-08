@@ -264,7 +264,7 @@ export class APIService {
 
     // Copies the editing chain's current position into a new chain, named "<name> SNAPSHOT".
     snapshotClusterRepresentation(clusterRepresentationId: string) {
-        return this.axios.get<null>("/clusterRepresentation/" + clusterRepresentationId + "/snapshotClusterRepresentation");
+        return this.axios.post<null>("/clusterRepresentation/" + clusterRepresentationId + "/snapshot");
     }
 
     /** The names of the algorithm operations the Similarity offers, from its derivation record (D-013). */

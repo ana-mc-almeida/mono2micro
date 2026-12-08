@@ -434,14 +434,14 @@ describe('the accesses view screen', () => {
     });
 
     it('snapshots the decomposition from the background menu', async () => {
-        backend.on('GET /clusterRepresentation/cr1/snapshotClusterRepresentation', null);
+        backend.on('POST /clusterRepresentation/cr1/snapshot', null);
         const { user, network } = await open();
 
         rightClick(network);
         await user.click(screen.getByRole('button', { name: 'Snapshot Decomposition' }));
 
         expect(await screen.findByText('Successfully snapshot decomposition!')).toBeInTheDocument();
-        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/snapshotClusterRepresentation']);
+        expect(backend.sent().slice(-1)).toEqual(['POST /clusterRepresentation/cr1/snapshot']);
     });
 
     // Ticket 12: undo and redo go to the editing chain, and answer with its new current position,
