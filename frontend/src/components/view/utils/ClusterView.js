@@ -182,7 +182,7 @@ export const ClusterView = (
                     success: {render: "Successfully changed name!", autoClose: 3000},
                     error: { render({data}) {return data.response.status === HttpStatus.UNAUTHORIZED? "This name is already being used by a cluster." : "Failed Renaming."; }, autoClose: 5000}
                 })
-                toastId.then(response => moveToPosition(response).then(response => setClusters(Object.values(response.data))));
+                toastId.then(moveToPosition);
                 response = handleRename();
                 break;
             case DIALOG_TYPE.TRANSFER:
@@ -196,7 +196,7 @@ export const ClusterView = (
                     success: {render: "Successfully transferred entities!", autoClose: 3000},
                     error: {render: "Failed transferring entities.", autoClose: 5000}
                 })
-                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(() => setOutdated(true)));
                 response = handleTransfer();
                 break;
             case DIALOG_TYPE.MERGE:
@@ -210,7 +210,7 @@ export const ClusterView = (
                     success: {render: "Successfully merged clusters!", autoClose: 3000},
                     error: {render: "Failed merging clusters.", autoClose: 5000}
                 })
-                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(() => setOutdated(true)));
                 response = handleMerge();
                 break;
             case DIALOG_TYPE.SPLIT:
@@ -224,7 +224,7 @@ export const ClusterView = (
                     success: {render: "Successfully split cluster!", autoClose: 3000},
                     error: {render({data}) { return data.response.status === HttpStatus.UNAUTHORIZED? "This name is already being used by a cluster." : "Failed splitting.";}, autoClose: 5000}
                 });
-                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(() => setOutdated(true)));
                 response = handleSplit();
                 break;
             case DIALOG_TYPE.FORM_CLUSTER:
@@ -237,7 +237,7 @@ export const ClusterView = (
                     success: {render: "Successfully formed new cluster!", autoClose: 3000},
                     error: {render({data}) {return data.response.status === HttpStatus.UNAUTHORIZED? "This name is already being used by a cluster." : "Failed forming new cluster.";}, autoClose: 5000}
                 });
-                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(() => setOutdated(true)));
                 response = handleFormCluster();
                 break;
         }
@@ -619,10 +619,10 @@ export const ClusterView = (
     }
 
     // The view moves to the edit's output, the chain's new current position, which it reads from then on,
-    // and gets its clusters.
+    // and shows its clusters.
     function moveToPosition(response) {
         setCurrentPositionId(response.data.id);
-        return new APIService().getClusters(response.data.id);
+        return new APIService().getClusters(response.data.id).then(clusters => setClusters(Object.values(clusters.data)));
     }
 
     function handleSave() {
