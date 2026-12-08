@@ -1,11 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.operation.characterization;
 
 import org.springframework.test.util.ReflectionTestUtils;
-import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
-import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
-import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
-import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
-import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperationRepository;
@@ -17,6 +12,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -103,44 +99,26 @@ final class ManualEditing {
 	}
 
 	ManualEditing merge(String cluster1, String cluster2, String newName) {
-		MergeOperation request = new MergeOperation();
-		request.setCluster1Name(cluster1);
-		request.setCluster2Name(cluster2);
-		request.setNewName(newName);
-		return apply(request);
+		return apply(ManualOperationFixture.merge(cluster1, cluster2, newName));
 	}
 
 	/** {@code entities} is the comma-separated ID list the request carries, e.g. {@code "1,2"}. */
 	ManualEditing split(String originalCluster, String newCluster, String entities) {
-		SplitOperation request = new SplitOperation();
-		request.setOriginalCluster(originalCluster);
-		request.setNewCluster(newCluster);
-		request.setEntities(entities);
-		return apply(request);
+		return apply(ManualOperationFixture.split(originalCluster, newCluster, entities));
 	}
 
 	/** {@code entities} is the comma-separated ID list the request carries, e.g. {@code "1,2"}. */
 	ManualEditing transfer(String fromCluster, String toCluster, String entities) {
-		TransferOperation request = new TransferOperation();
-		request.setFromCluster(fromCluster);
-		request.setToCluster(toCluster);
-		request.setEntities(entities);
-		return apply(request);
+		return apply(ManualOperationFixture.transfer(fromCluster, toCluster, entities));
 	}
 
 	ManualEditing rename(String clusterName, String newClusterName) {
-		RenameOperation request = new RenameOperation();
-		request.setClusterName(clusterName);
-		request.setNewClusterName(newClusterName);
-		return apply(request);
+		return apply(ManualOperationFixture.rename(clusterName, newClusterName));
 	}
 
 	/** {@code entities} maps each source cluster to the entity IDs taken from it. */
 	ManualEditing formCluster(String newCluster, Map<String, List<Short>> entities) {
-		FormClusterOperation request = new FormClusterOperation();
-		request.setNewCluster(newCluster);
-		request.setEntities(entities);
-		return apply(request);
+		return apply(ManualOperationFixture.formCluster(newCluster, entities));
 	}
 
 	ManualEditing undo() {

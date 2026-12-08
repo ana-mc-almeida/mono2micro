@@ -12,12 +12,6 @@ public class MergeOperation extends ManualOperation {
 
 	public MergeOperation() {}
 
-	public MergeOperation(String cluster1Name, String cluster2Name, String newName) {
-		this.cluster1Name = cluster1Name;
-		this.cluster2Name = cluster2Name;
-		this.newName = newName;
-	}
-
 	@Override
 	public String getOperationType() {
 		return MERGE_OPERATION;

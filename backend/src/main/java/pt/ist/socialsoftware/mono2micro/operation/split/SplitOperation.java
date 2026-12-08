@@ -12,12 +12,6 @@ public class SplitOperation extends ManualOperation {
 
 	public SplitOperation() {}
 
-	public SplitOperation(String originalCluster, String newCluster, String entities) {
-		this.originalCluster = originalCluster;
-		this.newCluster = newCluster;
-		this.entities = entities;
-	}
-
 	@Override
 	public String getOperationType() {
 		return SPLIT_OPERATION;

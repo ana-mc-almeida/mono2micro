@@ -11,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
-import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
 
 import java.util.Collections;
 import java.util.Map;
@@ -19,6 +18,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.transfer;
 
 /**
  * {@code TransferPartitionsHandler} — moving entities between two existing clusters.
@@ -54,7 +54,7 @@ class TransferPartitionsHandlerTest {
 					.build();
 			Element entity1 = clusterRepresentation.getCluster("C1").getElementByID((short) 1);
 
-			apply(new TransferOperation("C1", "C2", "1,2"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1,2"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 3);
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
@@ -70,7 +70,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C2", 4)
 					.build();
 
-			apply(new TransferOperation("C1", "C2", "1,99"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1,99"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 4);
@@ -84,7 +84,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C2", 4)
 					.build();
 
-			apply(new TransferOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1", "C2");
 			assertThat(clusterRepresentation.getCluster("C1").getElements()).isEmpty();
@@ -106,7 +106,7 @@ class TransferPartitionsHandlerTest {
 					.build();
 
 			// Entity 4 lives in C2 already; the transfer moves nothing.
-			apply(new TransferOperation("C1", "C2", "4"), clusterRepresentation);
+			apply(transfer("C1", "C2", "4"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 4);
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
@@ -129,7 +129,7 @@ class TransferPartitionsHandlerTest {
 					.dependency("C3", "C1", 1, 3)
 					.build();
 
-			apply(new TransferOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("C1", "C2")
@@ -151,7 +151,7 @@ class TransferPartitionsHandlerTest {
 					.dependency("C2", "C1", 1)
 					.build();
 
-			apply(new TransferOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.as("no self-loop, and no leftover key")
@@ -170,7 +170,7 @@ class TransferPartitionsHandlerTest {
 					.dependency("C3", "C4", 9)
 					.build();
 
-			apply(new TransferOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("C2", "C4")
@@ -189,7 +189,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> apply(new TransferOperation("Absent", "C1", "1"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(transfer("Absent", "C1", "1"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -201,7 +201,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> apply(new TransferOperation("C1", "Absent", "1"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(transfer("C1", "Absent", "1"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -215,7 +215,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C2", 2)
 					.build();
 
-			assertThatThrownBy(() -> apply(new TransferOperation("C1", "C2", entities), clusterRepresentation))
+			assertThatThrownBy(() -> apply(transfer("C1", "C2", entities), clusterRepresentation))
 					.isInstanceOf(NumberFormatException.class);
 		}
 	}
@@ -234,7 +234,7 @@ class TransferPartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			apply(new TransferOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 2);
@@ -255,7 +255,7 @@ class TransferPartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			apply(new TransferOperation("C1", "C2", "1,99"), clusterRepresentation);
+			apply(transfer("C1", "C2", "1,99"), clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs()).containsExactly((short) 1, (short) 99);
 			assertThat(recorder.renames()).isEmpty();

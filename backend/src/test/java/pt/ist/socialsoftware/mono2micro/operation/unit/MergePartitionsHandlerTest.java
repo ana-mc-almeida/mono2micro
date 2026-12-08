@@ -12,7 +12,6 @@ import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collections;
@@ -21,6 +20,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.merge;
 
 /**
  * {@code MergePartitionsHandler} — combining two clusters into one.
@@ -50,7 +50,7 @@ class MergePartitionsHandlerTest {
 					.cluster("Bystander", 9)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("M", "Bystander");
 			assertThat(clusterRepresentation.getCluster("M").getElementsIDs())
@@ -66,7 +66,7 @@ class MergePartitionsHandlerTest {
 					.cluster("C2", 3)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", newName), clusterRepresentation);
+			apply(merge("C1", "C2", newName), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys(newName);
 			assertThat(clusterRepresentation.getCluster(newName).getElementsIDs())
@@ -89,7 +89,7 @@ class MergePartitionsHandlerTest {
 			clusterRepresentation.getCluster("C1").addMetric("cohesion", 0.5);
 			clusterRepresentation.getCluster("C2").addMetric("cohesion", 0.25);
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("M").getMetrics()).isEmpty();
 		}
@@ -110,7 +110,7 @@ class MergePartitionsHandlerTest {
 					.dependency("C3", "C2", 3)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			// Both source keys collapse into one, since both now name the same cluster.
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
@@ -130,7 +130,7 @@ class MergePartitionsHandlerTest {
 					.dependency("C3", "C4", 9)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("M", "C4")
@@ -162,7 +162,7 @@ class MergePartitionsHandlerTest {
 					.dependency("C1", "C4", 9)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "M"))
 					.containsEntry("C4", Collections.singleton((short) 9));
@@ -179,7 +179,7 @@ class MergePartitionsHandlerTest {
 					.dependency("C1", "C4", 9)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "M")).isEmpty();
 		}
@@ -200,7 +200,7 @@ class MergePartitionsHandlerTest {
 					.dependency("C1", "C2", 3)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "M")).isEmpty();
 		}
@@ -221,7 +221,7 @@ class MergePartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> apply(new MergeOperation("C1", "C2", "C3"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(merge("C1", "C2", "C3"), clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C3");
 
@@ -239,7 +239,7 @@ class MergePartitionsHandlerTest {
 					.cluster("C2", 2)
 					.build();
 
-			assertThatThrownBy(() -> apply(new MergeOperation(cluster1, cluster2, "M"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(merge(cluster1, cluster2, "M"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -259,7 +259,7 @@ class MergePartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("M");
 		}
@@ -275,7 +275,7 @@ class MergePartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			apply(new MergeOperation("C1", "C2", "M"), clusterRepresentation);
+			apply(merge("C1", "C2", "M"), clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs())
 					.containsExactly((short) 1, (short) 2, (short) 3);

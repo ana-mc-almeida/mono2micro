@@ -9,8 +9,6 @@ import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
-import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Arrays;
@@ -22,6 +20,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.formCluster;
 
 /**
  * {@code FormClusterPartitionsHandler} — gathering entities from several clusters into a new one.
@@ -53,7 +52,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C2", 3, 4)
 					.build();
 
-			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
+			apply(formCluster("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 3);
@@ -70,7 +69,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C2", 2)
 					.build();
 
-			apply(operation("NC", entities("C1", 1)), clusterRepresentation);
+			apply(formCluster("NC", entities("C1", 1)), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC", "C2");
 		}
@@ -86,7 +85,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C1", 1, 2)
 					.build();
 
-			apply(operation("NC", entities("Wrong", 1)), clusterRepresentation);
+			apply(formCluster("NC", entities("Wrong", 1)), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 2);
@@ -99,7 +98,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			apply(operation("NC", new LinkedHashMap<>()), clusterRepresentation);
+			apply(formCluster("NC", new LinkedHashMap<>()), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElements()).isEmpty();
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 1);
@@ -112,7 +111,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> apply(operation("NC", entities("C1", 99)), clusterRepresentation))
+			assertThatThrownBy(() -> apply(formCluster("NC", entities("C1", 99)), clusterRepresentation))
 					.isInstanceOf(RuntimeException.class)
 					.hasMessage("No cluster contains entity 99");
 		}
@@ -136,7 +135,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C2", 3)
 					.build();
 
-			apply(operation("NC", entities("NC", new int[] { 1, 2 }, "C2", new int[] { 3 })), clusterRepresentation);
+			apply(formCluster("NC", entities("NC", new int[] { 1, 2 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC");
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs())
@@ -153,7 +152,7 @@ class FormClusterPartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> apply(operation("NC", entities("NC", 1)), clusterRepresentation))
+			assertThatThrownBy(() -> apply(formCluster("NC", entities("NC", 1)), clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("NC");
 
@@ -178,7 +177,7 @@ class FormClusterPartitionsHandlerTest {
 					.dependency("C3", "C2", 3)
 					.build();
 
-			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
+			apply(formCluster("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("NC")
@@ -194,7 +193,7 @@ class FormClusterPartitionsHandlerTest {
 					.dependency("C3", "C1", 1, 2)
 					.build();
 
-			apply(operation("NC", entities("C1", 1)), clusterRepresentation);
+			apply(formCluster("NC", entities("C1", 1)), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("C1", "NC")
@@ -219,7 +218,7 @@ class FormClusterPartitionsHandlerTest {
 					.dependency("C3", "C2", 2)
 					.build();
 
-			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 2 })), clusterRepresentation);
+			apply(formCluster("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 2 })), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC", "C3");
 			assertThat(dependenciesOf(clusterRepresentation, "C3")).containsOnlyKeys("NC");
@@ -239,7 +238,7 @@ class FormClusterPartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			apply(operation("NC", entities("C1", 1)), clusterRepresentation);
+			apply(formCluster("NC", entities("C1", 1)), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 		}
@@ -254,19 +253,11 @@ class FormClusterPartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
+			apply(formCluster("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs()).containsExactly((short) 1, (short) 3);
 			assertThat(recorder.renames()).isEmpty();
 		}
-	}
-
-	/** {@code FormClusterOperation} has no {@code (String, Map)} constructor, unlike the other four operations, so it is built with setters. */
-	private static FormClusterOperation operation(String newCluster, Map<String, List<Short>> entities) {
-		FormClusterOperation operation = new FormClusterOperation();
-		operation.setNewCluster(newCluster);
-		operation.setEntities(entities);
-		return operation;
 	}
 
 	/** {@code entities("C1", 1)} — one source cluster. */

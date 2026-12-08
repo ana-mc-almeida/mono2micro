@@ -12,12 +12,6 @@ public class TransferOperation extends ManualOperation {
 
 	public TransferOperation() {}
 
-	public TransferOperation(String fromCluster, String toCluster, String entities) {
-		this.fromCluster = fromCluster;
-		this.toCluster = toCluster;
-		this.entities = entities;
-	}
-
 	@Override
 	public String getOperationType() {
 		return TRANSFER_OPERATION;

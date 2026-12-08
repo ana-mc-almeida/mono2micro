@@ -12,7 +12,6 @@ import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collections;
@@ -21,6 +20,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.split;
 
 /**
  * {@code SplitPartitionsHandler} — moving entities out of a cluster into a new one.
@@ -57,7 +57,7 @@ class SplitPartitionsHandlerTest {
 					.build();
 			Element entity1 = clusterRepresentation.getCluster("C1").getElementByID((short) 1);
 
-			apply(new SplitOperation("C1", "C2", "1,2"), clusterRepresentation);
+			apply(split("C1", "C2", "1,2"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 3);
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
@@ -80,7 +80,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("Other", 9)
 					.build();
 
-			apply(new SplitOperation("C1", "C2", "1,99,9"), clusterRepresentation);
+			apply(split("C1", "C2", "1,99,9"), clusterRepresentation);
 
 			// 99 does not exist; 9 exists but lives in another cluster. Both are ignored.
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
@@ -98,7 +98,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1, 2)
 					.build();
 
-			apply(new SplitOperation("C1", "C2", "1,2"), clusterRepresentation);
+			apply(split("C1", "C2", "1,2"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1", "C2");
 			assertThat(clusterRepresentation.getCluster("C1").getElements()).isEmpty();
@@ -111,7 +111,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			apply(new SplitOperation("C1", "C2", "99"), clusterRepresentation);
+			apply(split("C1", "C2", "99"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElements()).isEmpty();
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 1);
@@ -131,7 +131,7 @@ class SplitPartitionsHandlerTest {
 					.dependency("C3", "C1", 1, 3)
 					.build();
 
-			apply(new SplitOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			// Entity 1 moved to C2, entity 3 stayed — so the origin key survives alongside.
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
@@ -149,7 +149,7 @@ class SplitPartitionsHandlerTest {
 					.dependency("C3", "C1", 1)
 					.build();
 
-			apply(new SplitOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3")).containsOnlyKeys("C2");
 		}
@@ -173,7 +173,7 @@ class SplitPartitionsHandlerTest {
 					.dependency("C1", "C4", 7)
 					.build();
 
-			apply(new SplitOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C1"))
 					.as("the origin keeps the dependency")
@@ -198,7 +198,7 @@ class SplitPartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> apply(new SplitOperation("C1", "C2", "1"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(split("C1", "C2", "1"), clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C2");
 
@@ -214,7 +214,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> apply(new SplitOperation("Absent", "C2", "1"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(split("Absent", "C2", "1"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -233,7 +233,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> apply(new SplitOperation("C1", "C2", entities), clusterRepresentation))
+			assertThatThrownBy(() -> apply(split("C1", "C2", entities), clusterRepresentation))
 					.isInstanceOf(NumberFormatException.class);
 		}
 	}
@@ -251,7 +251,7 @@ class SplitPartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			apply(new SplitOperation("C1", "C2", "1"), clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
 		}
@@ -266,7 +266,7 @@ class SplitPartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			apply(new SplitOperation("C1", "C2", "1,99"), clusterRepresentation);
+			apply(split("C1", "C2", "1,99"), clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs()).containsExactly((short) 1);
 			assertThat(recorder.renames()).isEmpty();

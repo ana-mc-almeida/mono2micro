@@ -12,6 +12,7 @@ excluded by default. See `AGENT.md`'s Testing section.
 operation/                               shared helpers, public
 ├── ClusterRepresentationFixture
 ├── ClusterRepresentationSnapshot
+├── ManualOperationFixture
 ├── unit/                                one production concern at a time
 │   ├── <Op>PartitionsHandlerTest        × 5
 │   ├── ManualOperationHandlersTest
@@ -36,7 +37,8 @@ no special access to its parent. So:
 
 - a helper used by one folder lives in that folder and stays package-private;
 - a helper used by both `unit/` and `characterization/` lives here in `operation/` and has
-  to be `public`. That is `ClusterRepresentationFixture` and `ClusterRepresentationSnapshot`.
+  to be `public`. That is `ClusterRepresentationFixture`, `ClusterRepresentationSnapshot` and
+  `ManualOperationFixture`.
 
 <!-- prettier-ignore-start -->
 | File | Kind | Role |
@@ -51,6 +53,7 @@ no special access to its parent. So:
 | `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake, and a `GridFsService` when given one |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
 | `ClusterRepresentationSnapshot` | helper | reduces a cluster representation to comparable maps, for round-trips |
+| `ManualOperationFixture` | helper | builds each manual operation from its request's fields; the app builds them only from JSON, so they have no such constructor |
 <!-- prettier-ignore-end -->
 
 Each helper's own javadoc explains *why* it exists and what it deliberately does not

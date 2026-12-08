@@ -10,13 +10,13 @@ import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.rename;
 
 /**
  * {@code RenamePartitionsHandler} — renaming a cluster and the dependencies pointing at it.
@@ -46,7 +46,7 @@ class RenamePartitionsHandlerTest {
 					.build();
 			Cluster original = clusterRepresentation.getCluster("C1");
 
-			apply(new RenameOperation("C1", "Renamed"), clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed", "C2");
 			assertThat(clusterRepresentation.getCluster("Renamed").getElementsIDs())
@@ -67,7 +67,7 @@ class RenamePartitionsHandlerTest {
 					.cluster("C2", 2, 3)
 					.build();
 
-			apply(new RenameOperation("C1", "Renamed"), clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 2, (short) 3);
@@ -89,7 +89,7 @@ class RenamePartitionsHandlerTest {
 					.dependency("C3", "C1", 1)
 					.build();
 
-			apply(new RenameOperation("C1", "Renamed"), clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.containsOnlyKeys("Renamed")
@@ -108,7 +108,7 @@ class RenamePartitionsHandlerTest {
 					.dependency("C3", "C2", 2)
 					.build();
 
-			apply(new RenameOperation("C1", "Renamed"), clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("Renamed", "C2")
@@ -137,7 +137,7 @@ class RenamePartitionsHandlerTest {
 					.build();
 
 			// No cluster is named "Stale", so the guard permits the rename.
-			apply(new RenameOperation("C1", "Stale"), clusterRepresentation);
+			apply(rename("C1", "Stale"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.containsOnlyKeys("Stale")
@@ -164,7 +164,7 @@ class RenamePartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			apply(new RenameOperation("C1", "C1"), clusterRepresentation);
+			apply(rename("C1", "C1"), clusterRepresentation);
 
 			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
@@ -187,7 +187,7 @@ class RenamePartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> apply(new RenameOperation("C1", "C2"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(rename("C1", "C2"), clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C2");
 
@@ -210,7 +210,7 @@ class RenamePartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> apply(new RenameOperation("Absent", "Renamed"), clusterRepresentation))
+			assertThatThrownBy(() -> apply(rename("Absent", "Renamed"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -237,7 +237,7 @@ class RenamePartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			apply(new RenameOperation("C1", "Renamed"), clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed");
 		}
@@ -251,7 +251,7 @@ class RenamePartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			apply(new RenameOperation("C1", "Renamed"), clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(recorder.renames()).containsExactly("C1 -> Renamed");
 			assertThat(recorder.removedEntityIDs()).isEmpty();

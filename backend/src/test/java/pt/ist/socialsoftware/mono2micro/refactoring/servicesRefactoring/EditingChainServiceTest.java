@@ -41,6 +41,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.rename;
 
 /**
  * The editing chain runs an algorithm operation on a Similarity: it saves the output and links it on the operation (D-012, D-016), and refuses an
@@ -190,7 +191,8 @@ public class EditingChainServiceTest {
 		when(input.getId()).thenReturn("input");
 		when(input.getSoftwareSystem()).thenReturn(system.getSoftwareSystem());
 		when(clusterRepresentationRepository.getById("input")).thenReturn(input);
-		RenameOperation notOffered = new RenameOperation("C1", "C2") {
+		// An anonymous subclass, so not ManualOperationFixture.rename. No cluster names: the refusal comes before the edit would read them.
+		RenameOperation notOffered = new RenameOperation() {
 			@Override
 			public List<Requirement> requirements() {
 				return Collections.singletonList(Requires.of(StructureRepresentation.class));
@@ -213,7 +215,7 @@ public class EditingChainServiceTest {
 		output.setName("Edited, after a rename");
 		ClusterRepresentation untouched = new PartitionsClusterRepresentation(similarity);
 		untouched.setName("Untouched");
-		ManualOperation rename = new RenameOperation("C1", "C2");
+		ManualOperation rename = rename("C1", "C2");
 		rename.setInput(edited);
 		rename.setOutput(output);
 		when(operationRepository.findByOutput_Id(anyString())).thenReturn(Optional.empty());
