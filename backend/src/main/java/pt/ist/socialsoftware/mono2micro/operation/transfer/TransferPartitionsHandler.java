@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Moves entities from one cluster to another; undo moves them back. */
+/** Moves entities from one cluster to another. */
 public class TransferPartitionsHandler implements ManualOperationHandler<TransferOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -31,11 +31,6 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 				Arrays.stream(operation.getEntities().split(",")).map(Short::valueOf).collect(Collectors.toSet())
 		)
 		);
-	}
-
-	@Override
-	public void undo(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		apply(new TransferOperation(operation.getToCluster(), operation.getFromCluster(), operation.getEntities()), clusterRepresentation);
 	}
 
 	private void transfer(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation) {

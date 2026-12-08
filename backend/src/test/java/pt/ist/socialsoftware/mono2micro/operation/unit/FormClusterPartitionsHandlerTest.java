@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
@@ -26,16 +28,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>The most branch-heavy of the five, and the only one whose input is a
  * {@code Map<String, List<Short>>} of source cluster name to entity IDs rather than a
- * comma-separated string. That map is the source of its sharpest problem: <b>the keys are
- * ignored on the way forward and authoritative on the way back</b>. {@code formCluster} locates
- * each entity by scanning every cluster ({@code FormClusterPartitionsHandler.formCluster}) and never reads the key, while
- * {@code undo} dispatches on it to decide whether to split a cluster back out or transfer into
- * an existing one ({@code FormClusterPartitionsHandler.undo}). A caller who supplies a wrong key therefore gets a working
- * operation and a corrupting undo — see {@link Undo#undoWithAWrongKeyMisplacesEntities()}.
+ * comma-separated string. <b>The keys are ignored</b>: {@code formCluster} locates each entity
+ * by scanning every cluster ({@code FormClusterPartitionsHandler.formCluster}) and never reads
+ * the key. The handlers' undo read them, so a wrong key corrupted undo, until ticket 12 removed it.
  *
- * <p>Unlike {@code split}, this operation removes a source cluster it empties, inside {@code formCluster}'s entity loop,
- * and {@code undo} depends on that: an absent source means "split it back out", a present one
- * means "transfer back". The same removal is what lets a cluster be re-formed under its own name.
+ * <p>Unlike {@code split}, this operation removes a source cluster it empties, inside
+ * {@code formCluster}'s entity loop. The same removal is what lets a cluster be re-formed under
+ * its own name.
  *
  * <p>Runs entirely in memory — see {@link ClusterRepresentationFixture}.
  */
@@ -54,8 +53,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C2", 3, 4)
 					.build();
 
-			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }))
-					.executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 3);
@@ -72,15 +70,14 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C2", 2)
 					.build();
 
-			operation("NC", entities("C1", 1)).executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("C1", 1)), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC", "C2");
 		}
 
 		/**
 		 * The keys are decorative here: entity 1 lives in C1, the map says {@code "Wrong"}, and
-		 * the operation succeeds because {@code formCluster} scans instead of looking up. Harmless
-		 * going forward, corrupting on undo — see {@link Undo#undoWithAWrongKeyMisplacesEntities()}.
+		 * the operation succeeds because {@code formCluster} scans instead of looking up.
 		 */
 		@Test
 		@DisplayName("ignores the map keys and finds entities by scanning")
@@ -89,7 +86,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C1", 1, 2)
 					.build();
 
-			operation("NC", entities("Wrong", 1)).executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("Wrong", 1)), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 2);
@@ -102,7 +99,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			operation("NC", new LinkedHashMap<>()).executeOperation(clusterRepresentation);
+			apply(operation("NC", new LinkedHashMap<>()), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElements()).isEmpty();
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 1);
@@ -115,7 +112,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> operation("NC", entities("C1", 99)).executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(operation("NC", entities("C1", 99)), clusterRepresentation))
 					.isInstanceOf(RuntimeException.class)
 					.hasMessage("No cluster contains entity 99");
 		}
@@ -139,8 +136,7 @@ class FormClusterPartitionsHandlerTest {
 					.cluster("C2", 3)
 					.build();
 
-			operation("NC", entities("NC", new int[] { 1, 2 }, "C2", new int[] { 3 }))
-					.executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("NC", new int[] { 1, 2 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC");
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs())
@@ -157,7 +153,7 @@ class FormClusterPartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> operation("NC", entities("NC", 1)).executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(operation("NC", entities("NC", 1)), clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("NC");
 
@@ -182,8 +178,7 @@ class FormClusterPartitionsHandlerTest {
 					.dependency("C3", "C2", 3)
 					.build();
 
-			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }))
-					.executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("NC")
@@ -199,7 +194,7 @@ class FormClusterPartitionsHandlerTest {
 					.dependency("C3", "C1", 1, 2)
 					.build();
 
-			operation("NC", entities("C1", 1)).executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("C1", 1)), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("C1", "NC")
@@ -224,150 +219,10 @@ class FormClusterPartitionsHandlerTest {
 					.dependency("C3", "C2", 2)
 					.build();
 
-			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 2 }))
-					.executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 2 })), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("NC", "C3");
 			assertThat(dependenciesOf(clusterRepresentation, "C3")).containsOnlyKeys("NC");
-		}
-	}
-
-	@Nested
-	@DisplayName("undo")
-	class Undo {
-
-		/** Source survived the forward pass, so undo transfers back. */
-		@Test
-		@DisplayName("restores the original when the source cluster survived")
-		void undoRestoresWhenSourceSurvived() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.cluster("C3", 5)
-					.dependency("C3", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			FormClusterOperation operation = operation("NC", entities("C1", 1));
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-			assertThat(after.dependencies()).isEqualTo(before.dependencies());
-		}
-
-		/** Source was emptied and removed, so undo splits it back out. */
-		@Test
-		@DisplayName("restores the original when the source cluster was removed")
-		void undoRestoresWhenSourceWasRemoved() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1)
-					.cluster("C3", 5)
-					.dependency("C3", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			FormClusterOperation operation = operation("NC", entities("C1", 1));
-			operation.executeOperation(clusterRepresentation);
-			assertThat(clusterRepresentation.getClusters()).doesNotContainKey("C1");
-
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-			assertThat(after.dependencies()).isEqualTo(before.dependencies());
-		}
-
-		/** Both undo paths in one operation: C1 is emptied and removed, C2 survives. */
-		@Test
-		@DisplayName("restores the original across both undo paths at once")
-		void undoRestoresAcrossBothPaths() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1)
-					.cluster("C2", 2, 3)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			FormClusterOperation operation = operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 2 }));
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-			assertThat(after.dependencies()).isEqualTo(before.dependencies());
-		}
-
-		/**
-		 * <b>The consequence of the keys being decorative forward and authoritative backward.</b>
-		 * Entity 1 lives in C1, but the map names C2. The forward pass works — it scans — and
-		 * moves 1 out of C1. The undo reads the key, finds C2 present, and transfers entity 1
-		 * into <em>C2</em>. The entity ends up in a cluster it was never in, and no error is
-		 * raised at any point.
-		 *
-		 * <p>Reachable through {@code ClusterRepresentationController} with a hand-crafted request body,
-		 * so this documents corruption rather than endorsing it, and stays enabled so a change
-		 * in behaviour shows up. Recorded in the gap analysis.
-		 */
-		@Test
-		@DisplayName("misplaces entities when the map key names the wrong source")
-		void undoWithAWrongKeyMisplacesEntities() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.cluster("C2", 9)
-					.build();
-
-			FormClusterOperation operation = operation("NC", entities("C2", 1));
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1", "C2");
-			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs())
-					.as("entity 1 did not come home")
-					.containsExactly((short) 2);
-			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
-					.as("it landed in the cluster the key named instead")
-					.containsExactlyInAnyOrder((short) 1, (short) 9);
-		}
-
-		@Test
-		@DisplayName("removes the empty cluster when undoing a form with no entities")
-		void undoOfEmptyFormRemovesTheCluster() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1)
-					.build();
-
-			FormClusterOperation operation = operation("NC", new LinkedHashMap<>());
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1");
-		}
-
-		@Test
-		@DisplayName("round-trips again after a redo")
-		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.cluster("C2", 3)
-					.cluster("C3", 5)
-					.dependency("C3", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			FormClusterOperation operation = operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }));
-			operation.execute(clusterRepresentation);
-			ClusterRepresentationSnapshot formed = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-
-			operation.redo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(formed.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(formed.dependencies());
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
 		}
 	}
 
@@ -384,7 +239,7 @@ class FormClusterPartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			operation("NC", entities("C1", 1)).executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("C1", 1)), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 		}
@@ -399,8 +254,7 @@ class FormClusterPartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 }))
-					.executeOperation(clusterRepresentation);
+			apply(operation("NC", entities("C1", new int[] { 1 }, "C2", new int[] { 3 })), clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs()).containsExactly((short) 1, (short) 3);
 			assertThat(recorder.renames()).isEmpty();
@@ -447,5 +301,10 @@ class FormClusterPartitionsHandlerTest {
 		for (short id : ids)
 			set.add(id);
 		return set;
+	}
+
+	/** Runs the operation's handler on the cluster representation in place, as the editing chain does on its copy. */
+	private static void apply(ManualOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation);
 	}
 }

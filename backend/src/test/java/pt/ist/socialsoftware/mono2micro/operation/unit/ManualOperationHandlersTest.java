@@ -5,12 +5,12 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
-import pt.ist.socialsoftware.mono2micro.operation.Operation;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
 import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
 import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public class ManualOperationHandlersTest {
 	class ChildPartitions extends PartitionsClusterRepresentation {
 	}
 
-	/** Records which (operation, cluster representation) pairs it was asked to apply or undo. */
+	/** Records which (operation, cluster representation) pairs it was asked to apply. */
 	class RecordingHandler<CR extends ClusterRepresentation> implements ManualOperationHandler<RenameOperation, CR> {
 		private final Class<CR> kind;
 		final List<String> calls = new ArrayList<>();
@@ -57,11 +57,6 @@ public class ManualOperationHandlersTest {
 		public void apply(RenameOperation operation, CR clusterRepresentation) {
 			calls.add("apply " + operation.getClusterName() + " on " + clusterRepresentation.getClass().getSimpleName());
 		}
-
-		@Override
-		public void undo(RenameOperation operation, CR clusterRepresentation) {
-			calls.add("undo " + operation.getClusterName() + " on " + clusterRepresentation.getClass().getSimpleName());
-		}
 	}
 
 	private static RenameOperation rename(String clusterName) {
@@ -77,10 +72,10 @@ public class ManualOperationHandlersTest {
 		ManualOperationHandlers registry = new ManualOperationHandlers(Arrays.asList(partitions, child));
 
 		registry.apply(rename("C1"), new ChildPartitions());
-		registry.undo(rename("C1"), new PartitionsClusterRepresentation());
+		registry.apply(rename("C2"), new PartitionsClusterRepresentation());
 
 		assertThat(child.calls).containsExactly("apply C1 on ChildPartitions");
-		assertThat(partitions.calls).containsExactly("undo C1 on PartitionsClusterRepresentation");
+		assertThat(partitions.calls).containsExactly("apply C2 on PartitionsClusterRepresentation");
 	}
 
 	@Test
@@ -89,9 +84,8 @@ public class ManualOperationHandlersTest {
 		ManualOperationHandlers registry = new ManualOperationHandlers(Collections.singletonList(partitions));
 
 		registry.apply(rename("C1"), new ChildPartitions());
-		registry.undo(rename("C2"), new ChildPartitions());
 
-		assertThat(partitions.calls).containsExactly("apply C1 on ChildPartitions", "undo C2 on ChildPartitions");
+		assertThat(partitions.calls).containsExactly("apply C1 on ChildPartitions");
 	}
 
 	@Test
@@ -137,11 +131,12 @@ public class ManualOperationHandlersTest {
 
 	@Test
 	public void theScannedHandlersCoverEveryManualOperationForEveryClusterRepresentationKind() {
-		assertThat(SelfRegistration.types(Operation.class)).containsExactlyInAnyOrder(
+		assertThat(SelfRegistration.types(ManualOperation.class)).containsExactlyInAnyOrder(
 				FormClusterOperation.class, MergeOperation.class, RenameOperation.class, SplitOperation.class, TransferOperation.class);
 
 		assertThatCode(
-				() -> ManualOperationHandlers.scanned().verify(SelfRegistration.types(Operation.class), SelfRegistration.types(ClusterRepresentation.class)))
+				() -> ManualOperationHandlers.scanned().verify(SelfRegistration.types(ManualOperation.class),
+						SelfRegistration.types(ClusterRepresentation.class)))
 				.doesNotThrowAnyException();
 	}
 

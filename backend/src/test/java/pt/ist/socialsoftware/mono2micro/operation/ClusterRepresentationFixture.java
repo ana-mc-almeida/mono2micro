@@ -82,7 +82,7 @@ public final class ClusterRepresentationFixture {
 	}
 
 	/**
-	 * Attaches a representation information, which every {@code executeOperation} calls into.
+	 * Attaches a representation information, which every handler's {@code apply} calls into.
 	 *
 	 * <p>Left empty by default, matching the production default and keeping
 	 * {@code AccessesInformation}'s {@code ContextManager} lookup out of reach. See

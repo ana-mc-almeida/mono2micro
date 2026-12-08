@@ -41,9 +41,9 @@ no special access to its parent. So:
 <!-- prettier-ignore-start -->
 | File | Kind | Role |
 |---|---|---|
-| `unit/<Op>PartitionsHandlerTest` | test | one class per operation's partition handler, driven through the operation: its cluster arithmetic, coupling dependencies and guards |
+| `unit/<Op>PartitionsHandlerTest` | test | one class per operation's partition handler, run through the registry on the operation: its cluster arithmetic, coupling dependencies and guards |
 | `unit/ManualOperationHandlersTest` | test | the handler registry (D-014): lookup by (operation, cluster representation kind), fallback to the superclass, the boot check failing on a missing handler, and the scan covering every pair |
-| `unit/OperationDtoTest` | test | type strings, a bound request executing as it is, and merge's undo state staying out of requests |
+| `unit/OperationDtoTest` | test | type strings, a request binding to the operation its type names, and a bound request running as it is |
 | `unit/RecordingRepresentationInformation` | helper | records which hooks an operation calls |
 | `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, the chain's position. Each edit produces a new cluster representation and leaves its input unchanged, undo restores what the edit dropped (D-023: the twins ticket 12 enabled), a new edit deletes the undone branch, a snapshot is a chain of its own, and only a chain's root can be deleted |
 | `characterization/ManualEditing` | helper | issues edits, undo, redo, snapshots and deletes to `EditingChainService`, as the controller does, over in-memory repositories |

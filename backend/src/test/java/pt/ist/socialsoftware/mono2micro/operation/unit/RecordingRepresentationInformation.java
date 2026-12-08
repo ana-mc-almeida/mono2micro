@@ -14,7 +14,7 @@ import java.util.TreeSet;
  * A {@link RepresentationInformation} that records the two hooks the operations call, and does
  * nothing else.
  *
- * <p>Every {@code executeOperation} ends by walking
+ * <p>Every handler's {@code apply} ends by walking
  * {@code clusterRepresentation.getRepresentationInformations()} and calling either
  * {@code removeFunctionalitiesWithEntityIDs} or {@code renameClusterInFunctionalities}. Both are
  * <b>empty non-abstract</b> methods on the base class

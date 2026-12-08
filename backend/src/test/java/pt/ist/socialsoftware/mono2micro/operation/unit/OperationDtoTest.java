@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
@@ -22,10 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The request-shaped side of the operations: type strings, and the request a controller binds
  * being executable as it is.
  *
- * <p>Not setter padding. This is the production path: a controller binds JSON to the base
- * {@code *Operation} and executes it, and the operation finds its handler in the registry
- * (D-014). Merge's undo state is read-only in JSON, so a request cannot set it, which is why
- * {@code storeState} captures it on {@code execute} rather than it being carried in.
+ * <p>Not setter padding. This is the production path: a controller binds JSON to
+ * {@code ManualOperation}, picking the subclass by the request's {@code type}, and the editing
+ * chain runs it through the handler registry (D-014).
  *
  * <p>The type strings are each operation's {@code @JsonTypeName}: the {@code type} the frontend
  * sends ({@code OperationTypes} in {@code ClusterView.js}) and the operation's name in the
@@ -54,7 +54,7 @@ class OperationDtoTest {
 		request.setNewClusterName("Renamed");
 
 		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1).build();
-		request.executeOperation(clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
 		assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed");
 	}
 
@@ -67,7 +67,7 @@ class OperationDtoTest {
 		request.setEntities("1");
 
 		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1, 2).build();
-		request.executeOperation(clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
 		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
 	}
 
@@ -83,7 +83,7 @@ class OperationDtoTest {
 				.cluster("C1", 1)
 				.cluster("C2", 2)
 				.build();
-		request.executeOperation(clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
 		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 				.containsExactlyInAnyOrder((short) 1, (short) 2);
 	}
@@ -96,43 +96,8 @@ class OperationDtoTest {
 		request.setEntities(Collections.singletonMap("C1", Arrays.asList((short) 1)));
 
 		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1, 2).build();
-		request.executeOperation(clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
 		assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
-	}
-
-	/**
-	 * {@code cluster1Entities} and {@code cluster2Entities} are not request fields: they are undo
-	 * state, captured by {@code storeState} during {@code execute} against the cluster representation as it
-	 * stands, and only when still null. A request that could set them would skip the capture and
-	 * undo to whatever it carried, so JSON reads them as read-only.
-	 */
-	@Test
-	@DisplayName("a merge request binds the names but not the undo state")
-	void mergeRequestBindsNamesOnly() throws Exception {
-		MergeOperation request = new ObjectMapper().readValue("{\"type\": \"MergeOperation\", \"cluster1Name\": \"C1\", \"cluster2Name\": \"C2\","
-				+ " \"newName\": \"M\", \"cluster1Entities\": \"stale\", \"cluster2Entities\": \"stale\"}", MergeOperation.class);
-
-		assertThat(request.getCluster1Name()).isEqualTo("C1");
-		assertThat(request.getCluster2Name()).isEqualTo("C2");
-		assertThat(request.getNewName()).isEqualTo("M");
-		assertThat(request.getCluster1Entities()).isNull();
-		assertThat(request.getCluster2Entities()).isNull();
-	}
-
-	@Test
-	@DisplayName("merge captures the pre-merge membership on execute, once")
-	void mergeCapturesStateOnExecute() {
-		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-				.cluster("C1", 1, 2)
-				.cluster("C2", 3)
-				.build();
-
-		MergeOperation operation = new MergeOperation("C1", "C2", "M");
-		operation.execute(clusterRepresentation);
-
-		// Captured as a comma-separated entity list, in whatever order the set yields.
-		assertThat(operation.getCluster1Entities().split(",")).containsExactlyInAnyOrder("1", "2");
-		assertThat(operation.getCluster2Entities()).isEqualTo("3");
 	}
 
 	@Test

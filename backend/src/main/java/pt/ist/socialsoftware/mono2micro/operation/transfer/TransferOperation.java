@@ -1,10 +1,10 @@
 package pt.ist.socialsoftware.mono2micro.operation.transfer;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.operation.Operation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 
 @JsonTypeName(TransferOperation.TRANSFER_OPERATION)
-public class TransferOperation extends Operation {
+public class TransferOperation extends ManualOperation {
 	public static final String TRANSFER_OPERATION = "TransferOperation";
 	protected String fromCluster;
 	protected String toCluster;

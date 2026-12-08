@@ -6,6 +6,7 @@ import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 
@@ -60,7 +61,7 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 		ClusterRepresentation output = input.copy();
 		boolean edited = false;
 		try {
-			edit(output);
+			ManualOperationHandlers.scanned().apply(this, output);
 			edited = true;
 		} finally {
 			if (!edited)
@@ -68,7 +69,4 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 		}
 		return output;
 	}
-
-	/** Applies this edit to {@code output} in place. {@code output} is a fresh copy that nothing else holds. */
-	protected abstract void edit(ClusterRepresentation output);
 }

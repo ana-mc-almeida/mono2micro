@@ -1,5 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.operation;
 
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
@@ -48,13 +49,8 @@ public final class ManualOperationHandlers {
 	}
 
 	/** Runs {@code operation}'s handler for {@code clusterRepresentation}'s cluster representation kind. */
-	public void apply(Operation operation, ClusterRepresentation clusterRepresentation) {
+	public void apply(ManualOperation operation, ClusterRepresentation clusterRepresentation) {
 		apply(handlerFor(operation.getClass(), clusterRepresentation.getClass()), operation, clusterRepresentation);
-	}
-
-	/** Runs the undo of {@code operation}'s handler for {@code clusterRepresentation}'s cluster representation kind. */
-	public void undo(Operation operation, ClusterRepresentation clusterRepresentation) {
-		undo(handlerFor(operation.getClass(), clusterRepresentation.getClass()), operation, clusterRepresentation);
 	}
 
 	/**
@@ -63,8 +59,8 @@ public final class ManualOperationHandlers {
 	 * @throws IllegalStateException
 	 * naming the first uncovered pair
 	 */
-	public void verify(Collection<Class<? extends Operation>> operations, Collection<Class<? extends ClusterRepresentation>> kinds) {
-		for (Class<? extends Operation> operation : operations)
+	public void verify(Collection<Class<? extends ManualOperation>> operations, Collection<Class<? extends ClusterRepresentation>> kinds) {
+		for (Class<? extends ManualOperation> operation : operations)
 			for (Class<? extends ClusterRepresentation> kind : kinds)
 				handlerFor(operation, kind);
 	}
@@ -83,14 +79,9 @@ public final class ManualOperationHandlers {
 		return Optional.empty();
 	}
 
-	private static <O extends Operation, CR extends ClusterRepresentation> void apply(ManualOperationHandler<O, CR> handler, Operation operation,
-			ClusterRepresentation clusterRepresentation) {
+	private static <O extends ManualOperation, CR extends ClusterRepresentation> void apply(ManualOperationHandler<O, CR> handler,
+			ManualOperation operation, ClusterRepresentation clusterRepresentation) {
 		handler.apply(handler.operation().cast(operation), handler.clusterRepresentationKind().cast(clusterRepresentation));
-	}
-
-	private static <O extends Operation, CR extends ClusterRepresentation> void undo(ManualOperationHandler<O, CR> handler, Operation operation,
-			ClusterRepresentation clusterRepresentation) {
-		handler.undo(handler.operation().cast(operation), handler.clusterRepresentationKind().cast(clusterRepresentation));
 	}
 
 	private static final class Key {

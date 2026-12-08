@@ -1,10 +1,10 @@
 package pt.ist.socialsoftware.mono2micro.operation.split;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.operation.Operation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 
 @JsonTypeName(SplitOperation.SPLIT_OPERATION)
-public class SplitOperation extends Operation {
+public class SplitOperation extends ManualOperation {
 	public static final String SPLIT_OPERATION = "SplitOperation";
 	protected String originalCluster;
 	protected String newCluster;

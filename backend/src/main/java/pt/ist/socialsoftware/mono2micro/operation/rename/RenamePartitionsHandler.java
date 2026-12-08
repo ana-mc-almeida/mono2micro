@@ -30,11 +30,6 @@ public class RenamePartitionsHandler implements ManualOperationHandler<RenameOpe
 				);
 	}
 
-	@Override
-	public void undo(RenameOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		apply(new RenameOperation(operation.getNewClusterName(), operation.getClusterName()), clusterRepresentation);
-	}
-
 	private void rename(String clusterName, String newClusterName, PartitionsClusterRepresentation clusterRepresentation) {
 		if (clusterRepresentation.clusterNameExists(newClusterName) && !clusterName.equals(newClusterName))
 			throw new KeyAlreadyExistsException("Cluster with name: " + newClusterName + " already exists");
