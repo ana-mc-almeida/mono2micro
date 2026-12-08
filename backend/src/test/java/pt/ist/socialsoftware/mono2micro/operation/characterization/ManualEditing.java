@@ -69,8 +69,6 @@ final class ManualEditing {
 			representations.put(representation.getId(), representation);
 			return representation;
 		}).when(clusterRepresentationRepository).save(any());
-		doAnswer(invocation -> representations.remove(invocation.<ClusterRepresentation>getArgument(0).getId()))
-				.when(clusterRepresentationRepository).delete(any());
 		doAnswer(invocation -> representations.remove(invocation.<String>getArgument(0))).when(clusterRepresentationRepository).deleteById(anyString());
 
 		OperationRepository operationRepository = mock(OperationRepository.class);

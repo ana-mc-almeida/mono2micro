@@ -273,8 +273,7 @@ public class EditingChainService {
 		manualOperationRepository.findByInput_Id(output.getId()).ifPresent(this::deleteBranch);
 		snapshotOperationRepository.deleteByOriginal_Id(output.getId());
 		operationRepository.delete(operation);
-		output.deleteProperties();
-		clusterRepresentationRepository.delete(output);
+		clusterRepresentationService.deleteClusterRepresentation(output);
 	}
 
 	/** The context of the software system, with {@code input} as input. */
