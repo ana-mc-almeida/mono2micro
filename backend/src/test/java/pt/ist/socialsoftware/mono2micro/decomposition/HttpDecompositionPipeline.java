@@ -277,6 +277,11 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/history/{id}/canUndoRedo", clusterRepresentationId);
 	}
 
+	/** Every manual operation, offered or withheld for the representation as input: the record's {@code features}. */
+	JsonNode availableManualOperations(String representationId) {
+		return getJson("/representations/{id}/operations/available", representationId).path("features");
+	}
+
 	// Quality assessment.
 
 	/** The cluster representation as stored: metrics are those of its last calculation. */

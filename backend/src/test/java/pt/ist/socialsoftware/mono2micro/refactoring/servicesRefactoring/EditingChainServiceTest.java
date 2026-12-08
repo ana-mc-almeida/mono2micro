@@ -8,12 +8,19 @@ import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
+import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
+import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
+import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
+import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
+import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
+import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
@@ -27,6 +34,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -34,8 +42,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * The editing chain runs an algorithm operation on a Similarity: it saves the output and links it on the operation (D-012, D-016), and refuses an
- * operation the Similarity does not offer before anything is computed (D-003). A representation no operation has as output was collected. The
- * manual operations' chain is {@code EditingChainCharacterizationTest}'s.
+ * operation the Similarity does not offer before anything is computed (D-003). A representation no operation has as output was collected. A manual
+ * operation is offered for its input's kind. The manual operations' chain is {@code EditingChainCharacterizationTest}'s.
  */
 public class EditingChainServiceTest {
 
@@ -46,6 +54,7 @@ public class EditingChainServiceTest {
 	private final OperationRepository operationRepository = mock(OperationRepository.class);
 	private final ClusterRepresentationRepository clusterRepresentationRepository = mock(ClusterRepresentationRepository.class);
 	private final ClusterRepresentationService clusterRepresentationService = mock(ClusterRepresentationService.class);
+	private final ManualOperationRepository manualOperationRepository = mock(ManualOperationRepository.class);
 	private final EditingChainService service = new EditingChainService();
 
 	@BeforeEach
@@ -63,6 +72,7 @@ public class EditingChainServiceTest {
 		service.representationRepository = SoftwareSystemFixtures.repositoryServing(system);
 		service.clusterRepresentationRepository = clusterRepresentationRepository;
 		service.clusterRepresentationService = clusterRepresentationService;
+		service.manualOperationRepository = manualOperationRepository;
 	}
 
 	@Test
@@ -144,14 +154,52 @@ public class EditingChainServiceTest {
 		ClusterRepresentation output = service.runAlgorithmOperation(SIMILARITY, operation);
 		when(clusterRepresentationRepository.getById(output.getId())).thenReturn(output);
 		when(operationRepository.findByOutput_Id(output.getId())).thenReturn(Optional.of(operation));
-		ManualOperationRepository manualOperationRepository = mock(ManualOperationRepository.class);
 		when(manualOperationRepository.findByInput_Id(output.getId())).thenReturn(Optional.empty());
-		service.manualOperationRepository = manualOperationRepository;
 
 		assertThat(service.rootOf(output.getId())).isSameAs(output);
 		assertThat(service.currentPosition(output.getId())).isSameAs(output);
 		assertThat(service.canUndo(output.getId())).isFalse();
 		assertThatThrownBy(() -> service.undo(output.getId())).hasMessage("No more operations to undo");
+	}
+
+	/** Every manual operation requires its input to be of a kind its handlers run on: there is one, and every operation offers itself for it. */
+	@Test
+	public void theRecordOffersEveryManualOperationForAPartitionsClusterRepresentation() {
+		ClusterRepresentation input = new PartitionsClusterRepresentation(similarity);
+		doReturn(input).when(service.representationRepository).getById(input.getId());
+
+		assertThat(service.getAvailableManualOperations(input.getId()).availableNames()).containsExactlyInAnyOrder(
+				FormClusterOperation.FORM_CLUSTER_OPERATION, MergeOperation.MERGE_OPERATION, RenameOperation.RENAME_OPERATION,
+				SplitOperation.SPLIT_OPERATION, TransferOperation.TRANSFER_OPERATION);
+	}
+
+	/** A cluster representation the software system holds does not make its kind present: only an input does (ticket 12). */
+	@Test
+	public void theRecordWithholdsEveryManualOperationForAnUploadedRepresentation() {
+		Representation accesses = system.getRepresentations().stream().filter(AccessesRepresentation.class::isInstance).findFirst().get();
+		doReturn(accesses).when(service.representationRepository).getById(accesses.getId());
+
+		assertThat(service.getAvailableManualOperations(accesses.getId()).availableNames()).isEmpty();
+	}
+
+	@Test
+	public void aManualOperationTheInputDoesNotOfferIsRefusedBeforeItCopies() throws Exception {
+		ClusterRepresentation input = mock(PartitionsClusterRepresentation.class);
+		when(input.getId()).thenReturn("input");
+		when(input.getSoftwareSystem()).thenReturn(system.getSoftwareSystem());
+		when(clusterRepresentationRepository.getById("input")).thenReturn(input);
+		RenameOperation notOffered = new RenameOperation("C1", "C2") {
+			@Override
+			public List<Requirement> requirements() {
+				return Collections.singletonList(Requires.of(StructureRepresentation.class));
+			}
+		};
+
+		assertThatThrownBy(() -> service.applyManualOperation("input", notOffered))
+				.isInstanceOf(UnavailableFeatureException.class)
+				.hasMessageContaining("requires a Structure representation");
+		verify(input, never()).copy();
+		verify(operationRepository, never()).save(any());
 	}
 
 	/** SciPy requires only a Similarity kind; this one also requires a Structure representation, which the Accesses uploads lack. */

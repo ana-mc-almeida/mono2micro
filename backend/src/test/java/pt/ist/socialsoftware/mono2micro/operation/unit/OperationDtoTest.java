@@ -1,6 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.unit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
@@ -10,6 +11,7 @@ import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
 import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
 import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -25,17 +27,17 @@ import static org.assertj.core.api.Assertions.assertThat;
  * (D-014). Merge's undo state is read-only in JSON, so a request cannot set it, which is why
  * {@code storeState} captures it on {@code execute} rather than it being carried in.
  *
- * <p>The type strings are the discriminators Jackson writes into the persisted history
- * ({@code Operation}'s {@code @JsonSubTypes}). They are transcribed as literals here rather than referenced,
- * so that renaming a constant shows up as a red test rather than a silent recompile — the
- * convention {@code SimilarityCase} uses for the same reason. Changing one is a migration, since
- * histories already in Mongo carry the old spelling.
+ * <p>The type strings are each operation's {@code @JsonTypeName}: the {@code type} the frontend
+ * sends ({@code OperationTypes} in {@code ClusterView.js}) and the operation's name in the
+ * derivation record. They are transcribed as literals here rather than referenced, so that
+ * renaming a constant shows up as a red test rather than a silent recompile — the convention
+ * {@code SimilarityCase} uses for the same reason.
  */
 @DisplayName("Operation request objects")
 class OperationDtoTest {
 
 	@Test
-	@DisplayName("type strings match the persisted discriminators")
+	@DisplayName("type strings match the request types the frontend sends")
 	void typeStrings() {
 		assertThat(new RenameOperation().getOperationType()).isEqualTo("RenameOperation");
 		assertThat(new MergeOperation().getOperationType()).isEqualTo("MergeOperation");
@@ -131,5 +133,20 @@ class OperationDtoTest {
 		// Captured as a comma-separated entity list, in whatever order the set yields.
 		assertThat(operation.getCluster1Entities().split(",")).containsExactlyInAnyOrder("1", "2");
 		assertThat(operation.getCluster2Entities()).isEqualTo("3");
+	}
+
+	@Test
+	@DisplayName("a request binds to the operation its type names")
+	void requestBindsByType() throws Exception {
+		ObjectMapper mapper = new ObjectMapper().registerModule(JsonSubtypeConfiguration.subtypesModule());
+
+		ManualOperation request = mapper.readValue("{\"type\": \"MergeOperation\", \"cluster1Name\": \"C1\", \"cluster2Name\": \"C2\","
+				+ " \"newName\": \"M\"}", ManualOperation.class);
+
+		assertThat(request).isInstanceOf(MergeOperation.class);
+		MergeOperation merge = (MergeOperation) request;
+		assertThat(merge.getCluster1Name()).isEqualTo("C1");
+		assertThat(merge.getCluster2Name()).isEqualTo("C2");
+		assertThat(merge.getNewName()).isEqualTo("M");
 	}
 }

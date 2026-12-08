@@ -1,7 +1,9 @@
 package pt.ist.socialsoftware.mono2micro.operation.rename;
 
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.operation.Operation;
 
+@JsonTypeName(RenameOperation.RENAME_OPERATION)
 public class RenameOperation extends Operation {
 	public static final String RENAME_OPERATION = "RenameOperation";
 	protected String clusterName;

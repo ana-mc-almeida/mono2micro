@@ -1,16 +1,28 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.springframework.data.mongodb.core.mapping.DBRef;
+import pt.ist.socialsoftware.mono2micro.feature.Requirement;
+import pt.ist.socialsoftware.mono2micro.feature.Requires;
+import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * An architect's edit of a cluster representation, such as a merge or a rename (D-010, D-016). It reads one cluster representation and produces a
  * new one, leaving its input unchanged, so undoing it is making its input current again.
  *
+ * <p>Each one is a variable feature of {@link ManualOperationFamily} and registers itself: its {@code @JsonTypeName} is its name, its JSON type
+ * and the {@code type} of the request that runs it, so a new manual operation needs no endpoint of its own. Its code is in its handlers (D-014).
+ *
  * <p>The input is the editing chain's, never a request's, so JSON ignores it.
  */
-public abstract class ManualOperation extends Operation {
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
+public abstract class ManualOperation extends Operation implements VariableFeature {
 	/** The cluster representation it edited. Eager, as an abstract type (D-024). */
 	@DBRef
 	@JsonIgnore
@@ -22,6 +34,18 @@ public abstract class ManualOperation extends Operation {
 
 	void setInput(ClusterRepresentation input) {
 		this.input = input;
+	}
+
+	/** Its name, which is also its {@code @JsonTypeName}. */
+	public abstract String getOperationType();
+
+	/**
+	 * What its input must be: a cluster representation of a kind its handlers run on (D-019 point 3: input kind only). Every manual operation has
+	 * a handler for {@link PartitionsClusterRepresentation}, the one kind there is; an operation that runs on another kind declares so.
+	 */
+	@Override
+	public List<Requirement> requirements() {
+		return Collections.singletonList(Requires.of(PartitionsClusterRepresentation.class));
 	}
 
 	/**

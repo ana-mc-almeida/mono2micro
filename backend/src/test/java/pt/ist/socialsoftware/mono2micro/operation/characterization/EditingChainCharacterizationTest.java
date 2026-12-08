@@ -16,6 +16,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
@@ -88,6 +89,7 @@ class EditingChainCharacterizationTest {
 		StubContextManager.install(functionalityService, mock(GridFsService.class));
 
 		similarity = mock(Similarity.class);
+		when(similarity.getSoftwareSystem()).thenReturn(new SoftwareSystem("System"));
 		when(similarity.informationBlocks()).thenAnswer(invocation -> new ArrayList<>(Collections.singletonList(new AccessesInformation())));
 
 		AccessesInformation accessesInformation = new AccessesInformation();

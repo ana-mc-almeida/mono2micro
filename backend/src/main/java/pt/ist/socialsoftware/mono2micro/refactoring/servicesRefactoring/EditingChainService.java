@@ -13,6 +13,7 @@ import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 import java.util.Optional;
@@ -49,8 +50,16 @@ public class EditingChainService {
 
 	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
 	public DerivationRecord getAvailableAlgorithmOperations(String similarityId) {
+		Similarity similarity = similarityRepository.getById(similarityId);
 		return AvailabilityCheck.derive(SelfRegistration.prototypes(AlgorithmOperation.class).values(),
-				contextOf(similarityRepository.getById(similarityId)));
+				contextOf(similarity.getSoftwareSystem(), similarity));
+	}
+
+	/** Every manual operation, offered or withheld for the representation as input, with what each failed: the derivation record (D-013). */
+	public DerivationRecord getAvailableManualOperations(String representationId) {
+		Representation representation = representationRepository.getById(representationId);
+		return AvailabilityCheck.derive(SelfRegistration.prototypes(ManualOperation.class).values(),
+				contextOf(representation.getSoftwareSystem(), representation));
 	}
 
 	/**
@@ -72,7 +81,7 @@ public class EditingChainService {
 	 * if the operation is not available for {@code input}, before anything is computed (D-003); every run is checked here, so no caller can skip it
 	 */
 	public ClusterRepresentation run(AlgorithmOperation operation, Similarity input) throws Exception {
-		AvailabilityCheck.requireAvailable(operation, contextOf(input));
+		AvailabilityCheck.requireAvailable(operation, contextOf(input.getSoftwareSystem(), input));
 		ClusterRepresentation output = operation.apply(input);
 		output.setName(uniqueName(output.getName(), clusterRepresentationRepository.findNamesBySimilarityId(input.getId())));
 		clusterRepresentationService.setupClusterRepresentation(output);
@@ -88,9 +97,13 @@ public class EditingChainService {
 	 * new current position. The undone branch that started at the old position is deleted after the edit is applied, so a refused edit leaves redo
 	 * as it was, and before the output and the operation are saved, so the chain never holds two edits from one position. There is no transaction:
 	 * if a save fails, redo is lost and the functionalities and redesigns the edit copied are left behind.
+	 *
+	 * @throws pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException
+	 * if the operation is not available for the current position, before anything is copied (D-003)
 	 */
 	public ClusterRepresentation applyManualOperation(String representationId, ManualOperation operation) throws Exception {
 		ClusterRepresentation input = currentPosition(representationId);
+		AvailabilityCheck.requireAvailable(operation, contextOf(input.getSoftwareSystem(), input));
 		ClusterRepresentation output = operation.apply(input);
 
 		undoneFrom(input).ifPresent(this::deleteBranch);
@@ -192,9 +205,8 @@ public class EditingChainService {
 		clusterRepresentationRepository.delete(output);
 	}
 
-	/** The context of the Similarity's software system, with the Similarity as input. */
-	private AvailabilityContext contextOf(Similarity similarity) {
-		return FeatureFamilies.scanned().contextFor(representationRepository.findBySoftwareSystemId(similarity.getSoftwareSystem().getId()))
-				.withInput(similarity);
+	/** The context of the software system, with {@code input} as input. */
+	private AvailabilityContext contextOf(SoftwareSystem softwareSystem, Object input) {
+		return FeatureFamilies.scanned().contextFor(representationRepository.findBySoftwareSystemId(softwareSystem.getId())).withInput(input);
 	}
 }

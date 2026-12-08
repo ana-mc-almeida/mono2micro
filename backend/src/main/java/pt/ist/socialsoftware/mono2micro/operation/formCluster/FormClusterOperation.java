@@ -1,10 +1,12 @@
 package pt.ist.socialsoftware.mono2micro.operation.formCluster;
 
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.operation.Operation;
 
 import java.util.List;
 import java.util.Map;
 
+@JsonTypeName(FormClusterOperation.FORM_CLUSTER_OPERATION)
 public class FormClusterOperation extends Operation {
 	public static final String FORM_CLUSTER_OPERATION = "FormClusterOperation";
 	protected String newCluster;

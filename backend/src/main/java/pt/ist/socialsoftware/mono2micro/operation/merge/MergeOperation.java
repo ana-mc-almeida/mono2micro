@@ -1,12 +1,14 @@
 package pt.ist.socialsoftware.mono2micro.operation.merge;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.Operation;
 
 import java.util.stream.Collectors;
 
+@JsonTypeName(MergeOperation.MERGE_OPERATION)
 public class MergeOperation extends Operation {
 	public static final String MERGE_OPERATION = "MergeOperation";
 	protected String cluster1Name;

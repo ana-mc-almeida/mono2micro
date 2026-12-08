@@ -1,0 +1,43 @@
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
+
+/**
+ * The editing chain's endpoints: for now, which manual operations a representation offers as input.
+ *
+ * <p>They live here, not beside the cluster representation's other endpoints, because {@code representation/} never imports the operations
+ * (D-016).
+ */
+@RestController
+@RequestMapping(value = "/mono2micro")
+public class EditingChainController {
+
+	private static final Logger logger = LoggerFactory.getLogger(EditingChainController.class);
+
+	@Autowired
+	EditingChainService editingChainService;
+
+	/** Every manual operation, offered or withheld for the representation as input: the derivation record (D-013). */
+	@GetMapping(value = "/representations/{representationId}/operations/available")
+	public ResponseEntity<DerivationRecord> getAvailableManualOperations(
+			@PathVariable String representationId
+	) {
+		logger.debug("getAvailableManualOperations");
+
+		try {
+			return new ResponseEntity<>(editingChainService.getAvailableManualOperations(representationId), HttpStatus.OK);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+}

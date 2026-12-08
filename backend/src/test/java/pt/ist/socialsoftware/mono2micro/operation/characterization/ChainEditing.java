@@ -13,6 +13,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operatio
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,7 +35,8 @@ import static org.mockito.Mockito.mock;
  *
  * <p>The three repositories it reads are mocks backed by two maps, representations and operations
  * by id, so a test can see what was saved and what was deleted. A save stores the object itself,
- * not a copy, which is why "the input is unchanged" is checked on the object a test holds.
+ * not a copy, which is why "the input is unchanged" is checked on the object a test holds. The
+ * software system holds no representation: a manual operation requires only its input's kind.
  *
  * <p>Ticket 12 points {@code ManualEditing} at the editing chain and deletes this class: the two
  * then issue the same calls.
@@ -80,6 +82,7 @@ final class ChainEditing {
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
 		ReflectionTestUtils.setField(service, "manualOperationRepository", manualOperationRepository);
+		ReflectionTestUtils.setField(service, "representationRepository", mock(RepresentationRepository.class));
 	}
 
 	ChainEditing merge(String cluster1, String cluster2, String newName) {
