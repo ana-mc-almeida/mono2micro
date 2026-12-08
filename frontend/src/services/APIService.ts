@@ -309,10 +309,12 @@ export class APIService {
         });
     }
 
-    getClusterRepresentation(
+    // The current position of the editing chain the id belongs to. A view's address holds the chain's
+    // root id, as a card's chainId does; the view reads with its current position's id (ticket 12).
+    getCurrentPosition(
         clusterRepresentationId: string
     ) {
-        return this.axios.get<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId)
+        return this.axios.get<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/currentPosition")
             .then(response => ClusterRepresentationFactory.getClusterRepresentation(response.data));
     }
 

@@ -47,8 +47,10 @@ describe('the repository view screen', () => {
     beforeEach(() => {
         resetNetworks();
         // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
+        // Ticket 12: the view asks for the editing chain's current position (here its root, cr1) and reads
+        // with its id.
         backend = fakeBackend({
-            'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
+            'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
             'GET /clusterRepresentation/cr1/Repository%20Based/getEdgeWeights': EDGE_WEIGHTS,
             'GET /history/cr1/canUndoRedo': { undo: false, redo: false },
             'GET /positionHistory/cr1/getGraphPositions': reply(404),
@@ -74,11 +76,11 @@ describe('the repository view screen', () => {
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1']));
         expect(backend.sent()).toEqual([
-            'GET /clusterRepresentation/cr1',
+            'GET /clusterRepresentation/cr1/currentPosition',
+            'GET /history/cr1/canUndoRedo',
+            'GET /history/cr1/canUndoRedo',
             'GET /clusterRepresentation/cr1/Repository%20Based/getEdgeWeights',
-            'GET /history/cr1/canUndoRedo',
             'GET /positionHistory/cr1/getGraphPositions',
-            'GET /history/cr1/canUndoRedo',
         ]);
         expect(graphEdges()).toEqual(['Cluster0 -- Cluster1']);
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });

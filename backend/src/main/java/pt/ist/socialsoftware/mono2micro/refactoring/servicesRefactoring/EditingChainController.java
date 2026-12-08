@@ -10,9 +10,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 
 /**
- * The editing chain's endpoints: for now, which manual operations a representation offers as input.
+ * The editing chain's endpoints: for now, which manual operations a representation offers as input, and a chain's current position, which the
+ * view reads with. A chain is addressed by the id of any of its positions, its root's as the card's {@code chainId} holds it.
  *
  * <p>They live here, not beside the cluster representation's other endpoints, because {@code representation/} never imports the operations
  * (D-016).
@@ -35,6 +38,23 @@ public class EditingChainController {
 
 		try {
 			return new ResponseEntity<>(editingChainService.getAvailableManualOperations(representationId), HttpStatus.OK);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	/** The chain's current position, which the view reads with. */
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/currentPosition")
+	public ResponseEntity<ClusterRepresentationDto> getCurrentPosition(
+			@PathVariable String clusterRepresentationId
+	) {
+		logger.debug("getCurrentPosition");
+
+		try {
+			return new ResponseEntity<>(
+					ClusterRepresentationDtoFactory.getClusterRepresentationDto(editingChainService.currentPosition(clusterRepresentationId)),
+					HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

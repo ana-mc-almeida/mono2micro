@@ -21,10 +21,10 @@ export const Main = () => (
       <Route exact path='/softwareSystems/:softwareSystemId' element={<SoftwareSystemPage/>} />
       <Route exact path='/softwareSystems/:softwareSystemId/recommendation' element={<Recommendations/>} />
       <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/clusterRepresentation' element={<ClusterRepresentations/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/accessesViews' element={<AccessesViews/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/repositoryView' element={<RepositoryView/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/structureView' element={<StructureView/>} />
-      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:clusterRepresentationId/functionalityRefactor' element={<FunctionalityRefactorToolMenu/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:chainId/accessesViews' element={<AccessesViews/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:chainId/repositoryView' element={<RepositoryView/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:chainId/structureView' element={<StructureView/>} />
+      <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:chainId/functionalityRefactor' element={<FunctionalityRefactorToolMenu/>} />
 
       <Route exact path='/softwareSystems/:softwareSystemId/:representationId/profiles' element={<Profiles/>} />
 

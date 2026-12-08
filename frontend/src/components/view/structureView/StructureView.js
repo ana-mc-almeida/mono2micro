@@ -30,8 +30,11 @@ export const structureViewHelp = (<div>
 </div>);
 
 export const StructureView = () => {
-    let { softwareSystemId, similarityId, clusterRepresentationId } = useParams();
+    // The address holds the editing chain's id, its root's; edits, undo and redo go to the chain.
+    let { softwareSystemId, similarityId, chainId } = useParams();
     const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
+    // The chain's current position, which every read goes to (ticket 12).
+    const [currentPositionId, setCurrentPositionId] = useState(undefined);
 
     const [displayStructure, setDisplayStructure] = useState("none");
     const [showModal, setShowModal] = useState(false);
@@ -56,16 +59,16 @@ export const StructureView = () => {
         setNow(10);
 
         const service = new APIService();
-        const response1 = service.getClusterRepresentation(clusterRepresentationId).then(response => {
+        service.getCurrentPosition(chainId).then(response => {
             setNow(n => n + 30);
             setClusterRepresentation(response);
+            setCurrentPositionId(response.id);
             setClusters(Object.values(response.clusters));
             let representationInfo = response.representationInformations.find(rep => rep.type === RepresentationType.STRUCTURE_TYPE);
             setEntitiesContained(representationInfo.entitiesContained);
             setEntitySuperClass(representationInfo.entitySuperClass);
-        });
-        const response2 = service.getEdgeWeights(clusterRepresentationId, RepresentationType.STRUCTURE_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
-        Promise.all([response1, response2]).then(() => setDisplayStructure("block"));
+            return service.getEdgeWeights(response.id, RepresentationType.STRUCTURE_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
+        }).then(() => setDisplayStructure("block"));
     }, []);
 
     const speedDialActions = [
@@ -98,8 +101,8 @@ export const StructureView = () => {
 
     function handleUndo() {
         const service = new APIService();
-        service.undoOperation(clusterRepresentationId).then(() => {
-            service.getClusters(clusterRepresentationId).then(response => {
+        service.undoOperation(chainId).then(() => {
+            service.getClusters(currentPositionId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });
@@ -109,8 +112,8 @@ export const StructureView = () => {
 
     function handleRedo() {
         const service = new APIService();
-        service.redoOperation(clusterRepresentationId).then(() => {
-            service.getClusters(clusterRepresentationId).then(response => {
+        service.redoOperation(chainId).then(() => {
+            service.getClusters(currentPositionId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });
@@ -125,7 +128,7 @@ export const StructureView = () => {
     function changeSpeedDial() {
         setActions(speedDialActions);
         const service = new APIService();
-        service.canUndoRedo(clusterRepresentationId).then(response => {
+        service.canUndoRedo(chainId).then(response => {
             setActions(actions => [...actions.filter(action => action.name !== "Undo" && action.name !== "Redo")]);
             if (response.data["undo"])
                 setActions(actions => [...actions, {icon: <Undo/>, name: 'Undo', handler: handleUndo}]);
@@ -149,6 +152,7 @@ export const StructureView = () => {
             />
 
             <ViewSearchBar
+                currentPositionId={currentPositionId}
                 viewType={RepresentationType.STRUCTURE_TYPE}
                 dataFields={['name', 'type', 'cluster', 'entities']}
                 openSearch={openSearch}
@@ -180,6 +184,7 @@ export const StructureView = () => {
             />
             <div style={{display: displayStructure}}>
                 <ClusterView
+                    currentPositionId={currentPositionId}
                     property={"appearences"}
                     reloadPositions={reloadPositions}
                     setReloadPositions={setReloadPositions}

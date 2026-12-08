@@ -18,7 +18,6 @@ import {ModalMessage} from "../../utils/ModalMessage";
 import {DEFAULT_REDESIGN_NAME} from "../../../../constants/constants";
 import {FunctionalityOperationsMenu} from "./FunctionalityOperationsMenu";
 import AppContext from "../../../AppContext";
-import {useParams} from "react-router-dom";
 import {MetricType} from "../../../../type-declarations/types";
 import {searchType} from "../../utils/ViewSearchBar";
 import {Analytics, BubbleChart, Edit, Hub, List, Search} from "@mui/icons-material";
@@ -192,10 +191,10 @@ const optionsFunctionalityRedesign = {
 };
 
 
-export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setOutdated, changeToClusters, setOpenSearch, setActions, view}) => {
+// currentPositionId is the editing chain's current position, which the view reads and whose redesigns it edits (ticket 12).
+export const FunctionalityView = ({currentPositionId, searchedItem, setSearchedItem, outdated, setOutdated, changeToClusters, setOpenSearch, setActions, view}) => {
     const context = useContext(AppContext);
     const { translateEntity } = context;
-    let { clusterRepresentationId } = useParams();
 
     const [functionalities, setFunctionalities] = useState(undefined);
     const [visGraph, setVisGraph] = useState({});
@@ -273,7 +272,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
     function loadFunctionalitiesAndFunctionalitiesClusters() {
         const service = new APIService();
 
-        service.getFunctionalitiesAndFunctionalitiesClusters(clusterRepresentationId).then(response => {
+        service.getFunctionalitiesAndFunctionalitiesClusters(currentPositionId).then(response => {
             setFunctionalitiesClusters(response.data.functionalitiesClusters);
             setFunctionalities(Object.values(response.data.functionalities));
             setOutdated(false);
@@ -294,7 +293,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
         const service = new APIService();
 
         service.getLocalTransactionsGraphForFunctionality(
-            clusterRepresentationId,
+            currentPositionId,
             currentFunctionality.name
         ).then(response => {
             createSequenceDiagram(response.data, currentFunctionality);
@@ -549,7 +548,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
         switch (selectedOperation) {
             case redesignOperations.AC:
                 service.addCompensating(
-                    clusterRepresentationId,
+                    currentPositionId,
                     functionality.name,
                     selectedRedesign.name,
                     value.cluster,
@@ -568,7 +567,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
             case redesignOperations.SQ:
                 service.sequenceChange(
-                    clusterRepresentationId,
+                    currentPositionId,
                     functionality.name,
                     selectedRedesign.name,
                     selectedLocalTransaction.id,
@@ -592,7 +591,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
                         return 1;
                 });
                 service.dcgi(
-                    clusterRepresentationId,
+                    currentPositionId,
                     functionality.name,
                     selectedRedesign.name,
                     DCGISelectedClusters[0],
@@ -611,7 +610,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
             case redesignOperations.PIVOT:
                 service.selectPivotTransaction(
-                    clusterRepresentationId,
+                    currentPositionId,
                     functionality.name,
                     selectedRedesign.name,
                     selectedLocalTransaction.id,
@@ -635,7 +634,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
             case redesignOperations.RENAME:
                 service.changeLTName(
-                    clusterRepresentationId,
+                    currentPositionId,
                     functionality.name,
                     selectedRedesign.name,
                     selectedLocalTransaction.id,
@@ -754,7 +753,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
     function handleUseForMetrics(value){
         const service = new APIService();
-        service.setUseForMetrics(clusterRepresentationId, functionality.name, value.name)
+        service.setUseForMetrics(currentPositionId, functionality.name, value.name)
             .then(response => {
                 const tempFunctionalities = functionalities;
                 const index = tempFunctionalities.indexOf(functionality);
@@ -775,7 +774,7 @@ export const FunctionalityView = ({searchedItem, setSearchedItem, outdated, setO
 
     function handleDeleteRedesign(value){
         const service = new APIService();
-        service.deleteRedesign(clusterRepresentationId, functionality.name, value.name)
+        service.deleteRedesign(currentPositionId, functionality.name, value.name)
             .then(response => {
                 const tempFunctionalities = functionalities;
                 const index = tempFunctionalities.indexOf(functionality);

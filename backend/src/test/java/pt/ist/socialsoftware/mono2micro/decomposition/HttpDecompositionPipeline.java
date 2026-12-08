@@ -190,7 +190,15 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public Map<String, List<String>> getClusters(String clusterRepresentationId) {
-		return clusterNames(getJson("/clusterRepresentation/{id}/getClusters", clusterRepresentationId));
+		return clusterNames(getJson("/clusterRepresentation/{id}/getClusters", currentPosition(clusterRepresentationId)));
+	}
+
+	/**
+	 * The id of the current position of the editing chain {@code clusterRepresentationId} belongs to. A test holds the id the card holds, its
+	 * chain's root, and every read goes to the current position, as the view's do (ticket 12).
+	 */
+	String currentPosition(String clusterRepresentationId) {
+		return getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId).path("id").asText();
 	}
 
 	/**
@@ -212,7 +220,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	/** Entity name → id, read from the cluster representation's clusters. Edit requests address entities by id. */
 	Map<String, Short> entityIds(String clusterRepresentationId) {
 		Map<String, Short> ids = new TreeMap<>();
-		for (JsonNode cluster : getJson("/clusterRepresentation/{id}/getClusters", clusterRepresentationId))
+		for (JsonNode cluster : getJson("/clusterRepresentation/{id}/getClusters", currentPosition(clusterRepresentationId)))
 			for (JsonNode element : cluster.path("elements")) {
 				Short previous = ids.put(element.path("name").asText(), (short) element.path("id").asInt());
 				if (previous != null)
@@ -286,17 +294,17 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** The cluster representation as stored: metrics are those of its last calculation. */
 	JsonNode getClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}", clusterRepresentationId);
+		return getJson("/clusterRepresentation/{id}", currentPosition(clusterRepresentationId));
 	}
 
 	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
 	JsonNode updateClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}/update", clusterRepresentationId);
+		return getJson("/clusterRepresentation/{id}/update", currentPosition(clusterRepresentationId));
 	}
 
 	/** Functionality metrics, keyed by functionality name under {@code functionalities}. */
 	JsonNode getFunctionalities(String clusterRepresentationId) {
-		return getJson("/accesses/{id}/getFunctionalitiesAndFunctionalitiesClusters", clusterRepresentationId);
+		return getJson("/accesses/{id}/getFunctionalitiesAndFunctionalitiesClusters", currentPosition(clusterRepresentationId));
 	}
 
 	/** The names of the cluster representation's functionalities, sorted. */
@@ -310,7 +318,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	/** MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. */
 	JsonNode compare(String clusterRepresentation1Id, String clusterRepresentation2Id) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
-				base + "/comparison/{one}/{two}", null, JsonNode.class, clusterRepresentation1Id, clusterRepresentation2Id);
+				base + "/comparison/{one}/{two}", null, JsonNode.class, currentPosition(clusterRepresentation1Id), currentPosition(clusterRepresentation2Id));
 		require(response, HttpStatus.OK, "compare " + clusterRepresentation1Id + " with " + clusterRepresentation2Id);
 		return response.getBody();
 	}
@@ -402,7 +410,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** The raw response: the status is the export gate, and the body is a zip when it opens. */
 	ResponseEntity<byte[]> export(String clusterRepresentationId) {
-		return rest.getForEntity(base + "/clusterRepresentation/{id}/export", byte[].class, clusterRepresentationId);
+		return rest.getForEntity(base + "/clusterRepresentation/{id}/export", byte[].class, currentPosition(clusterRepresentationId));
 	}
 
 	/**
@@ -414,7 +422,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	 */
 	void refactorFunctionalities(String refactorToolAddress, String clusterRepresentationId) {
 		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("cluster_representation_id", clusterRepresentationId);
+		body.put("cluster_representation_id", currentPosition(clusterRepresentationId));
 		body.put("functionality_names", new ArrayList<>());
 		body.put("data_dependence_threshold", 0);
 		body.put("minimize_sum_of_complexities", false);

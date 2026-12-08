@@ -12,7 +12,6 @@ import paginationFactory from "react-bootstrap-table2-paginator";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import Button from "react-bootstrap/Button";
 import {APIService} from "../../../services/APIService";
-import {useParams} from "react-router-dom";
 
 export const searchType = {
     CLUSTER: "Cluster",
@@ -39,8 +38,8 @@ const columnEntries = [
     {dataField: 'entities',     text: 'Entities',               filter: nFilter , sort},
 ];
 
-export const ViewSearchBar = ({viewType, dataFields, openSearch, setOpenSearch, setSearchedItem}) => {
-    let { clusterRepresentationId } = useParams();
+// currentPositionId is the editing chain's current position, whose items it searches (ticket 12).
+export const ViewSearchBar = ({currentPositionId, viewType, dataFields, openSearch, setOpenSearch, setSearchedItem}) => {
     const [fuse, setFuse] = useState(undefined);
     const [pattern, setPattern] = useState("");
     const [filteredItems, setFilteredItems] = useState([]);
@@ -51,7 +50,7 @@ export const ViewSearchBar = ({viewType, dataFields, openSearch, setOpenSearch, 
         if (openSearch) {
             setColumns(columnEntries.filter(item => dataFields.includes(item.dataField)));
             const service = new APIService();
-            service.getSearchItems(clusterRepresentationId, viewType).then(response => {
+            service.getSearchItems(currentPositionId, viewType).then(response => {
                 setSearchItems(response.data);
             }).catch(error => {
                 console.error("Error during search items fetch:", error);

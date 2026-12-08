@@ -18,6 +18,8 @@ jest.mock('vis-network/standalone', () => {
 const URL = '/softwareSystems/sys1/similarities/sim1/cr1/accessesViews';
 
 // Ticket 07: the view loads its cluster representation by id, for the breadcrumbs' names.
+// Ticket 12: the address holds the editing chain's id (its root's); the view asks for the chain's
+// current position and reads with its id. Here the chain is at its root, cr1.
 const CLUSTER_REPRESENTATION = {
     id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
     type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false, clusters: {},
@@ -82,7 +84,7 @@ describe('the accesses view screen', () => {
         window.scrollTo = jest.fn();
         // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
         backend = fakeBackend({
-            'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
+            'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
             'GET /accesses/cr1/getClustersAndClustersFunctionalities':
                 { clusters: CLUSTERS, clustersFunctionalities: CLUSTERS_FUNCTIONALITIES },
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
@@ -113,12 +115,13 @@ describe('the accesses view screen', () => {
         renderAt(URL);
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2']));
+        // Ticket 12: the chain's current position first, then the reads with its id.
         expect(backend.sent()).toEqual([
-            'GET /clusterRepresentation/cr1',
-            'GET /accesses/cr1/getClustersAndClustersFunctionalities',
+            'GET /clusterRepresentation/cr1/currentPosition',
             'GET /representation/sys1/getIdToEntity',
             'GET /history/cr1/canUndoRedo',
             'GET /history/cr1/canUndoRedo',
+            'GET /accesses/cr1/getClustersAndClustersFunctionalities',
             'GET /history/cr1/canUndoRedo',
             'GET /clusterRepresentation/cr1/Accesses%20Based/getEdgeWeights',
             'GET /positionHistory/cr1/getGraphPositions',

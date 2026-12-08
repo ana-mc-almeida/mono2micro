@@ -44,8 +44,11 @@ export const views = {
 export const AccessesViews = () => {
     const context = useContext(AppContext);
     const { updateEntityTranslationFile } = context;
-    let { softwareSystemId, similarityId, clusterRepresentationId } = useParams();
+    // The address holds the editing chain's id, its root's; edits, undo and redo go to the chain.
+    let { softwareSystemId, similarityId, chainId } = useParams();
     const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
+    // The chain's current position, which every read goes to (ticket 12).
+    const [currentPositionId, setCurrentPositionId] = useState(undefined);
 
     const [view, setView] = useState(views.CLUSTERS);
     const [displayAccesses, setDisplayAccesses] = useState("block");
@@ -69,15 +72,18 @@ export const AccessesViews = () => {
         setNow(10);
 
         const service = new APIService();
-        service.getClusterRepresentation(clusterRepresentationId).then(response => setClusterRepresentation(response));
-        service.getClustersAndClustersFunctionalities(clusterRepresentationId).then(response => {
-            setNow(prev => prev + 20);
-            setClusters(Object.values(response.data.clusters).sort((a, b) => a.name - b.name));
-            setClustersFunctionalities(response.data.clustersFunctionalities);
+        service.getCurrentPosition(chainId).then(current => {
+            setClusterRepresentation(current);
+            setCurrentPositionId(current.id);
+            service.getClustersAndClustersFunctionalities(current.id).then(response => {
+                setNow(prev => prev + 20);
+                setClusters(Object.values(response.data.clusters).sort((a, b) => a.name - b.name));
+                setClustersFunctionalities(response.data.clustersFunctionalities);
 
-            service.getEdgeWeights(clusterRepresentationId, RepresentationType.ACCESSES_TYPE).then(response => {
-                setNow(n => n + 30);
-                setEdgeWeights(response.data);
+                service.getEdgeWeights(current.id, RepresentationType.ACCESSES_TYPE).then(response => {
+                    setNow(n => n + 30);
+                    setEdgeWeights(response.data);
+                });
             });
         });
         service.getIdToEntity(softwareSystemId).then(response => {
@@ -89,7 +95,7 @@ export const AccessesViews = () => {
 
     function loadClustersAndClustersFunctionalities() {
         const service = new APIService();
-        service.getClustersAndClustersFunctionalities(clusterRepresentationId).then(response => {
+        service.getClustersAndClustersFunctionalities(currentPositionId).then(response => {
             setClusters(Object.values(response.data.clusters).sort((a, b) => a.name - b.name));
             setClustersFunctionalities(response.data.clustersFunctionalities);
             setOutdated(false);
@@ -133,7 +139,7 @@ export const AccessesViews = () => {
     function changeSpeedDial(showTable) {
         setActions(speedDialActions);
         const service = new APIService();
-        service.canUndoRedo(clusterRepresentationId).then(response => {
+        service.canUndoRedo(chainId).then(response => {
             setActions(actions => [...actions.filter(action => action.name !== "Undo" && action.name !== "Redo")]);
             if (response.data["undo"])
                 setActions(actions => [...actions, {icon: <Undo/>, name: 'Undo', handler: handleUndo}]);
@@ -188,8 +194,8 @@ export const AccessesViews = () => {
 
     function handleUndo() {
         const service = new APIService();
-        service.undoOperation(clusterRepresentationId).then(() => {
-            service.getClusters(clusterRepresentationId).then(response => {
+        service.undoOperation(chainId).then(() => {
+            service.getClusters(currentPositionId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });
@@ -199,8 +205,8 @@ export const AccessesViews = () => {
 
     function handleRedo() {
         const service = new APIService();
-        service.redoOperation(clusterRepresentationId).then(() => {
-            service.getClusters(clusterRepresentationId).then(response => {
+        service.redoOperation(chainId).then(() => {
+            service.getClusters(currentPositionId).then(response => {
                 setClusters(Object.values(response.data));
                 setReloadPositions({});
             });
@@ -250,6 +256,7 @@ export const AccessesViews = () => {
             />
 
             <ViewSearchBar
+                currentPositionId={currentPositionId}
                 viewType={RepresentationType.ACCESSES_TYPE}
                 dataFields={['name', 'type', 'funcType', 'cluster', 'entities']}
                 openSearch={openSearch}
@@ -271,6 +278,7 @@ export const AccessesViews = () => {
 
             <div style={{display: displayAccesses}}>
                 <ClusterView
+                    currentPositionId={currentPositionId}
                     property={"functionalities"}
                     reloadPositions={reloadPositions}
                     setReloadPositions={setReloadPositions}
@@ -309,6 +317,7 @@ export const AccessesViews = () => {
 
             <div style={{display: displayFunctionalities}}>
                 <FunctionalityView
+                    currentPositionId={currentPositionId}
                     searchedItem={searchedItem}
                     setSearchedItem={setSearchedItem}
                     outdated={outdated}
