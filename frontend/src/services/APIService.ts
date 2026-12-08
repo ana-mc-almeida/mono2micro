@@ -254,12 +254,12 @@ export class APIService {
     }
 
     // The graph layout of exactly this cluster representation: 404 when none was saved.
-    getGraphPositions(clusterRepresentationId: string) {
+    getGraphLayout(clusterRepresentationId: string) {
         return this.axios.get("/clusterRepresentation/" + clusterRepresentationId + "/graphLayout");
     }
 
-    saveGraphPositions(clusterRepresentationId: string, graphPositions: any) {
-        return this.axios.put<null>("/clusterRepresentation/" + clusterRepresentationId + "/graphLayout", graphPositions);
+    saveGraphLayout(clusterRepresentationId: string, graphLayout: any) {
+        return this.axios.put<null>("/clusterRepresentation/" + clusterRepresentationId + "/graphLayout", graphLayout);
     }
 
     // Copies the editing chain's current position into a new chain, named "<name> SNAPSHOT".

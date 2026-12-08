@@ -86,7 +86,7 @@ export const ClusterView = (
     function getGraphPositions() {
         let toastId = toast.loading("Constructing graph...", {type: toast.TYPE.INFO});
         const service = new APIService();
-        service.getGraphPositions(currentPositionId).then(response => {
+        service.getGraphLayout(currentPositionId).then(response => {
             restoreGraph(response.data.nodes, response.data.edges);
             setGraphPositions(response.data);
             toast.dismiss(toastId);
@@ -150,7 +150,7 @@ export const ClusterView = (
     useEffect(() => {
         if (clusters !== undefined && edgeWeights !== undefined && Object.keys(visGraph).length === 0) { // Only sets up one time
             const service = new APIService();
-            service.getGraphPositions(currentPositionId).then(response => {
+            service.getGraphLayout(currentPositionId).then(response => {
                 setNow(prev => prev + 10);
                 setGraphPositions(response.data);
                 updateNetwork(response.data);
@@ -630,7 +630,7 @@ export const ClusterView = (
 
         const service = new APIService();
 
-        const promise = service.saveGraphPositions(currentPositionId, graphPositions);
+        const promise = service.saveGraphLayout(currentPositionId, graphPositions);
         toast.promise(promise, {
             pending: "Saving Graph...",
             success: {render: "Successfully Saved Graph Positions!", autoClose: 2000},
