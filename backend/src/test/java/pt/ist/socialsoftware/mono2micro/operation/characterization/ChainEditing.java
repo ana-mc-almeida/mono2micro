@@ -12,6 +12,8 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOp
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
@@ -84,6 +86,11 @@ final class ChainEditing {
 		ManualOperationRepository manualOperationRepository = mock(ManualOperationRepository.class);
 		doAnswer(invocation -> editFrom(invocation.<String>getArgument(0))).when(manualOperationRepository).findByInput_Id(anyString());
 
+		SnapshotOperationRepository snapshotOperationRepository = mock(SnapshotOperationRepository.class);
+		doAnswer(invocation -> operations.values().removeIf(operation -> operation instanceof SnapshotOperation
+				&& ((SnapshotOperation) operation).getOriginal().getId().equals(invocation.getArgument(0))))
+				.when(snapshotOperationRepository).deleteByOriginal_Id(anyString());
+
 		ClusterRepresentationService clusterRepresentationService = new ClusterRepresentationService();
 		ReflectionTestUtils.setField(clusterRepresentationService, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(clusterRepresentationService, "historyService", mock(HistoryService.class));
@@ -91,6 +98,7 @@ final class ChainEditing {
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
 		ReflectionTestUtils.setField(service, "manualOperationRepository", manualOperationRepository);
+		ReflectionTestUtils.setField(service, "snapshotOperationRepository", snapshotOperationRepository);
 		ReflectionTestUtils.setField(service, "representationRepository", mock(RepresentationRepository.class));
 		ReflectionTestUtils.setField(service, "clusterRepresentationService", clusterRepresentationService);
 	}
@@ -144,6 +152,17 @@ final class ChainEditing {
 	ChainEditing redo() {
 		service.redo(rootId);
 		return this;
+	}
+
+	/** Takes a snapshot of the chain's current position, as the Snapshot button does, and returns the copy. */
+	ClusterRepresentation snapshot() {
+		try {
+			return service.snapshot(rootId);
+		} catch (RuntimeException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/** Deletes the chain, as the card's delete button does with the root's id. */

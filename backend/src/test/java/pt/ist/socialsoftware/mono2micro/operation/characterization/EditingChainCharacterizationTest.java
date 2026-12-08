@@ -12,6 +12,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dom
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
@@ -48,7 +49,8 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  * that pin the old defect have no counterpart here. Assertions read the chain's current position, which is what the architect sees.
  *
  * <p>The tests ticket 03 did not need: the input is unchanged, the output's functionalities and redesigns are deep copies with new ids, a new edit
- * deletes the undone branch, a refused edit leaves nothing behind, and only the root deletes the chain (ticket 12).
+ * deletes the undone branch, a refused edit leaves nothing behind, a snapshot is a chain of its own, and only the root deletes the chain (ticket
+ * 12).
  *
  * <p>Same starting point as ticket 03:
  *
@@ -632,6 +634,59 @@ class EditingChainCharacterizationTest {
 		}
 	}
 
+	/** The Snapshot button: a copy of the current position, as a chain of its own (ticket 12). */
+	@Nested
+	@DisplayName("a snapshot")
+	class Snapshot {
+
+		private static final String RENAMED = Rename.RENAMED;
+		private static final String LAYOUT = "{\"nodes\": [\"R\"]}";
+
+		private ClusterRepresentation renamed;
+		private ClusterRepresentation copy;
+
+		@BeforeEach
+		void snapshot() {
+			renamed = editing.rename("C2", "R").current();
+			renamed.setGraphLayout(LAYOUT);
+			copy = editing.snapshot();
+		}
+
+		@Test
+		@DisplayName("copies the current position's clusters, functionalities, metrics and graph layout, under the name SNAPSHOT")
+		void copiesTheCurrentPosition() {
+			assertThat(copy.getId()).isNotIn(root.getId(), renamed.getId());
+			assertThat(copy.getName()).isEqualTo(ROOT_NAME + " SNAPSHOT");
+			assertThat(clustersOf(copy)).isEqualTo(RENAMED);
+			assertThat(functionalitiesOf(copy)).isEqualTo(functionalitiesOf(renamed));
+			assertThat(functionalityIds(copy)).doesNotContainAnyElementsOf(functionalityIds(renamed));
+			assertThat(copy.getMetrics()).isEqualTo(renamed.getMetrics());
+			assertThat(copy.getGraphLayout()).isEqualTo(LAYOUT);
+			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("is the root of a chain of its own, and leaves the chain it copied where it was")
+		void aChainOfItsOwn() {
+			assertThat(editing.rootOf(copy.getId())).isSameAs(copy);
+			assertThat(editing.currentPositionOf(copy.getId())).isSameAs(copy);
+			assertThat(editing.current()).isSameAs(renamed);
+			assertPosition(1, 1);
+		}
+
+		@Test
+		@DisplayName("is recorded as an operation from the position it copied, which is not an edit")
+		void recordedAsAnOperation() {
+			List<SnapshotOperation> snapshots = editing.operations().stream()
+					.filter(SnapshotOperation.class::isInstance)
+					.map(SnapshotOperation.class::cast)
+					.collect(Collectors.toList());
+			assertThat(snapshots).hasSize(1);
+			assertThat(snapshots.get(0).getOriginal()).isSameAs(renamed);
+			assertThat(snapshots.get(0).getOutput()).isSameAs(copy);
+		}
+	}
+
 	/** The card's delete button: only a chain's root can be deleted, and it takes the whole chain with it (ticket 12). */
 	@Nested
 	@DisplayName("deleting")
@@ -658,6 +713,19 @@ class EditingChainCharacterizationTest {
 
 			assertThat(editing.representations()).containsExactlyInAnyOrder(root, split);
 			assertThat(editing.operations()).hasSize(1);
+			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("the root keeps the snapshots taken from the chain, each a chain of its own")
+		void keepsTheSnapshots() {
+			ClusterRepresentation copy = editing.rename("C2", "R").snapshot();
+
+			editing.deleteChain();
+
+			assertThat(editing.representations()).containsExactly(copy);
+			assertThat(editing.operations()).isEmpty();
+			assertThat(clustersOf(copy)).isEqualTo(Rename.RENAMED);
 			assertEveryRedesignIsOwned();
 		}
 	}

@@ -53,6 +53,9 @@ public class EditingChainService {
 	@Autowired
 	ManualOperationRepository manualOperationRepository;
 
+	@Autowired
+	SnapshotOperationRepository snapshotOperationRepository;
+
 	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
 	public DerivationRecord getAvailableAlgorithmOperations(String similarityId) {
 		Similarity similarity = similarityRepository.getById(similarityId);
@@ -156,8 +159,27 @@ public class EditingChainService {
 	}
 
 	/**
+	 * Copies the chain's current position, after recomputing what an edit left outdated, into a new cluster representation named
+	 * "{@code <name> SNAPSHOT}", unique among its Similarity's, and returns the copy. The copy is the root of its own chain, and a
+	 * {@link SnapshotOperation} links it to what it copied.
+	 */
+	public ClusterRepresentation snapshot(String representationId) throws Exception {
+		ClusterRepresentation original = clusterRepresentationService.updateClusterRepresentation(currentPosition(representationId).getId());
+		SnapshotOperation operation = new SnapshotOperation();
+		ClusterRepresentation copy = operation.apply(original);
+		copy.setName(uniqueName(copy.getName(), clusterRepresentationRepository.findNamesBySimilarityId(original.getSimilarity().getId())));
+
+		clusterRepresentationRepository.save(copy);
+		operation.setOriginal(original);
+		operation.setOutput(copy);
+		operationRepository.save(operation);
+		return copy;
+	}
+
+	/**
 	 * Deletes the chain whose root is {@code representationId}: every position on every branch, undone ones included, with the manual operations
-	 * between them and their information blocks. The operation that produced the root goes with it.
+	 * between them and their information blocks. The operation that produced the root goes with it. The snapshots taken of any position lose their
+	 * operation but stay, each the root of its own chain.
 	 *
 	 * @throws IllegalArgumentException
 	 * if {@code representationId} is not a chain's root
@@ -167,6 +189,7 @@ public class EditingChainService {
 		if (producerOf(root).isPresent())
 			throw new IllegalArgumentException("Cluster representation " + representationId + " is not the root of its editing chain.");
 		manualOperationRepository.findByInput_Id(root.getId()).ifPresent(this::deleteBranch);
+		snapshotOperationRepository.deleteByOriginal_Id(root.getId());
 		clusterRepresentationService.deleteClusterRepresentation(root);
 	}
 
@@ -221,7 +244,7 @@ public class EditingChainService {
 		return representation;
 	}
 
-	/** The manual operation that produced the representation, if one did. An algorithm operation's output is a chain's root. */
+	/** The manual operation that produced the representation, if one did. An algorithm operation's output, or a snapshot, is a chain's root. */
 	private Optional<ManualOperation> producerOf(ClusterRepresentation representation) {
 		return operationRepository.findByOutput_Id(representation.getId())
 				.filter(ManualOperation.class::isInstance)
@@ -236,10 +259,14 @@ public class EditingChainService {
 		return manualOperationRepository.findByInput_Id(representation.getId()).filter(Operation::isUndone);
 	}
 
-	/** Deletes {@code operation}, its output, and every edit made from that output, recursively. Similarities are kept (D-016). */
+	/**
+	 * Deletes {@code operation}, its output, and every edit made from that output, recursively, with the snapshot operations taken of each output.
+	 * Similarities and snapshot copies are kept (D-016).
+	 */
 	private void deleteBranch(ManualOperation operation) {
 		ClusterRepresentation output = operation.getOutput();
 		manualOperationRepository.findByInput_Id(output.getId()).ifPresent(this::deleteBranch);
+		snapshotOperationRepository.deleteByOriginal_Id(output.getId());
 		operationRepository.delete(operation);
 		output.deleteProperties();
 		clusterRepresentationRepository.delete(output);

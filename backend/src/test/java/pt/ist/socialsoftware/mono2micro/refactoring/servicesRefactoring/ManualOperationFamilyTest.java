@@ -12,7 +12,8 @@ import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The manual operations are a family (D-025), so the boot check finds every one claimed. No manual operation is ever present.
+ * The manual operations are a family (D-025), so the boot check finds every one claimed. No manual operation is ever present, and the snapshot is
+ * not one of them: nothing gates it, so no record lists it.
  */
 public class ManualOperationFamilyTest {
 
