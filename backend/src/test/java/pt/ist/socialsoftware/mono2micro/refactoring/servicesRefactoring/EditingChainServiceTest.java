@@ -161,7 +161,7 @@ public class EditingChainServiceTest {
 
 		assertThat(service.rootOf(output.getId())).isSameAs(output);
 		assertThat(service.currentPosition(output.getId())).isSameAs(output);
-		assertThat(service.canUndo(output.getId())).isFalse();
+		assertThat(service.canUndoRedo(output.getId())).containsEntry("undo", false);
 		assertThatThrownBy(() -> service.undo(output.getId())).hasMessage("No more operations to undo");
 	}
 

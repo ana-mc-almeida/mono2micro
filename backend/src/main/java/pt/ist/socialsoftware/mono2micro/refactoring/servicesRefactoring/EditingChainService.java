@@ -19,7 +19,9 @@ import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -152,12 +154,13 @@ public class EditingChainService {
 		return operation.getOutput();
 	}
 
-	public boolean canUndo(String representationId) {
-		return producerOf(currentPosition(representationId)).isPresent();
-	}
-
-	public boolean canRedo(String representationId) {
-		return undoneFrom(currentPosition(representationId)).isPresent();
+	/** Whether the chain's current position can be undone and redone, as {@code {"undo": bool, "redo": bool}}. */
+	public Map<String, Boolean> canUndoRedo(String representationId) {
+		ClusterRepresentation current = currentPosition(representationId);
+		Map<String, Boolean> canUndoRedo = new HashMap<>();
+		canUndoRedo.put("undo", producerOf(current).isPresent());
+		canUndoRedo.put("redo", undoneFrom(current).isPresent());
+		return canUndoRedo;
 	}
 
 	/**

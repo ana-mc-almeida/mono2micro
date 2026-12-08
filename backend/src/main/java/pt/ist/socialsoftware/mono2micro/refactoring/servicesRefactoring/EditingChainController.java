@@ -18,7 +18,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -136,10 +135,7 @@ public class EditingChainController {
 		logger.debug("canUndoRedo");
 
 		try {
-			Map<String, Boolean> canUndoRedo = new HashMap<>();
-			canUndoRedo.put("undo", editingChainService.canUndo(clusterRepresentationId));
-			canUndoRedo.put("redo", editingChainService.canRedo(clusterRepresentationId));
-			return new ResponseEntity<>(canUndoRedo, HttpStatus.OK);
+			return new ResponseEntity<>(editingChainService.canUndoRedo(clusterRepresentationId), HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

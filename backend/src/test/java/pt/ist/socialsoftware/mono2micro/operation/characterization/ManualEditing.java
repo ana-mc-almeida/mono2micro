@@ -198,11 +198,11 @@ final class ManualEditing {
 	}
 
 	boolean canUndo() {
-		return service.canUndo(rootId);
+		return service.canUndoRedo(rootId).get("undo");
 	}
 
 	boolean canRedo() {
-		return service.canRedo(rootId);
+		return service.canUndoRedo(rootId).get("redo");
 	}
 
 	/** The root of the chain {@code representationId} belongs to. */
