@@ -29,8 +29,8 @@ public abstract class ClusterRepresentation extends Representation {
 	@DBRef
 	Similarity similarity;
 	/**
-	 * Where the graph view placed its nodes, as the frontend saved it, or null when it never did (D-016). It is view state, and the one field that
-	 * changes after creation. An edit's output starts with none, and a snapshot keeps its original's.
+	 * Where the graph view placed its nodes, as the frontend saved it, or null when it never did (D-016). It is view state, saved in place outside
+	 * the editing chain, so undo and redo do not reach it. An edit's output starts with none, and a snapshot keeps its original's.
 	 */
 	String graphLayout;
 

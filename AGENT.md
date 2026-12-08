@@ -370,7 +370,7 @@ SoftwareSystem
 │       ├── RepresentationInformation*
 │       ├── manual edits          (the editing chain: each ManualOperation holds input + output, and
 │       │                          undo sets `undone` — tickets 11–12)
-│       ├── graphLayout?          (the graph view's saved positions; view state, the one field that changes)
+│       ├── graphLayout?          (the graph view's saved positions; view state, saved in place outside the chain)
 │       └── metrics: Map<String, Object>
 └── Recommendation*        (of one kind)  ──►  Representation+, Profile? (null: every unit)
 ```

@@ -97,7 +97,10 @@ public class ClusterRepresentationService {
 		return getClusterRepresentationById(clusterRepresentationId).getGraphLayout();
 	}
 
-	/** Saves the graph layout of the cluster representation, replacing the one it had: the one field that changes after creation (D-016). */
+	/**
+	 * Saves the graph layout of the cluster representation, replacing the one it had. It is view state, saved in place outside the editing chain, so
+	 * undo and redo do not reach it (D-016).
+	 */
 	public void saveGraphLayout(String clusterRepresentationId, String graphLayout) {
 		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
 		clusterRepresentation.setGraphLayout(graphLayout);
