@@ -52,8 +52,8 @@ no special access to its parent. So:
 | `unit/OperationHistoryBookkeepingTest` | test | depth/undo/redo bookkeeping across operations |
 | `unit/OperationDtoTest` | test | type strings, a bound request executing as it is, and merge's undo state staying out of requests |
 | `unit/RecordingRepresentationInformation` | helper | records which hooks an operation calls |
-| `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, history position. Undo losing functionalities is a known defect: the "today" tests pin it, and `@Disabled` twins assert the fix ticket 12 brings |
-| `characterization/ManualEditing` | helper | issues edits, undo and redo through the services the controllers call |
+| `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, the chain's position. Undo restores what the edit dropped (D-023: the twins ticket 12 enabled) |
+| `characterization/ManualEditing` | helper | issues edits, undo and redo to `EditingChainService`, as the controller does, over in-memory repositories |
 | `characterization/EditingChainCharacterizationTest` | test | the same scenarios through the editing chain (ticket 11), with the same cluster assertions: each edit produces a new cluster representation and leaves its input unchanged, undo restores the input's functionalities (D-023), a new edit deletes the undone branch, a snapshot is a chain of its own, and only a chain's root can be deleted (ticket 12) |
 | `characterization/ChainEditing` | helper | issues the same edits, undo and redo, and snapshots and deletes, to `EditingChainService`, over in-memory repositories; ticket 12 folds it into `ManualEditing` |
 | `characterization/InMemoryFunctionalityService` | helper | fake `FunctionalityService`; keeps redesigns in memory instead of GridFS |
@@ -78,8 +78,9 @@ cover. Read `InMemoryHistory` before writing a test that calls `execute()`, and
    in a static field, which leaks into every later test in the same JVM fork. A test that
    needs `AccessesInformation`'s hooks installs `StubContextManager` in `@BeforeEach` and
    uninstalls it in `@AfterEach`.
-5. A test that must survive tickets 05, 11 and 12 unchanged drives edits through
-   `ManualEditing`, never through an operation class.
+5. A test of what an edit does as the architect sees it drives edits through
+   `ManualEditing`, never through an operation class, so a change behind the endpoint
+   leaves it unchanged, as tickets 05, 11 and 12 did.
 
 Findings these tests pin are written up as **Gap 7** in
 `../implementation/docs/gap-analysis.md` (outside this repo).

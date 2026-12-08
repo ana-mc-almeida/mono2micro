@@ -9,7 +9,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.history.service.HistoryService;
-import pt.ist.socialsoftware.mono2micro.operation.Operation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.utils.export.ContextMapperContractBuilder;
@@ -17,7 +16,6 @@ import pt.ist.socialsoftware.mono2micro.representation.repository.Representation
 
 import java.io.IOException;
 import java.util.Optional;
-import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -112,14 +110,6 @@ public class ClusterRepresentationService {
 		clusterRepresentationRepository.save(clusterRepresentation);
 	}
 
-	/** Applies a manual operation to the cluster representation, recording it in its history, and saves both. */
-	public void applyOperation(String clusterRepresentationId, Operation operation) {
-		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
-		operation.execute(clusterRepresentation);
-		historyService.saveHistory(clusterRepresentation.getHistory());
-		clusterRepresentationRepository.save(clusterRepresentation);
-	}
-
 	public String getEdgeWeights(String clusterRepresentationId, String representationInfo) throws Exception {
 		ClusterRepresentation clusterView = getClusterRepresentationById(clusterRepresentationId);
 		return clusterView.getEdgeWeights(representationInfo);
@@ -128,23 +118,5 @@ public class ClusterRepresentationService {
 	public String getSearchItems(String clusterRepresentationId, String representationInfo) throws Exception {
 		ClusterRepresentation clusterView = getClusterRepresentationById(clusterRepresentationId);
 		return clusterView.getSearchItems(representationInfo);
-	}
-
-	public void snapshotClusterRepresentation(String clusterRepresentationId) throws Exception {
-		ClusterRepresentation clusterRepresentation = updateClusterRepresentation(clusterRepresentationId);
-		Set<String> clusterRepresentationNames = clusterRepresentationRepository.findNamesBySimilarityId(clusterRepresentation.getSimilarity().getId());
-
-		String snapshotName = clusterRepresentation.getName() + " SNAPSHOT";
-		if (clusterRepresentationNames.contains(snapshotName)) {
-			int i = 1;
-			do {
-				i++;
-			} while (clusterRepresentationNames.contains(snapshotName + "(" + i + ")"));
-			snapshotName = snapshotName + "(" + i + ")";
-		}
-
-		ClusterRepresentation snapshotClusterRepresentation = clusterRepresentation.snapshotClusterRepresentation(snapshotName);
-
-		clusterRepresentationRepository.save(snapshotClusterRepresentation);
 	}
 }

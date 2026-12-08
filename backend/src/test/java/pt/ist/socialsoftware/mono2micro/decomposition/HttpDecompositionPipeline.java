@@ -282,22 +282,29 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** Returns the status, since an undo with nothing to undo is itself characterized. */
 	HttpStatus undo(String clusterRepresentationId) {
-		return rest.getForEntity(base + "/history/{id}/undoOperation", String.class, clusterRepresentationId).getStatusCode();
+		return rest.postForEntity(base + "/clusterRepresentation/{id}/undo", null, String.class, clusterRepresentationId).getStatusCode();
 	}
 
 	/** Returns the status, since a redo with nothing to redo is itself characterized. */
 	HttpStatus redo(String clusterRepresentationId) {
-		return rest.getForEntity(base + "/history/{id}/redoOperation", String.class, clusterRepresentationId).getStatusCode();
+		return rest.postForEntity(base + "/clusterRepresentation/{id}/redo", null, String.class, clusterRepresentationId).getStatusCode();
 	}
 
 	/** {@code {"undo": bool, "redo": bool}}. */
 	JsonNode canUndoRedo(String clusterRepresentationId) {
-		return getJson("/history/{id}/canUndoRedo", clusterRepresentationId);
+		return getJson("/clusterRepresentation/{id}/canUndoRedo", clusterRepresentationId);
 	}
 
 	/** Every manual operation, offered or withheld for the representation as input: the record's {@code features}. */
 	JsonNode availableManualOperations(String representationId) {
 		return getJson("/representations/{id}/operations/available", representationId).path("features");
+	}
+
+	/** Takes a snapshot of the chain's current position, as the Snapshot button does. */
+	void snapshot(String clusterRepresentationId) {
+		ResponseEntity<String> response = rest.getForEntity(base + "/clusterRepresentation/{id}/snapshotClusterRepresentation", String.class,
+				clusterRepresentationId);
+		require(response, HttpStatus.OK, "snapshot " + clusterRepresentationId);
 	}
 
 	/** Saves the graph layout of exactly this cluster representation, as the Save button does with the view's id. */

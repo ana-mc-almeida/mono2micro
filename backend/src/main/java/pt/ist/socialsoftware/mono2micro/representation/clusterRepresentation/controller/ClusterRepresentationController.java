@@ -11,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
-import pt.ist.socialsoftware.mono2micro.operation.Operation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import javax.servlet.http.HttpServletResponse;
@@ -137,45 +136,6 @@ public class ClusterRepresentationController {
 
 		try {
 			clusterRepresentationService.saveGraphLayout(clusterRepresentationId, graphLayout);
-			return new ResponseEntity<>(HttpStatus.OK);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	/**
-	 * Applies one manual operation, whichever it is: the body's {@code type} picks the {@link Operation} subclass, and the operation finds its
-	 * handler (D-014), so a new manual operation needs no endpoint of its own.
-	 */
-	@PostMapping(value = "/clusterRepresentation/{clusterRepresentationId}/operations")
-	public ResponseEntity<Map<String, Cluster>> applyOperation(
-			@PathVariable String clusterRepresentationId,
-			@RequestBody Operation operation
-	) {
-		logger.debug("applyOperation {}", operation.getOperationType());
-		try {
-			clusterRepresentationService.applyOperation(clusterRepresentationId, operation);
-			return new ResponseEntity<>(HttpStatus.OK);
-
-		} catch (KeyAlreadyExistsException e) {
-			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/snapshotClusterRepresentation")
-	public ResponseEntity<HttpStatus> snapshotClusterRepresentation(
-			@PathVariable String clusterRepresentationId
-	) {
-		logger.debug("snapshotClusterRepresentation");
-
-		try {
-			clusterRepresentationService.snapshotClusterRepresentation(clusterRepresentationId);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {

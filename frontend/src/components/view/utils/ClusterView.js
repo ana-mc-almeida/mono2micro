@@ -31,6 +31,7 @@ export const OperationTypes = {
 export const ClusterView = (
     {
         currentPositionId,
+        setCurrentPositionId,
         property,
         reloadPositions,
         setReloadPositions,
@@ -46,9 +47,8 @@ export const ClusterView = (
         setShowModal
 }) => {
     const container = document.getElementById("network");
-    // The editing chain's id, its root's, which edits, the graph positions and the snapshot go to: the old
-    // endpoints keep the chain's History on its root. Reads go to currentPositionId, the chain's current
-    // position (ticket 12).
+    // The editing chain's id, which edits and the snapshot go to. Reads go to currentPositionId, the chain's
+    // current position, which every edit moves (ticket 12).
     let { chainId } = useParams();
     const [operations, setOperations] = useState([]);
 
@@ -86,7 +86,7 @@ export const ClusterView = (
     function getGraphPositions() {
         let toastId = toast.loading("Constructing graph...", {type: toast.TYPE.INFO});
         const service = new APIService();
-        service.getGraphPositions(chainId).then(response => {
+        service.getGraphPositions(currentPositionId).then(response => {
             restoreGraph(response.data.nodes, response.data.edges);
             setGraphPositions(response.data);
             toast.dismiss(toastId);
@@ -150,7 +150,7 @@ export const ClusterView = (
     useEffect(() => {
         if (clusters !== undefined && edgeWeights !== undefined && Object.keys(visGraph).length === 0) { // Only sets up one time
             const service = new APIService();
-            service.getGraphPositions(chainId).then(response => {
+            service.getGraphPositions(currentPositionId).then(response => {
                 setNow(prev => prev + 10);
                 setGraphPositions(response.data);
                 updateNetwork(response.data);
@@ -182,7 +182,7 @@ export const ClusterView = (
                     success: {render: "Successfully changed name!", autoClose: 3000},
                     error: { render({data}) {return data.response.status === HttpStatus.UNAUTHORIZED? "This name is already being used by a cluster." : "Failed Renaming."; }, autoClose: 5000}
                 })
-                toastId.then(() => service.getClusters(currentPositionId).then(response => setClusters(Object.values(response.data))));
+                toastId.then(response => moveToPosition(response).then(response => setClusters(Object.values(response.data))));
                 response = handleRename();
                 break;
             case DIALOG_TYPE.TRANSFER:
@@ -196,7 +196,7 @@ export const ClusterView = (
                     success: {render: "Successfully transferred entities!", autoClose: 3000},
                     error: {render: "Failed transferring entities.", autoClose: 5000}
                 })
-                toastId.then(() => service.getClusters(currentPositionId).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
                 response = handleTransfer();
                 break;
             case DIALOG_TYPE.MERGE:
@@ -210,7 +210,7 @@ export const ClusterView = (
                     success: {render: "Successfully merged clusters!", autoClose: 3000},
                     error: {render: "Failed merging clusters.", autoClose: 5000}
                 })
-                toastId.then(() => service.getClusters(currentPositionId).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
                 response = handleMerge();
                 break;
             case DIALOG_TYPE.SPLIT:
@@ -224,7 +224,7 @@ export const ClusterView = (
                     success: {render: "Successfully split cluster!", autoClose: 3000},
                     error: {render({data}) { return data.response.status === HttpStatus.UNAUTHORIZED? "This name is already being used by a cluster." : "Failed splitting.";}, autoClose: 5000}
                 });
-                toastId.then(() => service.getClusters(currentPositionId).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
                 response = handleSplit();
                 break;
             case DIALOG_TYPE.FORM_CLUSTER:
@@ -237,7 +237,7 @@ export const ClusterView = (
                     success: {render: "Successfully formed new cluster!", autoClose: 3000},
                     error: {render({data}) {return data.response.status === HttpStatus.UNAUTHORIZED? "This name is already being used by a cluster." : "Failed forming new cluster.";}, autoClose: 5000}
                 });
-                toastId.then(() => service.getClusters(currentPositionId).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
+                toastId.then(response => moveToPosition(response).then(response => {setClusters(Object.values(response.data)); setOutdated(true);}));
                 response = handleFormCluster();
                 break;
         }
@@ -618,12 +618,19 @@ export const ClusterView = (
         return ({nodes, edges, removableNodes, removableEdges});
     }
 
+    // The view moves to the edit's output, the chain's new current position, which it reads from then on,
+    // and gets its clusters.
+    function moveToPosition(response) {
+        setCurrentPositionId(response.data.id);
+        return new APIService().getClusters(response.data.id);
+    }
+
     function handleSave() {
         const graphPositions = buildGraphPositions();
 
         const service = new APIService();
 
-        const promise = service.saveGraphPositions(chainId, graphPositions);
+        const promise = service.saveGraphPositions(currentPositionId, graphPositions);
         toast.promise(promise, {
             pending: "Saving Graph...",
             success: {render: "Successfully Saved Graph Positions!", autoClose: 2000},

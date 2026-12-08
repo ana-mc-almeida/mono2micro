@@ -10,8 +10,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
+import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 import java.util.ArrayList;
@@ -21,10 +24,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * The editing chain over REST, against Mongo (ticket 12): the manual operations a representation offers as input, the graph layout is kept per
- * representation, and a chain's root deletes the whole chain.
+ * The editing chain over REST, against Mongo (ticket 12): an edit's output is the chain's current position, the card keeps the root's id as its
+ * chain's, a snapshot is a chain of its own, the graph layout is kept per representation, and only a chain's root can be deleted, with the whole
+ * chain.
  *
- * <p>It is also where {@code ManualOperationRepository.findByInput_Id} runs against Mongo.
+ * <p>What each edit, undo and redo does to the clusters is {@code PipelineCharacterizationE2ETest}'s; this class pins what ticket 12 adds. It is
+ * also where {@code ManualOperationRepository.findByInput_Id} runs against Mongo, beside the snapshots that share its collection.
  */
 @Tag("integration")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -58,25 +63,127 @@ class EditingChainE2ETest {
 	}
 
 	@Test
-	@DisplayName("Deleting the root deletes the chain; deleting it as an uploaded representation is refused")
-	void onlyTheRootCanBeDeleted() {
+	@DisplayName("An edit's output becomes the current position, which the card shows, and the card keeps the root's id as its chain's")
+	void anEditMovesTheCurrentPosition() {
 		HttpDecompositionPipeline pipeline = pipeline();
 		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
 		String root = pipeline.createClusterRepresentation(similarity);
 
-		assertThat(pipeline.requestRepresentationDeletion(root)).as("not as an uploaded representation").isEqualTo(HttpStatus.BAD_REQUEST);
-		assertThat(representationRepository.findById(root)).isPresent();
+		pipeline.merge(root, "Cluster0", "Cluster2", "Merged");
+
+		String current = pipeline.currentPosition(root);
+		assertThat(current).isNotEqualTo(root);
+		assertThat(pipeline.currentPosition(current)).as("any position leads to the same current position").isEqualTo(current);
+		ManualOperation merge = manualOperationRepository.findByInput_Id(root).orElseThrow(AssertionError::new);
+		assertThat(merge).isInstanceOf(MergeOperation.class);
+		assertThat(merge.getOutput().getId()).isEqualTo(current);
+		assertThat(merge.isUndone()).isFalse();
+
+		JsonNode cards = pipeline.getClusterRepresentations(similarity);
+		assertThat(cards).extracting(card -> card.path("chainId").asText()).containsExactly(root);
+		assertThat(cards).extracting(card -> card.path("id").asText()).containsExactly(current);
+		assertThat(HttpDecompositionPipeline.clusterNames(cards.get(0).path("clusters"))).as("the card shows the current position")
+				.containsOnlyKeys("Cluster1", "Merged");
+		assertThat(pipeline.getSoftwareSystemClusterRepresentations(cards.get(0).path("softwareSystemId").asText()))
+				.extracting(card -> card.path("chainId").asText()).containsExactly(root);
+	}
+
+	@Test
+	@DisplayName("Undo makes the root current again, and redo the edit's output, which neither deletes")
+	void undoAndRedoMoveTheCurrentPosition() {
+		HttpDecompositionPipeline pipeline = pipeline();
+		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
+		String root = pipeline.createClusterRepresentation(similarity);
+		pipeline.merge(root, "Cluster0", "Cluster2", "Merged");
+		String merged = pipeline.currentPosition(root);
+
+		assertThat(pipeline.undo(root)).isEqualTo(HttpStatus.OK);
+		assertThat(pipeline.currentPosition(root)).isEqualTo(root);
+		assertThat(manualOperationRepository.findByInput_Id(root)).hasValueSatisfying(operation -> assertThat(operation.isUndone()).isTrue());
+		assertThat(representationRepository.findById(merged)).as("undo deletes nothing").isPresent();
+
+		assertThat(pipeline.redo(merged)).as("any position of the chain addresses it").isEqualTo(HttpStatus.OK);
+		assertThat(pipeline.currentPosition(root)).isEqualTo(merged);
+	}
+
+	@Test
+	@DisplayName("A new edit after undo deletes the undone branch")
+	void aNewEditDeletesTheUndoneBranch() {
+		HttpDecompositionPipeline pipeline = pipeline();
+		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
+		String root = pipeline.createClusterRepresentation(similarity);
+		pipeline.merge(root, "Cluster0", "Cluster2", "Merged");
+		String merged = pipeline.currentPosition(root);
+		pipeline.undo(root);
+
+		pipeline.rename(root, "Cluster1", "Renamed");
+
+		assertThat(representationRepository.findById(merged)).isEmpty();
+		assertThat(operationRepository.findByOutput_Id(merged)).isEmpty();
+		assertThat(manualOperationRepository.findByInput_Id(root)).hasValueSatisfying(operation -> assertThat(operation.isUndone()).isFalse());
+	}
+
+	@Test
+	@DisplayName("Deleting the root deletes every position of the chain; deleting another position is refused")
+	void onlyTheRootCanBeDeleted() {
+		HttpDecompositionPipeline pipeline = pipeline();
+		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
+		String root = pipeline.createClusterRepresentation(similarity);
+		pipeline.merge(root, "Cluster0", "Cluster2", "Merged");
+		String merged = pipeline.currentPosition(root);
+		pipeline.rename(root, "Cluster1", "Renamed");
+		String renamed = pipeline.currentPosition(root);
+		pipeline.undo(root);
+
+		assertThat(pipeline.requestClusterRepresentationDeletion(merged)).isEqualTo(HttpStatus.BAD_REQUEST);
+		assertThat(pipeline.requestRepresentationDeletion(root)).as("nor as an uploaded representation").isEqualTo(HttpStatus.BAD_REQUEST);
+		assertThat(pipeline.currentPosition(root)).isEqualTo(merged);
 
 		assertThat(pipeline.requestClusterRepresentationDeletion(root)).isEqualTo(HttpStatus.OK);
 
 		assertThat(pipeline.getClusterRepresentations(similarity)).isEmpty();
-		assertThat(representationRepository.findById(root)).isEmpty();
-		assertThat(operationRepository.findByOutput_Id(root)).as("the operation producing the root").isEmpty();
+		for (String position : new String[] { root, merged, renamed }) {
+			assertThat(representationRepository.findById(position)).as(position).isEmpty();
+			assertThat(operationRepository.findByOutput_Id(position)).as("the operation producing " + position).isEmpty();
+		}
 		assertThat(manualOperationRepository.findByInput_Id(root)).isEmpty();
+		assertThat(manualOperationRepository.findByInput_Id(merged)).isEmpty();
 	}
 
 	@Test
-	@DisplayName("The graph layout is kept per representation: none until one is saved, then the one saved")
+	@DisplayName("A snapshot is a new card, the root of its own chain, with the current position's graph layout, and the original's deletion keeps it")
+	void aSnapshotIsAChainOfItsOwn() {
+		HttpDecompositionPipeline pipeline = pipeline();
+		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
+		String root = pipeline.createClusterRepresentation(similarity);
+		String name = pipeline.getClusterRepresentation(root).path("name").asText();
+		pipeline.merge(root, "Cluster0", "Cluster2", "Merged");
+		String merged = pipeline.currentPosition(root);
+		pipeline.saveGraphLayout(merged, LAYOUT);
+
+		pipeline.snapshot(root);
+
+		JsonNode cards = pipeline.getClusterRepresentations(similarity);
+		assertThat(cards).extracting(card -> card.path("name").asText()).containsExactlyInAnyOrder(name, name + " SNAPSHOT");
+		String copy = chainNamed(cards, name + " SNAPSHOT");
+		assertThat(pipeline.currentPosition(copy)).as("the copy is its own chain's root").isEqualTo(copy);
+		assertThat(pipeline.getClusters(copy)).isEqualTo(pipeline.getClusters(root));
+		assertThat(pipeline.getGraphLayout(copy).getBody()).isEqualTo(LAYOUT);
+		assertThat(operationRepository.findByOutput_Id(copy)).hasValueSatisfying(operation -> {
+			assertThat(operation).isInstanceOf(SnapshotOperation.class);
+			assertThat(((SnapshotOperation) operation).getOriginal().getId()).isEqualTo(merged);
+		});
+		assertThat(manualOperationRepository.findByInput_Id(merged)).as("a snapshot is not an edit of the chain").isEmpty();
+		assertThat(pipeline.canUndoRedo(root).path("redo").asBoolean()).isFalse();
+
+		pipeline.deleteClusterRepresentation(root);
+
+		assertThat(pipeline.getClusterRepresentations(similarity)).extracting(card -> card.path("id").asText()).containsExactly(copy);
+		assertThat(operationRepository.findByOutput_Id(copy)).as("its snapshot operation goes with the original").isEmpty();
+	}
+
+	@Test
+	@DisplayName("The graph layout is kept per representation: an edit's output has none, and undo shows the input's again")
 	void theGraphLayoutIsKeptPerRepresentation() {
 		HttpDecompositionPipeline pipeline = pipeline();
 		String similarity = pipeline.createSimilarity(system(pipeline), SimilarityCase.accesses());
@@ -84,7 +191,11 @@ class EditingChainE2ETest {
 		assertThat(pipeline.getGraphLayout(root).getStatusCode()).as("none saved yet").isEqualTo(HttpStatus.NOT_FOUND);
 		pipeline.saveGraphLayout(root, LAYOUT);
 
-		assertThat(pipeline.getGraphLayout(root).getBody()).isEqualTo(LAYOUT);
+		pipeline.merge(root, "Cluster0", "Cluster2", "Merged");
+		assertThat(pipeline.getGraphLayout(pipeline.currentPosition(root)).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+		pipeline.undo(root);
+		assertThat(pipeline.getGraphLayout(pipeline.currentPosition(root)).getBody()).isEqualTo(LAYOUT);
 	}
 
 	@Test
@@ -102,6 +213,13 @@ class EditingChainE2ETest {
 
 		JsonNode withheld = pipeline.availableManualOperations(pipeline.representationId(softwareSystem, "Accesses"));
 		assertThat(withheld).hasSize(5).noneMatch(feature -> feature.path("available").asBoolean());
+	}
+
+	private static String chainNamed(JsonNode cards, String name) {
+		for (JsonNode card : cards)
+			if (card.path("name").asText().equals(name))
+				return card.path("chainId").asText();
+		throw new AssertionError("No card named " + name + " in " + cards);
 	}
 
 	private HttpDecompositionPipeline pipeline() {

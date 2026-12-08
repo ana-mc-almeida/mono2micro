@@ -49,13 +49,13 @@ describe('the structure view screen', () => {
         // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition),
         // snapshotClusterRepresentation included.
         // Ticket 12: the view asks for the editing chain's current position (here its root, cr1) and reads
-        // with its id.
+        // with its id; undo/redo and the graph positions moved off /history and /positionHistory.
         backend = fakeBackend({
             'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
             'GET /clusterRepresentation/cr1/Structure%20Based/getEdgeWeights': EDGE_WEIGHTS,
-            'GET /history/cr1/canUndoRedo': { undo: false, redo: false },
-            'GET /positionHistory/cr1/getGraphPositions': reply(404),
-            'POST /positionHistory/cr1/saveGraphPositions': null,
+            'GET /clusterRepresentation/cr1/canUndoRedo': { undo: false, redo: false },
+            'GET /clusterRepresentation/cr1/graphLayout': reply(404),
+            'PUT /clusterRepresentation/cr1/graphLayout': null,
             'GET /clusterRepresentation/cr1/Structure%20Based/getSearchItems': [
                 { name: 'Cluster0', type: 'Cluster', id: 'Cluster0', entities: '2' },
                 { name: 'Author', type: 'Entity', id: '1', cluster: 'Cluster0' },
@@ -68,7 +68,7 @@ describe('the structure view screen', () => {
         await waitFor(() => expect(clusterNetwork()).toBeDefined());
         const network = clusterNetwork();
         finishStabilizing(network);
-        await waitFor(() => expect(backend.sent()).toContain('POST /positionHistory/cr1/saveGraphPositions'));
+        await waitFor(() => expect(backend.sent()).toContain('PUT /clusterRepresentation/cr1/graphLayout'));
         return { ...view, network };
     }
 
@@ -78,10 +78,10 @@ describe('the structure view screen', () => {
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2']));
         expect(backend.sent()).toEqual([
             'GET /clusterRepresentation/cr1/currentPosition',
-            'GET /history/cr1/canUndoRedo',
-            'GET /history/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr1/canUndoRedo',
             'GET /clusterRepresentation/cr1/Structure%20Based/getEdgeWeights',
-            'GET /positionHistory/cr1/getGraphPositions',
+            'GET /clusterRepresentation/cr1/graphLayout',
         ]);
         expect(graphEdges()).toEqual(['Cluster0 -- Cluster1']);
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
@@ -98,7 +98,7 @@ describe('the structure view screen', () => {
         expect(network.edges()).toEqual([
             { id: 'Cluster0&Cluster1', from: 'Cluster0', to: 'Cluster1', type: 6, length: 120, value: 2 },
         ]);
-        expect(backend.bodyOf('POST /positionHistory/cr1/saveGraphPositions').property).toBe('appearences');
+        expect(backend.bodyOf('PUT /clusterRepresentation/cr1/graphLayout').property).toBe('appearences');
     });
 
     it('searches the Structure items', async () => {
@@ -140,7 +140,7 @@ describe('the structure view screen', () => {
     });
 
     it('lists the entities an entity references, and its superclass, on double-clicking it', async () => {
-        backend.on('GET /positionHistory/cr1/getGraphPositions', {
+        backend.on('GET /clusterRepresentation/cr1/graphLayout', {
             property: 'appearences',
             nodes: [
                 { id: 'Cluster0', label: 'Cluster0', type: 1, group: 'Cluster0', elements: CLUSTERS.Cluster0.elements },

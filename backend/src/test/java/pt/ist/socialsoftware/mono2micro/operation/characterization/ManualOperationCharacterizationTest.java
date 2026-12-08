@@ -1,24 +1,28 @@
 package pt.ist.socialsoftware.mono2micro.operation.characterization;
 
-import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
-import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
+import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -28,23 +32,24 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 /**
- * What each manual operation does to a cluster representation, and what undo and redo give back, pinned as
- * the architect sees it: the resulting clusters, the functionalities and their redesigns, and
- * where the history stands.
+ * What each manual operation does to a cluster representation, and what undo and redo give back, pinned as the architect sees it: the resulting
+ * clusters, the functionalities and their redesigns, and where the editing chain stands.
  *
- * <p>Characterization for tickets 05, 11 and 12, which replace everything behind these calls.
- * The tests go through {@link ManualEditing}, which issues requests the way the controllers do,
- * so nothing here names an operation class. Ticket 05 should pass them unchanged; tickets 11 and
- * 12 port them by changing {@code ManualEditing}, not the assertions, with one exception below.
- * The per-operation {@code *PartitionsHandlerTest} classes pin the cluster arithmetic in more
- * detail, coupling dependencies included; this class pins one worked example per operation end
- * to end.
+ * <p>Characterization for tickets 05, 11 and 12, which replaced everything behind these calls. The tests go through {@link ManualEditing}, which
+ * issues requests the way the controller does, so nothing here names an operation class. The per-operation {@code *PartitionsHandlerTest}
+ * classes pin the cluster arithmetic in more detail, coupling dependencies included; this class pins one worked example per operation end to end.
  *
- * <p>Every test starts from the same cluster representation, with the real {@code AccessesInformation}
- * attached (its hooks run offline through {@link StubContextManager} and
- * {@link InMemoryFunctionalityService}):
+ * <p>Since ticket 12 every edit goes through the editing chain (D-010, D-016): it produces a new cluster representation and leaves its input
+ * unchanged, undo makes the input current again, and redo the output. Assertions read the chain's current position, which is what the architect
+ * sees. The cluster and position assertions are ticket 03's, unchanged.
+ *
+ * <p>Every test starts from the same cluster representation, the chain's root, with the real {@code AccessesInformation} attached (its hooks run
+ * offline through {@link StubContextManager} and {@link InMemoryFunctionalityService}):
  *
  * <pre>
  * C1 = {1, 2} C2 = {3, 4} C3 = {5}
@@ -55,35 +60,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * F23 touches 4 (C2) and 5 (C3)
  * </pre>
  *
- * <p>Each functionality has one redesign, the default one, with a local transaction per cluster
- * it touches.
+ * <p>Each functionality has one redesign, the default one, with a local transaction per cluster it touches.
  *
- * <p><b>The functionality rule today.</b> Rename edits functionalities in place: the renamed
- * cluster's key in {@code entitiesPerCluster} and every local transaction in that cluster, in
- * every redesign. Every other operation keeps a functionality untouched if it touches none of the
- * entities the operation reports as affected, and otherwise drops it, deleting its redesigns,
- * and marks the cluster representation outdated. An outdated cluster representation recomputes its missing
- * functionalities from the traces when {@code ClusterRepresentationService.updateClusterRepresentation} next runs
- * on it (not on every read: {@code getClusterRepresentation} does not), which is not reached offline;
- * "outdated" is what promises it here.
+ * <p><b>The functionality rule.</b> Rename edits functionalities: the renamed cluster's key in {@code entitiesPerCluster} and every local
+ * transaction in that cluster, in every redesign, on the output's copies. Every other operation keeps a functionality untouched if it touches none
+ * of the entities the operation reports as affected, and otherwise drops it, deleting its redesigns, and marks the output outdated. An outdated
+ * cluster representation recomputes its missing functionalities from the traces when {@code ClusterRepresentationService.updateClusterRepresentation}
+ * next runs on it, which is not reached offline; "outdated" is what promises it here.
  *
- * <p><b>Known defect: undo does not restore dropped functionalities.</b> Undo replays the inverse
- * operation, which drops again rather than restoring, so after undo the clusters are back but the
- * functionalities dropped by the edit are still gone, their hand-made redesigns with them, and the
- * cluster representation is still outdated. Undoing a split even drops more than the split did. Rename is
- * the exception, since its inverse is another rename.
- *
- * <p>The tests whose display name starts with "today" pin the defect, kept apart from the cluster
- * and position assertions. Each has a {@code @Disabled} twin asserting the correct outcome: undo
- * gives back the edit's input, functionalities and redesigns included, and redo gives back its
- * output. The editing chain does exactly that (tickets 11 and 12), so ticket 12 enables the twins
- * and deletes the "today" tests. See {@code ../implementation/docs/gap-analysis.md}, Gap 7.
+ * <p><b>Undo restores what the edit dropped</b> (D-023). Before ticket 12, undo replayed the inverse operation on the one cluster representation,
+ * which dropped functionalities again rather than restoring them; tests named "today, …" pinned that defect, and a {@code @Disabled} twin of each
+ * asserted the fix. Ticket 12 enabled the twins ({@code undoRestoresDroppedFunctionalities} and {@code redoRestoresWhatTheSplitKept}) and deleted the
+ * "today" tests. See {@code ../implementation/docs/gap-analysis.md}, Gap 7.
  */
 @DisplayName("Manual operations, as the architect sees them")
 class ManualOperationCharacterizationTest {
-
-	private static final String UNDO_DEFECT = "Known defect: undo replays the inverse operation, which drops "
-			+ "functionalities instead of restoring them. Ticket 12 fixes it. See ../implementation/docs/gap-analysis.md";
 
 	private static final String ORIGINAL_CLUSTERS = "{C1=[1, 2], C2=[3, 4], C3=[5]}";
 
@@ -93,30 +84,34 @@ class ManualOperationCharacterizationTest {
 	private static final String F23 = "F23 {C2=[4], C3=[5]} [1: C2, 2: C3]";
 
 	private InMemoryFunctionalityService functionalityService;
-	private AccessesInformation accessesInformation;
-	/** Functionality name → its generated id, which names its redesign files. */
-	private final Map<String, String> functionalityIds = new TreeMap<>();
-	private PartitionsClusterRepresentation clusterRepresentation;
+	private PartitionsClusterRepresentation root;
 	private ManualEditing editing;
 
 	@BeforeEach
 	void setUp() throws IOException {
 		functionalityService = new InMemoryFunctionalityService();
-		StubContextManager.install(functionalityService);
+		StubContextManager.install(functionalityService, mock(GridFsService.class));
 
-		accessesInformation = new AccessesInformation();
-		addFunctionality("F12", "C1", 1, "C2", 3);
-		addFunctionality("F1", "C1", 2);
-		addFunctionality("F3", "C3", 5);
-		addFunctionality("F23", "C2", 4, "C3", 5);
+		Similarity similarity = mock(Similarity.class);
+		when(similarity.getSoftwareSystem()).thenReturn(new SoftwareSystem("System"));
+		when(similarity.informationBlocks()).thenAnswer(invocation -> new ArrayList<>(Collections.singletonList(new AccessesInformation())));
 
-		clusterRepresentation = ClusterRepresentationFixture.with()
+		AccessesInformation accessesInformation = new AccessesInformation();
+		addFunctionality(accessesInformation, "F12", "C1", 1, "C2", 3);
+		addFunctionality(accessesInformation, "F1", "C1", 2);
+		addFunctionality(accessesInformation, "F3", "C3", 5);
+		addFunctionality(accessesInformation, "F23", "C2", 4, "C3", 5);
+
+		root = ClusterRepresentationFixture.with()
 				.cluster("C1", 1, 2)
 				.cluster("C2", 3, 4)
 				.cluster("C3", 5)
+				.similarity(similarity)
 				.representationInformation(accessesInformation)
+				.noHistory()
 				.build();
-		editing = new ManualEditing(clusterRepresentation);
+		accessesInformation.setClusterRepresentationId(root.getId());
+		editing = new ManualEditing(root);
 	}
 
 	@AfterEach
@@ -153,8 +148,8 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching the merged cluster, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactly(redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
+			assertThat(editing.current().isOutdated()).isTrue();
+			assertEveryRedesignIsOwned();
 		}
 
 		@Test
@@ -172,19 +167,7 @@ class ManualOperationCharacterizationTest {
 			assertPosition(0, 1);
 		}
 
-		/** Pins the known defect; see the class javadoc. */
 		@Test
-		@DisplayName("today, undo leaves the dropped functionalities dropped")
-		void undoLeavesDroppedFunctionalitiesDropped() {
-			editing.undo();
-
-			assertThat(functionalities()).containsExactly(F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
-		}
-
-		@Test
-		@Disabled(UNDO_DEFECT)
 		@DisplayName("undo restores the dropped functionalities and their redesigns")
 		void undoRestoresDroppedFunctionalities() {
 			editing.undo();
@@ -203,10 +186,6 @@ class ManualOperationCharacterizationTest {
 		}
 	}
 
-	/**
-	 * Undo replays a merge of N back into C1, and that merge drops every functionality touching
-	 * C1's entities: so today undo drops F12, which the split itself had kept.
-	 */
 	@Nested
 	@DisplayName("split entity 2 off C1 into N")
 	class Split {
@@ -228,9 +207,8 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching the new cluster, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F12, F23, F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(
-					redesignFile("F12"), redesignFile("F23"), redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
+			assertThat(editing.current().isOutdated()).isTrue();
+			assertEveryRedesignIsOwned();
 		}
 
 		@Test
@@ -248,20 +226,7 @@ class ManualOperationCharacterizationTest {
 			assertPosition(0, 1);
 		}
 
-		/** Pins the known defect; see the class javadoc. */
 		@Test
-		@DisplayName("today, undo leaves the dropped functionalities dropped")
-		void undoLeavesDroppedFunctionalitiesDropped() {
-			editing.undo();
-
-			// F12 too, which the split itself had kept.
-			assertThat(functionalities()).containsExactly(F23, F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F23"), redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
-		}
-
-		@Test
-		@Disabled(UNDO_DEFECT)
 		@DisplayName("undo restores the dropped functionalities and their redesigns")
 		void undoRestoresDroppedFunctionalities() {
 			editing.undo();
@@ -278,17 +243,7 @@ class ManualOperationCharacterizationTest {
 			assertPosition(1, 1);
 		}
 
-		/** Pins the known defect; see the class javadoc. */
 		@Test
-		@DisplayName("today, redo does not bring back what undo dropped")
-		void redoLeavesUndoDropsDropped() {
-			editing.undo().redo();
-
-			assertThat(functionalities()).containsExactly(F23, F3);
-		}
-
-		@Test
-		@Disabled(UNDO_DEFECT)
 		@DisplayName("redo restores what the split kept")
 		void redoRestoresWhatTheSplitKept() {
 			editing.undo().redo();
@@ -318,9 +273,8 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching a transferred entity, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F1, F12, F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(
-					redesignFile("F1"), redesignFile("F12"), redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
+			assertThat(editing.current().isOutdated()).isTrue();
+			assertEveryRedesignIsOwned();
 		}
 
 		@Test
@@ -338,19 +292,7 @@ class ManualOperationCharacterizationTest {
 			assertPosition(0, 1);
 		}
 
-		/** Pins the known defect; see the class javadoc. */
 		@Test
-		@DisplayName("today, undo leaves the dropped functionalities dropped")
-		void undoLeavesDroppedFunctionalitiesDropped() {
-			editing.undo();
-
-			assertThat(functionalities()).containsExactly(F1, F12, F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F1"), redesignFile("F12"), redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
-		}
-
-		@Test
-		@Disabled(UNDO_DEFECT)
 		@DisplayName("undo restores the dropped functionalities and their redesigns")
 		void undoRestoresDroppedFunctionalities() {
 			editing.undo();
@@ -393,8 +335,8 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("keeps every functionality, renaming the cluster in them and in their redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F1, F12_RENAMED, F23_RENAMED, F3);
-			assertThat(functionalityService.redesignFileNames()).hasSize(4);
-			assertThat(clusterRepresentation.isOutdated()).isFalse();
+			assertThat(editing.current().isOutdated()).isFalse();
+			assertEveryRedesignIsOwned();
 		}
 
 		@Test
@@ -410,7 +352,7 @@ class ManualOperationCharacterizationTest {
 
 			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
 			assertThat(functionalities()).containsExactly(F1, F12, F23, F3);
-			assertThat(clusterRepresentation.isOutdated()).isFalse();
+			assertThat(editing.current().isOutdated()).isFalse();
 			assertPosition(0, 1);
 		}
 
@@ -450,8 +392,8 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching a moved entity, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactly(redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
+			assertThat(editing.current().isOutdated()).isTrue();
+			assertEveryRedesignIsOwned();
 		}
 
 		@Test
@@ -469,19 +411,7 @@ class ManualOperationCharacterizationTest {
 			assertPosition(0, 1);
 		}
 
-		/** Pins the known defect; see the class javadoc. */
 		@Test
-		@DisplayName("today, undo leaves the dropped functionalities dropped")
-		void undoLeavesDroppedFunctionalitiesDropped() {
-			editing.undo();
-
-			assertThat(functionalities()).containsExactly(F3);
-			assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(redesignFile("F3"));
-			assertThat(clusterRepresentation.isOutdated()).isTrue();
-		}
-
-		@Test
-		@Disabled(UNDO_DEFECT)
 		@DisplayName("undo restores the dropped functionalities and their redesigns")
 		void undoRestoresDroppedFunctionalities() {
 			editing.undo();
@@ -580,33 +510,50 @@ class ManualOperationCharacterizationTest {
 		}
 	}
 
-	/** Asserts every functionality of the starting point is there, redesigns included, and up to date. */
+	/**
+	 * Asserts the current position has every functionality of the starting point, redesigns included, and is up to date, and that the store holds
+	 * no redesign that no stored representation owns.
+	 */
 	private void assertOriginalFunctionalities() {
 		assertThat(functionalities()).containsExactly(F1, F12, F23, F3);
-		assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrder(
-				redesignFile("F1"), redesignFile("F12"), redesignFile("F23"), redesignFile("F3"));
-		assertThat(clusterRepresentation.isOutdated()).isFalse();
+		assertThat(editing.current().isOutdated()).isFalse();
+		assertEveryRedesignIsOwned();
+	}
+
+	/** Asserts every stored redesign belongs to a functionality of a stored representation: a dropped or deleted one left no file behind. */
+	private void assertEveryRedesignIsOwned() {
+		Set<String> owned = new TreeSet<>();
+		editing.representations().forEach(representation -> owned.addAll(redesignFiles(representation)));
+		assertThat(functionalityService.redesignFileNames()).containsExactlyInAnyOrderElementsOf(owned);
 	}
 
 	/** Asserts the history position: edits applied, and edits reachable by redo. */
-	private void assertPosition(long applied, int reachable) {
+	private void assertPosition(int applied, int reachable) {
 		assertThat(editing.position()).as("edits applied").isEqualTo(applied);
 		assertThat(editing.reachable()).as("edits reachable").isEqualTo(reachable);
 		assertThat(editing.canUndo()).as("can undo").isEqualTo(applied > 0);
 		assertThat(editing.canRedo()).as("can redo").isEqualTo(applied < reachable);
 	}
 
-	/** Cluster name → entity IDs, sorted, as one string so a failure reads as a diff. */
 	private String clusters() {
-		return ClusterRepresentationSnapshot.of(clusterRepresentation).clusters().toString();
+		return clustersOf(editing.current());
+	}
+
+	/** Cluster name → entity IDs, sorted, as one string so a failure reads as a diff. */
+	private static String clustersOf(ClusterRepresentation representation) {
+		return ClusterRepresentationSnapshot.of(representation).clusters().toString();
+	}
+
+	private List<String> functionalities() {
+		return functionalitiesOf(editing.current());
 	}
 
 	/**
-	 * One line per functionality, sorted by name: its name, its entities per cluster, and the names
-	 * of its default redesign's local transactions (the root excluded), read back from the store.
+	 * One line per functionality, sorted by name: its name, its entities per cluster, and the names of its default redesign's local transactions
+	 * (the root excluded), read back from the store.
 	 */
-	private List<String> functionalities() {
-		return accessesInformation.getFunctionalities().values().stream()
+	private List<String> functionalitiesOf(ClusterRepresentation representation) {
+		return accessesOf(representation).getFunctionalities().values().stream()
 				.map(this::describe)
 				.sorted()
 				.collect(Collectors.toList());
@@ -630,23 +577,31 @@ class ManualOperationCharacterizationTest {
 		return functionality.getName() + " " + entitiesPerCluster + " " + localTransactions;
 	}
 
+	private static AccessesInformation accessesOf(ClusterRepresentation representation) {
+		return (AccessesInformation) representation.getRepresentationInformationByType(ACCESSES_TYPE);
+	}
+
+	private static Set<String> redesignFiles(ClusterRepresentation representation) {
+		return accessesOf(representation).getFunctionalities().values().stream()
+				.flatMap(functionality -> functionality.getFunctionalityRedesigns().values().stream())
+				.collect(Collectors.toCollection(TreeSet::new));
+	}
+
 	/**
-	 * Adds a functionality touching the given entities, each in the cluster named before it, with a
-	 * default redesign holding one local transaction per cluster in the order given.
+	 * Adds a functionality touching the given entities, each in the cluster named before it, with a default redesign holding one local transaction
+	 * per cluster in the order given.
 	 *
 	 * @param clustersAndEntities
-	 * alternating cluster name and {@code int} entity ID, e.g.
-	 * {@code "C1", 1, "C2", 3}
+	 * alternating cluster name and {@code int} entity ID, e.g. {@code "C1", 1, "C2", 3}
 	 */
-	private void addFunctionality(String name, Object... clustersAndEntities) throws IOException {
+	private void addFunctionality(AccessesInformation accessesInformation, String name, Object... clustersAndEntities) throws IOException {
 		Functionality functionality = new Functionality(name);
-		functionalityIds.put(name, functionality.getId());
 		FunctionalityRedesign redesign = new FunctionalityRedesign(Constants.DEFAULT_REDESIGN_NAME);
 
-		LocalTransaction root = new LocalTransaction(0, "-1");
-		root.setName(name);
-		root.setRemoteInvocations(new ArrayList<>());
-		redesign.getRedesign().add(root);
+		LocalTransaction rootTransaction = new LocalTransaction(0, "-1");
+		rootTransaction.setName(name);
+		rootTransaction.setRemoteInvocations(new ArrayList<>());
+		redesign.getRedesign().add(rootTransaction);
 
 		for (int i = 0; i < clustersAndEntities.length; i += 2) {
 			String cluster = (String) clustersAndEntities[i];
@@ -658,18 +613,13 @@ class ManualOperationCharacterizationTest {
 			LocalTransaction localTransaction = new LocalTransaction(id, cluster);
 			localTransaction.setName(id + ": " + cluster);
 			localTransaction.setRemoteInvocations(new ArrayList<>());
-			root.addRemoteInvocations(id);
+			rootTransaction.addRemoteInvocations(id);
 			redesign.getRedesign().add(localTransaction);
 		}
 
 		functionality.setFunctionalityRedesignNameUsedForMetrics(redesign.getName());
-		functionality.addFunctionalityRedesign(redesign.getName(), redesignFile(name));
+		functionality.addFunctionalityRedesign(redesign.getName(), functionality.getId() + redesign.getName());
 		functionalityService.saveFunctionalityRedesign(functionality, redesign);
 		accessesInformation.addFunctionality(functionality);
-	}
-
-	/** Where the default redesign of the named functionality is stored, as production names it. */
-	private String redesignFile(String functionalityName) {
-		return functionalityIds.get(functionalityName) + Constants.DEFAULT_REDESIGN_NAME;
 	}
 }

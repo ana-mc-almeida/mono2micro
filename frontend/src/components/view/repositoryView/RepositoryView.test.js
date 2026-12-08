@@ -48,13 +48,13 @@ describe('the repository view screen', () => {
         resetNetworks();
         // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
         // Ticket 12: the view asks for the editing chain's current position (here its root, cr1) and reads
-        // with its id.
+        // with its id; undo/redo and the graph positions moved off /history and /positionHistory.
         backend = fakeBackend({
             'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
             'GET /clusterRepresentation/cr1/Repository%20Based/getEdgeWeights': EDGE_WEIGHTS,
-            'GET /history/cr1/canUndoRedo': { undo: false, redo: false },
-            'GET /positionHistory/cr1/getGraphPositions': reply(404),
-            'POST /positionHistory/cr1/saveGraphPositions': null,
+            'GET /clusterRepresentation/cr1/canUndoRedo': { undo: false, redo: false },
+            'GET /clusterRepresentation/cr1/graphLayout': reply(404),
+            'PUT /clusterRepresentation/cr1/graphLayout': null,
             'GET /clusterRepresentation/cr1/Repository%20Based/getSearchItems': [
                 { name: 'Cluster0', type: 'Cluster', id: 'Cluster0', entities: '2' },
                 { name: 'Author', type: 'Entity', id: '1', cluster: 'Cluster0' },
@@ -67,7 +67,7 @@ describe('the repository view screen', () => {
         await waitFor(() => expect(clusterNetwork()).toBeDefined());
         const network = clusterNetwork();
         finishStabilizing(network);
-        await waitFor(() => expect(backend.sent()).toContain('POST /positionHistory/cr1/saveGraphPositions'));
+        await waitFor(() => expect(backend.sent()).toContain('PUT /clusterRepresentation/cr1/graphLayout'));
         return { ...view, network };
     }
 
@@ -77,10 +77,10 @@ describe('the repository view screen', () => {
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1']));
         expect(backend.sent()).toEqual([
             'GET /clusterRepresentation/cr1/currentPosition',
-            'GET /history/cr1/canUndoRedo',
-            'GET /history/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr1/canUndoRedo',
             'GET /clusterRepresentation/cr1/Repository%20Based/getEdgeWeights',
-            'GET /positionHistory/cr1/getGraphPositions',
+            'GET /clusterRepresentation/cr1/graphLayout',
         ]);
         expect(graphEdges()).toEqual(['Cluster0 -- Cluster1']);
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
@@ -98,11 +98,11 @@ describe('the repository view screen', () => {
         expect(network.edges()).toEqual([
             { id: 'Cluster0&Cluster1', from: 'Cluster0', to: 'Cluster1', type: 6, length: 200, value: 2 },
         ]);
-        expect(backend.bodyOf('POST /positionHistory/cr1/saveGraphPositions').property).toBe('commits');
+        expect(backend.bodyOf('PUT /clusterRepresentation/cr1/graphLayout').property).toBe('commits');
     });
 
     it('offers only search in the speed dial, plus undo/redo as the history allows', async () => {
-        backend.on('GET /history/cr1/canUndoRedo', { undo: false, redo: true });
+        backend.on('GET /clusterRepresentation/cr1/canUndoRedo', { undo: false, redo: true });
         await open();
 
         await waitFor(() => expect(speedDialActions()).toEqual(['Search Element', 'Redo']));
@@ -123,8 +123,9 @@ describe('the repository view screen', () => {
     });
 
     it('offers the same cluster operations as the other views, and renames through the same request', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', null);
-        backend.on('GET /clusterRepresentation/cr1/getClusters', CLUSTERS);
+        // Ticket 12: the edit answers with the chain's new current position, cr2, whose clusters the view reloads.
+        backend.on('POST /clusterRepresentation/cr1/operations', { ...CLUSTER_REPRESENTATION, id: 'cr2' });
+        backend.on('GET /clusterRepresentation/cr2/getClusters', CLUSTERS);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster1');
@@ -137,6 +138,7 @@ describe('the repository view screen', () => {
         expect(await screen.findByText('Successfully changed name!')).toBeInTheDocument();
         expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
             .toEqual({ type: 'RenameOperation', clusterName: 'Cluster1', newClusterName: 'Readers' });
+        await waitFor(() => expect(backend.sent()).toContain('GET /clusterRepresentation/cr2/getClusters'));
     });
 
     it('lists a cluster\'s entities and authors on double-clicking it', async () => {
@@ -156,7 +158,7 @@ describe('the repository view screen', () => {
     });
 
     it('shows an entity\'s commits, cluster and authors on double-clicking it', async () => {
-        backend.on('GET /positionHistory/cr1/getGraphPositions', {
+        backend.on('GET /clusterRepresentation/cr1/graphLayout', {
             property: 'commits',
             nodes: [
                 { id: 'Cluster0', label: 'Cluster0', type: 1, group: 'Cluster0', elements: CLUSTERS.Cluster0.elements },

@@ -253,14 +253,16 @@ export class APIService {
         return this.axios.get<Edges>("/clusterRepresentation/" + clusterRepresentationId + "/" + viewType + "/getEdgeWeights");
     }
 
+    // The graph layout of exactly this cluster representation: 404 when none was saved.
     getGraphPositions(clusterRepresentationId: string) {
-        return this.axios.get("/positionHistory/" + clusterRepresentationId + "/getGraphPositions");
+        return this.axios.get("/clusterRepresentation/" + clusterRepresentationId + "/graphLayout");
     }
 
     saveGraphPositions(clusterRepresentationId: string, graphPositions: any) {
-        return this.axios.post<null>("/positionHistory/" + clusterRepresentationId + "/saveGraphPositions", graphPositions);
+        return this.axios.put<null>("/clusterRepresentation/" + clusterRepresentationId + "/graphLayout", graphPositions);
     }
 
+    // Copies the editing chain's current position into a new chain, named "<name> SNAPSHOT".
     snapshotClusterRepresentation(clusterRepresentationId: string) {
         return this.axios.get<null>("/clusterRepresentation/" + clusterRepresentationId + "/snapshotClusterRepresentation");
     }
@@ -361,29 +363,30 @@ export class APIService {
 
     //Cluster
 
+    // An edit, undo or redo answers with the chain's new current position.
     applyOperation(
         clusterRepresentationId: string,
         data: any
     ) {
-        return this.axios.post<null>("/clusterRepresentation/" + clusterRepresentationId + "/operations", data);
+        return this.axios.post<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/operations", data);
     }
 
     undoOperation(
         clusterRepresentationId: string
     ) {
-        return this.axios.get("/history/" + clusterRepresentationId + "/undoOperation");
+        return this.axios.post<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/undo");
     }
 
     redoOperation(
         clusterRepresentationId: string
     ) {
-        return this.axios.get("/history/" + clusterRepresentationId + "/redoOperation");
+        return this.axios.post<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/redo");
     }
 
     canUndoRedo(
         clusterRepresentationId: string
     ) {
-        return this.axios.get<Record<string, Boolean>>("/history/" + clusterRepresentationId + "/canUndoRedo");
+        return this.axios.get<Record<string, Boolean>>("/clusterRepresentation/" + clusterRepresentationId + "/canUndoRedo");
     }
 
     getFunctionalitiesAndFunctionalitiesClusters(

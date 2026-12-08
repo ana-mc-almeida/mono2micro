@@ -77,8 +77,6 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public abstract void calculateMetrics();
 
-	public abstract ClusterRepresentation snapshotClusterRepresentation(String clusterRepresentationName) throws Exception;
-
 	/**
 	 * A new cluster representation with a new id, its own copy of every cluster, and the same name, Similarity and metrics, but no graph layout.
 	 * Its information blocks are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are

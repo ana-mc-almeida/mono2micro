@@ -27,10 +27,12 @@ import java.util.Set;
  * Runs operations: it applies an operation to its input, saves the output and links it on the operation (D-012, D-016, D-018).
  *
  * <p>Manual operations make an <em>editing chain</em>: what the architect sees as one cluster representation is the chain of edits from its
- * root, the representation no manual operation produced. The chain is known by its root's id, which the cluster representation's card holds.
- * Its current position is reached from the root by following the operations that are not undone. Undo marks the operation that produced the
- * current position as undone, and redo clears it; nothing is deleted. A new edit from a position deletes the undone branch that starts there
- * (D-016). The endpoints still go through {@code History} until ticket 12.
+ * root, the representation no manual operation produced. The chain is known by its root's id, which the cluster representation's card and the
+ * view's address hold, and the view reads its <em>current position</em>, reached from the root by following the operations that are not undone.
+ * Undo marks the operation that produced the current position as undone, and redo clears it; nothing is deleted. A new edit from a position
+ * deletes the undone branch that starts there (D-016).
+ *
+ * <p>Every method that takes a representation's id accepts the id of any position of the chain, and acts on the chain.
  */
 @Service
 public class EditingChainService {

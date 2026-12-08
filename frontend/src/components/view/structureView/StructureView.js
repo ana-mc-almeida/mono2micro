@@ -101,24 +101,22 @@ export const StructureView = () => {
 
     function handleUndo() {
         const service = new APIService();
-        service.undoOperation(chainId).then(() => {
-            service.getClusters(currentPositionId).then(response => {
-                setClusters(Object.values(response.data));
-                setReloadPositions({});
-            });
-            setOutdated(true);
-        });
+        service.undoOperation(chainId).then(response => showPosition(service, response.data.id));
     }
 
     function handleRedo() {
         const service = new APIService();
-        service.redoOperation(chainId).then(() => {
-            service.getClusters(currentPositionId).then(response => {
-                setClusters(Object.values(response.data));
-                setReloadPositions({});
-            });
-            setOutdated(true);
+        service.redoOperation(chainId).then(response => showPosition(service, response.data.id));
+    }
+
+    // Shows the chain's new current position: its clusters, and its saved graph positions.
+    function showPosition(service, currentId) {
+        setCurrentPositionId(currentId);
+        service.getClusters(currentId).then(response => {
+            setClusters(Object.values(response.data));
+            setReloadPositions({});
         });
+        setOutdated(true);
     }
 
     useEffect(() => { // update speed dial after operation
@@ -185,6 +183,7 @@ export const StructureView = () => {
             <div style={{display: displayStructure}}>
                 <ClusterView
                     currentPositionId={currentPositionId}
+                    setCurrentPositionId={setCurrentPositionId}
                     property={"appearences"}
                     reloadPositions={reloadPositions}
                     setReloadPositions={setReloadPositions}

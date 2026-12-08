@@ -6,11 +6,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 import pt.ist.socialsoftware.mono2micro.history.domain.PositionHistory;
-import pt.ist.socialsoftware.mono2micro.history.service.HistoryService;
-import pt.ist.socialsoftware.mono2micro.history.service.PositionHistoryService;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 
 import java.util.*;
@@ -93,20 +90,5 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	@Override
 	public ClusterRepresentation copy() throws Exception {
 		return new PartitionsClusterRepresentation(this, name);
-	}
-
-	@Override
-	public ClusterRepresentation snapshotClusterRepresentation(String snapshotName) throws Exception {
-		HistoryService historyService = ContextManager.get().getBean(HistoryService.class);
-		PositionHistoryService positionHistoryService = ContextManager.get().getBean(PositionHistoryService.class);
-
-		PartitionsClusterRepresentation snapshotClusterRepresentation = new PartitionsClusterRepresentation(this, snapshotName);
-
-		PositionHistory snapshotHistory = new PositionHistory(snapshotClusterRepresentation);
-		snapshotClusterRepresentation.setHistory(snapshotHistory);
-		historyService.saveHistory(snapshotHistory);
-		positionHistoryService.saveGraphPositions(snapshotClusterRepresentation, positionHistoryService.getGraphPositions(this));
-
-		return snapshotClusterRepresentation;
 	}
 }
