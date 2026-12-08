@@ -20,7 +20,7 @@ import java.util.List;
  * <p>Each one is a variable feature of {@link ManualOperationFamily} and registers itself: its {@code @JsonTypeName} is its name, its JSON type
  * and the {@code type} of the request that runs it, so a new manual operation needs no endpoint of its own. Its code is in its handlers (D-014).
  *
- * <p>The input is the editing chain's, never a request's, so JSON ignores it.
+ * <p>The input and the undone flag are the editing chain's, never a request's, so JSON ignores them.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 public abstract class ManualOperation extends Operation implements VariableFeature {
@@ -28,6 +28,9 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 	@DBRef
 	@JsonIgnore
 	private ClusterRepresentation input;
+	/** Set by undo and cleared by redo. Only an edit can be undone: an algorithm's output and a snapshot are each a chain's root. */
+	@JsonIgnore
+	private boolean undone;
 
 	public ClusterRepresentation getInput() {
 		return input;
@@ -35,6 +38,14 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 
 	void setInput(ClusterRepresentation input) {
 		this.input = input;
+	}
+
+	public boolean isUndone() {
+		return undone;
+	}
+
+	void setUndone(boolean undone) {
+		this.undone = undone;
 	}
 
 	/** Its name, which is also its {@code @JsonTypeName}. */

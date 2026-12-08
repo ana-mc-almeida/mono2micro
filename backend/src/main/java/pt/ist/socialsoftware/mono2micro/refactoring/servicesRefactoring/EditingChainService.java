@@ -261,7 +261,7 @@ public class EditingChainService {
 	}
 
 	private Optional<ManualOperation> undoneFrom(ClusterRepresentation representation) {
-		return manualOperationRepository.findByInput_Id(representation.getId()).filter(Operation::isUndone);
+		return manualOperationRepository.findByInput_Id(representation.getId()).filter(ManualOperation::isUndone);
 	}
 
 	/**

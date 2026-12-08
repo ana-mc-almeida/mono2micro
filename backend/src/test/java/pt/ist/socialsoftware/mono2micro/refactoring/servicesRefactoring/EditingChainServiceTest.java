@@ -90,7 +90,6 @@ public class EditingChainServiceTest {
 		assertThat(saved.getValue()).isSameAs(operation);
 		assertThat(operation.getOutput()).isSameAs(output);
 		assertThat(operation.getSimilarity()).isSameAs(similarity);
-		assertThat(operation.isUndone()).isFalse();
 		assertThat(output.getSimilarity()).isSameAs(similarity);
 	}
 

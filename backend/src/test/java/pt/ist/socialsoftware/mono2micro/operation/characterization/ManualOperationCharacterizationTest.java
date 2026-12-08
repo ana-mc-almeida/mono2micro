@@ -587,7 +587,7 @@ class ManualOperationCharacterizationTest {
 			editing.split("C1", "N", "2").rename("C3", "R").undo().undo();
 
 			assertThat(editing.representations()).hasSize(3);
-			assertThat(editing.operations()).hasSize(2).allMatch(operation -> operation.isUndone());
+			assertThat(editing.operations()).hasSize(2).allMatch(operation -> ((ManualOperation) operation).isUndone());
 		}
 
 		@Test
