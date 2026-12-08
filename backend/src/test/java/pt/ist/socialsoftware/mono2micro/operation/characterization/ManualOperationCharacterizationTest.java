@@ -11,6 +11,8 @@ import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
@@ -18,6 +20,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
+import javax.management.openmbean.KeyAlreadyExistsException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -32,6 +35,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
@@ -72,11 +76,20 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  * which dropped functionalities again rather than restoring them; tests named "today, …" pinned that defect, and a {@code @Disabled} twin of each
  * asserted the fix. Ticket 12 enabled the twins ({@code undoRestoresDroppedFunctionalities} and {@code redoRestoresWhatTheSplitKept}) and deleted the
  * "today" tests. See {@code ../implementation/docs/gap-analysis.md}, Gap 7.
+ *
+ * <p>Ticket 11's tests of the chain itself are here too: the input is unchanged, the output's functionalities and redesigns are deep copies with
+ * new ids, undo and redo delete nothing, a new edit deletes the undone branch, and a refused edit leaves nothing behind. So are ticket 12's: the
+ * Snapshot button's copy, and deleting a chain.
  */
 @DisplayName("Manual operations, as the architect sees them")
 class ManualOperationCharacterizationTest {
 
+	private static final String ROOT_NAME = "Root";
+
 	private static final String ORIGINAL_CLUSTERS = "{C1=[1, 2], C2=[3, 4], C3=[5]}";
+	/** Which entities of other clusters each cluster reaches, as F12 and F23 imply. */
+	private static final String ORIGINAL_DEPENDENCIES = "{C1={C2=[3]}, C2={C3=[5]}, C3={}}";
+	private static final String METRIC = "Cohesion";
 
 	private static final String F12 = "F12 {C1=[1], C2=[3]} [1: C1, 2: C2]";
 	private static final String F1 = "F1 {C1=[2]} [1: C1]";
@@ -84,7 +97,10 @@ class ManualOperationCharacterizationTest {
 	private static final String F23 = "F23 {C2=[4], C3=[5]} [1: C2, 2: C3]";
 
 	private InMemoryFunctionalityService functionalityService;
+	private Similarity similarity;
 	private PartitionsClusterRepresentation root;
+	/** The root's functionality ids, taken before any edit. */
+	private Set<String> rootFunctionalityIds;
 	private ManualEditing editing;
 
 	@BeforeEach
@@ -92,7 +108,7 @@ class ManualOperationCharacterizationTest {
 		functionalityService = new InMemoryFunctionalityService();
 		StubContextManager.install(functionalityService, mock(GridFsService.class));
 
-		Similarity similarity = mock(Similarity.class);
+		similarity = mock(Similarity.class);
 		when(similarity.getSoftwareSystem()).thenReturn(new SoftwareSystem("System"));
 		when(similarity.informationBlocks()).thenAnswer(invocation -> new ArrayList<>(Collections.singletonList(new AccessesInformation())));
 
@@ -106,11 +122,17 @@ class ManualOperationCharacterizationTest {
 				.cluster("C1", 1, 2)
 				.cluster("C2", 3, 4)
 				.cluster("C3", 5)
+				.dependency("C1", "C2", 3)
+				.dependency("C2", "C3", 5)
 				.similarity(similarity)
 				.representationInformation(accessesInformation)
 				.noHistory()
 				.build();
+		root.setName(ROOT_NAME);
+		root.addMetric(METRIC, 0.5);
+		root.getCluster("C1").addMetric(METRIC, 0.7);
 		accessesInformation.setClusterRepresentationId(root.getId());
+		rootFunctionalityIds = functionalityIds(root);
 		editing = new ManualEditing(root);
 	}
 
@@ -122,6 +144,7 @@ class ManualOperationCharacterizationTest {
 	@Test
 	@DisplayName("the starting point")
 	void startingPoint() {
+		assertThat(editing.current()).isSameAs(root);
 		assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
 		assertOriginalFunctionalities();
 		assertPosition(0, 0);
@@ -153,16 +176,23 @@ class ManualOperationCharacterizationTest {
 		}
 
 		@Test
+		@DisplayName("leaves its input unchanged")
+		void inputUnchanged() {
+			assertRootUnchanged();
+		}
+
+		@Test
 		@DisplayName("is one step of history")
 		void historyPosition() {
 			assertPosition(1, 1);
 		}
 
 		@Test
-		@DisplayName("undo restores the clusters")
+		@DisplayName("undo makes the input current again, so the clusters are restored")
 		void undo() {
 			editing.undo();
 
+			assertThat(editing.current()).isSameAs(root);
 			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
 			assertPosition(0, 1);
 		}
@@ -176,10 +206,13 @@ class ManualOperationCharacterizationTest {
 		}
 
 		@Test
-		@DisplayName("redo merges again")
+		@DisplayName("redo makes the output current again")
 		void redo() {
+			ClusterRepresentation output = editing.current();
+
 			editing.undo().redo();
 
+			assertThat(editing.current()).isSameAs(output);
 			assertThat(clusters()).isEqualTo(MERGED);
 			assertThat(functionalities()).containsExactly(F3);
 			assertPosition(1, 1);
@@ -209,6 +242,12 @@ class ManualOperationCharacterizationTest {
 			assertThat(functionalities()).containsExactly(F12, F23, F3);
 			assertThat(editing.current().isOutdated()).isTrue();
 			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("leaves its input unchanged")
+		void inputUnchanged() {
+			assertRootUnchanged();
 		}
 
 		@Test
@@ -278,6 +317,12 @@ class ManualOperationCharacterizationTest {
 		}
 
 		@Test
+		@DisplayName("leaves its input unchanged")
+		void inputUnchanged() {
+			assertRootUnchanged();
+		}
+
+		@Test
 		@DisplayName("is one step of history")
 		void historyPosition() {
 			assertPosition(1, 1);
@@ -315,7 +360,7 @@ class ManualOperationCharacterizationTest {
 	@DisplayName("rename C2 to R")
 	class Rename {
 
-		private static final String RENAMED = "{C1=[1, 2], C3=[5], R=[3, 4]}";
+		static final String RENAMED = "{C1=[1, 2], C3=[5], R=[3, 4]}";
 
 		private static final String F12_RENAMED = "F12 {C1=[1], R=[3]} [1: C1, 2: R]";
 		private static final String F23_RENAMED = "F23 {C3=[5], R=[4]} [1: R, 2: C3]";
@@ -337,6 +382,13 @@ class ManualOperationCharacterizationTest {
 			assertThat(functionalities()).containsExactly(F1, F12_RENAMED, F23_RENAMED, F3);
 			assertThat(editing.current().isOutdated()).isFalse();
 			assertEveryRedesignIsOwned();
+		}
+
+		/** Rename edits functionalities and redesigns in place: on the output's copies, never on the input's. */
+		@Test
+		@DisplayName("leaves its input unchanged, functionalities and redesigns included")
+		void inputUnchanged() {
+			assertRootUnchanged();
 		}
 
 		@Test
@@ -397,6 +449,12 @@ class ManualOperationCharacterizationTest {
 		}
 
 		@Test
+		@DisplayName("leaves its input unchanged")
+		void inputUnchanged() {
+			assertRootUnchanged();
+		}
+
+		@Test
 		@DisplayName("is one step of history")
 		void historyPosition() {
 			assertPosition(1, 1);
@@ -431,6 +489,72 @@ class ManualOperationCharacterizationTest {
 	}
 
 	@Nested
+	@DisplayName("the output")
+	class Output {
+
+		@Test
+		@DisplayName("is a new representation with its input's name and Similarity")
+		void newRepresentation() {
+			editing.rename("C2", "R");
+
+			ClusterRepresentation output = editing.current();
+			assertThat(output.getId()).isNotEqualTo(root.getId());
+			assertThat(output.getName()).isEqualTo(ROOT_NAME);
+			assertThat(output.getSimilarity()).isSameAs(similarity);
+			assertThat(editing.representations()).containsExactlyInAnyOrder(root, output);
+		}
+
+		@Test
+		@DisplayName("has its own clusters and metrics, even those the edit did not touch")
+		void ownClusters() {
+			editing.rename("C2", "R");
+
+			ClusterRepresentation output = editing.current();
+			assertThat(output.getCluster("C1")).isNotSameAs(root.getCluster("C1"));
+			assertThat(output.getCluster("C1").getElements()).isNotSameAs(root.getCluster("C1").getElements());
+			assertThat(output.getCluster("C1").getMetrics()).isNotSameAs(root.getCluster("C1").getMetrics()).isEqualTo(root.getCluster("C1").getMetrics());
+			assertThat(output.getMetrics()).isNotSameAs(root.getMetrics()).isEqualTo(root.getMetrics());
+		}
+
+		@Test
+		@DisplayName("has its own information block, with copies of the functionalities and redesigns, under new ids")
+		void deepCopies() {
+			editing.rename("C2", "R");
+
+			ClusterRepresentation output = editing.current();
+			AccessesInformation copied = accessesOf(output);
+			assertThat(copied).isNotSameAs(accessesOf(root));
+			assertThat(copied.getClusterRepresentationId()).isEqualTo(output.getId());
+			assertThat(functionalityIds(output)).hasSize(4).doesNotContainAnyElementsOf(rootFunctionalityIds);
+			assertThat(redesignFiles(output)).hasSize(4).doesNotContainAnyElementsOf(redesignFiles(root));
+		}
+
+		/** The graph layout is view state: the view draws an edit's output afresh, and undo shows the input's saved layout again. */
+		@Test
+		@DisplayName("starts with no graph layout, and the input keeps its own")
+		void noGraphLayout() {
+			root.setGraphLayout("{\"nodes\": []}");
+
+			editing.rename("C2", "R");
+
+			assertThat(editing.current().getGraphLayout()).isNull();
+			assertThat(root.getGraphLayout()).isEqualTo("{\"nodes\": []}");
+		}
+
+		@Test
+		@DisplayName("is linked on the operation, with its input")
+		void linkedOnTheOperation() {
+			editing.merge("C1", "C2", "M");
+
+			assertThat(editing.operations()).hasSize(1);
+			ManualOperation operation = (ManualOperation) editing.operations().iterator().next();
+			assertThat(operation.getInput()).isSameAs(root);
+			assertThat(operation.getOutput()).isSameAs(editing.current());
+			assertThat(operation.isUndone()).isFalse();
+		}
+	}
+
+	@Nested
 	@DisplayName("history")
 	class EditHistory {
 
@@ -459,9 +583,20 @@ class ManualOperationCharacterizationTest {
 		}
 
 		@Test
+		@DisplayName("undo and redo delete nothing")
+		void undoDeletesNothing() {
+			editing.split("C1", "N", "2").rename("C3", "R").undo().undo();
+
+			assertThat(editing.representations()).hasSize(3);
+			assertThat(editing.operations()).hasSize(2).allMatch(operation -> operation.isUndone());
+		}
+
+		@Test
 		@DisplayName("a new edit after undo discards the undone edits")
 		void newEditDiscardsUndoneBranch() {
-			editing.split("C1", "N", "2").transfer("C2", "C3", "4").undo();
+			editing.split("C1", "N", "2").transfer("C2", "C3", "4");
+			ClusterRepresentation transferred = editing.current();
+			editing.undo();
 			assertPosition(1, 2);
 
 			editing.rename("C3", "R");
@@ -475,10 +610,15 @@ class ManualOperationCharacterizationTest {
 			editing.redo().redo();
 			assertThat(clusters()).isEqualTo(AFTER_SPLIT_AND_RENAME);
 			assertPosition(2, 2);
+
+			// The transfer's output is deleted, its functionalities and redesigns with it.
+			assertThat(editing.representations()).hasSize(3).doesNotContain(transferred);
+			assertThat(editing.operations()).hasSize(2);
+			assertEveryRedesignIsOwned();
 		}
 
 		@Test
-		@DisplayName("a new edit after undoing everything starts the history again")
+		@DisplayName("a new edit after undoing everything starts the history again, deleting the undone edits recursively")
 		void newEditAfterUndoingEverything() {
 			editing.split("C1", "N", "2").transfer("C2", "C3", "4").undo().undo();
 			assertPosition(0, 2);
@@ -487,6 +627,9 @@ class ManualOperationCharacterizationTest {
 
 			assertThat(clusters()).isEqualTo(AFTER_RENAME);
 			assertPosition(1, 1);
+			assertThat(editing.representations()).containsExactlyInAnyOrder(root, editing.current());
+			assertThat(editing.operations()).hasSize(1);
+			assertEveryRedesignIsOwned();
 		}
 
 		@Test
@@ -508,6 +651,138 @@ class ManualOperationCharacterizationTest {
 			assertThat(clusters()).isEqualTo(AFTER_RENAME);
 			assertPosition(1, 1);
 		}
+
+		@Test
+		@DisplayName("a refused edit saves nothing, keeps what can be redone, and leaves no copied redesigns behind")
+		void refusedEdit() {
+			editing.split("C1", "N", "2").undo();
+
+			assertThatThrownBy(() -> editing.merge("C1", "C2", "C3")).isInstanceOf(KeyAlreadyExistsException.class);
+
+			assertThat(editing.current()).isSameAs(root);
+			assertPosition(0, 1);
+			assertThat(editing.representations()).hasSize(2);
+			assertEveryRedesignIsOwned();
+		}
+
+		/** {@code ClusterRepresentation.getCluster} throws {@code java.lang.Error}, not an exception, for a cluster that does not exist. */
+		@Test
+		@DisplayName("an edit naming a missing cluster saves nothing and leaves no copied redesigns behind")
+		void editNamingAMissingCluster() {
+			assertThatThrownBy(() -> editing.merge("C1", "Missing", "M")).hasMessage("Cluster with name: Missing not found");
+
+			assertThat(editing.current()).isSameAs(root);
+			assertPosition(0, 0);
+			assertThat(editing.representations()).containsExactly(root);
+			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("any representation of the chain leads to the same root and current position")
+		void anyRepresentationOfTheChain() {
+			editing.split("C1", "N", "2");
+			ClusterRepresentation split = editing.current();
+			editing.rename("C3", "R").undo();
+
+			assertThat(editing.rootOf(split.getId())).isSameAs(root);
+			assertThat(editing.currentPositionOf(split.getId())).isSameAs(split);
+		}
+	}
+
+	/** The Snapshot button: a copy of the current position, as a chain of its own (ticket 12). */
+	@Nested
+	@DisplayName("a snapshot")
+	class Snapshot {
+
+		private static final String RENAMED = Rename.RENAMED;
+		private static final String LAYOUT = "{\"nodes\": [\"R\"]}";
+
+		private ClusterRepresentation renamed;
+		private ClusterRepresentation copy;
+
+		@BeforeEach
+		void snapshot() {
+			renamed = editing.rename("C2", "R").current();
+			renamed.setGraphLayout(LAYOUT);
+			copy = editing.snapshot();
+		}
+
+		@Test
+		@DisplayName("copies the current position's clusters, functionalities, metrics and graph layout, under the name SNAPSHOT")
+		void copiesTheCurrentPosition() {
+			assertThat(copy.getId()).isNotIn(root.getId(), renamed.getId());
+			assertThat(copy.getName()).isEqualTo(ROOT_NAME + " SNAPSHOT");
+			assertThat(clustersOf(copy)).isEqualTo(RENAMED);
+			assertThat(functionalitiesOf(copy)).isEqualTo(functionalitiesOf(renamed));
+			assertThat(functionalityIds(copy)).doesNotContainAnyElementsOf(functionalityIds(renamed));
+			assertThat(copy.getMetrics()).isEqualTo(renamed.getMetrics());
+			assertThat(copy.getGraphLayout()).isEqualTo(LAYOUT);
+			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("is the root of a chain of its own, and leaves the chain it copied where it was")
+		void aChainOfItsOwn() {
+			assertThat(editing.rootOf(copy.getId())).isSameAs(copy);
+			assertThat(editing.currentPositionOf(copy.getId())).isSameAs(copy);
+			assertThat(editing.current()).isSameAs(renamed);
+			assertPosition(1, 1);
+		}
+
+		@Test
+		@DisplayName("is recorded as an operation from the position it copied, which is not an edit")
+		void recordedAsAnOperation() {
+			List<SnapshotOperation> snapshots = editing.operations().stream()
+					.filter(SnapshotOperation.class::isInstance)
+					.map(SnapshotOperation.class::cast)
+					.collect(Collectors.toList());
+			assertThat(snapshots).hasSize(1);
+			assertThat(snapshots.get(0).getOriginal()).isSameAs(renamed);
+			assertThat(snapshots.get(0).getOutput()).isSameAs(copy);
+		}
+	}
+
+	/** The card's delete button: only a chain's root can be deleted, and it takes the whole chain with it (ticket 12). */
+	@Nested
+	@DisplayName("deleting")
+	class Deletion {
+
+		@Test
+		@DisplayName("the root deletes every position on every branch, undone ones included, with their functionalities and redesigns")
+		void theRootDeletesTheWholeChain() {
+			editing.split("C1", "N", "2").transfer("C2", "C3", "4").undo();
+
+			editing.deleteChain();
+
+			assertThat(editing.representations()).isEmpty();
+			assertThat(editing.operations()).isEmpty();
+			assertThat(functionalityService.redesignFileNames()).isEmpty();
+		}
+
+		@Test
+		@DisplayName("a position that is not the root is refused, and nothing is deleted")
+		void aPositionThatIsNotTheRootIsRefused() {
+			ClusterRepresentation split = editing.split("C1", "N", "2").current();
+
+			assertThatThrownBy(() -> editing.deleteChain(split.getId())).isInstanceOf(IllegalArgumentException.class);
+
+			assertThat(editing.representations()).containsExactlyInAnyOrder(root, split);
+			assertThat(editing.operations()).hasSize(1);
+			assertEveryRedesignIsOwned();
+		}
+
+		@Test
+		@DisplayName("the root keeps the snapshots taken from the chain, each a chain of its own")
+		void keepsTheSnapshots() {
+			ClusterRepresentation copy = editing.rename("C2", "R").snapshot();
+
+			editing.deleteChain();
+
+			assertThat(editing.representations()).containsExactly(copy);
+			assertThat(editing.operations()).isEmpty();
+			assertThat(clustersOf(copy)).isEqualTo(Rename.RENAMED);
+			assertEveryRedesignIsOwned();
+		}
 	}
 
 	/**
@@ -518,6 +793,18 @@ class ManualOperationCharacterizationTest {
 		assertThat(functionalities()).containsExactly(F1, F12, F23, F3);
 		assertThat(editing.current().isOutdated()).isFalse();
 		assertEveryRedesignIsOwned();
+	}
+
+	/** Asserts the root, an edit's input, is as it was: its clusters, its functionalities by id and content, and their redesigns. */
+	private void assertRootUnchanged() {
+		assertThat(clustersOf(root)).isEqualTo(ORIGINAL_CLUSTERS);
+		assertThat(ClusterRepresentationSnapshot.of(root).dependencies()).hasToString(ORIGINAL_DEPENDENCIES);
+		assertThat(root.getMetrics()).containsExactly(entry(METRIC, 0.5));
+		assertThat(root.getCluster("C1").getMetrics()).containsExactly(entry(METRIC, 0.7));
+		assertThat(functionalityIds(root)).isEqualTo(rootFunctionalityIds);
+		assertThat(functionalitiesOf(root)).containsExactly(F1, F12, F23, F3);
+		assertThat(root.isOutdated()).isFalse();
+		assertThat(functionalityService.redesignFileNames()).containsAll(redesignFiles(root));
 	}
 
 	/** Asserts every stored redesign belongs to a functionality of a stored representation: a dropped or deleted one left no file behind. */
@@ -579,6 +866,10 @@ class ManualOperationCharacterizationTest {
 
 	private static AccessesInformation accessesOf(ClusterRepresentation representation) {
 		return (AccessesInformation) representation.getRepresentationInformationByType(ACCESSES_TYPE);
+	}
+
+	private static Set<String> functionalityIds(ClusterRepresentation representation) {
+		return accessesOf(representation).getFunctionalities().values().stream().map(Functionality::getId).collect(Collectors.toCollection(TreeSet::new));
 	}
 
 	private static Set<String> redesignFiles(ClusterRepresentation representation) {

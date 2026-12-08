@@ -110,9 +110,9 @@ make build
     `AccessesInformation`'s `ContextManager` lookup out of reach; `History` is faked for
     the same reason. `ManualOperationCharacterizationTest` does attach the real
     `AccessesInformation`, and keeps the real `ContextManager` out by caching a stub in
-    its place (`StubContextManager`, serving an in-memory `FunctionalityService`), and so
-    does `EditingChainCharacterizationTest`; both run `EditingChainService` over in-memory
-    repositories. See that package's `README.md`, plus `ClusterRepresentationFixture` and
+    its place (`StubContextManager`, serving an in-memory `FunctionalityService`); its
+    `ManualEditing` runs `EditingChainService` over in-memory repositories. See that
+    package's `README.md`, plus `ClusterRepresentationFixture` and
     `InMemoryHistory`, and **Gap 7** in `../implementation/docs/gap-analysis.md` for the
     findings they pin.
   - **Stack tests** — `Mono2microApplicationTests` (context-load smoke test),

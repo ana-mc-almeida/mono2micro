@@ -19,11 +19,9 @@ operation/                               shared helpers, public
 │   ├── OperationDtoTest
 │   ├── OperationHistoryBookkeepingTest
 │   └── RecordingRepresentationInformation
-└── characterization/                    the manual operations end to end, through the services
+└── characterization/                    the manual operations end to end, through the editing chain
     ├── ManualOperationCharacterizationTest
     ├── ManualEditing
-    ├── EditingChainCharacterizationTest
-    ├── ChainEditing
     ├── StubContextManager
     └── InMemoryFunctionalityService
 ```
@@ -52,10 +50,8 @@ no special access to its parent. So:
 | `unit/OperationHistoryBookkeepingTest` | test | depth/undo/redo bookkeeping across operations |
 | `unit/OperationDtoTest` | test | type strings, a bound request executing as it is, and merge's undo state staying out of requests |
 | `unit/RecordingRepresentationInformation` | helper | records which hooks an operation calls |
-| `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, the chain's position. Undo restores what the edit dropped (D-023: the twins ticket 12 enabled) |
-| `characterization/ManualEditing` | helper | issues edits, undo and redo to `EditingChainService`, as the controller does, over in-memory repositories |
-| `characterization/EditingChainCharacterizationTest` | test | the same scenarios through the editing chain (ticket 11), with the same cluster assertions: each edit produces a new cluster representation and leaves its input unchanged, undo restores the input's functionalities (D-023), a new edit deletes the undone branch, a snapshot is a chain of its own, and only a chain's root can be deleted (ticket 12) |
-| `characterization/ChainEditing` | helper | issues the same edits, undo and redo, and snapshots and deletes, to `EditingChainService`, over in-memory repositories; ticket 12 folds it into `ManualEditing` |
+| `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, the chain's position. Each edit produces a new cluster representation and leaves its input unchanged, undo restores what the edit dropped (D-023: the twins ticket 12 enabled), a new edit deletes the undone branch, a snapshot is a chain of its own, and only a chain's root can be deleted |
+| `characterization/ManualEditing` | helper | issues edits, undo, redo, snapshots and deletes to `EditingChainService`, as the controller does, over in-memory repositories |
 | `characterization/InMemoryFunctionalityService` | helper | fake `FunctionalityService`; keeps redesigns in memory instead of GridFS |
 | `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake, and a `GridFsService` when given one |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |

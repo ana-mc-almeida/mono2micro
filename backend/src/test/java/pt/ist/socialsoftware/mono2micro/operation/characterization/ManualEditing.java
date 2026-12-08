@@ -1,6 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.characterization;
 
 import org.springframework.test.util.ReflectionTestUtils;
+import pt.ist.socialsoftware.mono2micro.history.service.HistoryService;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
@@ -15,6 +16,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Snapshot
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 import java.util.ArrayList;
@@ -43,8 +45,10 @@ import static org.mockito.Mockito.mock;
  *
  * <p>The repositories the service reads are mocks backed by two maps, representations and
  * operations by id, so a test can see what was saved and what was deleted. A save stores the
- * object itself, not a copy. The software system holds no representation: a manual operation
- * requires only its input's kind.
+ * object itself, not a copy, which is why "the input is unchanged" is checked on the object a
+ * test holds. The software system holds no representation: a manual operation requires only its
+ * input's kind. Deleting goes through the real {@code ClusterRepresentationService}, over the
+ * same maps; the root has no {@code History} to delete, so its service is a mock.
  */
 final class ManualEditing {
 
@@ -68,6 +72,7 @@ final class ManualEditing {
 		}).when(clusterRepresentationRepository).save(any());
 		doAnswer(invocation -> representations.remove(invocation.<ClusterRepresentation>getArgument(0).getId()))
 				.when(clusterRepresentationRepository).delete(any());
+		doAnswer(invocation -> representations.remove(invocation.<String>getArgument(0))).when(clusterRepresentationRepository).deleteById(anyString());
 
 		OperationRepository operationRepository = mock(OperationRepository.class);
 		doAnswer(invocation -> {
@@ -89,11 +94,16 @@ final class ManualEditing {
 				&& ((SnapshotOperation) operation).getOriginal().getId().equals(invocation.getArgument(0))))
 				.when(snapshotOperationRepository).deleteByOriginal_Id(anyString());
 
+		ClusterRepresentationService clusterRepresentationService = new ClusterRepresentationService();
+		ReflectionTestUtils.setField(clusterRepresentationService, "clusterRepresentationRepository", clusterRepresentationRepository);
+		ReflectionTestUtils.setField(clusterRepresentationService, "historyService", mock(HistoryService.class));
+
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
 		ReflectionTestUtils.setField(service, "manualOperationRepository", manualOperationRepository);
 		ReflectionTestUtils.setField(service, "snapshotOperationRepository", snapshotOperationRepository);
 		ReflectionTestUtils.setField(service, "representationRepository", mock(RepresentationRepository.class));
+		ReflectionTestUtils.setField(service, "clusterRepresentationService", clusterRepresentationService);
 	}
 
 	ManualEditing merge(String cluster1, String cluster2, String newName) {
@@ -147,6 +157,27 @@ final class ManualEditing {
 		return this;
 	}
 
+	/** Takes a snapshot of the chain's current position, as the Snapshot button does, and returns the copy. */
+	ClusterRepresentation snapshot() {
+		try {
+			return service.snapshot(rootId);
+		} catch (RuntimeException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Deletes the chain, as the card's delete button does with the root's id. */
+	void deleteChain() {
+		deleteChain(rootId);
+	}
+
+	/** Deletes the chain {@code representationId} is the root of, or refuses to. */
+	void deleteChain(String representationId) {
+		service.deleteChain(representationId);
+	}
+
 	/** The representation the architect sees: the chain's current position. */
 	ClusterRepresentation current() {
 		return service.currentPosition(rootId);
@@ -176,9 +207,24 @@ final class ManualEditing {
 		return service.canRedo(rootId);
 	}
 
+	/** The root of the chain {@code representationId} belongs to. */
+	ClusterRepresentation rootOf(String representationId) {
+		return service.rootOf(representationId);
+	}
+
+	/** The current position of the chain {@code representationId} belongs to. */
+	ClusterRepresentation currentPositionOf(String representationId) {
+		return service.currentPosition(representationId);
+	}
+
 	/** Every cluster representation stored, the root included. */
 	Collection<ClusterRepresentation> representations() {
 		return representations.values();
+	}
+
+	/** Every operation stored. */
+	Collection<Operation> operations() {
+		return operations.values();
 	}
 
 	private ManualEditing apply(ManualOperation request) {

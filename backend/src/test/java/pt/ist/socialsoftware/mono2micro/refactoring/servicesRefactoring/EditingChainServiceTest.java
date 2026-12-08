@@ -45,8 +45,8 @@ import static org.mockito.Mockito.when;
 /**
  * The editing chain runs an algorithm operation on a Similarity: it saves the output and links it on the operation (D-012, D-016), and refuses an
  * operation the Similarity does not offer before anything is computed (D-003). A representation no operation has as output was collected. A manual
- * operation is offered for its input's kind, and the cards list one entry per chain. The manual operations' chain is
- * {@code EditingChainCharacterizationTest}'s.
+ * operation is offered for its input's kind, and the cards list one entry per chain. What the manual operations do to the chain is
+ * {@code ManualOperationCharacterizationTest}'s.
  */
 public class EditingChainServiceTest {
 
