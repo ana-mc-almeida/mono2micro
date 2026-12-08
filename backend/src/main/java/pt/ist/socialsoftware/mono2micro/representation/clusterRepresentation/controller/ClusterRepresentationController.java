@@ -108,6 +108,43 @@ public class ClusterRepresentationController {
 		}
 	}
 
+	/** The graph layout saved for this cluster representation, or 404 when none was (D-016). */
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/graphLayout")
+	public ResponseEntity<String> getGraphLayout(
+			@PathVariable String clusterRepresentationId
+	) {
+		logger.debug("getGraphLayout");
+
+		try {
+			String graphLayout = clusterRepresentationService.getGraphLayout(clusterRepresentationId);
+			if (graphLayout == null)
+				return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+			return new ResponseEntity<>(graphLayout, HttpStatus.OK);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	/** Saves the graph layout of this cluster representation, replacing the one it had. */
+	@PutMapping(value = "/clusterRepresentation/{clusterRepresentationId}/graphLayout")
+	public ResponseEntity<HttpStatus> saveGraphLayout(
+			@PathVariable String clusterRepresentationId,
+			@RequestBody String graphLayout
+	) {
+		logger.debug("saveGraphLayout");
+
+		try {
+			clusterRepresentationService.saveGraphLayout(clusterRepresentationId, graphLayout);
+			return new ResponseEntity<>(HttpStatus.OK);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
 	/**
 	 * Applies one manual operation, whichever it is: the body's {@code type} picks the {@link Operation} subclass, and the operation finds its
 	 * handler (D-014), so a new manual operation needs no endpoint of its own.

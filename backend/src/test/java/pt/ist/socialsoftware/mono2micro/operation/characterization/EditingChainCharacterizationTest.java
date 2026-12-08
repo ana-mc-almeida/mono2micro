@@ -435,6 +435,18 @@ class EditingChainCharacterizationTest {
 	@DisplayName("the output")
 	class Output {
 
+		/** The graph layout is view state: the view draws an edit's output afresh, and undo shows the input's saved layout again. */
+		@Test
+		@DisplayName("starts with no graph layout, and the input keeps its own")
+		void noGraphLayout() {
+			root.setGraphLayout("{\"nodes\": []}");
+
+			editing.rename("C2", "R");
+
+			assertThat(editing.current().getGraphLayout()).isNull();
+			assertThat(root.getGraphLayout()).isEqualTo("{\"nodes\": []}");
+		}
+
 		@Test
 		@DisplayName("is a new representation with its input's name and Similarity")
 		void newRepresentation() {

@@ -100,6 +100,18 @@ public class ClusterRepresentationService {
 		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}
 
+	/** The graph layout the frontend saved for the cluster representation, or null if it saved none. */
+	public String getGraphLayout(String clusterRepresentationId) {
+		return getClusterRepresentationById(clusterRepresentationId).getGraphLayout();
+	}
+
+	/** Saves the graph layout of the cluster representation, replacing the one it had: the one field that changes after creation (D-016). */
+	public void saveGraphLayout(String clusterRepresentationId, String graphLayout) {
+		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
+		clusterRepresentation.setGraphLayout(graphLayout);
+		clusterRepresentationRepository.save(clusterRepresentation);
+	}
+
 	/** Applies a manual operation to the cluster representation, recording it in its history, and saves both. */
 	public void applyOperation(String clusterRepresentationId, Operation operation) {
 		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);

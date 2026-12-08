@@ -300,6 +300,18 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/representations/{id}/operations/available", representationId).path("features");
 	}
 
+	/** Saves the graph layout of exactly this cluster representation, as the Save button does with the view's id. */
+	void saveGraphLayout(String clusterRepresentationId, String graphLayout) {
+		ResponseEntity<String> response = rest.exchange(base + "/clusterRepresentation/{id}/graphLayout", HttpMethod.PUT,
+				new HttpEntity<>(graphLayout, jsonHeaders()), String.class, clusterRepresentationId);
+		require(response, HttpStatus.OK, "save the graph layout of " + clusterRepresentationId);
+	}
+
+	/** The graph layout saved for exactly this cluster representation; 404 when none was. */
+	ResponseEntity<String> getGraphLayout(String clusterRepresentationId) {
+		return rest.getForEntity(base + "/clusterRepresentation/{id}/graphLayout", String.class, clusterRepresentationId);
+	}
+
 	// Quality assessment.
 
 	/** The cluster representation as stored: metrics are those of its last calculation. */

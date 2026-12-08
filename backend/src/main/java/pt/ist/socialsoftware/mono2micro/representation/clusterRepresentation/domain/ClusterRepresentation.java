@@ -31,6 +31,11 @@ public abstract class ClusterRepresentation extends Representation {
 	Similarity similarity;
 	@DBRef
 	History history;
+	/**
+	 * Where the graph view placed its nodes, as the frontend saved it, or null when it never did (D-016). It is view state, and the one field that
+	 * changes after creation. An edit's output starts with none.
+	 */
+	String graphLayout;
 
 	List<RepresentationInformation> representationInformations = new ArrayList<>();
 
@@ -75,8 +80,9 @@ public abstract class ClusterRepresentation extends Representation {
 	public abstract ClusterRepresentation snapshotClusterRepresentation(String clusterRepresentationName) throws Exception;
 
 	/**
-	 * A new cluster representation with a new id, its own copy of every cluster, and the same name, Similarity and metrics. Its information blocks
-	 * are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are saved.
+	 * A new cluster representation with a new id, its own copy of every cluster, and the same name, Similarity and metrics, but no graph layout.
+	 * Its information blocks are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are
+	 * saved.
 	 */
 	public abstract ClusterRepresentation copy() throws Exception;
 
@@ -156,6 +162,14 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public void setHistory(History history) {
 		this.history = history;
+	}
+
+	public String getGraphLayout() {
+		return graphLayout;
+	}
+
+	public void setGraphLayout(String graphLayout) {
+		this.graphLayout = graphLayout;
 	}
 
 	public Map<String, Cluster> getClusters() { return this.clusters; }
