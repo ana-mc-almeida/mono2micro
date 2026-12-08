@@ -50,25 +50,6 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}")
-	public ResponseEntity<ClusterRepresentationDto> getClusterRepresentation(
-			@PathVariable String clusterRepresentationId
-	) {
-		logger.debug("getClusterRepresentation");
-
-		try {
-			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory
-							.getClusterRepresentationDto(clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId)),
-					HttpStatus.OK
-			);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
 	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/getClusters")
 	public ResponseEntity<Map<String, Cluster>> getClusters(
 			@PathVariable String clusterRepresentationId

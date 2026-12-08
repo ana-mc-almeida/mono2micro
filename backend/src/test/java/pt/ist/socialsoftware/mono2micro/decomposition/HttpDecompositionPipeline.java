@@ -320,9 +320,9 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	// Quality assessment.
 
-	/** The cluster representation as stored: metrics are those of its last calculation. */
+	/** The chain's current position as stored, as the view reads it: metrics are those of its last calculation. */
 	JsonNode getClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}", currentPosition(clusterRepresentationId));
+		return getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId);
 	}
 
 	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
