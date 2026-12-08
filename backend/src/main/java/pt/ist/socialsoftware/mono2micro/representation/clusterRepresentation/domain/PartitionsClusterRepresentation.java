@@ -7,7 +7,6 @@ import org.json.JSONObject;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
-import pt.ist.socialsoftware.mono2micro.history.domain.PositionHistory;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 
 import java.util.*;
@@ -73,7 +72,6 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 		List<RepresentationInformation> representationInformations = getSimilarity().informationBlocks();
 		for (RepresentationInformation representationInformation : representationInformations)
 			representationInformation.setup(this);
-		this.history = new PositionHistory(this);
 	}
 
 	@Override

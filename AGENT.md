@@ -104,17 +104,15 @@ make build
   reasons; surefire's console output names a parameterized case only by index.
   Two kinds of suite, split by a **JUnit tag**, not by location:
   - **Offline unit tests** — `<pkg>/operation/` (the five cluster representation edit operations,
-    their undo/redo and history bookkeeping). No Spring context, no Mongo, no Docker, so
-    a bare **`mvn test` runs these and only these** (~2s). Possible because a hand-built
-    `PartitionsClusterRepresentation` has an empty `representationInformations` list, which keeps
-    `AccessesInformation`'s `ContextManager` lookup out of reach; `History` is faked for
-    the same reason. `ManualOperationCharacterizationTest` does attach the real
-    `AccessesInformation`, and keeps the real `ContextManager` out by caching a stub in
-    its place (`StubContextManager`, serving an in-memory `FunctionalityService`); its
-    `ManualEditing` runs `EditingChainService` over in-memory repositories. See that
-    package's `README.md`, plus `ClusterRepresentationFixture` and
-    `InMemoryHistory`, and **Gap 7** in `../implementation/docs/gap-analysis.md` for the
-    findings they pin.
+    and the editing chain's undo, redo, snapshot and delete). No Spring context, no Mongo, no
+    Docker, so a bare **`mvn test` runs these and only these** (~2s). Possible because a
+    hand-built `PartitionsClusterRepresentation` has an empty `representationInformations` list,
+    which keeps `AccessesInformation`'s `ContextManager` lookup out of reach.
+    `ManualOperationCharacterizationTest` does attach the real `AccessesInformation`, and keeps
+    the real `ContextManager` out by caching a stub in its place (`StubContextManager`, serving
+    an in-memory `FunctionalityService`); its `ManualEditing` runs `EditingChainService` over
+    in-memory repositories. See that package's `README.md`, plus `ClusterRepresentationFixture`,
+    and **Gap 7** in `../implementation/docs/gap-analysis.md` for the findings they pin.
   - **Stack tests** — `Mono2microApplicationTests` (context-load smoke test),
     `DecompositionE2ETest`, which drives the real pipeline for every case x Similarity kind
     combination and pins the clusters each produces, `PipelineCharacterizationE2ETest`,
@@ -358,8 +356,7 @@ Every entity has a generated id (an ObjectId hex string, set at construction); `
 display field. GridFS files and REST routes are keyed by id. References go from child to
 parent only, and a parent finds its children by repository query (`findBySoftwareSystemId`,
 `findByRepresentations_Id`, `findBySimilarityId`) — no class keeps a list of its children (D-016),
-except `ClusterRepresentation.history` and the information blocks' functionality map, which tickets
-11–12 replace (D-024).
+except the information blocks' functionality map (D-024).
 
 ```
 SoftwareSystem
@@ -404,7 +401,7 @@ A service that needs a software system's representation of some kind calls
 | **Cluster / Element** | `<pkg>/representation/clusterRepresentation/domain/`, `<pkg>/granularity/` | `PartitionCluster` adds `couplingDependencies` — the cross-cluster reaches that become distributed transactions. `DomainEntity` is the only `Element` |
 | **RepresentationInformation** | `<pkg>/representation/clusterRepresentation/domain/representationInformation/` | Per-group cluster representation state **and the metric registry** |
 | **Metrics** | `<pkg>/qualityAssessment/metrics/` | `singleDecomposition/`, with one package per thing measured: `clusterRepresentation/` (Cohesion, Complexity, Coupling, Performance, TSR), `functionality/` and `functionalityRedesign/` |
-| **Manual operation** | `<pkg>/operation/` | merge, split, rename, transfer, formCluster, each named by its `@JsonTypeName`. Each extends the old `operation.Operation`, a temporary layer over `ManualOperation` that `<pkg>/history/` still calls (`execute`, `undo`) until ticket 12 deletes both; the endpoints run it through the editing chain, which edits a copy of the chain's current position (`apply`). An operation runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way |
+| **Manual operation** | `<pkg>/operation/` | merge, split, rename, transfer, formCluster, each named by its `@JsonTypeName`. Each extends the old `operation.Operation`, a temporary layer over `ManualOperation` that keeps the in-place edit and undo for the handler unit tests until ticket 12 deletes it; the endpoints run it through the editing chain, which edits a copy of the chain's current position (`apply`). An operation runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way |
 | **comparisonTool** | `<pkg>/qualityAssessment/metrics/severalDecompositions/` | MoJoFM and Purity; vendored MoJo in `mojo/` |
 | **VariableFeature** | `<pkg>/feature/` | A feature's `requirements()` and an always-empty `excludes()`, read by the one `AvailabilityCheck` into a derivation record (D-019, D-025). The context is the set of present features: built once per software system by asking each family which of its features the system holds, and extended by `withInput`, which asks the families again for an input; every requirement is then a lookup in that set. A requirement has three shapes, all built in `feature/`: `Requires.of(FeatureClass.class)` (that feature), `Requires.of(MemberType.class)` (some feature of that family, as SciPy's `Requires.of(SimilarityKind.class)`), and `Requires.anyOf(...)` over either. Its record line is generated from the family's label. Every feature belongs to one `FeatureFamily`, which lives with the data and decides presence: `representation/RepresentationKindFamily` (a kind is present when the system uploaded one, or when the input is one), `similarity/kind/SimilarityKindFamily` (shares IDToEntity and Accesses), `refactoring/servicesRefactoring/AlgorithmOperationFamily` and `ManualOperationFamily`, `refactoring/domainKnowledge/expertKnowledge/ExpertKnowledgeFamily`. A feature's id is its class and its name its `@JsonTypeName`; `utils/SelfRegistration` scans features and families. `feature/` imports no module (D-022), and `FeatureRegistrationCheck` fails the boot when the families do not add up |
 <!-- prettier-ignore-end -->

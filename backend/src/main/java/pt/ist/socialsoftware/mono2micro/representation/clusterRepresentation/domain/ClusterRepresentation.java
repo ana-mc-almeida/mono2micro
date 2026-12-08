@@ -5,7 +5,6 @@ import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.history.domain.History;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
@@ -29,8 +28,6 @@ public abstract class ClusterRepresentation extends Representation {
 	/** Eager: the information blocks downcast it, and a lazy reference to an abstract type cannot be downcast (D-024). */
 	@DBRef
 	Similarity similarity;
-	@DBRef
-	History history;
 	/**
 	 * Where the graph view placed its nodes, as the frontend saved it, or null when it never did (D-016). It is view state, and the one field that
 	 * changes after creation. An edit's output starts with none, and a snapshot keeps its original's.
@@ -152,14 +149,6 @@ public abstract class ClusterRepresentation extends Representation {
 	public void setSimilarity(Similarity similarity) {
 		this.similarity = similarity;
 		this.softwareSystem = similarity.getSoftwareSystem();
-	}
-
-	public History getHistory() {
-		return history;
-	}
-
-	public void setHistory(History history) {
-		this.history = history;
 	}
 
 	public String getGraphLayout() {

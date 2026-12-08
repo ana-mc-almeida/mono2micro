@@ -126,7 +126,6 @@ class ManualOperationCharacterizationTest {
 				.dependency("C2", "C3", 5)
 				.similarity(similarity)
 				.representationInformation(accessesInformation)
-				.noHistory()
 				.build();
 		root.setName(ROOT_NAME);
 		root.addMetric(METRIC, 0.5);

@@ -1,7 +1,7 @@
 # `operation/` tests
 
 Offline unit tests for the five cluster representation edit operations, their handler registry, and
-undo and redo, both through `History` and through the editing chain (ticket 11), and the snapshot and deleting a chain (ticket 12).
+the editing chain they run through: undo, redo, the snapshot and deleting a chain (tickets 11–12).
 No Spring context, no Mongo, no Docker — a bare `mvn test` runs these and only these,
 because the stack-dependent classes elsewhere are tagged `@Tag("integration")` and
 excluded by default. See `AGENT.md`'s Testing section.
@@ -12,12 +12,10 @@ excluded by default. See `AGENT.md`'s Testing section.
 operation/                               shared helpers, public
 ├── ClusterRepresentationFixture
 ├── ClusterRepresentationSnapshot
-├── InMemoryHistory
 ├── unit/                                one production concern at a time
 │   ├── <Op>PartitionsHandlerTest        × 5
 │   ├── ManualOperationHandlersTest
 │   ├── OperationDtoTest
-│   ├── OperationHistoryBookkeepingTest
 │   └── RecordingRepresentationInformation
 └── characterization/                    the manual operations end to end, through the editing chain
     ├── ManualOperationCharacterizationTest
@@ -38,16 +36,13 @@ no special access to its parent. So:
 
 - a helper used by one folder lives in that folder and stays package-private;
 - a helper used by both `unit/` and `characterization/` lives here in `operation/` and has
-  to be `public`. That is `ClusterRepresentationFixture` and `ClusterRepresentationSnapshot`, plus
-  `InMemoryHistory`, which only `unit/` names but which `ClusterRepresentationFixture.build()`
-  creates, so it must sit where the fixture does.
+  to be `public`. That is `ClusterRepresentationFixture` and `ClusterRepresentationSnapshot`.
 
 <!-- prettier-ignore-start -->
 | File | Kind | Role |
 |---|---|---|
 | `unit/<Op>PartitionsHandlerTest` | test | one class per operation's partition handler, driven through the operation: its cluster arithmetic, coupling dependencies and guards |
 | `unit/ManualOperationHandlersTest` | test | the handler registry (D-014): lookup by (operation, cluster representation kind), fallback to the superclass, the boot check failing on a missing handler, and the scan covering every pair |
-| `unit/OperationHistoryBookkeepingTest` | test | depth/undo/redo bookkeeping across operations |
 | `unit/OperationDtoTest` | test | type strings, a bound request executing as it is, and merge's undo state staying out of requests |
 | `unit/RecordingRepresentationInformation` | helper | records which hooks an operation calls |
 | `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, the chain's position. Each edit produces a new cluster representation and leaves its input unchanged, undo restores what the edit dropped (D-023: the twins ticket 12 enabled), a new edit deletes the undone branch, a snapshot is a chain of its own, and only a chain's root can be deleted |
@@ -56,12 +51,10 @@ no special access to its parent. So:
 | `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake, and a `GridFsService` when given one |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
 | `ClusterRepresentationSnapshot` | helper | reduces a cluster representation to comparable maps, for round-trips |
-| `InMemoryHistory` | helper | fake `History`; keeps `ContextManager` out of reach |
 <!-- prettier-ignore-end -->
 
 Each helper's own javadoc explains *why* it exists and what it deliberately does not
-cover. Read `InMemoryHistory` before writing a test that calls `execute()`, and
-`ClusterRepresentationFixture` before writing any test here.
+cover. Read `ClusterRepresentationFixture` before writing any test here.
 
 ## Adding a test
 

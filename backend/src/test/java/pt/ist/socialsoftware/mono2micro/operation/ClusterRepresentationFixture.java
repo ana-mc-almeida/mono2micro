@@ -26,11 +26,6 @@ import java.util.Map;
  * {@code representationInformations} all have inline initializers, so a bare instance has
  * non-null empty collections.
  *
- * <p>The one thing it does not have is a {@code History}, which {@code Operation.execute}
- * dereferences — so {@link #build()} attaches an {@link InMemoryHistory}. Tests that want the
- * opposite (a cluster representation that fails loudly if anything reaches for history) use
- * {@link #noHistory()}.
- *
  * <p>The production types are used directly rather than wrapped: the point is to exercise
  * {@code PartitionCluster} and {@code DomainEntity} as the operations see them.
  */
@@ -48,8 +43,6 @@ public final class ClusterRepresentationFixture {
 	 * rebuilt elements instead of transferring them.
 	 */
 	private final Map<Short, DomainEntity> entities = new HashMap<>();
-
-	private boolean withHistory = true;
 
 	private ClusterRepresentationFixture() {
 	}
@@ -109,15 +102,7 @@ public final class ClusterRepresentationFixture {
 		return this;
 	}
 
-	/** Leaves {@code history} null, so {@code execute} NPEs and {@code executeOperation} does not. */
-	public ClusterRepresentationFixture noHistory() {
-		withHistory = false;
-		return this;
-	}
-
 	public PartitionsClusterRepresentation build() {
-		if (withHistory)
-			clusterRepresentation.setHistory(new InMemoryHistory());
 		return clusterRepresentation;
 	}
 

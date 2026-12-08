@@ -8,7 +8,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.InMemoryHistory;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
@@ -29,8 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link MergePartitionsHandlerTest} and {@link SelfRename} below.
  *
  * <p>Runs entirely in memory: no Spring context, no Mongo, no Docker. See
- * {@link ClusterRepresentationFixture} for why that is possible and {@link InMemoryHistory} for the one
- * stand-in involved.
+ * {@link ClusterRepresentationFixture} for why that is possible.
  */
 @DisplayName("Rename operation")
 class RenamePartitionsHandlerTest {

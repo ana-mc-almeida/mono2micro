@@ -8,7 +8,6 @@ import pt.ist.socialsoftware.mono2micro.clusteringAlgorithm.Expert;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.history.service.HistoryService;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.utils.export.ContextMapperContractBuilder;
@@ -30,9 +29,6 @@ public class ClusterRepresentationService {
 	ClusterRepresentationRepository clusterRepresentationRepository;
 
 	@Autowired
-	HistoryService historyService;
-
-	@Autowired
 	RepresentationRepository representationRepository;
 
 	@Autowired
@@ -52,7 +48,6 @@ public class ClusterRepresentationService {
 		clusterRepresentation.setup();
 		clusterRepresentation.calculateMetrics();
 
-		historyService.saveHistory(clusterRepresentation.getHistory());
 		clusterRepresentationRepository.save(clusterRepresentation);
 		similarityRepository.save(clusterRepresentation.getSimilarity());
 	}
@@ -94,7 +89,6 @@ public class ClusterRepresentationService {
 	 */
 	public void deleteClusterRepresentation(ClusterRepresentation clusterRepresentation) {
 		clusterRepresentation.deleteProperties();
-		historyService.deleteHistory(clusterRepresentation.getHistory());
 		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}
 

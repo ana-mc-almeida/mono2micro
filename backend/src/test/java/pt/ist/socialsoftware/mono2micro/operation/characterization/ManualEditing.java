@@ -1,7 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.operation.characterization;
 
 import org.springframework.test.util.ReflectionTestUtils;
-import pt.ist.socialsoftware.mono2micro.history.service.HistoryService;
 import pt.ist.socialsoftware.mono2micro.operation.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
@@ -48,7 +47,7 @@ import static org.mockito.Mockito.mock;
  * object itself, not a copy, which is why "the input is unchanged" is checked on the object a
  * test holds. The software system holds no representation: a manual operation requires only its
  * input's kind. Deleting goes through the real {@code ClusterRepresentationService}, over the
- * same maps; the root has no {@code History} to delete, so its service is a mock.
+ * same maps.
  */
 final class ManualEditing {
 
@@ -96,7 +95,6 @@ final class ManualEditing {
 
 		ClusterRepresentationService clusterRepresentationService = new ClusterRepresentationService();
 		ReflectionTestUtils.setField(clusterRepresentationService, "clusterRepresentationRepository", clusterRepresentationRepository);
-		ReflectionTestUtils.setField(clusterRepresentationService, "historyService", mock(HistoryService.class));
 
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
