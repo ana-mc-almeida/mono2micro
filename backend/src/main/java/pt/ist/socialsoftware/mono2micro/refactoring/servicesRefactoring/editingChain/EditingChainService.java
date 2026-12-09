@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -6,6 +6,12 @@ import pt.ist.socialsoftware.mono2micro.feature.AvailabilityCheck;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityContext;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.AlgorithmOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperationRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;

@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.operation.characterization;
 
 import org.springframework.test.util.ReflectionTestUtils;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.EditingChainService;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;

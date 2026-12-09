@@ -23,7 +23,8 @@ public abstract class AlgorithmOperation extends Operation implements VariableFe
 		return similarity;
 	}
 
-	void setSimilarity(Similarity similarity) {
+	/** Set only by the editing chain, which is in a package of its own (D-039); {@code ChainLinkSettersTest} checks that nothing else calls it (D-040). */
+	public void setSimilarity(Similarity similarity) {
 		this.similarity = similarity;
 	}
 

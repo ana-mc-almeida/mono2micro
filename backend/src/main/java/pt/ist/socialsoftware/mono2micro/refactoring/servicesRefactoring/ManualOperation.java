@@ -36,7 +36,8 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 		return input;
 	}
 
-	void setInput(ClusterRepresentation input) {
+	/** Set only by the editing chain, which is in a package of its own (D-039); {@code ChainLinkSettersTest} checks that nothing else calls it (D-040). */
+	public void setInput(ClusterRepresentation input) {
 		this.input = input;
 	}
 
@@ -44,7 +45,8 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 		return undone;
 	}
 
-	void setUndone(boolean undone) {
+	/** Set only by the editing chain, which is in a package of its own (D-039); {@code ChainLinkSettersTest} checks that nothing else calls it (D-040). */
+	public void setUndone(boolean undone) {
 		this.undone = undone;
 	}
 

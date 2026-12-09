@@ -24,7 +24,8 @@ public class SnapshotOperation extends Operation {
 		return original;
 	}
 
-	void setOriginal(ClusterRepresentation original) {
+	/** Set only by the editing chain, which is in a package of its own (D-039); {@code ChainLinkSettersTest} checks that nothing else calls it (D-040). */
+	public void setOriginal(ClusterRepresentation original) {
 		this.original = original;
 	}
 
