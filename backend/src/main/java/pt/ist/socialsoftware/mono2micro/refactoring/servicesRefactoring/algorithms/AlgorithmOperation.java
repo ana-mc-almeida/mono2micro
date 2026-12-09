@@ -1,9 +1,10 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 

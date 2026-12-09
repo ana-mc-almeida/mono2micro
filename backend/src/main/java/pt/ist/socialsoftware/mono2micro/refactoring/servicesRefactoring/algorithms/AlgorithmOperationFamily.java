@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms;
 
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamily;
 
