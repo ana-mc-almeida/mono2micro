@@ -10,10 +10,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 

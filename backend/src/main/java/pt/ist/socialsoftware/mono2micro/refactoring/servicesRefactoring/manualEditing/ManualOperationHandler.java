@@ -1,6 +1,5 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing;
 
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 
 /**

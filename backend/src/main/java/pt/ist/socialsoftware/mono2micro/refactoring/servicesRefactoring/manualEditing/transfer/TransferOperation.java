@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.transfer;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 
 @JsonTypeName(TransferOperation.TRANSFER_OPERATION)
 public class TransferOperation extends ManualOperation {

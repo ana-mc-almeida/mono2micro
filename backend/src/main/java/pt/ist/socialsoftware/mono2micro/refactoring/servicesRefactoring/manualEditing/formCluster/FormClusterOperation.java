@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.formCluster;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 
 import java.util.List;
 import java.util.Map;

@@ -9,10 +9,11 @@ excluded by default. See `AGENT.md`'s Testing section.
 ## Layout
 
 ```
-manualEditing/                           shared helpers, public
+manualEditing/                           shared helpers, public, and the family's test
 ├── ClusterRepresentationFixture
 ├── ClusterRepresentationSnapshot
 ├── ManualOperationFixture
+├── ManualOperationFamilyTest
 ├── unit/                                one production concern at a time
 │   ├── <Op>PartitionsHandlerTest        × 5
 │   ├── ManualOperationHandlersTest
@@ -53,6 +54,7 @@ no special access to its parent. So:
 | `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake, and a `GridFsService` when given one |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
 | `ClusterRepresentationSnapshot` | helper | reduces a cluster representation to comparable maps, for round-trips |
+| `ManualOperationFamilyTest` | test | the manual operations are one family (D-025): the scan claims all five for `ManualOperationFamily` |
 | `ManualOperationFixture` | helper | builds each manual operation from its request's fields; the app builds them only from JSON, so they have no such constructor |
 <!-- prettier-ignore-end -->
 

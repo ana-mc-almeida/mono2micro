@@ -8,7 +8,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
  * A copy of an editing chain's current position, as the Snapshot button takes it: its clusters, functionalities, redesigns, metrics and graph
  * layout, under the name "{@code <name> SNAPSHOT}". The copy is the root of an editing chain of its own.
  *
- * <p>It is not a {@link ManualOperation}: it edits nothing, and a manual operation's output continues its input's chain, where one input has at
+ * <p>It is not a {@code ManualOperation}: it edits nothing, and a manual operation's output continues its input's chain, where one input has at
  * most one edit. Nor is it a variable feature: nothing gates it, so no derivation record lists it.
  */
 public class SnapshotOperation extends Operation {

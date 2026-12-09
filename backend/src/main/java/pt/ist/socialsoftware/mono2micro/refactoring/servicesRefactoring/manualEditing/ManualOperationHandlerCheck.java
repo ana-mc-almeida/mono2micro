@@ -2,7 +2,6 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualE
 
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
