@@ -9,8 +9,8 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
-import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 
 import java.util.Collections;
 import java.util.Map;
@@ -18,6 +18,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.transfer;
 
 /**
  * {@code TransferPartitionsHandler} — moving entities between two existing clusters.
@@ -26,9 +27,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * dependency-bookkeeping problem. {@code PartitionCluster.transferCouplingDependencies} suppresses a
  * dependency that would point at the partition itself, which is
  * right going forward — once the entity lives in the cluster that reached for it, there is no
- * distributed transaction left. But nothing records that the dependency <em>was</em> there, so
- * {@code undo} finds no key to move back and returns early. The reach is gone for good.
- * {@link Undo#undoDoesNotRestoreASuppressedSelfDependency()} pins it.
+ * distributed transaction left. Nothing records that the dependency <em>was</em> there, so the
+ * handlers' undo could not bring it back; since ticket 12, undo makes the transfer's unchanged
+ * input current again, so it can.
  *
  * <p>A second, smaller asymmetry: membership changes and dependency changes are driven from
  * different inputs. Entities are moved only if they are actually in the source cluster
@@ -53,7 +54,7 @@ class TransferPartitionsHandlerTest {
 					.build();
 			Element entity1 = clusterRepresentation.getCluster("C1").getElementByID((short) 1);
 
-			new TransferOperation("C1", "C2", "1,2").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1,2"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 3);
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
@@ -69,7 +70,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C2", 4)
 					.build();
 
-			new TransferOperation("C1", "C2", "1,99").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1,99"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 4);
@@ -83,7 +84,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C2", 4)
 					.build();
 
-			new TransferOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1", "C2");
 			assertThat(clusterRepresentation.getCluster("C1").getElements()).isEmpty();
@@ -105,7 +106,7 @@ class TransferPartitionsHandlerTest {
 					.build();
 
 			// Entity 4 lives in C2 already; the transfer moves nothing.
-			new TransferOperation("C1", "C2", "4").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "4"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 4);
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
@@ -128,7 +129,7 @@ class TransferPartitionsHandlerTest {
 					.dependency("C3", "C1", 1, 3)
 					.build();
 
-			new TransferOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("C1", "C2")
@@ -150,7 +151,7 @@ class TransferPartitionsHandlerTest {
 					.dependency("C2", "C1", 1)
 					.build();
 
-			new TransferOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.as("no self-loop, and no leftover key")
@@ -169,7 +170,7 @@ class TransferPartitionsHandlerTest {
 					.dependency("C3", "C4", 9)
 					.build();
 
-			new TransferOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("C2", "C4")
@@ -188,7 +189,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> new TransferOperation("Absent", "C1", "1").executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(transfer("Absent", "C1", "1"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -200,7 +201,7 @@ class TransferPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> new TransferOperation("C1", "Absent", "1").executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(transfer("C1", "Absent", "1"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -214,95 +215,8 @@ class TransferPartitionsHandlerTest {
 					.cluster("C2", 2)
 					.build();
 
-			assertThatThrownBy(() -> new TransferOperation("C1", "C2", entities).executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(transfer("C1", "C2", entities), clusterRepresentation))
 					.isInstanceOf(NumberFormatException.class);
-		}
-	}
-
-	@Nested
-	@DisplayName("undo")
-	class Undo {
-
-		@Test
-		@DisplayName("restores the original clusters and dependencies")
-		void undoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.cluster("C2", 4)
-					.cluster("C3", 5)
-					.dependency("C3", "C1", 1, 2)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			TransferOperation operation = new TransferOperation("C1", "C2", "1");
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-			assertThat(after.dependencies()).isEqualTo(before.dependencies());
-		}
-
-		/**
-		 * <b>Transfer is not reversible in general.</b> The forward pass suppressed the
-		 * {@code C2 -> C1} dependency on entity 1 rather than turning it into a self-loop, and
-		 * kept no record of it; on the way back, {@code transferCouplingDependencies} looks up
-		 * key {@code "C2"} in C2's own map, finds nothing, and returns early
-		 * from it. Membership round-trips, coupling does not.
-		 *
-		 * <p>Documented current behaviour, recorded in the gap analysis. It matters because
-		 * coupling is the quantity the tool exists to minimize: a user who transfers an entity
-		 * and then undoes it is left with a cluster representation that under-reports its own coupling.
-		 */
-		@Test
-		@DisplayName("does not restore a dependency that the forward pass suppressed")
-		void undoDoesNotRestoreASuppressedSelfDependency() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1)
-					.cluster("C2", 4)
-					.dependency("C2", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			TransferOperation operation = new TransferOperation("C1", "C2", "1");
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			// Membership is restored...
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-
-			// ...but the dependency is gone, where it started as {"C1": {1}}.
-			assertThat(after.dependencies()).isNotEqualTo(before.dependencies());
-			assertThat(dependenciesOf(clusterRepresentation, "C2")).isEmpty();
-		}
-
-		@Test
-		@DisplayName("round-trips again after a redo")
-		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.cluster("C2", 4)
-					.cluster("C3", 5)
-					.dependency("C3", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			TransferOperation operation = new TransferOperation("C1", "C2", "1");
-			operation.execute(clusterRepresentation);
-			ClusterRepresentationSnapshot transferred = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-
-			operation.redo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(transferred.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(transferred.dependencies());
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
 		}
 	}
 
@@ -320,7 +234,7 @@ class TransferPartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			new TransferOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 2);
@@ -341,7 +255,7 @@ class TransferPartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			new TransferOperation("C1", "C2", "1,99").executeOperation(clusterRepresentation);
+			apply(transfer("C1", "C2", "1,99"), clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs()).containsExactly((short) 1, (short) 99);
 			assertThat(recorder.renames()).isEmpty();
@@ -351,5 +265,10 @@ class TransferPartitionsHandlerTest {
 	private static Map<String, Set<Short>> dependenciesOf(
 			PartitionsClusterRepresentation clusterRepresentation, String clusterName) {
 		return ((PartitionCluster) clusterRepresentation.getCluster(clusterName)).getCouplingDependencies();
+	}
+
+	/** Runs the operation's handler on the cluster representation in place, as the editing chain does on its copy. */
+	private static void apply(ManualOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation);
 	}
 }

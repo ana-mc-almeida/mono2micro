@@ -44,7 +44,7 @@ export const Recommendations = () => {
         const clusterRepresentationName = clusterRepresentation.name;
         const toastId = toast.loading("Deleting " + clusterRepresentationName + "...");
         const service = new APIService();
-        service.deleteClusterRepresentation(clusterRepresentation.id).then(() => {
+        service.deleteClusterRepresentation(clusterRepresentation.chainId).then(() => {
             loadClusterRepresentations();
             toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decomposition deleted.", isLoading: false});
             setTimeout(() => {toast.dismiss(toastId)}, 1000);

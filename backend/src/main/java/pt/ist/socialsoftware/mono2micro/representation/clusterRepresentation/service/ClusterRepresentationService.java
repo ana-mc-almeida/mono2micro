@@ -8,8 +8,6 @@ import pt.ist.socialsoftware.mono2micro.clusteringAlgorithm.Expert;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.history.service.HistoryService;
-import pt.ist.socialsoftware.mono2micro.operation.Operation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.utils.export.ContextMapperContractBuilder;
@@ -17,7 +15,6 @@ import pt.ist.socialsoftware.mono2micro.representation.repository.Representation
 
 import java.io.IOException;
 import java.util.Optional;
-import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -30,9 +27,6 @@ public class ClusterRepresentationService {
 
 	@Autowired
 	ClusterRepresentationRepository clusterRepresentationRepository;
-
-	@Autowired
-	HistoryService historyService;
 
 	@Autowired
 	RepresentationRepository representationRepository;
@@ -54,7 +48,6 @@ public class ClusterRepresentationService {
 		clusterRepresentation.setup();
 		clusterRepresentation.calculateMetrics();
 
-		historyService.saveHistory(clusterRepresentation.getHistory());
 		clusterRepresentationRepository.save(clusterRepresentation);
 		similarityRepository.save(clusterRepresentation.getSimilarity());
 	}
@@ -90,21 +83,27 @@ public class ClusterRepresentationService {
 		zipOutputStream.close();
 	}
 
-	public void deleteSingleClusterRepresentation(String clusterRepresentationId) {
-		deleteClusterRepresentation(getClusterRepresentationById(clusterRepresentationId));
-	}
-
+	/**
+	 * Deletes the cluster representation and its information blocks' files. It knows nothing of editing chains: deleting one through the REST API
+	 * goes through the editing chain, which deletes the whole chain.
+	 */
 	public void deleteClusterRepresentation(ClusterRepresentation clusterRepresentation) {
 		clusterRepresentation.deleteProperties();
-		historyService.deleteHistory(clusterRepresentation.getHistory());
 		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}
 
-	/** Applies a manual operation to the cluster representation, recording it in its history, and saves both. */
-	public void applyOperation(String clusterRepresentationId, Operation operation) {
+	/** The graph layout the frontend saved for the cluster representation, or null if it saved none. */
+	public String getGraphLayout(String clusterRepresentationId) {
+		return getClusterRepresentationById(clusterRepresentationId).getGraphLayout();
+	}
+
+	/**
+	 * Saves the graph layout of the cluster representation, replacing the one it had. It is view state, saved in place outside the editing chain, so
+	 * undo and redo do not reach it (D-016).
+	 */
+	public void saveGraphLayout(String clusterRepresentationId, String graphLayout) {
 		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
-		operation.execute(clusterRepresentation);
-		historyService.saveHistory(clusterRepresentation.getHistory());
+		clusterRepresentation.setGraphLayout(graphLayout);
 		clusterRepresentationRepository.save(clusterRepresentation);
 	}
 
@@ -116,23 +115,5 @@ public class ClusterRepresentationService {
 	public String getSearchItems(String clusterRepresentationId, String representationInfo) throws Exception {
 		ClusterRepresentation clusterView = getClusterRepresentationById(clusterRepresentationId);
 		return clusterView.getSearchItems(representationInfo);
-	}
-
-	public void snapshotClusterRepresentation(String clusterRepresentationId) throws Exception {
-		ClusterRepresentation clusterRepresentation = updateClusterRepresentation(clusterRepresentationId);
-		Set<String> clusterRepresentationNames = clusterRepresentationRepository.findNamesBySimilarityId(clusterRepresentation.getSimilarity().getId());
-
-		String snapshotName = clusterRepresentation.getName() + " SNAPSHOT";
-		if (clusterRepresentationNames.contains(snapshotName)) {
-			int i = 1;
-			do {
-				i++;
-			} while (clusterRepresentationNames.contains(snapshotName + "(" + i + ")"));
-			snapshotName = snapshotName + "(" + i + ")";
-		}
-
-		ClusterRepresentation snapshotClusterRepresentation = clusterRepresentation.snapshotClusterRepresentation(snapshotName);
-
-		clusterRepresentationRepository.save(snapshotClusterRepresentation);
 	}
 }

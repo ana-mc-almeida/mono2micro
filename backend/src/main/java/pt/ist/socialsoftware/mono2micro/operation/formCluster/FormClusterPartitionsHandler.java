@@ -5,9 +5,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
-import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
-import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
-import pt.ist.socialsoftware.mono2micro.operation.transfer.TransferOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collection;
@@ -15,10 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Gathers entities from several clusters into a new one, dropping the clusters it empties; undo sends each back, splitting a dropped
- * cluster out again.
- */
+/** Gathers entities from several clusters into a new one, dropping the clusters it empties. */
 public class FormClusterPartitionsHandler implements ManualOperationHandler<FormClusterOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -39,20 +33,6 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 				operation.getEntities().values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
 		)
 		);
-	}
-
-	@Override
-	public void undo(FormClusterOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		operation.getEntities().forEach((clusterName, entitiesID) -> {
-			Cluster toCluster = clusterRepresentation.getClusters().get(clusterName);
-			String entities = entitiesID.stream().map(Object::toString).collect(Collectors.joining(","));
-			if (toCluster == null) // If there is no cluster, the operation is a split, if there is, it is a transfer
-				ManualOperationHandlers.scanned().apply(new SplitOperation(operation.getNewCluster(), clusterName, entities), clusterRepresentation);
-			else
-				ManualOperationHandlers.scanned().apply(new TransferOperation(operation.getNewCluster(), toCluster.getName(), entities), clusterRepresentation);
-		});
-
-		clusterRepresentation.removeCluster(operation.getNewCluster());
 	}
 
 	private void formCluster(FormClusterOperation operation, PartitionsClusterRepresentation clusterRepresentation) {

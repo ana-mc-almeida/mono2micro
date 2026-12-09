@@ -3,8 +3,8 @@ import { fakeBackend, reply } from '../../../testing/fakeBackend';
 import { renderAt } from '../../../testing/renderAt';
 import { quietConsole } from '../../../testing/quietConsole';
 import { clusterNetwork, resetNetworks, finishStabilizing, rightClick, doubleClickNode } from '../../../testing/fakeVisNetwork';
-import { graphNodes, graphEdges, chooseFromSpeedDial, UNMOUNTED_TOAST_WARNING } from '../../../testing/viewTestUtils';
-import { menuOptions } from '../../../testing/screenReaders';
+import { graphNodes, graphEdges, chooseFromSpeedDial, undoOrRedo, UNMOUNTED_TOAST_WARNING } from '../../../testing/viewTestUtils';
+import { speedDialActions, menuOptions } from '../../../testing/screenReaders';
 
 // vis-network needs a canvas; the stand-in keeps the graph's DataSets and shows
 // their labels as text, see src/testing/fakeVisNetwork.js.
@@ -13,7 +13,7 @@ jest.mock('vis-network/standalone', () => {
     return { ...actual, Network: require('../../../testing/fakeVisNetwork').FakeNetwork };
 });
 
-const URL = '/softwareSystems/sys1/similarities/sim1/cr1/structureView';
+const URL = '/softwareSystems/sys1/similarities/sim1/cr0/structureView';
 
 const CLUSTERS = {
     Cluster0: {
@@ -46,14 +46,17 @@ describe('the structure view screen', () => {
     quietConsole({ error: [UNMOUNTED_TOAST_WARNING] });
     beforeEach(() => {
         resetNetworks();
-        // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition),
-        // snapshotClusterRepresentation included.
+        // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
+        // Ticket 12: the view asks for the editing chain's current position and reads with its id; undo/redo
+        // and the graph positions moved off /history and /positionHistory, and the snapshot is a POST to
+        // /snapshot. The chain is cr0 -> cr1: the address holds its root, cr0, and an edit made cr1 its
+        // current position, so a read sent to the chain, or a chain request sent to the position, finds no route.
         backend = fakeBackend({
-            'GET /clusterRepresentation/cr1': CLUSTER_REPRESENTATION,
+            'GET /clusterRepresentation/cr0/currentPosition': CLUSTER_REPRESENTATION,
             'GET /clusterRepresentation/cr1/Structure%20Based/getEdgeWeights': EDGE_WEIGHTS,
-            'GET /history/cr1/canUndoRedo': { undo: false, redo: false },
-            'GET /positionHistory/cr1/getGraphPositions': reply(404),
-            'POST /positionHistory/cr1/saveGraphPositions': null,
+            'GET /clusterRepresentation/cr0/canUndoRedo': { undo: false, redo: false },
+            'GET /clusterRepresentation/cr1/graphLayout': reply(404),
+            'PUT /clusterRepresentation/cr1/graphLayout': null,
             'GET /clusterRepresentation/cr1/Structure%20Based/getSearchItems': [
                 { name: 'Cluster0', type: 'Cluster', id: 'Cluster0', entities: '2' },
                 { name: 'Author', type: 'Entity', id: '1', cluster: 'Cluster0' },
@@ -66,7 +69,7 @@ describe('the structure view screen', () => {
         await waitFor(() => expect(clusterNetwork()).toBeDefined());
         const network = clusterNetwork();
         finishStabilizing(network);
-        await waitFor(() => expect(backend.sent()).toContain('POST /positionHistory/cr1/saveGraphPositions'));
+        await waitFor(() => expect(backend.sent()).toContain('PUT /clusterRepresentation/cr1/graphLayout'));
         return { ...view, network };
     }
 
@@ -75,11 +78,11 @@ describe('the structure view screen', () => {
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2']));
         expect(backend.sent()).toEqual([
-            'GET /clusterRepresentation/cr1',
+            'GET /clusterRepresentation/cr0/currentPosition',
+            'GET /clusterRepresentation/cr0/canUndoRedo',
+            'GET /clusterRepresentation/cr0/canUndoRedo',
             'GET /clusterRepresentation/cr1/Structure%20Based/getEdgeWeights',
-            'GET /history/cr1/canUndoRedo',
-            'GET /positionHistory/cr1/getGraphPositions',
-            'GET /history/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr1/graphLayout',
         ]);
         expect(graphEdges()).toEqual(['Cluster0 -- Cluster1']);
         const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
@@ -96,7 +99,7 @@ describe('the structure view screen', () => {
         expect(network.edges()).toEqual([
             { id: 'Cluster0&Cluster1', from: 'Cluster0', to: 'Cluster1', type: 6, length: 120, value: 2 },
         ]);
-        expect(backend.bodyOf('POST /positionHistory/cr1/saveGraphPositions').property).toBe('appearences');
+        expect(backend.bodyOf('PUT /clusterRepresentation/cr1/graphLayout').property).toBe('appearences');
     });
 
     it('searches the Structure items', async () => {
@@ -114,7 +117,7 @@ describe('the structure view screen', () => {
     });
 
     it('offers the same graph operations on the background, and snapshots through the same request', async () => {
-        backend.on('GET /clusterRepresentation/cr1/snapshotClusterRepresentation', null);
+        backend.on('POST /clusterRepresentation/cr0/snapshot', null);
         const { user, network } = await open();
 
         rightClick(network);
@@ -123,7 +126,26 @@ describe('the structure view screen', () => {
         await user.click(screen.getByRole('button', { name: 'Snapshot Decomposition' }));
 
         expect(await screen.findByText('Successfully snapshot decomposition!')).toBeInTheDocument();
-        expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/snapshotClusterRepresentation']);
+        expect(backend.sent().slice(-1)).toEqual(['POST /clusterRepresentation/cr0/snapshot']);
+    });
+
+    // Ticket 12: undo and redo go to the editing chain, and answer with its new current position, whose
+    // clusters and saved positions the view reloads. The edit to cr2 was undone: redo makes cr2 current,
+    // and undo cr1 again. Neither is sent from the root, whose id is the chain's.
+    it('redoes and undoes through the editing chain, reloading the clusters and their saved positions', async () => {
+        backend.on('GET /clusterRepresentation/cr0/canUndoRedo', { undo: true, redo: true });
+        backend.on('POST /clusterRepresentation/cr0/redo', { ...CLUSTER_REPRESENTATION, id: 'cr2' });
+        backend.on('POST /clusterRepresentation/cr0/undo', CLUSTER_REPRESENTATION);
+        backend.on('GET /clusterRepresentation/cr2/getClusters', CLUSTERS);
+        backend.on('GET /clusterRepresentation/cr2/graphLayout', reply(404));
+        backend.on('GET /clusterRepresentation/cr1/getClusters', CLUSTERS);
+        const { user } = await open();
+        await waitFor(() => expect(speedDialActions()).toContain('Redo'));
+
+        expect(await undoOrRedo(user, backend, 'Redo', 'cr2'))
+            .toEqual(['POST /clusterRepresentation/cr0/redo', 'GET /clusterRepresentation/cr2/getClusters']);
+        expect(await undoOrRedo(user, backend, 'Undo', 'cr1'))
+            .toEqual(['POST /clusterRepresentation/cr0/undo', 'GET /clusterRepresentation/cr1/getClusters']);
     });
 
     it('offers only the entity list on double-clicking a cluster', async () => {
@@ -138,7 +160,7 @@ describe('the structure view screen', () => {
     });
 
     it('lists the entities an entity references, and its superclass, on double-clicking it', async () => {
-        backend.on('GET /positionHistory/cr1/getGraphPositions', {
+        backend.on('GET /clusterRepresentation/cr1/graphLayout', {
             property: 'appearences',
             nodes: [
                 { id: 'Cluster0', label: 'Cluster0', type: 1, group: 'Cluster0', elements: CLUSTERS.Cluster0.elements },

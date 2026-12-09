@@ -29,6 +29,7 @@ const OPERATIONS = { features: [{ name: 'SciPy Clustering', available: true, fai
 function clusterRepresentation(name, overrides = {}) {
     return {
         id: name,
+        chainId: name,
         name,
         softwareSystemId: 'sys1',
         similarityId: 'sim1',
@@ -56,6 +57,9 @@ const OPENING = [
 const RUN = 'POST /similarities/sim1/operations';
 const URL_PATH = '/softwareSystems/sys1/similarities/sim1/clusterRepresentation';
 const PAGES = '/softwareSystems/sys1/similarities/sim1/cr1';
+// Ticket 12: a card is its editing chain's current position. This one's chain is cr1, and an edit made
+// cr2 its current position: links and delete go to the chain, Update Metrics and the export to cr2.
+const EDITED = { id: 'cr2' };
 
 function buttonsOf(card) {
     return within(card).getAllByRole(/button|link/).map(b => b.textContent.trim());
@@ -72,8 +76,8 @@ describe('the decomposition screen', () => {
             [RUN]: reply(201),
             'POST /similarity/sim1/createExpertClusterRepresentation': reply(200),
             'DELETE /clusterRepresentation/cr1/delete': reply(200),
-            'GET /clusterRepresentation/cr1/update': clusterRepresentation('cr1'),
-            'GET /clusterRepresentation/cr1/export': 'zip-bytes',
+            'GET /clusterRepresentation/cr2/update': clusterRepresentation('cr1', EDITED),
+            'GET /clusterRepresentation/cr2/export': 'zip-bytes',
         });
     });
 
@@ -311,6 +315,7 @@ describe('the decomposition screen', () => {
         });
 
         it('link to the accesses views and the refactorization tool for an accesses-based decomposition', async () => {
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', EDITED)]);
             await open();
 
             const card = cardOf('cr1');
@@ -323,7 +328,7 @@ describe('the decomposition screen', () => {
 
         it('link to the repository view for a repository-based decomposition', async () => {
             backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
-                clusterRepresentation('cr1', { representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }] }),
+                clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }] }),
             ]);
             await open();
 
@@ -335,7 +340,7 @@ describe('the decomposition screen', () => {
 
         it('link to the structure view and offer a CML export for a structure-based decomposition', async () => {
             backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
-                clusterRepresentation('cr1', { representationInformations: [{ type: 'Structure Based' }] }),
+                clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Structure Based' }] }),
             ]);
             await open();
 
@@ -353,16 +358,18 @@ describe('the decomposition screen', () => {
         });
 
         it('update the metrics by id, then reload the decompositions', async () => {
-            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', { outdated: true })]);
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', { ...EDITED, outdated: true })]);
             const { user } = await open();
 
             await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Update Metrics' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr1/update', LOAD_CLUSTER_REPRESENTATIONS]));
+            // Ticket 12: the current position's id, cr2 (it was the card's only id, cr1).
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr2/update', LOAD_CLUSTER_REPRESENTATIONS]));
             expect(await screen.findByText('Success updating decomposition!')).toBeInTheDocument();
         });
 
         it('delete a decomposition by id, then reload the decompositions', async () => {
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', EDITED)]);
             const { user } = await open();
 
             await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
@@ -375,7 +382,7 @@ describe('the decomposition screen', () => {
             let clicked;
             beforeEach(() => {
                 backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
-                    clusterRepresentation('cr1', { representationInformations: [{ type: 'Structure Based' }] }),
+                    clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Structure Based' }] }),
                 ]);
                 clicked = [];
                 window.URL.createObjectURL = jest.fn(() => 'blob:zip');
@@ -396,13 +403,14 @@ describe('the decomposition screen', () => {
                 await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Export to CML' }));
 
                 expect(await screen.findByText('Decomposition exported.')).toBeInTheDocument();
-                expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr1/export']);
+                // Ticket 12: the current position's id, cr2 (it was the card's only id, cr1).
+                expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr2/export']);
                 expect(clicked).toEqual([['blob:zip', 'm2m_decomposition_data.zip']]);
                 expect(window.URL.createObjectURL.mock.calls[0][0].type).toBe('application/zip');
             });
 
             it('asks to use the refactorization tool first when there is nothing to export', async () => {
-                backend.on('GET /clusterRepresentation/cr1/export', reply(404));
+                backend.on('GET /clusterRepresentation/cr2/export', reply(404));
                 const { user } = await open();
 
                 await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Export to CML' }));
@@ -413,7 +421,7 @@ describe('the decomposition screen', () => {
             });
 
             it('says when the export fails', async () => {
-                backend.on('GET /clusterRepresentation/cr1/export', reply(400));
+                backend.on('GET /clusterRepresentation/cr2/export', reply(400));
                 const { user } = await open();
 
                 await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Export to CML' }));

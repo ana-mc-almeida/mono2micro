@@ -55,6 +55,7 @@ const PROFILES = [
 function clusterRepresentation(name, overrides = {}) {
     return {
         id: name,
+        chainId: name,
         name,
         softwareSystemId: 'sys1',
         similarityId: 'sim1',
@@ -488,6 +489,9 @@ describe('the recommendation screen', () => {
     });
 
     it('deletes a decomposition by id, then reloads the decompositions', async () => {
+        // Ticket 12: a card is its editing chain's current position. This one's chain is cr1, and an edit
+        // made cr2 its current position; delete goes to the chain.
+        backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', { id: 'cr2' })]);
         const { user } = await openWithKind();
 
         await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));

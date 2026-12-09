@@ -5,16 +5,13 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
-import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
-import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
-import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Merges two clusters into one; undo splits the second one's entities back out and restores the first one's name. */
+/** Merges two clusters into one. */
 public class MergePartitionsHandler implements ManualOperationHandler<MergeOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -35,18 +32,6 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 				clusterRepresentation.getCluster(operation.getNewName()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
 		)
 		);
-	}
-
-	@Override
-	public void undo(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		ManualOperationHandlers handlers = ManualOperationHandlers.scanned();
-		if (operation.getCluster1Name().equals(operation.getNewName())) {
-			handlers.apply(new SplitOperation(operation.getNewName(), operation.getCluster2Name(), operation.getCluster2Entities()), clusterRepresentation);
-			handlers.apply(new RenameOperation(operation.getNewName(), operation.getCluster1Name()), clusterRepresentation);
-		} else {
-			handlers.apply(new SplitOperation(operation.getNewName(), operation.getCluster1Name(), operation.getCluster1Entities()), clusterRepresentation);
-			handlers.apply(new RenameOperation(operation.getNewName(), operation.getCluster2Name()), clusterRepresentation);
-		}
 	}
 
 	private void merge(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation) {

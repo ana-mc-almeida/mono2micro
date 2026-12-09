@@ -9,8 +9,9 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.split.SplitOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collections;
@@ -19,6 +20,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.split;
 
 /**
  * {@code SplitPartitionsHandler} — moving entities out of a cluster into a new one.
@@ -28,9 +30,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <ul>
  * <li><b>An emptied origin cluster is left in place.</b> {@code split} never removes it,
  * while {@code formCluster} removes sources it empties
- * ({@code FormClusterPartitionsHandler.formCluster}). The inconsistency is not free to
- * fix: {@code undo} merges the new cluster back into the origin <em>by name</em>, so if
- * split removed the empty cluster, undo would throw. See {@link Undo}.
+ * ({@code FormClusterPartitionsHandler.formCluster}). Ticket 12 removed the handlers' undo,
+ * whose merge back <em>by name</em> needed the empty cluster, so the inconsistency is now
+ * free to fix; it is pinned as it behaves.
  * <li><b>Dependencies stay with the origin cluster, not with the entities.</b> The new
  * cluster is added to the cluster representation only after the dependency-transfer loop
  * ({@code SplitPartitionsHandler.split}), so it never receives outgoing
@@ -55,7 +57,7 @@ class SplitPartitionsHandlerTest {
 					.build();
 			Element entity1 = clusterRepresentation.getCluster("C1").getElementByID((short) 1);
 
-			new SplitOperation("C1", "C2", "1,2").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1,2"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 3);
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
@@ -78,7 +80,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("Other", 9)
 					.build();
 
-			new SplitOperation("C1", "C2", "1,99,9").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1,99,9"), clusterRepresentation);
 
 			// 99 does not exist; 9 exists but lives in another cluster. Both are ignored.
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
@@ -88,7 +90,6 @@ class SplitPartitionsHandlerTest {
 
 		/**
 		 * Pins the inconsistency with {@code formCluster}, which removes a source it empties.
-		 * Load-bearing for {@link Undo#undoAfterFullSplitRestoresOriginal()}.
 		 */
 		@Test
 		@DisplayName("leaves the origin cluster in place when every entity moves out")
@@ -97,7 +98,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1, 2)
 					.build();
 
-			new SplitOperation("C1", "C2", "1,2").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1,2"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1", "C2");
 			assertThat(clusterRepresentation.getCluster("C1").getElements()).isEmpty();
@@ -110,7 +111,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			new SplitOperation("C1", "C2", "99").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "99"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElements()).isEmpty();
 			assertThat(clusterRepresentation.getCluster("C1").getElementsIDs()).containsExactly((short) 1);
@@ -130,7 +131,7 @@ class SplitPartitionsHandlerTest {
 					.dependency("C3", "C1", 1, 3)
 					.build();
 
-			new SplitOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			// Entity 1 moved to C2, entity 3 stayed — so the origin key survives alongside.
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
@@ -148,7 +149,7 @@ class SplitPartitionsHandlerTest {
 					.dependency("C3", "C1", 1)
 					.build();
 
-			new SplitOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3")).containsOnlyKeys("C2");
 		}
@@ -172,7 +173,7 @@ class SplitPartitionsHandlerTest {
 					.dependency("C1", "C4", 7)
 					.build();
 
-			new SplitOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C1"))
 					.as("the origin keeps the dependency")
@@ -197,7 +198,7 @@ class SplitPartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> new SplitOperation("C1", "C2", "1").executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(split("C1", "C2", "1"), clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C2");
 
@@ -213,7 +214,7 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> new SplitOperation("Absent", "C2", "1").executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(split("Absent", "C2", "1"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
 		}
@@ -232,80 +233,8 @@ class SplitPartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> new SplitOperation("C1", "C2", entities).executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(split("C1", "C2", entities), clusterRepresentation))
 					.isInstanceOf(NumberFormatException.class);
-		}
-	}
-
-	@Nested
-	@DisplayName("undo")
-	class Undo {
-
-		@Test
-		@DisplayName("restores the original clusters and dependencies")
-		void undoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2, 3)
-					.cluster("C3", 5)
-					.dependency("C3", "C1", 1, 3)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			SplitOperation operation = new SplitOperation("C1", "C2", "1");
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-			assertThat(after.dependencies()).isEqualTo(before.dependencies());
-		}
-
-		/**
-		 * Holds only because {@code split} left the emptied origin cluster in place:
-		 * {@code undo} delegates to {@code MergePartitionsHandler} with {@code MergeOperation(origin, new, origin)}, whose
-		 * {@code merge} opens with {@code clusterRepresentation.getCluster(origin)}. Remove the empty
-		 * cluster in {@code split} and this throws {@code Error}.
-		 */
-		@Test
-		@DisplayName("restores the original after every entity was split off")
-		void undoAfterFullSplitRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			SplitOperation operation = new SplitOperation("C1", "C2", "1,2");
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("C1");
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-		}
-
-		@Test
-		@DisplayName("round-trips again after a redo")
-		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2, 3)
-					.cluster("C3", 5)
-					.dependency("C3", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			SplitOperation operation = new SplitOperation("C1", "C2", "1");
-			operation.execute(clusterRepresentation);
-			ClusterRepresentationSnapshot split = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-
-			operation.redo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(split.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(split.dependencies());
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
 		}
 	}
 
@@ -322,7 +251,7 @@ class SplitPartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			new SplitOperation("C1", "C2", "1").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
 		}
@@ -337,7 +266,7 @@ class SplitPartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			new SplitOperation("C1", "C2", "1,99").executeOperation(clusterRepresentation);
+			apply(split("C1", "C2", "1,99"), clusterRepresentation);
 
 			assertThat(recorder.onlyRemovedEntityIDs()).containsExactly((short) 1);
 			assertThat(recorder.renames()).isEmpty();
@@ -347,5 +276,10 @@ class SplitPartitionsHandlerTest {
 	private static Map<String, Set<Short>> dependenciesOf(
 			PartitionsClusterRepresentation clusterRepresentation, String clusterName) {
 		return ((PartitionCluster) clusterRepresentation.getCluster(clusterName)).getCouplingDependencies();
+	}
+
+	/** Runs the operation's handler on the cluster representation in place, as the editing chain does on its copy. */
+	private static void apply(ManualOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation);
 	}
 }

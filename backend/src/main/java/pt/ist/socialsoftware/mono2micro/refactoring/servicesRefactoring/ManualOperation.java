@@ -1,20 +1,36 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.springframework.data.mongodb.core.mapping.DBRef;
+import pt.ist.socialsoftware.mono2micro.feature.Requirement;
+import pt.ist.socialsoftware.mono2micro.feature.Requires;
+import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * An architect's edit of a cluster representation, such as a merge or a rename (D-010, D-016). It reads one cluster representation and produces a
  * new one, leaving its input unchanged, so undoing it is making its input current again.
  *
- * <p>The input is the editing chain's, never a request's, so JSON ignores it.
+ * <p>Each one is a variable feature of {@link ManualOperationFamily} and registers itself: its {@code @JsonTypeName} is its name, its JSON type
+ * and the {@code type} of the request that runs it, so a new manual operation needs no endpoint of its own. Its code is in its handlers (D-014).
+ *
+ * <p>The input and the undone flag are the editing chain's, never a request's, so JSON ignores them.
  */
-public abstract class ManualOperation extends Operation {
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
+public abstract class ManualOperation extends Operation implements VariableFeature {
 	/** The cluster representation it edited. Eager, as an abstract type (D-024). */
 	@DBRef
 	@JsonIgnore
 	private ClusterRepresentation input;
+	/** Set by undo and cleared by redo. Only an edit can be undone: an algorithm's output and a snapshot are each a chain's root. */
+	@JsonIgnore
+	private boolean undone;
 
 	public ClusterRepresentation getInput() {
 		return input;
@@ -22,6 +38,26 @@ public abstract class ManualOperation extends Operation {
 
 	void setInput(ClusterRepresentation input) {
 		this.input = input;
+	}
+
+	public boolean isUndone() {
+		return undone;
+	}
+
+	void setUndone(boolean undone) {
+		this.undone = undone;
+	}
+
+	/** Its name, which is also its {@code @JsonTypeName}. */
+	public abstract String getOperationType();
+
+	/**
+	 * What its input must be: a cluster representation of a kind its handlers run on (D-019 point 3: input kind only). Every manual operation has
+	 * a handler for {@link PartitionsClusterRepresentation}, the one kind there is; an operation that runs on another kind declares so.
+	 */
+	@Override
+	public List<Requirement> requirements() {
+		return Collections.singletonList(Requires.of(PartitionsClusterRepresentation.class));
 	}
 
 	/**
@@ -36,7 +72,7 @@ public abstract class ManualOperation extends Operation {
 		ClusterRepresentation output = input.copy();
 		boolean edited = false;
 		try {
-			edit(output);
+			ManualOperationHandlers.scanned().apply(this, output);
 			edited = true;
 		} finally {
 			if (!edited)
@@ -44,7 +80,4 @@ public abstract class ManualOperation extends Operation {
 		}
 		return output;
 	}
-
-	/** Applies this edit to {@code output} in place. {@code output} is a fresh copy that nothing else holds. */
-	protected abstract void edit(ClusterRepresentation output);
 }

@@ -7,15 +7,16 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationFixture;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.operation.ClusterRepresentationSnapshot;
-import pt.ist.socialsoftware.mono2micro.operation.InMemoryHistory;
-import pt.ist.socialsoftware.mono2micro.operation.rename.RenameOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static pt.ist.socialsoftware.mono2micro.operation.ManualOperationFixture.rename;
 
 /**
  * {@code RenamePartitionsHandler} — renaming a cluster and the dependencies pointing at it.
@@ -23,14 +24,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>The simplest of the five operations, and the one whose quirk matters most elsewhere:
  * renaming a cluster to the name it already has is <b>allowed</b>, because the duplicate-name
  * guard carries {@code && !clusterName.equals(newClusterName)}
- * ({@code RenamePartitionsHandler.rename}). That escape hatch looks permissive in isolation
- * but is load-bearing — {@code MergePartitionsHandler.undo} finishes with a self-rename in
- * two of its three branches, so tightening this guard would silently break merge's undo. See
- * {@link MergePartitionsHandlerTest} and {@link SelfRename} below.
+ * ({@code RenamePartitionsHandler.rename}). Merge's undo depended on it until ticket 12 removed
+ * the handlers' undo; see {@link SelfRename} below.
  *
  * <p>Runs entirely in memory: no Spring context, no Mongo, no Docker. See
- * {@link ClusterRepresentationFixture} for why that is possible and {@link InMemoryHistory} for the one
- * stand-in involved.
+ * {@link ClusterRepresentationFixture} for why that is possible.
  */
 @DisplayName("Rename operation")
 class RenamePartitionsHandlerTest {
@@ -48,7 +46,7 @@ class RenamePartitionsHandlerTest {
 					.build();
 			Cluster original = clusterRepresentation.getCluster("C1");
 
-			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed", "C2");
 			assertThat(clusterRepresentation.getCluster("Renamed").getElementsIDs())
@@ -69,7 +67,7 @@ class RenamePartitionsHandlerTest {
 					.cluster("C2", 2, 3)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 					.containsExactlyInAnyOrder((short) 2, (short) 3);
@@ -91,7 +89,7 @@ class RenamePartitionsHandlerTest {
 					.dependency("C3", "C1", 1)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.containsOnlyKeys("Renamed")
@@ -110,7 +108,7 @@ class RenamePartitionsHandlerTest {
 					.dependency("C3", "C2", 2)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C3"))
 					.containsOnlyKeys("Renamed", "C2")
@@ -139,7 +137,7 @@ class RenamePartitionsHandlerTest {
 					.build();
 
 			// No cluster is named "Stale", so the guard permits the rename.
-			new RenameOperation("C1", "Stale").executeOperation(clusterRepresentation);
+			apply(rename("C1", "Stale"), clusterRepresentation);
 
 			assertThat(dependenciesOf(clusterRepresentation, "C2"))
 					.containsOnlyKeys("Stale")
@@ -152,11 +150,9 @@ class RenamePartitionsHandlerTest {
 	class SelfRename {
 
 		/**
-		 * Permitted, and depended upon by {@code MergePartitionsHandler.undo}: its
-		 * else-branch finishes with {@code rename(newName, cluster2Name)}, which is a self-rename
-		 * whenever the merge kept cluster2's name. Remove the {@code !clusterName.equals(...)}
-		 * half of the guard in {@code RenamePartitionsHandler.rename} and merge undo starts
-		 * throwing {@code KeyAlreadyExistsException}.
+		 * Permitted: the {@code !clusterName.equals(...)} half of the guard in
+		 * {@code RenamePartitionsHandler.rename} lets it through. Merge's undo relied on it until
+		 * ticket 12 removed the handlers' undo.
 		 */
 		@Test
 		@DisplayName("is allowed and changes nothing")
@@ -168,31 +164,13 @@ class RenamePartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			new RenameOperation("C1", "C1").executeOperation(clusterRepresentation);
+			apply(rename("C1", "C1"), clusterRepresentation);
 
 			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
 			assertThat(after.clusters()).isEqualTo(before.clusters());
 			assertThat(after.dependencies()).isEqualTo(before.dependencies());
 		}
 
-		@Test
-		@DisplayName("undoes to itself")
-		void undoOfSelfRenameIsANoOp() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1)
-					.cluster("C2", 2)
-					.dependency("C2", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			RenameOperation operation = new RenameOperation("C1", "C1");
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-			assertThat(after.dependencies()).isEqualTo(before.dependencies());
-		}
 	}
 
 	@Nested
@@ -209,7 +187,7 @@ class RenamePartitionsHandlerTest {
 					.build();
 			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
 
-			assertThatThrownBy(() -> new RenameOperation("C1", "C2").executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(rename("C1", "C2"), clusterRepresentation))
 					.isInstanceOf(KeyAlreadyExistsException.class)
 					.hasMessageContaining("C2");
 
@@ -232,60 +210,9 @@ class RenamePartitionsHandlerTest {
 					.cluster("C1", 1)
 					.build();
 
-			assertThatThrownBy(() -> new RenameOperation("Absent", "Renamed").executeOperation(clusterRepresentation))
+			assertThatThrownBy(() -> apply(rename("Absent", "Renamed"), clusterRepresentation))
 					.isInstanceOf(Error.class)
 					.hasMessageContaining("Absent");
-		}
-	}
-
-	@Nested
-	@DisplayName("undo")
-	class Undo {
-
-		@Test
-		@DisplayName("restores the original name and dependency keys")
-		void undoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.cluster("C2", 3)
-					.dependency("C2", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			RenameOperation operation = new RenameOperation("C1", "Renamed");
-			operation.executeOperation(clusterRepresentation);
-			operation.undo(clusterRepresentation);
-
-			ClusterRepresentationSnapshot after = ClusterRepresentationSnapshot.of(clusterRepresentation);
-			assertThat(after.clusters()).isEqualTo(before.clusters());
-			assertThat(after.dependencies()).isEqualTo(before.dependencies());
-		}
-
-		@Test
-		@DisplayName("round-trips again after a redo")
-		void redoThenUndoRestoresOriginal() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1, 2)
-					.cluster("C2", 3)
-					.dependency("C2", "C1", 1)
-					.build();
-			ClusterRepresentationSnapshot before = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			RenameOperation operation = new RenameOperation("C1", "Renamed");
-			operation.execute(clusterRepresentation);
-			ClusterRepresentationSnapshot renamed = ClusterRepresentationSnapshot.of(clusterRepresentation);
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-
-			// redo() is Operation's default: executeOperation, with no history bookkeeping.
-			operation.redo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(renamed.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(renamed.dependencies());
-
-			operation.undo(clusterRepresentation);
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).clusters()).isEqualTo(before.clusters());
-			assertThat(ClusterRepresentationSnapshot.of(clusterRepresentation).dependencies()).isEqualTo(before.dependencies());
 		}
 	}
 
@@ -295,7 +222,7 @@ class RenamePartitionsHandlerTest {
 
 		/**
 		 * The production default, and the reason this suite can exist at all: with no
-		 * representation information attached, {@code executeOperation}'s {@code forEach} body
+		 * representation information attached, the handler's {@code forEach} body
 		 * never runs, so {@code AccessesInformation.renameClusterInFunctionalities} — which
 		 * opens with {@code ContextManager.get().getBean(FunctionalityService.class)} — is never
 		 * reached. A cluster representation carrying a real {@code AccessesInformation} could not be unit
@@ -310,7 +237,7 @@ class RenamePartitionsHandlerTest {
 
 			assertThat(clusterRepresentation.getRepresentationInformations()).isEmpty();
 
-			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed");
 		}
@@ -324,7 +251,7 @@ class RenamePartitionsHandlerTest {
 					.representationInformation(recorder)
 					.build();
 
-			new RenameOperation("C1", "Renamed").executeOperation(clusterRepresentation);
+			apply(rename("C1", "Renamed"), clusterRepresentation);
 
 			assertThat(recorder.renames()).containsExactly("C1 -> Renamed");
 			assertThat(recorder.removedEntityIDs()).isEmpty();
@@ -334,5 +261,10 @@ class RenamePartitionsHandlerTest {
 	private static java.util.Map<String, java.util.Set<Short>> dependenciesOf(
 			PartitionsClusterRepresentation clusterRepresentation, String clusterName) {
 		return ((PartitionCluster) clusterRepresentation.getCluster(clusterName)).getCouplingDependencies();
+	}
+
+	/** Runs the operation's handler on the cluster representation in place, as the editing chain does on its copy. */
+	private static void apply(ManualOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation);
 	}
 }

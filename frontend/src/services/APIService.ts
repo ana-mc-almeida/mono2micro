@@ -253,16 +253,18 @@ export class APIService {
         return this.axios.get<Edges>("/clusterRepresentation/" + clusterRepresentationId + "/" + viewType + "/getEdgeWeights");
     }
 
-    getGraphPositions(clusterRepresentationId: string) {
-        return this.axios.get("/positionHistory/" + clusterRepresentationId + "/getGraphPositions");
+    // The graph layout of exactly this cluster representation: 404 when none was saved.
+    getGraphLayout(clusterRepresentationId: string) {
+        return this.axios.get("/clusterRepresentation/" + clusterRepresentationId + "/graphLayout");
     }
 
-    saveGraphPositions(clusterRepresentationId: string, graphPositions: any) {
-        return this.axios.post<null>("/positionHistory/" + clusterRepresentationId + "/saveGraphPositions", graphPositions);
+    saveGraphLayout(clusterRepresentationId: string, graphLayout: any) {
+        return this.axios.put<null>("/clusterRepresentation/" + clusterRepresentationId + "/graphLayout", graphLayout);
     }
 
+    // Copies the editing chain's current position into a new chain, named "<name> SNAPSHOT".
     snapshotClusterRepresentation(clusterRepresentationId: string) {
-        return this.axios.get<null>("/clusterRepresentation/" + clusterRepresentationId + "/snapshotClusterRepresentation");
+        return this.axios.post<null>("/clusterRepresentation/" + clusterRepresentationId + "/snapshot");
     }
 
     /** The names of the algorithm operations the Similarity offers, from its derivation record (D-013). */
@@ -309,10 +311,12 @@ export class APIService {
         });
     }
 
-    getClusterRepresentation(
+    // The current position of the editing chain the id belongs to. A view's address holds the chain's
+    // root id, as a card's chainId does; the view reads with its current position's id (ticket 12).
+    getCurrentPosition(
         clusterRepresentationId: string
     ) {
-        return this.axios.get<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId)
+        return this.axios.get<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/currentPosition")
             .then(response => ClusterRepresentationFactory.getClusterRepresentation(response.data));
     }
 
@@ -359,29 +363,30 @@ export class APIService {
 
     //Cluster
 
+    // An edit, undo or redo answers with the chain's new current position.
     applyOperation(
         clusterRepresentationId: string,
         data: any
     ) {
-        return this.axios.post<null>("/clusterRepresentation/" + clusterRepresentationId + "/operations", data);
+        return this.axios.post<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/operations", data);
     }
 
     undoOperation(
         clusterRepresentationId: string
     ) {
-        return this.axios.get("/history/" + clusterRepresentationId + "/undoOperation");
+        return this.axios.post<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/undo");
     }
 
     redoOperation(
         clusterRepresentationId: string
     ) {
-        return this.axios.get("/history/" + clusterRepresentationId + "/redoOperation");
+        return this.axios.post<ClusterRepresentation>("/clusterRepresentation/" + clusterRepresentationId + "/redo");
     }
 
     canUndoRedo(
         clusterRepresentationId: string
     ) {
-        return this.axios.get<Record<string, Boolean>>("/history/" + clusterRepresentationId + "/canUndoRedo");
+        return this.axios.get<Record<string, Boolean>>("/clusterRepresentation/" + clusterRepresentationId + "/canUndoRedo");
     }
 
     getFunctionalitiesAndFunctionalitiesClusters(

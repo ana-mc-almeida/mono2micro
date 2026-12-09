@@ -1,5 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.operation;
 
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 
 /**
@@ -8,10 +9,11 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
  * {@link #clusterRepresentationKind()}.
  *
  * <p>A new cluster representation kind needs no handler where its superclass's does the right thing, and a new manual operation needs one handler per kind
- * that no superclass covers, so neither edits the other. A handler that runs another operation, as an undo does, runs it through
- * {@link ManualOperationHandlers} too, so the other operation's handler for the cluster representation's kind is the one that runs.
+ * that no superclass covers, so neither edits the other.
+ *
+ * <p>A handler has no undo: an edit runs on a copy and leaves its input unchanged, so undoing it is making the input current again (D-010).
  */
-public interface ManualOperationHandler<O extends Operation, CR extends ClusterRepresentation> {
+public interface ManualOperationHandler<O extends ManualOperation, CR extends ClusterRepresentation> {
 
 	/** The operation this handler runs. */
 	Class<O> operation();
@@ -19,9 +21,6 @@ public interface ManualOperationHandler<O extends Operation, CR extends ClusterR
 	/** The cluster representation kind it runs on, and every subclass of it that has no handler of its own. */
 	Class<CR> clusterRepresentationKind();
 
-	/** Applies {@code operation} to {@code clusterRepresentation}, without touching its history. */
+	/** Applies {@code operation} to {@code clusterRepresentation} in place. The editing chain hands it a fresh copy of the operation's input. */
 	void apply(O operation, CR clusterRepresentation);
-
-	/** Reverts what {@link #apply} did, without touching the history. */
-	void undo(O operation, CR clusterRepresentation);
 }

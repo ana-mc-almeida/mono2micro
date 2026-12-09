@@ -1,10 +1,10 @@
 package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.history.domain.History;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
@@ -28,8 +28,11 @@ public abstract class ClusterRepresentation extends Representation {
 	/** Eager: the information blocks downcast it, and a lazy reference to an abstract type cannot be downcast (D-024). */
 	@DBRef
 	Similarity similarity;
-	@DBRef
-	History history;
+	/**
+	 * Where the graph view placed its nodes, as the frontend saved it, or null when it never did (D-016). It is view state, saved in place outside
+	 * the editing chain, so undo and redo do not reach it. An edit's output starts with none, and a snapshot keeps its original's.
+	 */
+	String graphLayout;
 
 	List<RepresentationInformation> representationInformations = new ArrayList<>();
 
@@ -71,11 +74,10 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public abstract void calculateMetrics();
 
-	public abstract ClusterRepresentation snapshotClusterRepresentation(String clusterRepresentationName) throws Exception;
-
 	/**
-	 * A new cluster representation with a new id, its own copy of every cluster, and the same name, Similarity and metrics. Its information blocks
-	 * are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are saved.
+	 * A new cluster representation with a new id, its own copy of every cluster, and the same name, Similarity and metrics, but no graph layout.
+	 * Its information blocks are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are
+	 * saved.
 	 */
 	public abstract ClusterRepresentation copy() throws Exception;
 
@@ -98,6 +100,13 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public boolean isOutdated() {
 		return outdated;
+	}
+
+	/** A cluster representation is imported or produced, never uploaded. */
+	@JsonIgnore
+	@Override
+	public boolean isUploaded() {
+		return false;
 	}
 
 	public void setOutdated(boolean outdated) {
@@ -142,12 +151,12 @@ public abstract class ClusterRepresentation extends Representation {
 		this.softwareSystem = similarity.getSoftwareSystem();
 	}
 
-	public History getHistory() {
-		return history;
+	public String getGraphLayout() {
+		return graphLayout;
 	}
 
-	public void setHistory(History history) {
-		this.history = history;
+	public void setGraphLayout(String graphLayout) {
+		this.graphLayout = graphLayout;
 	}
 
 	public Map<String, Cluster> getClusters() { return this.clusters; }

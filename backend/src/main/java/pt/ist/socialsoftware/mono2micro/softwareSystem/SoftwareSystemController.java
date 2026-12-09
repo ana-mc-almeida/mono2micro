@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.dto.SoftwareSystemDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
@@ -25,6 +25,9 @@ public class SoftwareSystemController {
 
 	@Autowired
 	SoftwareSystemService softwareSystemService;
+
+	@Autowired
+	EditingChainService editingChainService;
 
 	@GetMapping(value = "/softwareSystems")
 	public ResponseEntity<List<SoftwareSystemDto>> getSoftwareSystems() {
@@ -85,9 +88,7 @@ public class SoftwareSystemController {
 		logger.debug("getSoftwareSystemClusterRepresentations");
 
 		try {
-			List<ClusterRepresentationDto> clusterRepresentationDtos = ClusterRepresentationDtoFactory.getClusterRepresentationDtos(
-					softwareSystemService.getClusterRepresentations(softwareSystemId));
-			return new ResponseEntity<>(clusterRepresentationDtos, HttpStatus.OK);
+			return new ResponseEntity<>(editingChainService.chainCards(softwareSystemService.getClusterRepresentations(softwareSystemId)), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();

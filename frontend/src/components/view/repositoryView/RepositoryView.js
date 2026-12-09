@@ -30,8 +30,11 @@ export const repositoryViewHelp = (<div>
 </div>);
 
 export const RepositoryView = () => {
-    let { softwareSystemId, similarityId, clusterRepresentationId } = useParams();
+    // The address holds the editing chain's id, its root's; edits, undo and redo go to the chain.
+    let { softwareSystemId, similarityId, chainId } = useParams();
     const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
+    // The chain's current position, which every read goes to (ticket 12).
+    const [currentPositionId, setCurrentPositionId] = useState(undefined);
 
     const [displayRepository, setDisplayRepository] = useState("none");
     const [showModal, setShowModal] = useState(false);
@@ -54,17 +57,17 @@ export const RepositoryView = () => {
         setNow(10);
 
         const service = new APIService();
-        const response1 = service.getClusterRepresentation(clusterRepresentationId).then(response => {
+        service.getCurrentPosition(chainId).then(response => {
             setNow(n => n + 30);
             setClusterRepresentation(response);
+            setCurrentPositionId(response.id);
             setClusters(Object.values(response.clusters));
             let representationInfo = response.representationInformations.find(rep => rep.type === RepresentationType.REPOSITORY_TYPE);
             setAuthors(representationInfo.authors);
             setCommitsInCommon(representationInfo.commitsInCommon);
             setTotalCommits(representationInfo.totalCommits);
-        });
-        const response2 = service.getEdgeWeights(clusterRepresentationId, RepresentationType.REPOSITORY_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
-        Promise.all([response1, response2]).then(() => setDisplayRepository("block"));
+            return service.getEdgeWeights(response.id, RepresentationType.REPOSITORY_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
+        }).then(() => setDisplayRepository("block"));
     }, []);
 
     const speedDialActions = [
@@ -97,24 +100,22 @@ export const RepositoryView = () => {
 
     function handleUndo() {
         const service = new APIService();
-        service.undoOperation(clusterRepresentationId).then(() => {
-            service.getClusters(clusterRepresentationId).then(response => {
-                setClusters(Object.values(response.data));
-                setReloadPositions({});
-            });
-            setOutdated(true);
-        });
+        service.undoOperation(chainId).then(response => showPosition(service, response.data.id));
     }
 
     function handleRedo() {
         const service = new APIService();
-        service.redoOperation(clusterRepresentationId).then(() => {
-            service.getClusters(clusterRepresentationId).then(response => {
-                setClusters(Object.values(response.data));
-                setReloadPositions({});
-            });
-            setOutdated(true);
+        service.redoOperation(chainId).then(response => showPosition(service, response.data.id));
+    }
+
+    // Shows the chain's new current position: its clusters, and its saved graph positions.
+    function showPosition(service, currentId) {
+        setCurrentPositionId(currentId);
+        service.getClusters(currentId).then(response => {
+            setClusters(Object.values(response.data));
+            setReloadPositions({});
         });
+        setOutdated(true);
     }
 
     useEffect(() => { // update speed dial after operation
@@ -124,7 +125,7 @@ export const RepositoryView = () => {
     function changeSpeedDial() {
         setActions(speedDialActions);
         const service = new APIService();
-        service.canUndoRedo(clusterRepresentationId).then(response => {
+        service.canUndoRedo(chainId).then(response => {
             setActions(actions => [...actions.filter(action => action.name !== "Undo" && action.name !== "Redo")]);
             if (response.data["undo"])
                 setActions(actions => [...actions, {icon: <Undo/>, name: 'Undo', handler: handleUndo}]);
@@ -148,6 +149,7 @@ export const RepositoryView = () => {
             />
 
             <ViewSearchBar
+                currentPositionId={currentPositionId}
                 viewType={RepresentationType.REPOSITORY_TYPE}
                 dataFields={['name', 'type', 'cluster', 'entities']}
                 openSearch={openSearch}
@@ -180,6 +182,8 @@ export const RepositoryView = () => {
             />
             <div style={{display: displayRepository}}>
                 <ClusterView
+                    currentPositionId={currentPositionId}
+                    setCurrentPositionId={setCurrentPositionId}
                     property={"commits"}
                     reloadPositions={reloadPositions}
                     setReloadPositions={setReloadPositions}

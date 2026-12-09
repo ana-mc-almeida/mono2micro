@@ -50,6 +50,12 @@ public abstract class Representation {
 	@JsonIgnore
 	public abstract String getType();
 
+	/** Whether the representation was read from a file the software system uploaded. A cluster representation is imported or produced instead. */
+	@JsonIgnore
+	public boolean isUploaded() {
+		return true;
+	}
+
 	/**
 	 * Every unit in this representation's file that a profile can select (D-017), or null when no profile can scope this
 	 * representation. Units are the representation's own elements, by name, such as an Accesses representation's

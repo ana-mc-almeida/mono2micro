@@ -7,14 +7,21 @@ import pt.ist.socialsoftware.mono2micro.feature.AvailabilityContext;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -22,9 +29,12 @@ import java.util.Set;
  * Runs operations: it applies an operation to its input, saves the output and links it on the operation (D-012, D-016, D-018).
  *
  * <p>Manual operations make an <em>editing chain</em>: what the architect sees as one cluster representation is the chain of edits from its
- * root, the representation no manual operation produced. Its current position is reached from the root by following the operations that are not
- * undone. Undo marks the operation that produced the current position as undone, and redo clears it; nothing is deleted. A new edit from a
- * position deletes the undone branch that starts there (D-016). The endpoints still go through {@code History} until ticket 12.
+ * root, the representation no manual operation produced. The chain is known by its root's id, which the cluster representation's card and the
+ * view's address hold, and the view reads its <em>current position</em>, reached from the root by following the operations that are not undone.
+ * Undo marks the operation that produced the current position as undone, and redo clears it; nothing is deleted. A new edit from a position
+ * deletes the undone branch that starts there (D-016).
+ *
+ * <p>Every method that takes a representation's id accepts the id of any position of the chain, and acts on the chain.
  */
 @Service
 public class EditingChainService {
@@ -47,10 +57,21 @@ public class EditingChainService {
 	@Autowired
 	ManualOperationRepository manualOperationRepository;
 
+	@Autowired
+	SnapshotOperationRepository snapshotOperationRepository;
+
 	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
 	public DerivationRecord getAvailableAlgorithmOperations(String similarityId) {
+		Similarity similarity = similarityRepository.getById(similarityId);
 		return AvailabilityCheck.derive(SelfRegistration.prototypes(AlgorithmOperation.class).values(),
-				contextOf(similarityRepository.getById(similarityId)));
+				contextOf(similarity.getSoftwareSystem(), similarity));
+	}
+
+	/** Every manual operation, offered or withheld for the representation as input, with what each failed: the derivation record (D-013). */
+	public DerivationRecord getAvailableManualOperations(String representationId) {
+		Representation representation = representationRepository.getById(representationId);
+		return AvailabilityCheck.derive(SelfRegistration.prototypes(ManualOperation.class).values(),
+				contextOf(representation.getSoftwareSystem(), representation));
 	}
 
 	/**
@@ -72,7 +93,7 @@ public class EditingChainService {
 	 * if the operation is not available for {@code input}, before anything is computed (D-003); every run is checked here, so no caller can skip it
 	 */
 	public ClusterRepresentation run(AlgorithmOperation operation, Similarity input) throws Exception {
-		AvailabilityCheck.requireAvailable(operation, contextOf(input));
+		AvailabilityCheck.requireAvailable(operation, contextOf(input.getSoftwareSystem(), input));
 		ClusterRepresentation output = operation.apply(input);
 		output.setName(uniqueName(output.getName(), clusterRepresentationRepository.findNamesBySimilarityId(input.getId())));
 		clusterRepresentationService.setupClusterRepresentation(output);
@@ -88,9 +109,13 @@ public class EditingChainService {
 	 * new current position. The undone branch that started at the old position is deleted after the edit is applied, so a refused edit leaves redo
 	 * as it was, and before the output and the operation are saved, so the chain never holds two edits from one position. There is no transaction:
 	 * if a save fails, redo is lost and the functionalities and redesigns the edit copied are left behind.
+	 *
+	 * @throws pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException
+	 * if the operation is not available for the current position, before anything is copied (D-003)
 	 */
 	public ClusterRepresentation applyManualOperation(String representationId, ManualOperation operation) throws Exception {
 		ClusterRepresentation input = currentPosition(representationId);
+		AvailabilityCheck.requireAvailable(operation, contextOf(input.getSoftwareSystem(), input));
 		ClusterRepresentation output = operation.apply(input);
 
 		undoneFrom(input).ifPresent(this::deleteBranch);
@@ -129,12 +154,64 @@ public class EditingChainService {
 		return operation.getOutput();
 	}
 
-	public boolean canUndo(String representationId) {
-		return producerOf(currentPosition(representationId)).isPresent();
+	/** Whether the chain's current position can be undone and redone, as {@code {"undo": bool, "redo": bool}}. */
+	public Map<String, Boolean> canUndoRedo(String representationId) {
+		ClusterRepresentation current = currentPosition(representationId);
+		Map<String, Boolean> canUndoRedo = new HashMap<>();
+		canUndoRedo.put("undo", producerOf(current).isPresent());
+		canUndoRedo.put("redo", undoneFrom(current).isPresent());
+		return canUndoRedo;
 	}
 
-	public boolean canRedo(String representationId) {
-		return undoneFrom(currentPosition(representationId)).isPresent();
+	/**
+	 * Copies the chain's current position, after recomputing what an edit left outdated, into a new cluster representation named
+	 * "{@code <name> SNAPSHOT}", unique among its Similarity's, and returns the copy. The copy is the root of its own chain, and a
+	 * {@link SnapshotOperation} links it to what it copied.
+	 */
+	public ClusterRepresentation snapshot(String representationId) throws Exception {
+		ClusterRepresentation original = clusterRepresentationService.updateClusterRepresentation(currentPosition(representationId).getId());
+		SnapshotOperation operation = new SnapshotOperation();
+		ClusterRepresentation copy = operation.apply(original);
+		copy.setName(uniqueName(copy.getName(), clusterRepresentationRepository.findNamesBySimilarityId(original.getSimilarity().getId())));
+
+		clusterRepresentationRepository.save(copy);
+		operation.setOriginal(original);
+		operation.setOutput(copy);
+		operationRepository.save(operation);
+		return copy;
+	}
+
+	/**
+	 * Deletes the chain whose root is {@code representationId}: every position on every branch, undone ones included, with the manual operations
+	 * between them and their information blocks. The operation that produced the root goes with it. The snapshots taken of any position lose their
+	 * operation but stay, each the root of its own chain.
+	 *
+	 * @throws IllegalArgumentException
+	 * if {@code representationId} is not a chain's root
+	 */
+	public void deleteChain(String representationId) {
+		ClusterRepresentation root = clusterRepresentationRepository.getById(representationId);
+		if (producerOf(root).isPresent())
+			throw new IllegalArgumentException("Cluster representation " + representationId + " is not the root of its editing chain.");
+		manualOperationRepository.findByInput_Id(root.getId()).ifPresent(this::deleteBranch);
+		snapshotOperationRepository.deleteByOriginal_Id(root.getId());
+		clusterRepresentationService.deleteClusterRepresentation(root);
+	}
+
+	/**
+	 * What the architect sees of {@code representations}: one card per editing chain among them, in the order their roots come. A card is the
+	 * chain's current position, with its root's id as {@code chainId}, which stays the same across edits. A representation a manual operation
+	 * produced gets no card of its own.
+	 */
+	public List<ClusterRepresentationDto> chainCards(List<ClusterRepresentation> representations) {
+		List<ClusterRepresentationDto> cards = new ArrayList<>();
+		for (ClusterRepresentation representation : representations)
+			if (!producerOf(representation).isPresent()) {
+				ClusterRepresentationDto card = ClusterRepresentationDtoFactory.getClusterRepresentationDto(currentPositionFrom(representation));
+				card.setChainId(representation.getId());
+				cards.add(card);
+			}
+		return cards;
 	}
 
 	/** The root of the chain {@code representationId} belongs to: the representation reached by walking back through the manual operations. */
@@ -147,10 +224,7 @@ public class EditingChainService {
 
 	/** The current position of the chain {@code representationId} belongs to: from its root, the end of the operations that are not undone. */
 	public ClusterRepresentation currentPosition(String representationId) {
-		ClusterRepresentation representation = rootOf(representationId);
-		for (Optional<ManualOperation> live = liveFrom(representation); live.isPresent(); live = liveFrom(representation))
-			representation = live.get().getOutput();
-		return representation;
+		return currentPositionFrom(rootOf(representationId));
 	}
 
 	/** Whether the representation was collected: no operation has it as output (D-016). Otherwise an operation produced it. */
@@ -168,7 +242,14 @@ public class EditingChainService {
 		return name + "(" + i + ")";
 	}
 
-	/** The manual operation that produced the representation, if one did. An algorithm operation's output is a chain's root. */
+	private ClusterRepresentation currentPositionFrom(ClusterRepresentation root) {
+		ClusterRepresentation representation = root;
+		for (Optional<ManualOperation> live = liveFrom(representation); live.isPresent(); live = liveFrom(representation))
+			representation = live.get().getOutput();
+		return representation;
+	}
+
+	/** The manual operation that produced the representation, if one did. An algorithm operation's output, or a snapshot, is a chain's root. */
 	private Optional<ManualOperation> producerOf(ClusterRepresentation representation) {
 		return operationRepository.findByOutput_Id(representation.getId())
 				.filter(ManualOperation.class::isInstance)
@@ -180,21 +261,23 @@ public class EditingChainService {
 	}
 
 	private Optional<ManualOperation> undoneFrom(ClusterRepresentation representation) {
-		return manualOperationRepository.findByInput_Id(representation.getId()).filter(Operation::isUndone);
+		return manualOperationRepository.findByInput_Id(representation.getId()).filter(ManualOperation::isUndone);
 	}
 
-	/** Deletes {@code operation}, its output, and every edit made from that output, recursively. Similarities are kept (D-016). */
+	/**
+	 * Deletes {@code operation}, its output, and every edit made from that output, recursively, with the snapshot operations taken of each output.
+	 * Similarities and snapshot copies are kept (D-016).
+	 */
 	private void deleteBranch(ManualOperation operation) {
 		ClusterRepresentation output = operation.getOutput();
 		manualOperationRepository.findByInput_Id(output.getId()).ifPresent(this::deleteBranch);
+		snapshotOperationRepository.deleteByOriginal_Id(output.getId());
 		operationRepository.delete(operation);
-		output.deleteProperties();
-		clusterRepresentationRepository.delete(output);
+		clusterRepresentationService.deleteClusterRepresentation(output);
 	}
 
-	/** The context of the Similarity's software system, with the Similarity as input. */
-	private AvailabilityContext contextOf(Similarity similarity) {
-		return FeatureFamilies.scanned().contextFor(representationRepository.findBySoftwareSystemId(similarity.getSoftwareSystem().getId()))
-				.withInput(similarity);
+	/** The context of the software system, with {@code input} as input. */
+	private AvailabilityContext contextOf(SoftwareSystem softwareSystem, Object input) {
+		return FeatureFamilies.scanned().contextFor(representationRepository.findBySoftwareSystemId(softwareSystem.getId())).withInput(input);
 	}
 }

@@ -107,8 +107,10 @@ const functionalityRedesignColumns = [
 export const FunctionalityRefactorToolMenu = () => {
     const context = useContext(AppContext);
     const { updateEntityTranslationFile, translateEntity } = context;
-    let { softwareSystemId, similarityId, clusterRepresentationId } = useParams();
+    // The address holds the editing chain's id, its root's; the tool refactors the chain's current position (ticket 12).
+    let { softwareSystemId, similarityId, chainId } = useParams();
     const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
+    const [currentPositionId, setCurrentPositionId] = useState(undefined);
 
     const [waitingResponse, setWaitingResponse] = useState(false);
     const [functionalities, setFunctionalities] = useState([]);
@@ -125,16 +127,19 @@ export const FunctionalityRefactorToolMenu = () => {
 
     useEffect(() => {
         const service = new APIService();
-        service.getClusterRepresentation(clusterRepresentationId).then(response => setClusterRepresentation(response));
-        viewSoftwareSystemRefactor();
+        service.getCurrentPosition(chainId).then(current => {
+            setClusterRepresentation(current);
+            setCurrentPositionId(current.id);
+        });
         service.getIdToEntity(softwareSystemId).then(response => {
             updateEntityTranslationFile(response.data);
         });
     }, []);
 
     useEffect(() => {
-        viewSoftwareSystemRefactor();
-    }, [translateEntity]);
+        if (currentPositionId !== undefined)
+            viewSoftwareSystemRefactor();
+    }, [translateEntity, currentPositionId]);
 
     function handleChangeThreshold(event) {
         setDataDependenceThreshold(event.target.value);
@@ -233,7 +238,7 @@ export const FunctionalityRefactorToolMenu = () => {
 
         setWaitingResponse(true);
 
-        service.viewRefactor(clusterRepresentationId)
+        service.viewRefactor(currentPositionId)
             .then(response => {
                 setWaitingResponse(false);
                 setRefactorizationExists(true);
@@ -258,7 +263,7 @@ export const FunctionalityRefactorToolMenu = () => {
 
         setWaitingResponse(true);
 
-        service.refactorSoftwareSystem(clusterRepresentationId,
+        service.refactorSoftwareSystem(currentPositionId,
             functionalities, Number(dataDependenceThreshold), minimizeSumOfComplexities, Number(timeoutSecs), newRefactor)
             .then(response => {
                 setWaitingResponse(false);

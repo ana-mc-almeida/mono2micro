@@ -31,3 +31,13 @@ export async function chooseFromSpeedDial(user, action) {
     const unchecked = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
     await unchecked.click(screen.getByRole('menuitem', { name: action }));
 }
+
+// Chooses Undo or Redo and waits for the view to show the chain's new current position, which it has
+// done once it asks for that position's saved graph layout. Returns the first two requests sent: the
+// chain request, then the reload of the new position's clusters.
+export async function undoOrRedo(user, backend, action, newPositionId) {
+    const before = backend.sent().length;
+    await chooseFromSpeedDial(user, action);
+    await waitFor(() => expect(backend.sent().slice(before)).toContain(`GET /clusterRepresentation/${newPositionId}/graphLayout`));
+    return backend.sent().slice(before, before + 2);
+}

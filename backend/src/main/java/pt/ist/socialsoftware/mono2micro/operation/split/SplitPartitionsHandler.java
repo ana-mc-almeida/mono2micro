@@ -5,13 +5,11 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandler;
-import pt.ist.socialsoftware.mono2micro.operation.ManualOperationHandlers;
-import pt.ist.socialsoftware.mono2micro.operation.merge.MergeOperation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.stream.Collectors;
 
-/** Moves some of a cluster's entities into a new cluster; undo merges it back under the original name. */
+/** Moves some of a cluster's entities into a new cluster. */
 public class SplitPartitionsHandler implements ManualOperationHandler<SplitOperation, PartitionsClusterRepresentation> {
 
 	@Override
@@ -32,12 +30,6 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 				clusterRepresentation.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
 		)
 		);
-	}
-
-	@Override
-	public void undo(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		ManualOperationHandlers.scanned().apply(
-				new MergeOperation(operation.getOriginalCluster(), operation.getNewCluster(), operation.getOriginalCluster()), clusterRepresentation);
 	}
 
 	private void split(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {

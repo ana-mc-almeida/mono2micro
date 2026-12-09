@@ -87,7 +87,6 @@ class AlgorithmOperationE2ETest {
 		assertThat(((SciPyOperation) operation).getCutType()).isEqualTo("N");
 		assertThat(((SciPyOperation) operation).getCutValue()).isEqualTo(3);
 		assertThat(((SciPyOperation) operation).getSimilarity().getId()).isEqualTo(similarity);
-		assertThat(operation.isUndone()).isFalse();
 		assertThat(editingChainService.isCollected(representationRepository.getById(output))).isFalse();
 		JsonNode listed = pipeline.getClusterRepresentations(similarity);
 		assertThat(listed).extracting(cr -> cr.path("id").asText()).containsExactly(output);

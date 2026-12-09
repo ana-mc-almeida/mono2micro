@@ -11,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
-import pt.ist.socialsoftware.mono2micro.operation.Operation;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import javax.servlet.http.HttpServletResponse;
@@ -44,25 +43,6 @@ public class ClusterRepresentationController {
 		} catch (KeyAlreadyExistsException e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}")
-	public ResponseEntity<ClusterRepresentationDto> getClusterRepresentation(
-			@PathVariable String clusterRepresentationId
-	) {
-		logger.debug("getClusterRepresentation");
-
-		try {
-			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory
-							.getClusterRepresentationDto(clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId)),
-					HttpStatus.OK
-			);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -108,15 +88,18 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	@DeleteMapping(value = "/clusterRepresentation/{clusterRepresentationId}/delete")
-	public ResponseEntity<HttpStatus> deleteClusterRepresentation(
+	/** The graph layout saved for this cluster representation, or 404 when none was (D-016). */
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/graphLayout")
+	public ResponseEntity<String> getGraphLayout(
 			@PathVariable String clusterRepresentationId
 	) {
-		logger.debug("deleteClusterRepresentation");
+		logger.debug("getGraphLayout");
 
 		try {
-			clusterRepresentationService.deleteSingleClusterRepresentation(clusterRepresentationId);
-			return new ResponseEntity<>(HttpStatus.OK);
+			String graphLayout = clusterRepresentationService.getGraphLayout(clusterRepresentationId);
+			if (graphLayout == null)
+				return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+			return new ResponseEntity<>(graphLayout, HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -124,37 +107,16 @@ public class ClusterRepresentationController {
 		}
 	}
 
-	/**
-	 * Applies one manual operation, whichever it is: the body's {@code type} picks the {@link Operation} subclass, and the operation finds its
-	 * handler (D-014), so a new manual operation needs no endpoint of its own.
-	 */
-	@PostMapping(value = "/clusterRepresentation/{clusterRepresentationId}/operations")
-	public ResponseEntity<Map<String, Cluster>> applyOperation(
+	/** Saves the graph layout of this cluster representation, replacing the one it had. */
+	@PutMapping(value = "/clusterRepresentation/{clusterRepresentationId}/graphLayout")
+	public ResponseEntity<HttpStatus> saveGraphLayout(
 			@PathVariable String clusterRepresentationId,
-			@RequestBody Operation operation
+			@RequestBody String graphLayout
 	) {
-		logger.debug("applyOperation {}", operation.getOperationType());
-		try {
-			clusterRepresentationService.applyOperation(clusterRepresentationId, operation);
-			return new ResponseEntity<>(HttpStatus.OK);
-
-		} catch (KeyAlreadyExistsException e) {
-			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/snapshotClusterRepresentation")
-	public ResponseEntity<HttpStatus> snapshotClusterRepresentation(
-			@PathVariable String clusterRepresentationId
-	) {
-		logger.debug("snapshotClusterRepresentation");
+		logger.debug("saveGraphLayout");
 
 		try {
-			clusterRepresentationService.snapshotClusterRepresentation(clusterRepresentationId);
+			clusterRepresentationService.saveGraphLayout(clusterRepresentationId, graphLayout);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {

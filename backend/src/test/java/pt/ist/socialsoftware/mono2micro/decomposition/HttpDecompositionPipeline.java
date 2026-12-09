@@ -157,12 +157,28 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	void deleteRepresentation(String representationId) {
-		rest.delete(base + "/representation/{id}/delete", representationId);
+		require(
+				delete("/representation/{id}/delete", representationId),
+				HttpStatus.OK,
+				"delete representation " + representationId);
 	}
 
-	/** Deletes one cluster representation, as the frontend's delete button does. */
+	/** Deletes one cluster representation's editing chain, as the card's delete button does with the root's id. */
 	void deleteClusterRepresentation(String clusterRepresentationId) {
-		rest.delete(base + "/clusterRepresentation/{id}/delete", clusterRepresentationId);
+		require(
+				delete("/clusterRepresentation/{id}/delete", clusterRepresentationId),
+				HttpStatus.OK,
+				"delete the editing chain of " + clusterRepresentationId);
+	}
+
+	/** The status of a request to delete the chain {@code clusterRepresentationId} is the root of, for a test that expects it refused. */
+	HttpStatus requestClusterRepresentationDeletion(String clusterRepresentationId) {
+		return delete("/clusterRepresentation/{id}/delete", clusterRepresentationId).getStatusCode();
+	}
+
+	/** The status of a request to delete a representation as an uploaded one, for a test that expects it refused. */
+	HttpStatus requestRepresentationDeletion(String representationId) {
+		return delete("/representation/{id}/delete", representationId).getStatusCode();
 	}
 
 	/** Runs the SciPy operation on the Similarity, cut into 3 clusters, and returns its output's id. */
@@ -190,7 +206,15 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public Map<String, List<String>> getClusters(String clusterRepresentationId) {
-		return clusterNames(getJson("/clusterRepresentation/{id}/getClusters", clusterRepresentationId));
+		return clusterNames(getJson("/clusterRepresentation/{id}/getClusters", currentPosition(clusterRepresentationId)));
+	}
+
+	/**
+	 * The id of the current position of the editing chain {@code clusterRepresentationId} belongs to. A test holds the id the card holds, its
+	 * chain's root, and every read goes to the current position, as the view's do (ticket 12).
+	 */
+	String currentPosition(String clusterRepresentationId) {
+		return getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId).path("id").asText();
 	}
 
 	/**
@@ -212,7 +236,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	/** Entity name → id, read from the cluster representation's clusters. Edit requests address entities by id. */
 	Map<String, Short> entityIds(String clusterRepresentationId) {
 		Map<String, Short> ids = new TreeMap<>();
-		for (JsonNode cluster : getJson("/clusterRepresentation/{id}/getClusters", clusterRepresentationId))
+		for (JsonNode cluster : getJson("/clusterRepresentation/{id}/getClusters", currentPosition(clusterRepresentationId)))
 			for (JsonNode element : cluster.path("elements")) {
 				Short previous = ids.put(element.path("name").asText(), (short) element.path("id").asInt());
 				if (previous != null)
@@ -264,34 +288,57 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** Returns the status, since an undo with nothing to undo is itself characterized. */
 	HttpStatus undo(String clusterRepresentationId) {
-		return rest.getForEntity(base + "/history/{id}/undoOperation", String.class, clusterRepresentationId).getStatusCode();
+		return rest.postForEntity(base + "/clusterRepresentation/{id}/undo", null, String.class, clusterRepresentationId).getStatusCode();
 	}
 
 	/** Returns the status, since a redo with nothing to redo is itself characterized. */
 	HttpStatus redo(String clusterRepresentationId) {
-		return rest.getForEntity(base + "/history/{id}/redoOperation", String.class, clusterRepresentationId).getStatusCode();
+		return rest.postForEntity(base + "/clusterRepresentation/{id}/redo", null, String.class, clusterRepresentationId).getStatusCode();
 	}
 
 	/** {@code {"undo": bool, "redo": bool}}. */
 	JsonNode canUndoRedo(String clusterRepresentationId) {
-		return getJson("/history/{id}/canUndoRedo", clusterRepresentationId);
+		return getJson("/clusterRepresentation/{id}/canUndoRedo", clusterRepresentationId);
+	}
+
+	/** Every manual operation, offered or withheld for the representation as input: the record's {@code features}. */
+	JsonNode availableManualOperations(String representationId) {
+		return getJson("/representations/{id}/operations/available", representationId).path("features");
+	}
+
+	/** Takes a snapshot of the chain's current position, as the Snapshot button does. */
+	void snapshot(String clusterRepresentationId) {
+		ResponseEntity<String> response = rest.postForEntity(base + "/clusterRepresentation/{id}/snapshot", null, String.class, clusterRepresentationId);
+		require(response, HttpStatus.OK, "snapshot " + clusterRepresentationId);
+	}
+
+	/** Saves the graph layout of exactly this cluster representation, as the Save button does with the view's id. */
+	void saveGraphLayout(String clusterRepresentationId, String graphLayout) {
+		ResponseEntity<String> response = rest.exchange(base + "/clusterRepresentation/{id}/graphLayout", HttpMethod.PUT,
+				new HttpEntity<>(graphLayout, jsonHeaders()), String.class, clusterRepresentationId);
+		require(response, HttpStatus.OK, "save the graph layout of " + clusterRepresentationId);
+	}
+
+	/** The graph layout saved for exactly this cluster representation; 404 when none was. */
+	ResponseEntity<String> getGraphLayout(String clusterRepresentationId) {
+		return rest.getForEntity(base + "/clusterRepresentation/{id}/graphLayout", String.class, clusterRepresentationId);
 	}
 
 	// Quality assessment.
 
-	/** The cluster representation as stored: metrics are those of its last calculation. */
+	/** The chain's current position as stored, as the view reads it: metrics are those of its last calculation. */
 	JsonNode getClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}", clusterRepresentationId);
+		return getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId);
 	}
 
 	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
 	JsonNode updateClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}/update", clusterRepresentationId);
+		return getJson("/clusterRepresentation/{id}/update", currentPosition(clusterRepresentationId));
 	}
 
 	/** Functionality metrics, keyed by functionality name under {@code functionalities}. */
 	JsonNode getFunctionalities(String clusterRepresentationId) {
-		return getJson("/accesses/{id}/getFunctionalitiesAndFunctionalitiesClusters", clusterRepresentationId);
+		return getJson("/accesses/{id}/getFunctionalitiesAndFunctionalitiesClusters", currentPosition(clusterRepresentationId));
 	}
 
 	/** The names of the cluster representation's functionalities, sorted. */
@@ -305,7 +352,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	/** MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. */
 	JsonNode compare(String clusterRepresentation1Id, String clusterRepresentation2Id) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
-				base + "/comparison/{one}/{two}", null, JsonNode.class, clusterRepresentation1Id, clusterRepresentation2Id);
+				base + "/comparison/{one}/{two}", null, JsonNode.class, currentPosition(clusterRepresentation1Id), currentPosition(clusterRepresentation2Id));
 		require(response, HttpStatus.OK, "compare " + clusterRepresentation1Id + " with " + clusterRepresentation2Id);
 		return response.getBody();
 	}
@@ -386,7 +433,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	void deleteSimilarity(String similarityId) {
-		rest.delete(base + "/similarity/{id}/delete", similarityId);
+		require(
+				delete("/similarity/{id}/delete", similarityId),
+				HttpStatus.OK,
+				"delete similarity " + similarityId);
 	}
 
 	JsonNode getClusterRepresentations(String similarityId) {
@@ -397,7 +447,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** The raw response: the status is the export gate, and the body is a zip when it opens. */
 	ResponseEntity<byte[]> export(String clusterRepresentationId) {
-		return rest.getForEntity(base + "/clusterRepresentation/{id}/export", byte[].class, clusterRepresentationId);
+		return rest.getForEntity(base + "/clusterRepresentation/{id}/export", byte[].class, currentPosition(clusterRepresentationId));
 	}
 
 	/**
@@ -409,7 +459,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	 */
 	void refactorFunctionalities(String refactorToolAddress, String clusterRepresentationId) {
 		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("cluster_representation_id", clusterRepresentationId);
+		body.put("cluster_representation_id", currentPosition(clusterRepresentationId));
 		body.put("functionality_names", new ArrayList<>());
 		body.put("data_dependence_threshold", 0);
 		body.put("minimize_sum_of_complexities", false);
@@ -457,9 +507,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	void deleteProfile(String profileId) {
-		ResponseEntity<String> response = rest.exchange(base + "/profile/{id}/delete", HttpMethod.DELETE, null, String.class, profileId);
-
-		require(response, HttpStatus.OK, "delete profile " + profileId);
+		require(
+				delete("/profile/{id}/delete", profileId),
+				HttpStatus.OK,
+				"delete profile " + profileId);
 	}
 
 	@Override
@@ -469,7 +520,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public void deleteSoftwareSystem(String softwareSystemId) {
-		rest.delete(base + "/softwareSystems/{id}/delete", softwareSystemId);
+		require(
+				delete("/softwareSystems/{id}/delete", softwareSystemId),
+				HttpStatus.OK,
+				"delete software system " + softwareSystemId);
 	}
 
 	private Map<String, Object> operation(String type) {
@@ -510,6 +564,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		return headers;
+	}
+
+	private ResponseEntity<String> delete(String path, String id) {
+		return rest.exchange(base + path, HttpMethod.DELETE, null, String.class, id);
 	}
 
 	private JsonNode getJson(String path, Object... uriVariables) {

@@ -81,8 +81,16 @@ public class RepresentationService {
 		representationRepository.deleteById(representationId);
 	}
 
+	/**
+	 * Deletes an uploaded representation, with the Similarities and recommendations that read it.
+	 *
+	 * @throws IllegalArgumentException
+	 * if it was not uploaded
+	 */
 	public void deleteSingleRepresentation(String representationId) {
 		Representation representation = getRepresentationById(representationId);
+		if (!representation.isUploaded())
+			throw new IllegalArgumentException("Representation " + representationId + " was not uploaded, so it is not deleted here.");
 		similarityService.deleteSimilaritiesReading(representationId);
 		recommendationService.deleteRecommendationsReading(representationId);
 

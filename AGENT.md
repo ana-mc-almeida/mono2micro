@@ -104,22 +104,23 @@ make build
   reasons; surefire's console output names a parameterized case only by index.
   Two kinds of suite, split by a **JUnit tag**, not by location:
   - **Offline unit tests** — `<pkg>/operation/` (the five cluster representation edit operations,
-    their undo/redo and history bookkeeping). No Spring context, no Mongo, no Docker, so
-    a bare **`mvn test` runs these and only these** (~2s). Possible because a hand-built
-    `PartitionsClusterRepresentation` has an empty `representationInformations` list, which keeps
-    `AccessesInformation`'s `ContextManager` lookup out of reach; `History` is faked for
-    the same reason. `ManualOperationCharacterizationTest` does attach the real
-    `AccessesInformation`, and keeps the real `ContextManager` out by caching a stub in
-    its place (`StubContextManager`, serving an in-memory `FunctionalityService`), and so
-    does `EditingChainCharacterizationTest`, its port to the editing chain. See
-    that package's `README.md`, plus `ClusterRepresentationFixture` and
-    `InMemoryHistory`, and **Gap 7** in `../implementation/docs/gap-analysis.md` for the
-    findings they pin.
+    and the editing chain's undo, redo, snapshot and delete). No Spring context, no Mongo, no
+    Docker, so a bare **`mvn test` runs these and only these** (~2s). Possible because a
+    hand-built `PartitionsClusterRepresentation` has an empty `representationInformations` list,
+    which keeps `AccessesInformation`'s `ContextManager` lookup out of reach.
+    `ManualOperationCharacterizationTest` does attach the real `AccessesInformation`, and keeps
+    the real `ContextManager` out by caching a stub in its place (`StubContextManager`, serving
+    an in-memory `FunctionalityService`); its `ManualEditing` runs `EditingChainService` over
+    in-memory repositories. See that package's `README.md`, plus `ClusterRepresentationFixture`,
+    and **Gap 7** in `../implementation/docs/gap-analysis.md` for the findings they pin.
   - **Stack tests** — `Mono2microApplicationTests` (context-load smoke test),
     `DecompositionE2ETest`, which drives the real pipeline for every case x Similarity kind
-    combination and pins the clusters each produces, and `PipelineCharacterizationE2ETest`,
+    combination and pins the clusters each produces, `PipelineCharacterizationE2ETest`,
     which pins manual editing, undo/redo, metrics, MoJo/Purity, expert import and the
-    Context Mapper export over REST. **Needs the stack up** —
+    Context Mapper export over REST, and `EditingChainE2ETest`, which pins what the editing
+    chain adds over REST against Mongo: the card keeps the root's id as `chainId`, a snapshot
+    is a chain of its own, the graph layout is kept per representation, and only a root can be
+    deleted, with its whole chain. **Needs the stack up** —
     `docker compose up -d mongo scripts`, plus `functionality_refactor` for the export —
     and **skips**, naming the service, when one is unreachable (`decomposition/Stack`).
     The skip is per test, so surefire counts it. With `REQUIRE_STACK=true` it **fails**
@@ -355,8 +356,7 @@ Every entity has a generated id (an ObjectId hex string, set at construction); `
 display field. GridFS files and REST routes are keyed by id. References go from child to
 parent only, and a parent finds its children by repository query (`findBySoftwareSystemId`,
 `findByRepresentations_Id`, `findBySimilarityId`) — no class keeps a list of its children (D-016),
-except `ClusterRepresentation.history` and the information blocks' functionality map, which tickets
-11–12 replace (D-024).
+except the information blocks' functionality map (D-024).
 
 ```
 SoftwareSystem
@@ -368,8 +368,9 @@ SoftwareSystem
 │       ├── Operation?            (the one that produced it, holding it as output; none if collected — D-016)
 │       ├── Cluster / PartitionCluster ──► Element (DomainEntity)
 │       ├── RepresentationInformation*
-│       ├── manual edits          (undo/redo via History until ticket 12; beside it, the editing chain:
-│       │                          each ManualOperation holds input + output, undo sets `undone` — ticket 11)
+│       ├── manual edits          (the editing chain: each ManualOperation holds input + output, and
+│       │                          undo sets `undone` — tickets 11–12)
+│       ├── graphLayout?          (the graph view's saved positions; view state, saved in place outside the chain)
 │       └── metrics: Map<String, Object>
 └── Recommendation*        (of one kind)  ──►  Representation+, Profile? (null: every unit)
 ```
@@ -395,14 +396,14 @@ A service that needs a software system's representation of some kind calls
 | **Similarity kind** | `<pkg>/similarity/kind/` | 8 kinds, each a `VariableFeature` of `SimilarityKindFamily` named by its `@JsonTypeName`. A kind declares what it requires, the `SimilarityScipy` type that computes it (`similarityType()`), its `informationBlocks()`, its `defaultWeights()` (whose types a request must send), its `settings()` (what its form shows besides the linkage type, the profile and the weights), and where they apply `scopedRepresentationType()` (the representation a profile of it selects) and `requiresClusterTypeConversion()`. `SimilarityKind.getByName` finds one |
 | **Profile** | `<pkg>/refactoring/domainKnowledge/expertKnowledge/` | _Expert knowledge_ (D-017): `{id, name, units, representation, retired}`, a named selection of a representation's units that scopes a Similarity or recommendation. **Immutable**: a move saves new versions of the profiles it changes; discarding one (by a move or a delete) retires it while a Similarity or recommendation uses it, and deletes it otherwise. Unassigned is computed, never stored. `Similarity.profile` and `Recommendation.profile` are nullable, and null means every unit; consumers go through `Profile.unitsOf`. A representation lists its units with `Representation.readUnits` (null: no profile can scope it). Endpoints in `ProfileController`. `Profile` is the one feature of `ExpertKnowledgeFamily` (member type `ExpertKnowledge`): it requires any kind that declares a `scopedRepresentationType()`, so the selector (`GET /softwareSystems/{id}/profiles/available?kindName=`, then `GET …/profiles?kindName=` for the list) and the Profiles button (`GET …/profiles/representationTypes`) follow the kinds, and a profile on a kind that takes none is a 422. The repositories query `existsByProfile_Id`: the underscore walks the reference, since a plain `ProfileId` clashes with the `getProfileId()` getter |
 | **Weights** | `<pkg>/similarity/domain/similarityMatrix/weights/` | Abstract + factory, 5 subclasses. Each fills a slice of a 3-D matrix, flattened as `metric += matrix[i][j][k] * weights[k] / 100` |
-| **Operation** | `<pkg>/refactoring/servicesRefactoring/` | `Operation` `{id, output, undone}` reads one input and produces one new `ClusterRepresentation` (D-010, D-016); a representation is _collected_ when no operation has it as output (`EditingChainService.isCollected`). `AlgorithmOperation` adds its input `similarity` and runs as `apply(similarity)`; it is a `VariableFeature` of `AlgorithmOperationFamily`, and its `@JsonTypeName` is the request type, so `POST /similarities/{id}/operations` runs any of them (422 when not offered) and `GET …/operations/available` is their derivation record. `algorithms/SciPyOperation` (cut type and value) is the only one. `ManualOperation` adds its input `ClusterRepresentation` and runs as `apply(input)`, which edits a copy and leaves the input unchanged. `EditingChainService.run` sets the output up, saves it and links it on the operation. Manual operations make the _editing chain_: `EditingChainService.applyManualOperation` applies one to the chain's current position and deletes the undone branch that started there, and `undo` and `redo` set and clear `undone`. `OperationOutputDeletion` deletes an operation when its output is deleted, since `representation/` never imports the operations |
-| **ClusterRepresentation** | `<pkg>/representation/clusterRepresentation/` | Abstract `Representation`, stored in the `representation` collection; one subclass `PartitionsClusterRepresentation`. Its `similarity` is required and of its own software system, checked on every save (`ClusterRepresentationSaveCheck`, D-015). `metrics` is a `Map<String,Object>` keyed by metric type. Listed per Similarity (`GET /similarities/{id}/clusterRepresentations`), never with the uploaded files (`findUploadedBySoftwareSystemId`). `clusteringAlgorithm/Expert.java` still imports expert clusterings until ticket 14 |
+| **Operation** | `<pkg>/refactoring/servicesRefactoring/` | `Operation` `{id, output}` reads one input and produces one new `ClusterRepresentation` (D-010, D-016); a representation is _collected_ when no operation has it as output (`EditingChainService.isCollected`). `AlgorithmOperation` adds its input `similarity` and runs as `apply(similarity)`; it is a `VariableFeature` of `AlgorithmOperationFamily`, and its `@JsonTypeName` is the request type, so `POST /similarities/{id}/operations` runs any of them (422 when not offered) and `GET …/operations/available` is their derivation record. `algorithms/SciPyOperation` (cut type and value) is the only one. `EditingChainService.run` sets the output up, saves it and links it on the operation. `ManualOperation` adds its input `ClusterRepresentation` and `undone`, and runs as `apply(input)`, which edits a copy through its handler and leaves the input unchanged; it is a `VariableFeature` of `ManualOperationFamily` that requires its input's kind, and `GET /representations/{id}/operations/available` is their derivation record. Manual operations make the _editing chain_, known by its root's id: `EditingChainService.applyManualOperation` applies one to the chain's current position (422 when not offered) and deletes the undone branch that started there, and `undo` and `redo` set and clear `undone`. `SnapshotOperation` (input `original`, not `input`, so `findByInput_Id` never meets it) copies the current position into a new chain: the Snapshot button. `deleteChain` deletes a chain from its root, every position with it, and refuses any other position. The chain's endpoints are in `EditingChainController`, since `representation/` never imports the operations; `OperationOutputDeletion` deletes an operation when its output is deleted, for the same reason |
+| **ClusterRepresentation** | `<pkg>/representation/clusterRepresentation/` | Abstract `Representation`, stored in the `representation` collection; one subclass `PartitionsClusterRepresentation`. Its `similarity` is required and of its own software system, checked on every save (`ClusterRepresentationSaveCheck`, D-015). `metrics` is a `Map<String,Object>` keyed by metric type. `graphLayout` is the graph view's saved positions, or null (`GET`/`PUT /clusterRepresentation/{id}/graphLayout`); an edit's output starts with none. Listed per Similarity (`GET /similarities/{id}/clusterRepresentations`) and per software system, one card per editing chain: its current position, with the root's id as `chainId` (`EditingChainService.chainCards`); the card's links and delete use `chainId`, and its other requests its `id`. Never listed with the uploaded files (`findUploadedBySoftwareSystemId`; `Representation.isUploaded` is false for it), and `DELETE /representation/{id}/delete` refuses one (400). The views address a chain by its root's id, ask for its current position (`GET /clusterRepresentation/{id}/currentPosition`) and read with that id. `clusteringAlgorithm/Expert.java` still imports expert clusterings until ticket 14 |
 | **Cluster / Element** | `<pkg>/representation/clusterRepresentation/domain/`, `<pkg>/granularity/` | `PartitionCluster` adds `couplingDependencies` — the cross-cluster reaches that become distributed transactions. `DomainEntity` is the only `Element` |
 | **RepresentationInformation** | `<pkg>/representation/clusterRepresentation/domain/representationInformation/` | Per-group cluster representation state **and the metric registry** |
 | **Metrics** | `<pkg>/qualityAssessment/metrics/` | `singleDecomposition/`, with one package per thing measured: `clusterRepresentation/` (Cohesion, Complexity, Coupling, Performance, TSR), `functionality/` and `functionalityRedesign/` |
-| **Manual operation** | `<pkg>/operation/` | merge, split, rename, transfer, formCluster. Each extends the old `operation.Operation`, a temporary layer over `ManualOperation`, so it runs on both paths until ticket 12: the endpoints still edit in place through `History` (`execute`, with undo/redo via `<pkg>/history/`), and the editing chain edits a copy (`apply`). An operation runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way |
+| **Manual operation** | `<pkg>/operation/` | merge, split, rename, transfer, formCluster. Each extends `ManualOperation`, named by its `@JsonTypeName`, and the editing chain runs it on a copy of the chain's current position. Its code runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way. A handler has no undo: undo makes the edit's unchanged input current again |
 | **comparisonTool** | `<pkg>/qualityAssessment/metrics/severalDecompositions/` | MoJoFM and Purity; vendored MoJo in `mojo/` |
-| **VariableFeature** | `<pkg>/feature/` | A feature's `requirements()` and an always-empty `excludes()`, read by the one `AvailabilityCheck` into a derivation record (D-019, D-025). The context is the set of present features: built once per software system by asking each family which of its features the system holds, and extended by `withInput`, which asks the families again for an input; every requirement is then a lookup in that set. A requirement has three shapes, all built in `feature/`: `Requires.of(FeatureClass.class)` (that feature), `Requires.of(MemberType.class)` (some feature of that family, as SciPy's `Requires.of(SimilarityKind.class)`), and `Requires.anyOf(...)` over either. Its record line is generated from the family's label. Every feature belongs to one `FeatureFamily`, which lives with the data and decides presence: `representation/RepresentationKindFamily`, `similarity/kind/SimilarityKindFamily` (shares IDToEntity and Accesses), `refactoring/servicesRefactoring/AlgorithmOperationFamily`, `refactoring/domainKnowledge/expertKnowledge/ExpertKnowledgeFamily`. A feature's id is its class and its name its `@JsonTypeName`; `utils/SelfRegistration` scans features and families. `feature/` imports no module (D-022), and `FeatureRegistrationCheck` fails the boot when the families do not add up |
+| **VariableFeature** | `<pkg>/feature/` | A feature's `requirements()` and an always-empty `excludes()`, read by the one `AvailabilityCheck` into a derivation record (D-019, D-025). The context is the set of present features: built once per software system by asking each family which of its features the system holds, and extended by `withInput`, which asks the families again for an input; every requirement is then a lookup in that set. A requirement has three shapes, all built in `feature/`: `Requires.of(FeatureClass.class)` (that feature), `Requires.of(MemberType.class)` (some feature of that family, as SciPy's `Requires.of(SimilarityKind.class)`), and `Requires.anyOf(...)` over either. Its record line is generated from the family's label. Every feature belongs to one `FeatureFamily`, which lives with the data and decides presence: `representation/RepresentationKindFamily` (a kind is present when the system uploaded one, or when the input is one), `similarity/kind/SimilarityKindFamily` (shares IDToEntity and Accesses), `refactoring/servicesRefactoring/AlgorithmOperationFamily` and `ManualOperationFamily`, `refactoring/domainKnowledge/expertKnowledge/ExpertKnowledgeFamily`. A feature's id is its class and its name its `@JsonTypeName`; `utils/SelfRegistration` scans features and families. `feature/` imports no module (D-022), and `FeatureRegistrationCheck` fails the boot when the families do not add up |
 <!-- prettier-ignore-end -->
 
 ## Extension points
@@ -442,14 +443,19 @@ kind the Similarity-kind family reads from its `kindName`
 
 ### New manual operation
 
-1. `<pkg>/operation/xxx/XxxOperation.java` — subclass `Operation`, its fields and
-   `getOperationType()`, and an entry in `Operation`'s `@JsonSubTypes`.
+1. `<pkg>/operation/xxx/XxxOperation.java` — subclass `ManualOperation`, annotated
+   `@JsonTypeName` (its name, and the request's `type`), with its fields and
+   `getOperationType()`. The scan makes it a JSON subtype, and `ManualOperationFamily` claims
+   it, so the derivation record lists it. It requires a `PartitionsClusterRepresentation`
+   input unless it overrides `requirements()`.
 2. `<pkg>/operation/xxx/XxxPartitionsHandler.java` — implement `ManualOperationHandler`
-   for `PartitionsClusterRepresentation`: `apply` and `undo`, neither touching the history. The
-   scan registers it.
+   for `PartitionsClusterRepresentation`: `apply`, which edits the copy it is given. There is
+   no undo to write. The scan registers it.
 3. Frontend: its type string beside the others `ClusterView.js` sends (`OperationTypes`),
    and the dialog that builds its body. It posts to the one
-   `POST /clusterRepresentation/{id}/operations` endpoint, which needs no edit.
+   `POST /clusterRepresentation/{id}/operations` endpoint with the chain's id, which needs
+   no edit, and moves the view to the answer, the chain's new current position
+   (`moveToPosition`).
 
 A new cluster representation kind (a `ClusterRepresentation` subclass) needs a handler only for the operations
 whose partition code is wrong for it; the rest fall back. `ManualOperationHandlerCheck`
@@ -517,7 +523,13 @@ known finding, not an accident of your change — see
 
 New folder under `frontend/src/components/view/` alongside `accessesViews/`,
 `repositoryView/`, `structureView/`, backed by the `getEdgeWeights` / `getSearchItems`
-endpoints that delegate to the matching `RepresentationInformation`.
+endpoints that delegate to the matching `RepresentationInformation`. Its route in
+`Main.js` holds the chain's id as `:chainId`. The view asks for the chain's current
+position once (`getCurrentPosition(chainId)`), keeps its id as `currentPositionId`, and
+reads with that id. It passes `currentPositionId` and `setCurrentPositionId` to
+`ClusterView`, and `currentPositionId` to `ViewSearchBar`. Undo, redo and `canUndoRedo`
+take `chainId`; undo and redo answer with the new current position, which the view then
+shows (`showPosition`).
 
 ## Frontend
 
