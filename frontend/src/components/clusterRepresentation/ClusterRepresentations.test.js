@@ -328,7 +328,7 @@ describe('the decomposition screen', () => {
 
         it('link to the repository view for a repository-based decomposition', async () => {
             backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
-                clusterRepresentation('cr1', { representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }] }),
+                clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }] }),
             ]);
             await open();
 
@@ -340,7 +340,7 @@ describe('the decomposition screen', () => {
 
         it('link to the structure view and offer a CML export for a structure-based decomposition', async () => {
             backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
-                clusterRepresentation('cr1', { representationInformations: [{ type: 'Structure Based' }] }),
+                clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Structure Based' }] }),
             ]);
             await open();
 
