@@ -157,22 +157,28 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	void deleteRepresentation(String representationId) {
-		rest.delete(base + "/representation/{id}/delete", representationId);
+		require(
+				delete("/representation/{id}/delete", representationId),
+				HttpStatus.OK,
+				"delete representation " + representationId);
 	}
 
 	/** Deletes one cluster representation's editing chain, as the card's delete button does with the root's id. */
 	void deleteClusterRepresentation(String clusterRepresentationId) {
-		rest.delete(base + "/clusterRepresentation/{id}/delete", clusterRepresentationId);
+		require(
+				delete("/clusterRepresentation/{id}/delete", clusterRepresentationId),
+				HttpStatus.OK,
+				"delete the editing chain of " + clusterRepresentationId);
 	}
 
 	/** The status of a request to delete the chain {@code clusterRepresentationId} is the root of, for a test that expects it refused. */
 	HttpStatus requestClusterRepresentationDeletion(String clusterRepresentationId) {
-		return rest.exchange(base + "/clusterRepresentation/{id}/delete", HttpMethod.DELETE, null, String.class, clusterRepresentationId).getStatusCode();
+		return delete("/clusterRepresentation/{id}/delete", clusterRepresentationId).getStatusCode();
 	}
 
 	/** The status of a request to delete a representation as an uploaded one, for a test that expects it refused. */
 	HttpStatus requestRepresentationDeletion(String representationId) {
-		return rest.exchange(base + "/representation/{id}/delete", HttpMethod.DELETE, null, String.class, representationId).getStatusCode();
+		return delete("/representation/{id}/delete", representationId).getStatusCode();
 	}
 
 	/** Runs the SciPy operation on the Similarity, cut into 3 clusters, and returns its output's id. */
@@ -427,7 +433,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	void deleteSimilarity(String similarityId) {
-		rest.delete(base + "/similarity/{id}/delete", similarityId);
+		require(
+				delete("/similarity/{id}/delete", similarityId),
+				HttpStatus.OK,
+				"delete similarity " + similarityId);
 	}
 
 	JsonNode getClusterRepresentations(String similarityId) {
@@ -498,9 +507,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	void deleteProfile(String profileId) {
-		ResponseEntity<String> response = rest.exchange(base + "/profile/{id}/delete", HttpMethod.DELETE, null, String.class, profileId);
-
-		require(response, HttpStatus.OK, "delete profile " + profileId);
+		require(
+				delete("/profile/{id}/delete", profileId),
+				HttpStatus.OK,
+				"delete profile " + profileId);
 	}
 
 	@Override
@@ -510,14 +520,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public void deleteSoftwareSystem(String softwareSystemId) {
-		ResponseEntity<String> response = rest.exchange(
-				base + "/softwareSystems/{id}/delete",
-				HttpMethod.DELETE,
-				null,
-				String.class,
-				softwareSystemId);
-
-		require(response, HttpStatus.OK, "delete software system " + softwareSystemId);
+		require(
+				delete("/softwareSystems/{id}/delete", softwareSystemId),
+				HttpStatus.OK,
+				"delete software system " + softwareSystemId);
 	}
 
 	private Map<String, Object> operation(String type) {
@@ -558,6 +564,10 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		return headers;
+	}
+
+	private ResponseEntity<String> delete(String path, String id) {
+		return rest.exchange(base + path, HttpMethod.DELETE, null, String.class, id);
 	}
 
 	private JsonNode getJson(String path, Object... uriVariables) {
