@@ -103,11 +103,12 @@ make build
   Run `backend/test-summary.py` after `mvn test` for a per-case pass/skip/fail list with
   reasons; surefire's console output names a parameterized case only by index.
   Two kinds of suite, split by a **JUnit tag**, not by location:
-  - **Offline unit tests** — `<pkg>/operation/` (the five cluster representation edit operations,
-    and the editing chain's undo, redo, snapshot and delete). No Spring context, no Mongo, no
-    Docker, so a bare **`mvn test` runs these and only these** (~2s). Possible because a
-    hand-built `PartitionsClusterRepresentation` has an empty `representationInformations` list,
-    which keeps `AccessesInformation`'s `ContextManager` lookup out of reach.
+  - **Offline unit tests** — `<pkg>/refactoring/servicesRefactoring/manualEditing/` (the five
+    cluster representation edit operations, and the editing chain's undo, redo, snapshot and
+    delete). No Spring context, no Mongo, no Docker, so a bare **`mvn test` runs these and
+    only these** (~2s). Possible because a hand-built `PartitionsClusterRepresentation` has an
+    empty `representationInformations` list, which keeps `AccessesInformation`'s
+    `ContextManager` lookup out of reach.
     `ManualOperationCharacterizationTest` does attach the real `AccessesInformation`, and keeps
     the real `ContextManager` out by caching a stub in its place (`StubContextManager`, serving
     an in-memory `FunctionalityService`); its `ManualEditing` runs `EditingChainService` over
@@ -401,7 +402,7 @@ A service that needs a software system's representation of some kind calls
 | **Cluster / Element** | `<pkg>/representation/clusterRepresentation/domain/`, `<pkg>/granularity/` | `PartitionCluster` adds `couplingDependencies` — the cross-cluster reaches that become distributed transactions. `DomainEntity` is the only `Element` |
 | **RepresentationInformation** | `<pkg>/representation/clusterRepresentation/domain/representationInformation/` | Per-group cluster representation state **and the metric registry** |
 | **Metrics** | `<pkg>/qualityAssessment/metrics/` | `singleDecomposition/`, with one package per thing measured: `clusterRepresentation/` (Cohesion, Complexity, Coupling, Performance, TSR), `functionality/` and `functionalityRedesign/` |
-| **Manual operation** | `<pkg>/operation/` | merge, split, rename, transfer, formCluster. Each extends `ManualOperation`, named by its `@JsonTypeName`, and the editing chain runs it on a copy of the chain's current position. Its code runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way. A handler has no undo: undo makes the edit's unchanged input current again |
+| **Manual operation** | `<pkg>/refactoring/servicesRefactoring/manualEditing/` | merge, split, rename, transfer, formCluster, one subpackage each, beside the handler registry. Each extends `ManualOperation`, named by its `@JsonTypeName`, and the editing chain runs it on a copy of the chain's current position. Its code runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way. A handler has no undo: undo makes the edit's unchanged input current again |
 | **comparisonTool** | `<pkg>/qualityAssessment/metrics/severalDecompositions/` | MoJoFM and Purity; vendored MoJo in `mojo/` |
 | **VariableFeature** | `<pkg>/feature/` | A feature's `requirements()` and an always-empty `excludes()`, read by the one `AvailabilityCheck` into a derivation record (D-019, D-025). The context is the set of present features: built once per software system by asking each family which of its features the system holds, and extended by `withInput`, which asks the families again for an input; every requirement is then a lookup in that set. A requirement has three shapes, all built in `feature/`: `Requires.of(FeatureClass.class)` (that feature), `Requires.of(MemberType.class)` (some feature of that family, as SciPy's `Requires.of(SimilarityKind.class)`), and `Requires.anyOf(...)` over either. Its record line is generated from the family's label. Every feature belongs to one `FeatureFamily`, which lives with the data and decides presence: `representation/RepresentationKindFamily` (a kind is present when the system uploaded one, or when the input is one), `similarity/kind/SimilarityKindFamily` (shares IDToEntity and Accesses), `refactoring/servicesRefactoring/algorithms/AlgorithmOperationFamily` and `refactoring/servicesRefactoring/ManualOperationFamily`, `refactoring/domainKnowledge/expertKnowledge/ExpertKnowledgeFamily`. A feature's id is its class and its name its `@JsonTypeName`; `utils/SelfRegistration` scans features and families. `feature/` imports no module (D-022), and `FeatureRegistrationCheck` fails the boot when the families do not add up |
 <!-- prettier-ignore-end -->
@@ -443,14 +444,14 @@ kind the Similarity-kind family reads from its `kindName`
 
 ### New manual operation
 
-1. `<pkg>/operation/xxx/XxxOperation.java` — subclass `ManualOperation`, annotated
-   `@JsonTypeName` (its name, and the request's `type`), with its fields and
-   `getOperationType()`. The scan makes it a JSON subtype, and `ManualOperationFamily` claims
-   it, so the derivation record lists it. It requires a `PartitionsClusterRepresentation`
-   input unless it overrides `requirements()`.
-2. `<pkg>/operation/xxx/XxxPartitionsHandler.java` — implement `ManualOperationHandler`
-   for `PartitionsClusterRepresentation`: `apply`, which edits the copy it is given. There is
-   no undo to write. The scan registers it.
+1. `<pkg>/refactoring/servicesRefactoring/manualEditing/xxx/XxxOperation.java` — subclass
+   `ManualOperation`, annotated `@JsonTypeName` (its name, and the request's `type`), with
+   its fields and `getOperationType()`. The scan makes it a JSON subtype, and
+   `ManualOperationFamily` claims it, so the derivation record lists it. It requires a
+   `PartitionsClusterRepresentation` input unless it overrides `requirements()`.
+2. `<pkg>/refactoring/servicesRefactoring/manualEditing/xxx/XxxPartitionsHandler.java` —
+   implement `ManualOperationHandler` for `PartitionsClusterRepresentation`: `apply`, which
+   edits the copy it is given. There is no undo to write. The scan registers it.
 3. Frontend: its type string beside the others `ClusterView.js` sends (`OperationTypes`),
    and the dialog that builds its body. It posts to the one
    `POST /clusterRepresentation/{id}/operations` endpoint with the chain's id, which needs

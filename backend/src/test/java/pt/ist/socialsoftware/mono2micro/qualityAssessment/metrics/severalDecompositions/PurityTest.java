@@ -211,8 +211,8 @@ class PurityTest {
 	/**
 	 * A {@code PartitionsClusterRepresentation} holding the given clusters.
 	 *
-	 * <p>{@code operation.ClusterRepresentationFixture} does this job already, but it belongs to the
-	 * operation tests, and what is needed here is narrower: purity reads only names and entity IDs,
+	 * <p>{@code manualEditing.ClusterRepresentationFixture} does this job already, but it belongs to the
+	 * manual operation tests, and what is needed here is narrower: purity reads only names and entity IDs,
 	 * never dependencies or history.
 	 */
 	private static PartitionsClusterRepresentation clusterRepresentation(PartitionCluster... clusters) {
