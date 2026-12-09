@@ -510,7 +510,14 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public void deleteSoftwareSystem(String softwareSystemId) {
-		rest.delete(base + "/softwareSystems/{id}/delete", softwareSystemId);
+		ResponseEntity<String> response = rest.exchange(
+				base + "/softwareSystems/{id}/delete",
+				HttpMethod.DELETE,
+				null,
+				String.class,
+				softwareSystemId);
+
+		require(response, HttpStatus.OK, "delete software system " + softwareSystemId);
 	}
 
 	private Map<String, Object> operation(String type) {
