@@ -13,7 +13,7 @@ jest.mock('vis-network/standalone', () => {
     return { ...actual, Network: require('../../../testing/fakeVisNetwork').FakeNetwork };
 });
 
-const URL = '/softwareSystems/sys1/similarities/sim1/cr1/repositoryView';
+const URL = '/softwareSystems/sys1/similarities/sim1/cr0/repositoryView';
 
 const CLUSTERS = {
     Cluster0: {
@@ -47,12 +47,14 @@ describe('the repository view screen', () => {
     beforeEach(() => {
         resetNetworks();
         // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
-        // Ticket 12: the view asks for the editing chain's current position (here its root, cr1) and reads
-        // with its id; undo/redo and the graph positions moved off /history and /positionHistory.
+        // Ticket 12: the view asks for the editing chain's current position and reads with its id; undo/redo
+        // and the graph positions moved off /history and /positionHistory. The chain is cr0 -> cr1: the
+        // address holds its root, cr0, and an edit made cr1 its current position, so a read sent to the
+        // chain, or a chain request sent to the position, finds no route.
         backend = fakeBackend({
-            'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
+            'GET /clusterRepresentation/cr0/currentPosition': CLUSTER_REPRESENTATION,
             'GET /clusterRepresentation/cr1/Repository%20Based/getEdgeWeights': EDGE_WEIGHTS,
-            'GET /clusterRepresentation/cr1/canUndoRedo': { undo: false, redo: false },
+            'GET /clusterRepresentation/cr0/canUndoRedo': { undo: false, redo: false },
             'GET /clusterRepresentation/cr1/graphLayout': reply(404),
             'PUT /clusterRepresentation/cr1/graphLayout': null,
             'GET /clusterRepresentation/cr1/Repository%20Based/getSearchItems': [
@@ -76,9 +78,9 @@ describe('the repository view screen', () => {
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1']));
         expect(backend.sent()).toEqual([
-            'GET /clusterRepresentation/cr1/currentPosition',
-            'GET /clusterRepresentation/cr1/canUndoRedo',
-            'GET /clusterRepresentation/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr0/currentPosition',
+            'GET /clusterRepresentation/cr0/canUndoRedo',
+            'GET /clusterRepresentation/cr0/canUndoRedo',
             'GET /clusterRepresentation/cr1/Repository%20Based/getEdgeWeights',
             'GET /clusterRepresentation/cr1/graphLayout',
         ]);
@@ -102,7 +104,7 @@ describe('the repository view screen', () => {
     });
 
     it('offers only search in the speed dial, plus undo/redo as the history allows', async () => {
-        backend.on('GET /clusterRepresentation/cr1/canUndoRedo', { undo: false, redo: true });
+        backend.on('GET /clusterRepresentation/cr0/canUndoRedo', { undo: false, redo: true });
         await open();
 
         await waitFor(() => expect(speedDialActions()).toEqual(['Search Element', 'Redo']));
@@ -124,7 +126,7 @@ describe('the repository view screen', () => {
 
     it('offers the same cluster operations as the other views, and renames through the same request', async () => {
         // Ticket 12: the edit answers with the chain's new current position, cr2, whose clusters the view reloads.
-        backend.on('POST /clusterRepresentation/cr1/operations', { ...CLUSTER_REPRESENTATION, id: 'cr2' });
+        backend.on('POST /clusterRepresentation/cr0/operations', { ...CLUSTER_REPRESENTATION, id: 'cr2' });
         backend.on('GET /clusterRepresentation/cr2/getClusters', CLUSTERS);
         const { user, network } = await open();
 
@@ -136,9 +138,34 @@ describe('the repository view screen', () => {
         await user.click(screen.getByRole('button', { name: 'Rename' }));
 
         expect(await screen.findByText('Successfully changed name!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'RenameOperation', clusterName: 'Cluster1', newClusterName: 'Readers' });
         await waitFor(() => expect(backend.sent()).toContain('GET /clusterRepresentation/cr2/getClusters'));
+    });
+
+    // Ticket 12: undo and redo go to the editing chain, and answer with its new current position, whose
+    // clusters and saved positions the view reloads: cr1's input, the root cr0, then cr1 again.
+    it('undoes and redoes through the editing chain, reloading the clusters and their saved positions', async () => {
+        backend.on('GET /clusterRepresentation/cr0/canUndoRedo', { undo: true, redo: true });
+        backend.on('POST /clusterRepresentation/cr0/undo', { ...CLUSTER_REPRESENTATION, id: 'cr0' });
+        backend.on('POST /clusterRepresentation/cr0/redo', CLUSTER_REPRESENTATION);
+        backend.on('GET /clusterRepresentation/cr0/getClusters', CLUSTERS);
+        backend.on('GET /clusterRepresentation/cr0/graphLayout', reply(404));
+        backend.on('GET /clusterRepresentation/cr1/getClusters', CLUSTERS);
+        const { user } = await open();
+        await waitFor(() => expect(speedDialActions()).toContain('Redo'));
+
+        let before = backend.sent().length;
+        await chooseFromSpeedDial(user, 'Undo');
+        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr0/graphLayout'));
+        expect(backend.sent().slice(before, before + 2))
+            .toEqual(['POST /clusterRepresentation/cr0/undo', 'GET /clusterRepresentation/cr0/getClusters']);
+
+        before = backend.sent().length;
+        await chooseFromSpeedDial(user, 'Redo');
+        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr1/graphLayout'));
+        expect(backend.sent().slice(before, before + 2))
+            .toEqual(['POST /clusterRepresentation/cr0/redo', 'GET /clusterRepresentation/cr1/getClusters']);
     });
 
     it('lists a cluster\'s entities and authors on double-clicking it', async () => {

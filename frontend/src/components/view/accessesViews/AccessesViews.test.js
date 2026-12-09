@@ -15,17 +15,19 @@ jest.mock('vis-network/standalone', () => {
     return { ...actual, Network: require('../../../testing/fakeVisNetwork').FakeNetwork };
 });
 
-const URL = '/softwareSystems/sys1/similarities/sim1/cr1/accessesViews';
+const URL = '/softwareSystems/sys1/similarities/sim1/cr0/accessesViews';
 
 // Ticket 07: the view loads its cluster representation by id, for the breadcrumbs' names.
 // Ticket 12: the address holds the editing chain's id (its root's); the view asks for the chain's
-// current position and reads with its id. Here the chain is at its root, cr1.
+// current position and reads with its id. Here the chain is cr0 -> cr1: an edit made cr1 its current
+// position, so a read sent to the chain, or a chain request sent to the position, finds no route.
 const CLUSTER_REPRESENTATION = {
     id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
     type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false, clusters: {},
     representationInformations: [{ type: 'Accesses Based' }],
 };
-// Ticket 12: an edit or a redo answers with the chain's new current position, cr2, and an undo with cr0.
+// Ticket 12: an edit answers with the chain's new current position, cr2, and an undo with cr1's input,
+// the root cr0.
 const EDITED = { ...CLUSTER_REPRESENTATION, id: 'cr2' };
 const UNDONE = { ...CLUSTER_REPRESENTATION, id: 'cr0' };
 
@@ -88,12 +90,12 @@ describe('the accesses view screen', () => {
         // Ticket 29: the backend paths say clusterRepresentation (upstream: decomposition).
         // Ticket 12: undo/redo and the graph positions moved off /history and /positionHistory.
         backend = fakeBackend({
-            'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
+            'GET /clusterRepresentation/cr0/currentPosition': CLUSTER_REPRESENTATION,
             'GET /accesses/cr1/getClustersAndClustersFunctionalities':
                 { clusters: CLUSTERS, clustersFunctionalities: CLUSTERS_FUNCTIONALITIES },
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
             'GET /clusterRepresentation/cr1/Accesses%20Based/getEdgeWeights': EDGE_WEIGHTS,
-            'GET /clusterRepresentation/cr1/canUndoRedo': { undo: false, redo: false },
+            'GET /clusterRepresentation/cr0/canUndoRedo': { undo: false, redo: false },
             'GET /clusterRepresentation/cr1/graphLayout': reply(404),
             'PUT /clusterRepresentation/cr1/graphLayout': null,
             'GET /clusterRepresentation/cr2/getClusters': CLUSTERS,
@@ -124,14 +126,14 @@ describe('the accesses view screen', () => {
         renderAt(URL);
 
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2']));
-        // Ticket 12: the chain's current position first, then the reads with its id.
+        // Ticket 12: the chain's current position first, then the reads with its id, cr1; undo/redo asks the chain, cr0.
         expect(backend.sent()).toEqual([
-            'GET /clusterRepresentation/cr1/currentPosition',
+            'GET /clusterRepresentation/cr0/currentPosition',
             'GET /representation/sys1/getIdToEntity',
-            'GET /clusterRepresentation/cr1/canUndoRedo',
-            'GET /clusterRepresentation/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr0/canUndoRedo',
+            'GET /clusterRepresentation/cr0/canUndoRedo',
             'GET /accesses/cr1/getClustersAndClustersFunctionalities',
-            'GET /clusterRepresentation/cr1/canUndoRedo',
+            'GET /clusterRepresentation/cr0/canUndoRedo',
             'GET /clusterRepresentation/cr1/Accesses%20Based/getEdgeWeights',
             'GET /clusterRepresentation/cr1/graphLayout',
         ]);
@@ -199,7 +201,7 @@ describe('the accesses view screen', () => {
     });
 
     it('offers search, functionalities and metrics in the speed dial, and undo/redo only as the history allows', async () => {
-        backend.on('GET /clusterRepresentation/cr1/canUndoRedo', { undo: true, redo: false });
+        backend.on('GET /clusterRepresentation/cr0/canUndoRedo', { undo: true, redo: false });
         await open();
 
         await waitFor(() => expect(speedDialActions())
@@ -272,7 +274,7 @@ describe('the accesses view screen', () => {
     });
 
     it('renames a cluster, then reloads the clusters and relabels the node', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', EDITED);
+        backend.on('POST /clusterRepresentation/cr0/operations', EDITED);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -283,7 +285,7 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
 
         expect(await screen.findByText('Successfully changed name!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'RenameOperation', clusterName: 'Cluster0', newClusterName: 'Authors' });
         // Ticket 12: the clusters are reloaded from the edit's output, the chain's new current position.
         await waitFor(() => expect(backend.sent()).toContain('GET /clusterRepresentation/cr2/getClusters'));
@@ -306,7 +308,7 @@ describe('the accesses view screen', () => {
     it.todo('says when the new cluster name is taken');
 
     it('merges two clusters, the second picked by clicking it, under a new name', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', EDITED);
+        backend.on('POST /clusterRepresentation/cr0/operations', EDITED);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -322,13 +324,13 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Merge' }));
 
         expect(await screen.findByText('Successfully merged clusters!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'MergeOperation', cluster1Name: 'Cluster0', cluster2Name: 'Cluster1', newName: 'Library' });
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster2', 'Library']));
     });
 
     it('splits the chosen entities of a cluster into a new cluster', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', EDITED);
+        backend.on('POST /clusterRepresentation/cr0/operations', EDITED);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -341,13 +343,13 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Split' }));
 
         expect(await screen.findByText('Successfully split cluster!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'SplitOperation', originalCluster: 'Cluster0', newCluster: 'Writers', entities: '1' });
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster1', 'Cluster2', 'Writers']));
     });
 
     it('turns a split of every entity into a rename', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', EDITED);
+        backend.on('POST /clusterRepresentation/cr0/operations', EDITED);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -357,13 +359,13 @@ describe('the accesses view screen', () => {
         await user.click(screen.getByText('Book'));
         await user.click(screen.getByRole('button', { name: 'Split' }));
 
-        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/cr1/operations'));
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/cr0/operations'));
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'RenameOperation', clusterName: 'Cluster0', newClusterName: 'Writers' });
     });
 
     it('transfers the chosen entities to the cluster clicked next', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', EDITED);
+        backend.on('POST /clusterRepresentation/cr0/operations', EDITED);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster0');
@@ -376,12 +378,12 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Transfer' }));
 
         expect(await screen.findByText('Successfully transferred entities!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'TransferOperation', fromCluster: 'Cluster0', toCluster: 'Cluster2', entities: '2' });
     });
 
     it('turns a transfer of every entity into a merge named after the receiving cluster', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', EDITED);
+        backend.on('POST /clusterRepresentation/cr0/operations', EDITED);
         const { user, network } = await open();
 
         rightClick(network, 'Cluster1');
@@ -390,13 +392,13 @@ describe('the accesses view screen', () => {
         await user.click(await within(await screen.findByRole('dialog')).findByText('Reader'));
         await user.click(screen.getByRole('button', { name: 'Transfer' }));
 
-        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/cr1/operations'));
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        await waitFor(() => expect(backend.sent()).toContain('POST /clusterRepresentation/cr0/operations'));
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'MergeOperation', cluster1Name: 'Cluster1', cluster2Name: 'Cluster2', newName: 'Cluster2' });
     });
 
     it('forms a new cluster from entities of several selected clusters', async () => {
-        backend.on('POST /clusterRepresentation/cr1/operations', EDITED);
+        backend.on('POST /clusterRepresentation/cr0/operations', EDITED);
         const { user, network } = await open();
 
         network.selected = ['Cluster0', 'Cluster1'];
@@ -414,7 +416,7 @@ describe('the accesses view screen', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Create' }));
 
         expect(await screen.findByText('Successfully formed new cluster!')).toBeInTheDocument();
-        expect(backend.bodyOf('POST /clusterRepresentation/cr1/operations'))
+        expect(backend.bodyOf('POST /clusterRepresentation/cr0/operations'))
             .toEqual({ type: 'FormClusterOperation', newCluster: 'Readers', entities: { Cluster0: [2], Cluster1: [3] } });
         await waitFor(() => expect(graphNodes()).toEqual(['Cluster0', 'Cluster2', 'Readers']));
     });
@@ -434,22 +436,22 @@ describe('the accesses view screen', () => {
     });
 
     it('snapshots the decomposition from the background menu', async () => {
-        backend.on('POST /clusterRepresentation/cr1/snapshot', null);
+        backend.on('POST /clusterRepresentation/cr0/snapshot', null);
         const { user, network } = await open();
 
         rightClick(network);
         await user.click(screen.getByRole('button', { name: 'Snapshot Decomposition' }));
 
         expect(await screen.findByText('Successfully snapshot decomposition!')).toBeInTheDocument();
-        expect(backend.sent().slice(-1)).toEqual(['POST /clusterRepresentation/cr1/snapshot']);
+        expect(backend.sent().slice(-1)).toEqual(['POST /clusterRepresentation/cr0/snapshot']);
     });
 
     // Ticket 12: undo and redo go to the editing chain, and answer with its new current position,
-    // whose clusters and saved positions the view reloads.
+    // whose clusters and saved positions the view reloads: cr1's input, the root cr0, then cr1 again.
     it('undoes and redoes through the editing chain, reloading the clusters and their saved positions', async () => {
-        backend.on('GET /clusterRepresentation/cr1/canUndoRedo', { undo: true, redo: true });
-        backend.on('POST /clusterRepresentation/cr1/undo', UNDONE);
-        backend.on('POST /clusterRepresentation/cr1/redo', EDITED);
+        backend.on('GET /clusterRepresentation/cr0/canUndoRedo', { undo: true, redo: true });
+        backend.on('POST /clusterRepresentation/cr0/undo', UNDONE);
+        backend.on('POST /clusterRepresentation/cr0/redo', CLUSTER_REPRESENTATION);
         const { user } = await open();
         await waitFor(() => expect(speedDialActions()).toContain('Redo'));
 
@@ -457,13 +459,13 @@ describe('the accesses view screen', () => {
         await chooseFromSpeedDial(user, 'Undo');
         await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr0/graphLayout'));
         expect(backend.sent().slice(before, before + 2))
-            .toEqual(['POST /clusterRepresentation/cr1/undo', 'GET /clusterRepresentation/cr0/getClusters']);
+            .toEqual(['POST /clusterRepresentation/cr0/undo', 'GET /clusterRepresentation/cr0/getClusters']);
 
         before = backend.sent().length;
         await chooseFromSpeedDial(user, 'Redo');
-        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr2/graphLayout'));
+        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr1/graphLayout'));
         expect(backend.sent().slice(before, before + 2))
-            .toEqual(['POST /clusterRepresentation/cr1/redo', 'GET /clusterRepresentation/cr2/getClusters']);
+            .toEqual(['POST /clusterRepresentation/cr0/redo', 'GET /clusterRepresentation/cr1/getClusters']);
     });
 
     it('shows a cluster\'s entities and functionalities on double-clicking it', async () => {

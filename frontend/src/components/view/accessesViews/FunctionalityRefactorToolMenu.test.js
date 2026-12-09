@@ -4,7 +4,7 @@ import { renderAt } from '../../../testing/renderAt';
 import { tableRows } from '../../../testing/screenReaders';
 import { quietConsole } from '../../../testing/quietConsole';
 
-const URL = '/softwareSystems/sys1/similarities/sim1/cr1/functionalityRefactor';
+const URL = '/softwareSystems/sys1/similarities/sim1/cr0/functionalityRefactor';
 
 // Ticket 07: the view loads its cluster representation by id, for the breadcrumbs' names.
 const CLUSTER_REPRESENTATION = {
@@ -49,8 +49,9 @@ describe('the functionality refactorization tool screen', () => {
     quietConsole({ log: [/^\d+$/] });
     beforeEach(() => {
         backend = fakeBackend({
-            // Ticket 12: the tool asks for the editing chain's current position (here its root, cr1) and refactors it.
-            'GET /clusterRepresentation/cr1/currentPosition': CLUSTER_REPRESENTATION,
+            // Ticket 12: the tool asks for the editing chain's current position and refactors it. The chain is
+            // cr0 -> cr1: the address holds its root, cr0, and an edit made cr1 its current position.
+            'GET /clusterRepresentation/cr0/currentPosition': CLUSTER_REPRESENTATION,
             [VIEW_REFACTOR]: refactorization({ lend: COMPLETED, getBook: FAILED }),
             'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader' },
             [REFACTOR]: refactorization({ lend: COMPLETED }),
@@ -63,7 +64,7 @@ describe('the functionality refactorization tool screen', () => {
         const table = await screen.findByRole('table');
         // U22 is resolved by ticket 12: the refactorization was fetched twice, because the effect on
         // translateEntity also ran on mount. It now waits for the chain's current position, so it runs once.
-        expect(backend.sent()).toEqual(['GET /clusterRepresentation/cr1/currentPosition', 'GET /representation/sys1/getIdToEntity', VIEW_REFACTOR]);
+        expect(backend.sent()).toEqual(['GET /clusterRepresentation/cr0/currentPosition', 'GET /representation/sys1/getIdToEntity', VIEW_REFACTOR]);
         expect(within(table).getByText('Results of last estimation for the valid Saga functionalities:')).toBeInTheDocument();
         expect(tableRows(table)).toEqual([
             ['Functionality', 'Status', 'Orch.', 'FRC', 'SAC', 'Invocations', 'Accesses', 'FRC Reduction', 'SAC Reduction', 'Merges'],
