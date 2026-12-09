@@ -130,28 +130,29 @@ describe('the structure view screen', () => {
     });
 
     // Ticket 12: undo and redo go to the editing chain, and answer with its new current position, whose
-    // clusters and saved positions the view reloads: cr1's input, the root cr0, then cr1 again.
-    it('undoes and redoes through the editing chain, reloading the clusters and their saved positions', async () => {
+    // clusters and saved positions the view reloads. The edit to cr2 was undone: redo makes cr2 current,
+    // and undo cr1 again. Neither is sent from the root, whose id is the chain's.
+    it('redoes and undoes through the editing chain, reloading the clusters and their saved positions', async () => {
         backend.on('GET /clusterRepresentation/cr0/canUndoRedo', { undo: true, redo: true });
-        backend.on('POST /clusterRepresentation/cr0/undo', { ...CLUSTER_REPRESENTATION, id: 'cr0' });
-        backend.on('POST /clusterRepresentation/cr0/redo', CLUSTER_REPRESENTATION);
-        backend.on('GET /clusterRepresentation/cr0/getClusters', CLUSTERS);
-        backend.on('GET /clusterRepresentation/cr0/graphLayout', reply(404));
+        backend.on('POST /clusterRepresentation/cr0/redo', { ...CLUSTER_REPRESENTATION, id: 'cr2' });
+        backend.on('POST /clusterRepresentation/cr0/undo', CLUSTER_REPRESENTATION);
+        backend.on('GET /clusterRepresentation/cr2/getClusters', CLUSTERS);
+        backend.on('GET /clusterRepresentation/cr2/graphLayout', reply(404));
         backend.on('GET /clusterRepresentation/cr1/getClusters', CLUSTERS);
         const { user } = await open();
         await waitFor(() => expect(speedDialActions()).toContain('Redo'));
 
         let before = backend.sent().length;
-        await chooseFromSpeedDial(user, 'Undo');
-        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr0/graphLayout'));
+        await chooseFromSpeedDial(user, 'Redo');
+        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr2/graphLayout'));
         expect(backend.sent().slice(before, before + 2))
-            .toEqual(['POST /clusterRepresentation/cr0/undo', 'GET /clusterRepresentation/cr0/getClusters']);
+            .toEqual(['POST /clusterRepresentation/cr0/redo', 'GET /clusterRepresentation/cr2/getClusters']);
 
         before = backend.sent().length;
-        await chooseFromSpeedDial(user, 'Redo');
+        await chooseFromSpeedDial(user, 'Undo');
         await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr1/graphLayout'));
         expect(backend.sent().slice(before, before + 2))
-            .toEqual(['POST /clusterRepresentation/cr0/redo', 'GET /clusterRepresentation/cr1/getClusters']);
+            .toEqual(['POST /clusterRepresentation/cr0/undo', 'GET /clusterRepresentation/cr1/getClusters']);
     });
 
     it('offers only the entity list on double-clicking a cluster', async () => {
