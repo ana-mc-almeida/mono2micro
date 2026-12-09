@@ -103,17 +103,21 @@ make build
   Run `backend/test-summary.py` after `mvn test` for a per-case pass/skip/fail list with
   reasons; surefire's console output names a parameterized case only by index.
   Two kinds of suite, split by a **JUnit tag**, not by location:
-  - **Offline unit tests** — `<pkg>/refactoring/servicesRefactoring/manualEditing/` (the five
-    cluster representation edit operations, and the editing chain's undo, redo, snapshot and
-    delete). No Spring context, no Mongo, no Docker, so a bare **`mvn test` runs these and
-    only these** (~2s). Possible because a hand-built `PartitionsClusterRepresentation` has an
-    empty `representationInformations` list, which keeps `AccessesInformation`'s
-    `ContextManager` lookup out of reach.
-    `ManualOperationCharacterizationTest` does attach the real `AccessesInformation`, and keeps
-    the real `ContextManager` out by caching a stub in its place (`StubContextManager`, serving
-    an in-memory `FunctionalityService`); its `ManualEditing` runs `EditingChainService` over
-    in-memory repositories. See that package's `README.md`, plus `ClusterRepresentationFixture`,
-    and **Gap 7** in `../implementation/docs/gap-analysis.md` for the findings they pin.
+  - **Offline unit tests** — every test without the tag: no Spring context, no Mongo, no
+    Docker, so a bare **`mvn test` runs all of them and nothing else** (~5s). The
+    operations' tests are under `<pkg>/refactoring/servicesRefactoring/`: `manualEditing/`
+    (the five cluster representation edit operations, and the editing chain's undo, redo,
+    snapshot and delete), `editingChain/` (`EditingChainService` over mocks, and
+    `ChainLinkSettersTest`, D-040) and `algorithms/` (the algorithm family's boot check).
+    `manualEditing/` stays offline because a hand-built
+    `PartitionsClusterRepresentation` has an empty `representationInformations` list, which
+    keeps `AccessesInformation`'s `ContextManager` lookup out of reach.
+    `ManualOperationCharacterizationTest` does attach the real `AccessesInformation`, and
+    keeps the real `ContextManager` out by caching a stub in its place
+    (`StubContextManager`, serving an in-memory `FunctionalityService`); its `ManualEditing`
+    runs `EditingChainService` over in-memory repositories. See that package's `README.md`,
+    plus `ClusterRepresentationFixture`, and **Gap 7** in
+    `../implementation/docs/gap-analysis.md` for the findings they pin.
   - **Stack tests** — `Mono2microApplicationTests` (context-load smoke test),
     `DecompositionE2ETest`, which drives the real pipeline for every case x Similarity kind
     combination and pins the clusters each produces, `PipelineCharacterizationE2ETest`,
@@ -147,7 +151,7 @@ make build
     suite from the reports `test-summary.py` aggregates.
 
 - **`backend/Makefile`** wraps the long stack commands; `mvn test` is deliberately
-  _not_ wrapped, since it already does the right thing offline in ~2s.
+  _not_ wrapped, since it already does the right thing offline in ~5s.
 
 <!-- prettier-ignore-start -->
 | Target | Runs |

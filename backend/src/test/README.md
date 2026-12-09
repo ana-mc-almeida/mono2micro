@@ -24,7 +24,7 @@ e2e job does. So locally, read the skip count before trusting a green run.
 `mvn test` is deliberately not wrapped, since it is already the short one.
 
 ```bash
-mvn test                              # offline unit tests only, ~2s
+mvn test                              # offline unit tests only, ~5s
 
 docker compose up -d mongo scripts    # the stack tests need these
 make test-all                         # both suites

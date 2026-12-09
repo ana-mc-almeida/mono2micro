@@ -2,9 +2,10 @@
 
 Offline unit tests for the five cluster representation edit operations, their handler registry, and
 the editing chain they run through: undo, redo, the snapshot and deleting a chain (tickets 11–12).
-No Spring context, no Mongo, no Docker — a bare `mvn test` runs these and only these,
-because the stack-dependent classes elsewhere are tagged `@Tag("integration")` and
-excluded by default. See `AGENT.md`'s Testing section.
+No Spring context, no Mongo, no Docker — a bare `mvn test` runs these, with every other
+test not tagged `@Tag("integration")`, since that tag is excluded by default. The editing
+chain's service and its setter guard are tested in `../editingChain/`. See `AGENT.md`'s
+Testing section.
 
 ## Layout
 
