@@ -5,7 +5,7 @@ import { quietConsole } from '../../../testing/quietConsole';
 import {
     clusterNetwork, resetNetworks, finishStabilizing, stabilized, rightClick, clickNode, doubleClickNode,
 } from '../../../testing/fakeVisNetwork';
-import { graphNodes, graphEdges, chooseFromSpeedDial, UNMOUNTED_TOAST_WARNING } from '../../../testing/viewTestUtils';
+import { graphNodes, graphEdges, chooseFromSpeedDial, undoOrRedo, UNMOUNTED_TOAST_WARNING } from '../../../testing/viewTestUtils';
 import { tableRows, speedDialActions, menuOptions } from '../../../testing/screenReaders';
 
 // vis-network needs a canvas; the stand-in keeps the graph's DataSets and shows
@@ -452,16 +452,9 @@ describe('the accesses view screen', () => {
         const { user } = await open();
         await waitFor(() => expect(speedDialActions()).toContain('Redo'));
 
-        let before = backend.sent().length;
-        await chooseFromSpeedDial(user, 'Redo');
-        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr2/graphLayout'));
-        expect(backend.sent().slice(before, before + 2))
+        expect(await undoOrRedo(user, backend, 'Redo', 'cr2'))
             .toEqual(['POST /clusterRepresentation/cr0/redo', 'GET /clusterRepresentation/cr2/getClusters']);
-
-        before = backend.sent().length;
-        await chooseFromSpeedDial(user, 'Undo');
-        await waitFor(() => expect(backend.sent().slice(before)).toContain('GET /clusterRepresentation/cr1/graphLayout'));
-        expect(backend.sent().slice(before, before + 2))
+        expect(await undoOrRedo(user, backend, 'Undo', 'cr1'))
             .toEqual(['POST /clusterRepresentation/cr0/undo', 'GET /clusterRepresentation/cr1/getClusters']);
     });
 
