@@ -34,7 +34,8 @@ public abstract class Operation {
 		return output;
 	}
 
-	void setOutput(ClusterRepresentation output) {
+	/** Set only by the editing chain, which is in a package of its own (D-039); {@code ChainLinkSettersTest} checks that nothing else calls it (D-040). */
+	public void setOutput(ClusterRepresentation output) {
 		this.output = output;
 	}
 }
