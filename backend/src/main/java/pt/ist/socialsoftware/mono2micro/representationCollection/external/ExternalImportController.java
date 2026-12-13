@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.management.openmbean.KeyAlreadyExistsException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,19 +30,26 @@ public class ExternalImportController {
 	ExternalImportService externalImportService;
 
 	/**
-	 * Imports files into the software system: {@code kinds[i]} is the kind of {@code files[i]}.
+	 * Imports files into the software system: {@code kinds[i]} is the kind of {@code files[i]}. An expert clustering also sends the expert's
+	 * {@code name} and the {@code similarityId} it is measured with.
 	 */
 	@PostMapping(value = "/softwareSystems/{softwareSystemId}/import")
 	public ResponseEntity<HttpStatus> importFiles(
 			@PathVariable String softwareSystemId,
 			@Nullable @RequestParam List<String> kinds,
-			@Nullable @RequestParam List<MultipartFile> files
+			@Nullable @RequestParam List<MultipartFile> files,
+			@Nullable @RequestParam String similarityId,
+			@Nullable @RequestParam String name
 	) {
 		logger.debug("importFiles");
 
 		try {
-			externalImportService.importFiles(new ExternalImportRequest(softwareSystemId, kinds, contents(files)));
+			externalImportService.importFiles(new ExternalImportRequest(softwareSystemId, kinds, contents(files), similarityId, name));
 			return new ResponseEntity<>(HttpStatus.CREATED);
+
+		} catch (KeyAlreadyExistsException e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
 
 		} catch (Exception e) {
 			e.printStackTrace();

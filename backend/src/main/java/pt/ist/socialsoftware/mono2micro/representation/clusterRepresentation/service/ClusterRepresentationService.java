@@ -3,18 +3,14 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.se
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import pt.ist.socialsoftware.mono2micro.clusteringAlgorithm.Expert;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.utils.export.ContextMapperContractBuilder;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 import java.io.IOException;
-import java.util.Optional;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -33,16 +29,6 @@ public class ClusterRepresentationService {
 
 	@Autowired
 	GridFsService gridFsService;
-
-	public void createExpertClusterRepresentation(String similarityId, String expertName, Optional<MultipartFile> expertFile) throws Exception {
-		Similarity similarity = similarityRepository.getById(similarityId);
-		Expert expert = new Expert();
-
-		ClusterRepresentation clusterRepresentation = expert.generateClusters(similarity, expertName, expertFile,
-				clusterRepresentationRepository.findNamesBySimilarityId(similarityId));
-
-		setupClusterRepresentation(clusterRepresentation);
-	}
 
 	public void setupClusterRepresentation(ClusterRepresentation clusterRepresentation) throws Exception {
 		clusterRepresentation.setup();

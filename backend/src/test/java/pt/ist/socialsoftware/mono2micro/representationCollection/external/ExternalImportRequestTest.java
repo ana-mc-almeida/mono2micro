@@ -22,7 +22,7 @@ class ExternalImportRequestTest {
 		byte[] accesses = "{}".getBytes();
 
 		ExternalImportRequest request = new ExternalImportRequest("sys1", Arrays.asList("IDToEntity", "Accesses"),
-				Arrays.asList(idToEntity, accesses));
+				Arrays.asList(idToEntity, accesses), null, null);
 
 		assertThat(request.getKinds()).containsExactly("IDToEntity", "Accesses");
 		assertThat(request.getFiles()).extracting(ExternalFile::getContent).containsExactly(idToEntity, accesses);
@@ -31,21 +31,21 @@ class ExternalImportRequestTest {
 	@Test
 	@DisplayName("A request with neither list has no files")
 	void aRequestWithNeitherListHasNoFiles() {
-		assertThat(new ExternalImportRequest("sys1", null, null).getFiles()).isEmpty();
+		assertThat(new ExternalImportRequest("sys1", null, null, null, null).getFiles()).isEmpty();
 	}
 
 	@Test
 	@DisplayName("A different number of kinds and contents is refused")
 	void kindsAndContentsThatDoNotPairAreRefused() {
 		assertThatThrownBy(() -> new ExternalImportRequest("sys1", Arrays.asList("IDToEntity", "Accesses"),
-				Collections.singletonList("{}".getBytes())))
+				Collections.singletonList("{}".getBytes()), null, null))
 				.isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test
 	@DisplayName("Kinds without contents are refused")
 	void kindsWithoutContentsAreRefused() {
-		assertThatThrownBy(() -> new ExternalImportRequest("sys1", Collections.singletonList("Accesses"), null))
+		assertThatThrownBy(() -> new ExternalImportRequest("sys1", Collections.singletonList("Accesses"), null, null, null))
 				.isInstanceOf(IllegalArgumentException.class);
 	}
 }

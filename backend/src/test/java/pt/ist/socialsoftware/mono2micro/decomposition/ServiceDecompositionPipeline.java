@@ -90,7 +90,7 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 		}
 
 		try {
-			externalImportService.importFiles(new ExternalImportRequest(softwareSystemId, kinds, files));
+			externalImportService.importFiles(new ExternalImportRequest(softwareSystemId, kinds, files, null, null));
 		} catch (Exception e) {
 			throw new AssertionError("Could not add representations to " + softwareSystemId, e);
 		}

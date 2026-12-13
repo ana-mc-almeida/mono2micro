@@ -79,7 +79,7 @@ class ExternalImportServiceTest {
 		List<byte[]> contents = new ArrayList<>();
 		for (String kind : kinds)
 			contents.add(kind.getBytes());
-		return new ExternalImportRequest("sys1", Arrays.asList(kinds), contents);
+		return new ExternalImportRequest("sys1", Arrays.asList(kinds), contents, null, null);
 	}
 
 	private static final class RecordingImporter implements ExternalImporter {

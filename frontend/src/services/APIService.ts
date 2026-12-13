@@ -286,20 +286,18 @@ export class APIService {
     }
 
     createExpertClusterRepresentation(
+        softwareSystemId: string,
         similarityId: string,
         expertName: string,
         expertFile: any
     ) {
-        const config = {
-            headers: {
-                'content-type': 'multipart/form-data'
-            }
-        }
         const data = new FormData();
-        data.append('expertName', expertName);
-        data.append('expertFile', expertFile);
+        data.append('kinds', 'Expert Clustering');
+        data.append('files', expertFile);
+        data.append('similarityId', similarityId);
+        data.append('name', expertName);
 
-        return this.axios.post<null>("/similarity/" + similarityId + "/createExpertClusterRepresentation", data, config);
+        return this.importFiles(softwareSystemId, data);
     }
 
     //ClusterRepresentation

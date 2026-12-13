@@ -369,7 +369,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	String createExpertClusterRepresentation(String similarityId, String expertName, byte[] expertFile) {
 		ResponseEntity<String> response = importExpertClustering(similarityId, expertName, expertFile);
 
-		require(response, HttpStatus.OK, "import expert clustering " + expertName + " for " + similarityId);
+		require(response, HttpStatus.CREATED, "import expert clustering " + expertName + " for " + similarityId);
 
 		for (JsonNode clusterRepresentation : getClusterRepresentations(similarityId))
 			if (clusterRepresentation.path("expert").asBoolean() && clusterRepresentation.path("name").asText().endsWith(" " + expertName))
@@ -379,21 +379,29 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 				+ similarityId + ".");
 	}
 
-	/** Uploads an expert clustering and returns the response as it is, for tests of a refused import. */
+	/** Uploads an expert clustering into its Similarity's software system and returns the response as it is, for tests of a refused import. */
 	ResponseEntity<String> importExpertClustering(String similarityId, String expertName, byte[] expertFile) {
+		return importExpertClustering(getJson("/similarity/{id}/getSimilarity", similarityId).path("softwareSystemId").asText(), similarityId, expertName,
+				expertFile);
+	}
+
+	/** Uploads an expert clustering into a software system, measured with a Similarity, and returns the response as it is. */
+	ResponseEntity<String> importExpertClustering(String softwareSystemId, String similarityId, String expertName, byte[] expertFile) {
 		MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
-		form.add("expertName", expertName);
-		form.add("expertFile", filePart(expertFile, expertName + ".json"));
+		form.add("kinds", "Expert Clustering");
+		form.add("files", filePart(expertFile, expertName + ".json"));
+		form.add("similarityId", similarityId);
+		form.add("name", expertName);
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		return rest.exchange(
-				base + "/similarity/{id}/createExpertClusterRepresentation",
+				base + "/softwareSystems/{id}/import",
 				HttpMethod.POST,
 				new HttpEntity<>(form, headers),
 				String.class,
-				similarityId);
+				softwareSystemId);
 	}
 
 	/** The algorithm operations' derivation record for the Similarity: each operation, whether it is offered, and what it failed. */
