@@ -416,8 +416,10 @@ A service that needs a software system's representation of some kind calls
 
 ## Extension points
 
-Two extensible axes are still a `*Factory` dispatching on a type string:
-`RecommendationFactory` and `RepresentationDtoFactory`. The others register themselves:
+Six factories still dispatch on a type string: `RecommendationFactory`,
+`RecommendationDtoFactory`, `RepresentationDtoFactory`, `RepresentationInfoDtoFactory`,
+`ClusterRepresentationDtoFactory` and `ComparisonToolResponseFactory`. The other axes
+register themselves:
 Similarity types through their request DTOs, algorithm operations, representation kinds and
 `Weights` by the self-registration scan, manual operations through the
 `ManualOperationHandlers` registry (D-014), and importers as Spring components (D-045).
