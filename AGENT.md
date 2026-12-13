@@ -317,7 +317,7 @@ never by content, so a fixture is plain objects:
 nothing is persisted and no database is contacted. Tests using them run in milliseconds,
 offline, with the same result on any machine. For a service that looks representations up,
 stub the repository with `SoftwareSystemFixtures.stubbed(repository, fixtures...)` rather than
-starting Spring — `SoftwareSystemServiceAvailabilityTest` is the worked example to copy.
+starting Spring — `SoftwareSystemAvailabilityTest` is the worked example to copy.
 
 Two rules, from the Phase 1 spec's testing decisions:
 

@@ -70,7 +70,7 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVect
  * produced it. Whatever replaces those internals must keep these answers, except where a test
  * names the decision that changes one.
  *
- * <p>Follows {@code SoftwareSystemServiceAvailabilityTest}: in-memory fixtures, a stubbed repository,
+ * <p>Follows {@code SoftwareSystemAvailabilityTest}: in-memory fixtures, a stubbed repository,
  * no Spring, Mongo or Docker.
  */
 public class AvailabilityCharacterizationTest {

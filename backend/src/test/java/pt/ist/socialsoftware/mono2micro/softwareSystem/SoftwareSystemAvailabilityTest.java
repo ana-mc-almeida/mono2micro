@@ -30,7 +30,7 @@ import static pt.ist.socialsoftware.mono2micro.representationCollection.external
  * answer, never which map was read or which method was called, because those internals are
  * exactly what the Phase 1 refactor is meant to be free to change.
  */
-public class SoftwareSystemServiceAvailabilityTest {
+public class SoftwareSystemAvailabilityTest {
 
 	@Mock
 	private RepresentationRepository representationRepository;
