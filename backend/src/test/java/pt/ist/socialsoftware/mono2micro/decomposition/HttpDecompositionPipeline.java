@@ -1,6 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.decomposition;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -326,14 +327,32 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	// Quality assessment.
 
-	/** The chain's current position as stored, as the view reads it: metrics are those of its last calculation. */
+	/** The chain's current position as stored, as the view reads it: metrics are those of its last calculation (see {@link #withClusterMetrics}). */
 	JsonNode getClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId);
+		return withClusterMetrics(getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId));
 	}
 
 	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
 	JsonNode updateClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}/update", currentPosition(clusterRepresentationId));
+		return withClusterMetrics(getJson("/clusterRepresentation/{id}/update", currentPosition(clusterRepresentationId)));
+	}
+
+	/**
+	 * The card with each cluster's {@code metrics} read from the metric table's endpoint (D-044), so the tests read them through that endpoint and
+	 * not from the clusters. Only an up-to-date card gets them, since that read brings an outdated one up to date, which
+	 * a test of {@code outdated} must not see; no test reads a cluster's metrics from an outdated card.
+	 */
+	private JsonNode withClusterMetrics(JsonNode card) {
+		if (card.path("outdated").asBoolean())
+			return card;
+		JsonNode clusterMetrics = getJson("/clusterRepresentation/{id}/clusterMetrics", card.path("id").asText());
+		card.path("clusters").fields().forEachRemaining(cluster -> ((ObjectNode) cluster.getValue()).set("metrics", clusterMetrics.path(cluster.getKey())));
+		return card;
+	}
+
+	/** The metric table's read: each cluster's metrics by cluster name, recalculated first if an edit made them outdated (D-044). */
+	JsonNode getClusterMetrics(String clusterRepresentationId) {
+		return getJson("/clusterRepresentation/{id}/clusterMetrics", currentPosition(clusterRepresentationId));
 	}
 
 	/** Functionality metrics, keyed by functionality name under {@code functionalities}. */

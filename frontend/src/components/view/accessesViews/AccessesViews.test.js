@@ -31,17 +31,23 @@ const EDITED = { ...CLUSTER_REPRESENTATION, id: 'cr2' };
 
 const CLUSTERS = {
     Cluster0: {
-        name: 'Cluster0', metrics: { Cohesion: 0.5, Coupling: 0.25, Complexity: 3 },
+        name: 'Cluster0',
         elements: [{ id: 1, name: 'Author' }, { id: 2, name: 'Book' }], couplingDependencies: { Cluster1: [3] },
     },
     Cluster1: {
-        name: 'Cluster1', metrics: { Cohesion: 1, Coupling: 0.5, Complexity: 2 },
+        name: 'Cluster1',
         elements: [{ id: 3, name: 'Reader' }], couplingDependencies: { Cluster0: [1] },
     },
     Cluster2: {
-        name: 'Cluster2', metrics: { Cohesion: 1, Coupling: 0, Complexity: 0 },
+        name: 'Cluster2',
         elements: [{ id: 4, name: 'Shelf' }], couplingDependencies: {},
     },
+};
+// Ticket 13: the metric table reads each cluster's metrics on its own (D-044), so the clusters here carry none.
+const CLUSTER_METRICS = {
+    Cluster0: { Cohesion: 0.5, Coupling: 0.25, Complexity: 3 },
+    Cluster1: { Cohesion: 1, Coupling: 0.5, Complexity: 2 },
+    Cluster2: { Cohesion: 1, Coupling: 0, Complexity: 0 },
 };
 
 function functionality(name, type, entities, entitiesPerCluster) {
@@ -101,6 +107,7 @@ describe('the accesses view screen', () => {
             'PUT /clusterRepresentation/cr2/graphLayout': null,
             'GET /clusterRepresentation/cr1/Accesses%20Based/getSearchItems': SEARCH_ITEMS,
             'GET /clusterRepresentation/cr1/getClusters': CLUSTERS,
+            'GET /clusterRepresentation/cr1/clusterMetrics': CLUSTER_METRICS,
             'GET /accesses/cr1/getFunctionalitiesAndFunctionalitiesClusters': {
                 functionalities: { lend: functionalityDto(LEND), getBook: functionalityDto(GET_BOOK) },
                 functionalitiesClusters: { lend: [CLUSTERS.Cluster0, CLUSTERS.Cluster1], getBook: [CLUSTERS.Cluster0, CLUSTERS.Cluster1] },
@@ -211,14 +218,17 @@ describe('the accesses view screen', () => {
         await chooseFromSpeedDial(user, 'Go to Metrics');
 
         const table = await screen.findByRole('table');
-        expect(tableRows(table)).toEqual([
+        await waitFor(() => expect(tableRows(table)).toEqual([
             ['Cluster', 'Entities', 'Functionalities', 'Cohesion', 'Coupling', 'Complexity'],
             ['Cluster0', '2', '2', '0.5', '0.25', '3'],
             ['Cluster1', '1', '2', '1', '0.5', '2'],
             ['Cluster2', '1', 'fetching...', '1', '0', '0'],
-        ]);
-        // the clusters are fetched again, so the table matches them
-        expect(backend.sent().slice(before)).toContain('GET /accesses/cr1/getClustersAndClustersFunctionalities');
+        ]));
+        // the clusters are fetched again, so the table matches them, and then their metrics
+        expect(backend.sent().slice(before)).toEqual(expect.arrayContaining([
+            'GET /accesses/cr1/getClustersAndClustersFunctionalities',
+            'GET /clusterRepresentation/cr1/clusterMetrics',
+        ]));
         expect(screen.getByRole('button', { name: 'Metrics' })).toBeDisabled();
 
         await user.click(screen.getByRole('button', { name: 'Inter Coupling Cluster' }));

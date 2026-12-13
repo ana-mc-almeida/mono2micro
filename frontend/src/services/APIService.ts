@@ -326,6 +326,14 @@ export class APIService {
         return this.axios.get<Record<number, Cluster>>("/clusterRepresentation/" + clusterRepresentationId + "/getClusters");
     }
 
+    // Each cluster's metrics by cluster name, recomputed first if an edit made them outdated. Only
+    // the metric table shows them, so it reads them on its own (ticket 13, D-044).
+    getClusterMetrics(
+        clusterRepresentationId: string
+    ) {
+        return this.axios.get<Record<string, Record<string, number>>>("/clusterRepresentation/" + clusterRepresentationId + "/clusterMetrics");
+    }
+
     updateClusterRepresentation(
         clusterRepresentationId: string
     ) {
