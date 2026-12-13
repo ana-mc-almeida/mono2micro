@@ -36,7 +36,7 @@ import static org.mockito.Mockito.mock;
  * query for each fixture.
  *
  * <p>This works because availability is derived from representation <em>types</em> alone,
- * compared against {@link Representation#representationGroupToRepresentations}. The uploaded
+ * compared against {@link pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups#GROUPS}. The uploaded
  * file contents are never consulted, so the fixtures carry none.
  *
  * <p>There is one fixture per representation group the tool defines, plus {@link #empty()}.
@@ -169,8 +169,8 @@ public class SoftwareSystemFixtures {
 
 	/**
 	 * Makes a mocked repository answer {@code findBySoftwareSystemId} for each fixture, and
-	 * {@code findBySoftwareSystemIdAndType} and {@code findMonolithRepresentationsBySoftwareSystemId}
-	 * by the same filters the real default methods apply.
+	 * {@code findBySoftwareSystemIdAndType}, {@code findMonolithRepresentationsBySoftwareSystemId}
+	 * and {@code findMonolithKindsBySoftwareSystemId} by the same filters the real default methods apply.
 	 * Mockito 2.23 cannot call a real default method of an interface mock, hence the explicit
 	 * answer. Returns the repository.
 	 */
@@ -184,6 +184,8 @@ public class SoftwareSystemFixtures {
 				.when(representationRepository).findBySoftwareSystemIdAndType(anyString(), anyString());
 		doAnswer(invocation -> RepresentationRepository.monolithRepresentations(representationRepository.findBySoftwareSystemId(invocation.getArgument(0))))
 				.when(representationRepository).findMonolithRepresentationsBySoftwareSystemId(anyString());
+		doAnswer(invocation -> RepresentationRepository.monolithKinds(representationRepository.findBySoftwareSystemId(invocation.getArgument(0))))
+				.when(representationRepository).findMonolithKindsBySoftwareSystemId(anyString());
 		return representationRepository;
 	}
 

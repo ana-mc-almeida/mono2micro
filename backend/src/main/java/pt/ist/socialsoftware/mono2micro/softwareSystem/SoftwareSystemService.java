@@ -18,8 +18,6 @@ import pt.ist.socialsoftware.mono2micro.representation.service.RepresentationSer
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -47,19 +45,6 @@ public class SoftwareSystemService {
 		if (softwareSystemRepository.existsByName(softwareSystemName))
 			throw new KeyAlreadyExistsException();
 		return softwareSystemRepository.save(new SoftwareSystem(softwareSystemName));
-	}
-
-	public Map<String, List<String>> getRepresentationGroups() {
-		return Representation.representationGroupToRepresentations;
-	}
-
-	public List<String> getSoftwareSystemRepresentationGroups(String softwareSystemId) {
-		Set<String> representationTypes = representationKinds(softwareSystemId);
-
-		return Representation.representationGroupToRepresentations.entrySet().stream()
-				.filter(entry -> representationTypes.containsAll(entry.getValue()))
-				.map(Map.Entry::getKey)
-				.collect(Collectors.toList());
 	}
 
 	public List<SoftwareSystem> getSoftwareSystems() {
@@ -96,11 +81,5 @@ public class SoftwareSystemService {
 		for (Representation representation : representationRepository.findBySoftwareSystemId(softwareSystemId))
 			representationService.deleteRepresentation(representation.getId());
 		softwareSystemRepository.delete(softwareSystem);
-	}
-
-	private Set<String> representationKinds(String softwareSystemId) {
-		return representationRepository.findMonolithRepresentationsBySoftwareSystemId(softwareSystemId).stream()
-				.map(Representation::getType)
-				.collect(Collectors.toSet());
 	}
 }

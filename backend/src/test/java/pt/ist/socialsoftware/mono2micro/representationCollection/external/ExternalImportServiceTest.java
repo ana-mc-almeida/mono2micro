@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.representationCollection.external;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,6 +13,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 /**
  * The one import entry (D-018): a request goes to the importer that reads its kinds.
@@ -21,7 +23,7 @@ class ExternalImportServiceTest {
 
 	private final RecordingImporter files = new RecordingImporter("Accesses", "IDToEntity");
 	private final RecordingImporter clusters = new RecordingImporter("Expert Clustering");
-	private final ExternalImportService service = new ExternalImportService(Arrays.asList(files, clusters));
+	private final ExternalImportService service = new ExternalImportService(Arrays.asList(files, clusters), mock(RepresentationRepository.class));
 
 	@Test
 	@DisplayName("A request goes to the importer that reads its kinds")
@@ -67,7 +69,8 @@ class ExternalImportServiceTest {
 	@Test
 	@DisplayName("Two importers that read one kind stop the boot")
 	void twoImportersOfOneKindAreRefused() {
-		assertThatThrownBy(() -> new ExternalImportService(Arrays.asList(files, new RecordingImporter("Expert Clustering", "Accesses"))))
+		assertThatThrownBy(() -> new ExternalImportService(Arrays.asList(files, new RecordingImporter("Expert Clustering", "Accesses")),
+				mock(RepresentationRepository.class)))
 				.isInstanceOf(IllegalStateException.class)
 				.hasMessageContaining("Accesses");
 	}
