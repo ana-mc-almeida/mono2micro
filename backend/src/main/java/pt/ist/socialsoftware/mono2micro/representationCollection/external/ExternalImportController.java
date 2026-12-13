@@ -29,19 +29,18 @@ public class ExternalImportController {
 	ExternalImportService externalImportService;
 
 	/**
-	 * Imports files into the software system: {@code representationTypes[i]} is the kind of {@code representations[i]}. The upload group in the
-	 * path is not read.
+	 * Imports files into the software system: {@code kinds[i]} is the kind of {@code files[i]}.
 	 */
-	@PostMapping(value = "/softwareSystems/{softwareSystemId}/addRepresentations/{representationInfoType}")
+	@PostMapping(value = "/softwareSystems/{softwareSystemId}/import")
 	public ResponseEntity<HttpStatus> importFiles(
 			@PathVariable String softwareSystemId,
-			@Nullable @RequestParam List<String> representationTypes,
-			@Nullable @RequestParam List<MultipartFile> representations
+			@Nullable @RequestParam List<String> kinds,
+			@Nullable @RequestParam List<MultipartFile> files
 	) {
 		logger.debug("importFiles");
 
 		try {
-			externalImportService.importFiles(new ExternalImportRequest(softwareSystemId, representationTypes, contents(representations)));
+			externalImportService.importFiles(new ExternalImportRequest(softwareSystemId, kinds, contents(files)));
 			return new ResponseEntity<>(HttpStatus.CREATED);
 
 		} catch (Exception e) {

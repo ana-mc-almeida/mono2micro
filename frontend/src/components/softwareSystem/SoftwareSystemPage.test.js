@@ -50,7 +50,9 @@ const LOAD_REPRESENTATIONS = [
 ];
 const LOAD_GROUPS = 'GET /softwareSystems/sys1/getSoftwareSystemRepresentationGroups';
 const ON_OPENING = [SOFTWARE_SYSTEM, ...LOAD_REPRESENTATIONS, LOAD_GROUPS, 'GET /softwareSystems/getRepresentationGroups'];
-const ADD_REPOSITORY = 'POST /softwareSystems/sys1/addRepresentations/Repository%20Based';
+// Ticket 14: the files go to the one import entry, as kinds and files at the same
+// positions; the group is no longer in the path, which the backend never read.
+const ADD_REPOSITORY = 'POST /softwareSystems/sys1/import';
 
 function section(heading) {
     return screen.getByRole('heading', { name: heading }).nextElementSibling;
@@ -284,7 +286,7 @@ describe('the software system page', () => {
             expect(submit).toBeEnabled();
         });
 
-        it('uploads the chosen files under the group, then reloads the representations and closes', async () => {
+        it('uploads the chosen files, each with its kind, then reloads the representations and closes', async () => {
             const { user } = await openPage();
             const dialog = await openAddRepresentation(user);
             await chooseRepository(user, dialog);
@@ -299,8 +301,8 @@ describe('the software system page', () => {
                 ...LOAD_REPRESENTATIONS,
             ]));
             expect(backend.bodyOf(ADD_REPOSITORY)).toEqual({
-                representationTypes: ['Changes Authorship', 'File Changes'],
-                representations: ['File(authors.json)', 'File(commits.json)'],
+                kinds: ['Changes Authorship', 'File Changes'],
+                files: ['File(authors.json)', 'File(commits.json)'],
             });
         });
 

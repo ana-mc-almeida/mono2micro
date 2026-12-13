@@ -68,25 +68,24 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	ResponseEntity<String> uploadRepresentations(String softwareSystemId, SimilarityCase similarityCase) {
 		MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
 
-		// Index-aligned repeated parts: representationTypes[i] describes representations[i].
+		// Index-aligned repeated parts: kinds[i] describes files[i].
 		// LinkedHashMap keeps the group's declared order, which the backend relies on only in
 		// that it pairs the two lists by position.
 		for (Map.Entry<String, String> representation : similarityCase.representations().entrySet()) {
 			byte[] content = RepresentationFiles.read(caseName, representation.getValue());
-			form.add("representationTypes", representation.getKey());
-			form.add("representations", filePart(content, caseName + representation.getValue()));
+			form.add("kinds", representation.getKey());
+			form.add("files", filePart(content, caseName + representation.getValue()));
 		}
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		return rest.exchange(
-				base + "/softwareSystems/{id}/addRepresentations/{group}",
+				base + "/softwareSystems/{id}/import",
 				HttpMethod.POST,
 				new HttpEntity<>(form, headers),
 				String.class,
-				softwareSystemId,
-				similarityCase.representationGroup());
+				softwareSystemId);
 	}
 
 	@Override
