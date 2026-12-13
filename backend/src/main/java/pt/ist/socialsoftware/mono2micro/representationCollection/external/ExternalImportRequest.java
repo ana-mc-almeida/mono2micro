@@ -1,0 +1,48 @@
+package pt.ist.socialsoftware.mono2micro.representationCollection.external;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * One upload to the import entry: files, each with its kind, for a software system.
+ */
+public final class ExternalImportRequest {
+	private final String softwareSystemId;
+	private final List<ExternalFile> files;
+
+	/**
+	 * Pairs the upload's two lists, as the form sends them: {@code kinds[i]} is the kind of {@code contents[i]}. A request with neither list imports
+	 * nothing.
+	 *
+	 * @throws IllegalArgumentException
+	 * if the two lists have different sizes
+	 */
+	public ExternalImportRequest(String softwareSystemId, List<String> kinds, List<byte[]> contents) {
+		List<String> pairedKinds = kinds == null ? Collections.emptyList() : kinds;
+		List<byte[]> pairedContents = contents == null ? Collections.emptyList() : contents;
+		if (pairedKinds.size() != pairedContents.size())
+			throw new IllegalArgumentException("Number of representations is different from the number of representation types.");
+
+		List<ExternalFile> files = new ArrayList<>();
+		for (int i = 0; i < pairedKinds.size(); i++)
+			files.add(new ExternalFile(pairedKinds.get(i), pairedContents.get(i)));
+
+		this.softwareSystemId = softwareSystemId;
+		this.files = Collections.unmodifiableList(files);
+	}
+
+	public String getSoftwareSystemId() {
+		return softwareSystemId;
+	}
+
+	public List<ExternalFile> getFiles() {
+		return files;
+	}
+
+	/** The kind of each file, in the files' order. */
+	public List<String> getKinds() {
+		return files.stream().map(ExternalFile::getKind).collect(Collectors.toList());
+	}
+}

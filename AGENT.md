@@ -122,10 +122,11 @@ make build
     `DecompositionE2ETest`, which drives the real pipeline for every case x Similarity kind
     combination and pins the clusters each produces, `PipelineCharacterizationE2ETest`,
     which pins manual editing, undo/redo, metrics, MoJo/Purity, expert import and the
-    Context Mapper export over REST, and `EditingChainE2ETest`, which pins what the editing
+    Context Mapper export over REST, `EditingChainE2ETest`, which pins what the editing
     chain adds over REST against Mongo: the card keeps the root's id as `chainId`, a snapshot
     is a chain of its own, the graph layout is kept per representation, and only a root can be
-    deleted, with its whole chain. **Needs the stack up** —
+    deleted, with its whole chain, and `ExternalImportE2ETest`, which pins the import entry's
+    refusal of a re-sent kind over REST. **Needs the stack up** —
     `docker compose up -d mongo scripts`, plus `functionality_refactor` for the export —
     and **skips**, naming the service, when one is unreachable (`decomposition/Stack`).
     The skip is per test, so surefire counts it. With `REQUIRE_STACK=true` it **fails**
@@ -396,7 +397,8 @@ A service that needs a software system's representation of some kind calls
 | Concept | Location | Notes |
 | ------- | -------- | ----- |
 | **SoftwareSystem** | `<pkg>/softwareSystem/` | Top-level container `{id, name}`; REST under `/softwareSystems`. Not `System`, because of `java.lang.System` |
-| **Representation** | `<pkg>/representation/` | Abstract + factory in `domain/`. Its abstract subclass `MonolithRepresentation` (D-042), the model's Monolith Type, is the parent of every kind that represents the monolith: 7 kinds, 5 in `analytical/` and the 2 id maps in `entityDictionary/`, each named by its `@JsonTypeName`, that share one `init()`. `ClusterRepresentation` is the Microservices Type. Four _groups_ in `Representation`: `Accesses Based`, `Repository Based`, `Code Embeddings Based`, `Structure Based` |
+| **Representation** | `<pkg>/representation/` | Abstract, in `domain/`. Its abstract subclass `MonolithRepresentation` (D-042), the model's Monolith Type, is the parent of every kind that represents the monolith: 7 kinds, 5 in `analytical/` and the 2 id maps in `entityDictionary/`, each named by its `@JsonTypeName`, that share one `init()`. `ClusterRepresentation` is the Microservices Type. `representation/` reads and deletes them; they come in through the import entry. Four _groups_ in `Representation`: `Accesses Based`, `Repository Based`, `Code Embeddings Based`, `Structure Based` |
+| **External import** | `<pkg>/representationCollection/external/` | The model's _External_ (D-006, D-018). `ExternalImportService` sends each request to the `ExternalImporter` that reads its kinds; importers are Spring components, so a new one is its class, and two that read one kind stop the boot. `RepresentationFileImporter` reads every `MonolithRepresentation` kind the scan finds, refuses one the software system holds, and calls each kind's `init()` |
 | **Similarity** | `<pkg>/similarity/domain/` | Abstract; `SimilarityScipy` mid-layer; 6 concrete leaves. Each leaf builds its own DTO (`toDto()`), and each request DTO, a JSON subtype found by the scan, builds its Similarity (`newSimilarity(representations)`), so no factory lists the types (D-030). Holds `kindName` and the `representations` its kind reads, and is unique on them, its profile, settings and weights (D-010, D-016). Made on the software system: `GET /softwareSystems/{id}/similarities/available` is the kinds' derivation record, `POST …/similarities/create` refuses a kind the system does not offer with 422 |
 | **Similarity kind** | `<pkg>/similarity/kind/` | 8 kinds, each a `VariableFeature` of `SimilarityKindFamily` named by its `@JsonTypeName`. A kind declares what it requires, the `SimilarityScipy` type that computes it (`similarityType()`), its `informationBlocks()`, its `defaultWeights()` (whose types a request must send), its `settings()` (what its form shows besides the linkage type, the profile and the weights), and where they apply `scopedRepresentationType()` (the representation a profile of it selects) and `requiresClusterTypeConversion()`. `SimilarityKind.getByName` finds one |
 | **Profile** | `<pkg>/refactoring/domainKnowledge/expertKnowledge/` | _Expert knowledge_ (D-017): `{id, name, units, representation, retired}`, a named selection of a representation's units that scopes a Similarity or recommendation. **Immutable**: a move saves new versions of the profiles it changes; discarding one (by a move or a delete) retires it while a Similarity or recommendation uses it, and deletes it otherwise. Unassigned is computed, never stored. `Similarity.profile` and `Recommendation.profile` are nullable, and null means every unit; consumers go through `Profile.unitsOf`. A representation lists its units with `Representation.readUnits` (null: no profile can scope it). Endpoints in `ProfileController`. `Profile` is the one feature of `ExpertKnowledgeFamily` (member type `ExpertKnowledge`): it requires any kind that declares a `scopedRepresentationType()`, so the selector (`GET /softwareSystems/{id}/profiles/available?kindName=`, then `GET …/profiles?kindName=` for the list) and the Profiles button (`GET …/profiles/representationTypes`) follow the kinds, and a profile on a kind that takes none is a 422. The repositories query `existsByProfile_Id`: the underscore walks the reference, since a plain `ProfileId` clashes with the `getProfileId()` getter |
@@ -413,11 +415,11 @@ A service that needs a software system's representation of some kind calls
 
 ## Extension points
 
-Some extensible axes are still a `*Factory` dispatching on a type string:
-`RepresentationFactory` and `RecommendationFactory`. The others register themselves:
-Similarity types through their request DTOs, algorithm operations and `Weights` by the
-self-registration scan, and manual operations through the `ManualOperationHandlers`
-registry (D-014).
+Two extensible axes are still a `*Factory` dispatching on a type string:
+`RecommendationFactory` and `RepresentationDtoFactory`. The others register themselves:
+Similarity types through their request DTOs, algorithm operations, representation kinds and
+`Weights` by the self-registration scan, manual operations through the
+`ManualOperationHandlers` registry (D-014), and importers as Spring components (D-045).
 
 The Python side documents its own seam in `scripts/main.py`:
 
@@ -479,12 +481,12 @@ must know the key to display it.
 
 ### New representation
 
-New subclass in `<pkg>/representation/analytical/domain/` with a type constant, annotated
-`@JsonTypeName` with it so `RepresentationKindFamily` finds it, and overriding `readUnits`
-if a profile can select its units → case in
-`RepresentationFactory` → entry in `Representation.representationGroupToRepresentations`
-→ matching `RepresentationInformation` subclass + factory case → frontend
-`models/representation/files/` + `RepresentationFactory.ts`.
+New subclass of `MonolithRepresentation` in `<pkg>/representation/analytical/domain/` with a type
+constant, annotated `@JsonTypeName` with it so `RepresentationKindFamily` and
+`RepresentationFileImporter` find it, and overriding `readUnits` if a profile can select its
+units → entry in `Representation.representationGroupToRepresentations` → DTO + case in
+`RepresentationDtoFactory` → matching `RepresentationInformation` subclass + factory case →
+frontend `models/representation/files/` + `RepresentationFactory.ts`.
 
 ### New Similarity kind
 

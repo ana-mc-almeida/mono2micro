@@ -46,7 +46,7 @@ interface DecompositionPipeline {
 	/**
 	 * Step 2. Uploads every file the case's representation group requires, in one request.
 	 *
-	 * <p>It has to be one request: {@code RepresentationService} rejects a second upload of a
+	 * <p>It has to be one request: {@code RepresentationFileImporter} rejects a second upload of a
 	 * type the software system already holds with "Re-sending representations is not allowed."
 	 */
 	void addRepresentations(String softwareSystemId, SimilarityCase similarityCase);
@@ -69,8 +69,8 @@ interface DecompositionPipeline {
 	/**
 	 * How many representations the software system currently holds.
 	 *
-	 * <p>Not part of the pipeline — it guards step 2. {@code RepresentationService} returns
-	 * <em>silently</em> when both request parameters bind to null, so a malformed upload
+	 * <p>Not part of the pipeline — it guards step 2. {@code ExternalImportService} returns
+	 * <em>silently</em> when the request binds no files, so a malformed upload
 	 * reports success and fails several steps later with an unrelated error.
 	 */
 	int representationCount(String softwareSystemId);

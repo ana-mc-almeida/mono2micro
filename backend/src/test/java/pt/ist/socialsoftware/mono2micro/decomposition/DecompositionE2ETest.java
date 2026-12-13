@@ -15,7 +15,7 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
-import pt.ist.socialsoftware.mono2micro.representation.service.RepresentationService;
+import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
 
 import java.util.ArrayList;
@@ -87,7 +87,7 @@ class DecompositionE2ETest {
 	@Autowired
 	private SoftwareSystemService softwareSystemService;
 	@Autowired
-	private RepresentationService representationService;
+	private ExternalImportService externalImportService;
 	@Autowired
 	private SimilarityService similarityService;
 	@Autowired
@@ -125,8 +125,8 @@ class DecompositionE2ETest {
 
 			pipeline.addRepresentations(softwareSystemId, similarityCase);
 
-			// Guards a silent failure: RepresentationService returns without doing anything
-			// when both request parameters bind to null, which would otherwise surface several
+			// Guards a silent failure: the import entry returns without doing anything
+			// when the request binds no files, which would otherwise surface several
 			// steps later as an unrelated error.
 			assertThat(pipeline.representationCount(softwareSystemId))
 					.as("representations uploaded via %s", pipeline.layer())
@@ -179,7 +179,7 @@ class DecompositionE2ETest {
 		return Arrays.asList(
 				new HttpDecompositionPipeline(rest, port, caseName),
 				new ServiceDecompositionPipeline(
-						softwareSystemService, representationService,
+						softwareSystemService, externalImportService,
 						similarityService, clusterRepresentationService, editingChainService, caseName));
 	}
 

@@ -61,6 +61,11 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public void addRepresentations(String softwareSystemId, SimilarityCase similarityCase) {
+		require(uploadRepresentations(softwareSystemId, similarityCase), HttpStatus.CREATED, "add representations to " + softwareSystemId);
+	}
+
+	/** Uploads the case's representation files and returns the response as it is, for tests of a refused upload. */
+	ResponseEntity<String> uploadRepresentations(String softwareSystemId, SimilarityCase similarityCase) {
 		MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
 
 		// Index-aligned repeated parts: representationTypes[i] describes representations[i].
@@ -75,15 +80,13 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-		ResponseEntity<String> response = rest.exchange(
+		return rest.exchange(
 				base + "/softwareSystems/{id}/addRepresentations/{group}",
 				HttpMethod.POST,
 				new HttpEntity<>(form, headers),
 				String.class,
 				softwareSystemId,
 				similarityCase.representationGroup());
-
-		require(response, HttpStatus.CREATED, "add representations to " + softwareSystemId);
 	}
 
 	@Override
