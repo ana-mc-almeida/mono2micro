@@ -9,6 +9,7 @@ import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.repository.SoftwareSystemRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ProfileRepository;
+import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.RepresentationFactory;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
@@ -37,6 +38,7 @@ public class RepresentationService {
 	@Autowired
 	RecommendationService recommendationService;
 
+	// FIXME (ticket 14): removed in slice 2; RepresentationFileImporter reads the files instead
 	public void addRepresentations(String softwareSystemId, String representationInfoType, List<String> representationTypes, List<Object> representations)
 			throws Exception {
 		SoftwareSystem softwareSystem = softwareSystemRepository.getById(softwareSystemId);
@@ -58,7 +60,7 @@ public class RepresentationService {
 		for (int i = 0; i < representationTypes.size(); i++) {
 			String representationType = representationTypes.get(i);
 			byte[] representationFileStream = ((MultipartFile) representations.get(i)).getBytes();
-			Representation representation = RepresentationFactory.getRepresentation(representationType);
+			MonolithRepresentation representation = RepresentationFactory.getRepresentation(representationType);
 			String fileName = representation.init(softwareSystem, representationFileStream);
 			gridFsService.saveFile(new ByteArrayInputStream(representationFileStream), fileName);
 			representationRepository.save(representation);
@@ -81,16 +83,17 @@ public class RepresentationService {
 		representationRepository.deleteById(representationId);
 	}
 
+	// FIXME (ticket 36): deletes monolith representations only; ticket 36 decides whether it moves to a monolith representation's service
 	/**
-	 * Deletes an uploaded representation, with the Similarities and recommendations that read it.
+	 * Deletes a monolith representation, with the Similarities and recommendations that read it.
 	 *
 	 * @throws IllegalArgumentException
-	 * if it was not uploaded
+	 * if it is a cluster representation
 	 */
 	public void deleteSingleRepresentation(String representationId) {
 		Representation representation = getRepresentationById(representationId);
-		if (!representation.isUploaded())
-			throw new IllegalArgumentException("Representation " + representationId + " was not uploaded, so it is not deleted here.");
+		if (!(representation instanceof MonolithRepresentation))
+			throw new IllegalArgumentException("Representation " + representationId + " is a cluster representation, so it is not deleted here.");
 		similarityService.deleteSimilaritiesReading(representationId);
 		recommendationService.deleteRecommendationsReading(representationId);
 

@@ -22,8 +22,8 @@ import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.I
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
 
 /**
- * Represents an imported file during the creation of the software system
- * Inheritors might contain additional information relevant to the imported file
+ * A representation of a software system: of its monolith, a {@link MonolithRepresentation}, or of candidate microservices, a cluster
+ * representation. They are the model's two Types (D-042).
  */
 public abstract class Representation {
 	public static final String ACCESSES_TYPE = "Accesses Based";
@@ -45,16 +45,8 @@ public abstract class Representation {
 	@DBRef(lazy = true)
 	protected SoftwareSystem softwareSystem;
 
-	public abstract String init(SoftwareSystem softwareSystem, byte[] representationFile) throws Exception;
-
 	@JsonIgnore
 	public abstract String getType();
-
-	/** Whether the representation was read from a file the software system uploaded. A cluster representation is imported or produced instead. */
-	@JsonIgnore
-	public boolean isUploaded() {
-		return true;
-	}
 
 	/**
 	 * Every unit in this representation's file that a profile can select (D-017), or null when no profile can scope this

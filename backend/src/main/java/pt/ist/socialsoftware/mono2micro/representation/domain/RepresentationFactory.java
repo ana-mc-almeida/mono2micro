@@ -17,7 +17,7 @@ import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.I
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
 
 public class RepresentationFactory {
-	public static Representation getRepresentation(String representationType) {
+	public static MonolithRepresentation getRepresentation(String representationType) {
 		switch (representationType) {
 		case ACCESSES:
 			return new AccessesRepresentation();

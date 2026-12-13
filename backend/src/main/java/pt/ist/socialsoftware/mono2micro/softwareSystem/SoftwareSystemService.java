@@ -74,9 +74,10 @@ public class SoftwareSystemService {
 		return RepresentationDtoFactory.getFactory().getRepresentationDtos(getRepresentations(softwareSystemId));
 	}
 
-	/** The representations the software system uploaded; its cluster representations are listed by Similarity. */
+	// FIXME (ticket 36): returns monolith representations only, though typed Representation; ticket 36 decides whether it moves or is retyped
+	/** The software system's monolith representations; its cluster representations are listed by Similarity. */
 	public List<Representation> getRepresentations(String softwareSystemId) {
-		return representationRepository.findUploadedBySoftwareSystemId(softwareSystemId);
+		return representationRepository.findMonolithRepresentationsBySoftwareSystemId(softwareSystemId);
 	}
 
 	/** The cluster representations of the software system: those of its Similarities. */
@@ -98,7 +99,7 @@ public class SoftwareSystemService {
 	}
 
 	private Set<String> representationKinds(String softwareSystemId) {
-		return representationRepository.findUploadedBySoftwareSystemId(softwareSystemId).stream()
+		return representationRepository.findMonolithRepresentationsBySoftwareSystemId(softwareSystemId).stream()
 				.map(Representation::getType)
 				.collect(Collectors.toSet());
 	}
