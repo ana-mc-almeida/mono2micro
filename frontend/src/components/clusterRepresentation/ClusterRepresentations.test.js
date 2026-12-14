@@ -253,8 +253,8 @@ describe('the decomposition screen', () => {
 
             expect(create).toBeDisabled();
             await user.type(screen.getByLabelText('Expert Name'), 'exp1');
-            // U24: the file is labelled Optional (and the backend takes it as
-            // optional), but the button requires it.
+            // U24: the file is labelled Optional, but the button requires it, and
+            // since ticket 14 so does the backend.
             expect(create).toBeDisabled();
             await user.upload(screen.getByLabelText('Expert File (Optional)'), expertFile());
             expect(create).toBeEnabled();
