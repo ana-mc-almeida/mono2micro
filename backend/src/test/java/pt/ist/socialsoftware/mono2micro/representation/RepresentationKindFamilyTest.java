@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The representation kinds are a family (D-025). Each kind has an id but is not a variable feature. A kind is present when the software system
- * uploaded a representation of it, or when the input is one of it (ticket 12).
+ * holds a monolith representation of it, or when the input is one of it (ticket 12).
  */
 public class RepresentationKindFamilyTest {
 
@@ -52,7 +52,7 @@ public class RepresentationKindFamilyTest {
 		assertThat(context.isPresent(StructureRepresentation.class)).isFalse();
 	}
 
-	/** A cluster representation is imported or produced, never uploaded: holding one makes no kind present, so no manual operation is offered. */
+	/** A cluster representation, imported or produced, is no monolith representation: holding one makes no kind present, so no manual operation is offered. */
 	@Test
 	public void aClusterRepresentationTheSystemHoldsMakesNoKindPresent() {
 		AvailabilityContext context = families.contextFor(Arrays.asList(new IDToEntityRepresentation(), new PartitionsClusterRepresentation()));

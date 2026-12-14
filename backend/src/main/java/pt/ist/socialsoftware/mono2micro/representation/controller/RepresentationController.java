@@ -5,15 +5,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.lang.Nullable;
 import org.springframework.web.bind.annotation.*;
 // FIXME (ticket 07): unused import, left over from a copied logger; remove
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemController;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.service.RepresentationService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping(value = "/mono2micro")
@@ -66,25 +63,6 @@ public class RepresentationController {
 			return new ResponseEntity<>(
 					RepresentationDtoFactory.getFactory().getRepresentationDto(representationService.getRepresentationById(representationId)),
 					HttpStatus.OK);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@PostMapping(value = "/softwareSystems/{softwareSystemId}/addRepresentations/{representationInfoType}")
-	public ResponseEntity<HttpStatus> addRepresentations(
-			@PathVariable String softwareSystemId,
-			@PathVariable String representationInfoType,
-			@Nullable @RequestParam List<String> representationTypes,
-			@Nullable @RequestParam List<Object> representations
-	) {
-		logger.debug("addRepresentations");
-
-		try {
-			representationService.addRepresentations(softwareSystemId, representationInfoType, representationTypes, representations);
-			return new ResponseEntity<>(HttpStatus.CREATED);
 
 		} catch (Exception e) {
 			e.printStackTrace();

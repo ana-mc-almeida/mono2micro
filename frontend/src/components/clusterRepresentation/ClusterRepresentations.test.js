@@ -62,6 +62,9 @@ const opening = cardId => [
 ];
 const OPENING = opening('cr1');
 const RUN = 'POST /similarities/sim1/operations';
+// Ticket 14: an expert decomposition goes to the software system's one import entry,
+// with the page's Similarity in the form, and a success is a 201 (upstream: 200).
+const IMPORT_EXPERT = 'POST /softwareSystems/sys1/import';
 const URL_PATH = '/softwareSystems/sys1/similarities/sim1/clusterRepresentation';
 const PAGES = '/softwareSystems/sys1/similarities/sim1/cr1';
 // Ticket 12: a card is its editing chain's current position. This one's chain is cr1, and an edit made
@@ -82,7 +85,7 @@ describe('the decomposition screen', () => {
             [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
             [LOAD_METRICS]: metricsFor(METRICS),
             [RUN]: reply(201),
-            'POST /similarity/sim1/createExpertClusterRepresentation': reply(200),
+            [IMPORT_EXPERT]: reply(201),
             'DELETE /clusterRepresentation/cr1/delete': reply(200),
             // Ticket 13: it answers the metrics alone, not the card (D-047).
             'POST /clusterRepresentation/cr2/updateMetrics': METRICS,
@@ -261,8 +264,8 @@ describe('the decomposition screen', () => {
 
             expect(create).toBeDisabled();
             await user.type(screen.getByLabelText('Expert Name'), 'exp1');
-            // U24: the file is labelled Optional (and the backend takes it as
-            // optional), but the button requires it.
+            // U24: the file is labelled Optional, but the button requires it, and
+            // since ticket 14 so does the backend.
             expect(create).toBeDisabled();
             await user.upload(screen.getByLabelText('Expert File (Optional)'), expertFile());
             expect(create).toBeEnabled();
@@ -277,9 +280,9 @@ describe('the decomposition screen', () => {
             await user.click(screen.getByRole('button', { name: 'Create Expert' }));
 
             await waitFor(() => expect(backend.sent()).toEqual(
-                [...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation', ...loading('cr1')]));
-            expect(backend.bodyOf('POST /similarity/sim1/createExpertClusterRepresentation'))
-                .toEqual({ expertName: 'exp1', expertFile: 'File(expert.json)' });
+                [...OPENING, IMPORT_EXPERT, ...loading('cr1')]));
+            expect(backend.bodyOf(IMPORT_EXPERT))
+                .toEqual({ kinds: 'Expert Clustering', files: 'File(expert.json)', similarityId: 'sim1', name: 'exp1' });
             await waitFor(() => expect(screen.queryByLabelText('Expert Name')).toBeNull());
         });
 
@@ -287,7 +290,7 @@ describe('the decomposition screen', () => {
             [401, 'Upload failed. Expert name already exists.'],
             [400, 'Upload failed.'],
         ])('on a %i, says %j', async (status, message) => {
-            backend.on('POST /similarity/sim1/createExpertClusterRepresentation', reply(status));
+            backend.on(IMPORT_EXPERT, reply(status));
             const { user } = await open();
             await user.click(screen.getByRole('button', { name: 'Add Expert Decomposition' }));
 
@@ -296,11 +299,11 @@ describe('the decomposition screen', () => {
             await user.click(screen.getByRole('button', { name: 'Create Expert' }));
 
             expect(await screen.findByText(message)).toBeInTheDocument();
-            expect(backend.sent()).toEqual([...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation']);
+            expect(backend.sent()).toEqual([...OPENING, IMPORT_EXPERT]);
         });
 
         it('clears the status message when switching methods', async () => {
-            backend.on('POST /similarity/sim1/createExpertClusterRepresentation', reply(400));
+            backend.on(IMPORT_EXPERT, reply(400));
             const { user } = await open();
             await user.click(screen.getByRole('button', { name: 'Add Expert Decomposition' }));
             await user.type(screen.getByLabelText('Expert Name'), 'exp1');

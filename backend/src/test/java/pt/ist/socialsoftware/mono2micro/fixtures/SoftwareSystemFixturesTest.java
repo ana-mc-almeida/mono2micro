@@ -1,13 +1,14 @@
 package pt.ist.socialsoftware.mono2micro.fixtures;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
+import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
+import pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -18,10 +19,10 @@ import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation.COMMIT;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.CODE_EMBEDDINGS_TYPE;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.REPOSITORY_TYPE;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.STRUCTURE_TYPE;
+import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.ACCESSES_BASED;
+import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.CODE_EMBEDDINGS_BASED;
+import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.REPOSITORY_BASED;
+import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.STRUCTURE_BASED;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
 
 /**
@@ -43,7 +44,7 @@ public class SoftwareSystemFixturesTest {
 		Fixture fixture = SoftwareSystemFixtures.accessesBased();
 
 		assertThat(uploadedTypes(fixture)).containsExactlyInAnyOrder(ID_TO_ENTITY, ACCESSES);
-		assertThat(groups(fixture)).containsExactly(ACCESSES_TYPE);
+		assertThat(groups(fixture)).containsExactly(ACCESSES_BASED);
 	}
 
 	@Test
@@ -53,7 +54,7 @@ public class SoftwareSystemFixturesTest {
 		assertThat(uploadedTypes(fixture))
 				.containsExactlyInAnyOrder(ID_TO_ENTITY, ACCESSES, AUTHOR, COMMIT);
 		assertThat(groups(fixture))
-				.containsExactlyInAnyOrder(ACCESSES_TYPE, REPOSITORY_TYPE);
+				.containsExactlyInAnyOrder(ACCESSES_BASED, REPOSITORY_BASED);
 	}
 
 	@Test
@@ -63,7 +64,7 @@ public class SoftwareSystemFixturesTest {
 		assertThat(uploadedTypes(fixture))
 				.containsExactlyInAnyOrder(ID_TO_ENTITY, ENTITY_TO_ID, ACCESSES, CODE_EMBEDDINGS);
 		assertThat(groups(fixture))
-				.containsExactlyInAnyOrder(ACCESSES_TYPE, CODE_EMBEDDINGS_TYPE);
+				.containsExactlyInAnyOrder(ACCESSES_BASED, CODE_EMBEDDINGS_BASED);
 	}
 
 	@Test
@@ -73,7 +74,7 @@ public class SoftwareSystemFixturesTest {
 		assertThat(uploadedTypes(fixture))
 				.containsExactlyInAnyOrder(ID_TO_ENTITY, ENTITY_TO_ID, ACCESSES, STRUCTURE);
 		assertThat(groups(fixture))
-				.containsExactlyInAnyOrder(ACCESSES_TYPE, STRUCTURE_TYPE);
+				.containsExactlyInAnyOrder(ACCESSES_BASED, STRUCTURE_BASED);
 	}
 
 	/**
@@ -86,8 +87,8 @@ public class SoftwareSystemFixturesTest {
 		Fixture offered = SoftwareSystemFixtures.repositoryBased();
 		Fixture withheld = SoftwareSystemFixtures.accessesBased();
 
-		assertThat(groups(offered)).contains(REPOSITORY_TYPE);
-		assertThat(groups(withheld)).doesNotContain(REPOSITORY_TYPE);
+		assertThat(groups(offered)).contains(REPOSITORY_BASED);
+		assertThat(groups(withheld)).doesNotContain(REPOSITORY_BASED);
 
 		assertThat(uploadedTypes(offered)).contains(AUTHOR, COMMIT);
 		assertThat(uploadedTypes(withheld)).doesNotContain(AUTHOR, COMMIT);
@@ -100,7 +101,7 @@ public class SoftwareSystemFixturesTest {
 	 */
 	@Test
 	public void everyRepresentationGroupIsCoveredByAFixture() {
-		for (String group : Representation.representationGroupToRepresentations.keySet()) {
+		for (String group : UploadGroups.GROUPS.keySet()) {
 			assertThat(fixturesSatisfying(group))
 					.as("fixtures satisfying group <%s>", group)
 					.isNotEmpty();
@@ -156,11 +157,10 @@ public class SoftwareSystemFixturesTest {
 				.collect(Collectors.toList());
 	}
 
-	/** The representation groups the software system satisfies, as the software system service derives them. */
+	/** The representation groups the software system satisfies, as the import entry derives them. */
 	private static List<String> groups(Fixture fixture) {
-		SoftwareSystemService softwareSystemService = new SoftwareSystemService();
-		ReflectionTestUtils.setField(softwareSystemService, "representationRepository", SoftwareSystemFixtures.repositoryServing(fixture));
-		return softwareSystemService.getSoftwareSystemRepresentationGroups(fixture.getId());
+		ExternalImportService externalImportService = new ExternalImportService(Collections.emptyList(), SoftwareSystemFixtures.repositoryServing(fixture));
+		return externalImportService.getSoftwareSystemUploadGroups(fixture.getId());
 	}
 
 	private static List<Fixture> fixturesSatisfying(String group) {

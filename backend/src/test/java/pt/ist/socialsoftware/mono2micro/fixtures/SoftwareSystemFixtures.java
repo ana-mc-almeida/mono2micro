@@ -35,13 +35,16 @@ import static org.mockito.Mockito.mock;
  * {@link #stubbed(RepresentationRepository, Fixture...)} makes a mocked repository answer that
  * query for each fixture.
  *
- * <p>This works because availability is derived from representation <em>types</em> alone,
- * compared against {@link Representation#representationGroupToRepresentations}. The uploaded
+ * <p>This works because availability is derived from representation <em>kinds</em> alone: each
+ * kind's requirements are checked against the kinds the software system holds (D-019). The uploaded
  * file contents are never consulted, so the fixtures carry none.
  *
- * <p>There is one fixture per representation group the tool defines, plus {@link #empty()}.
- * Each fixture satisfies its own group and fails the others, so both the offered and the
- * withheld path are testable by picking two fixtures:
+ * <p>There is one fixture per upload group in
+ * {@link pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups#GROUPS}, plus {@link #empty()}.
+ * Each fixture satisfies its own group and no other, except that every group includes
+ * {@code Accesses Based}'s kinds, so every fixture but {@link #empty()} satisfies
+ * {@code Accesses Based} too. Both the offered and the withheld path are still testable by
+ * picking two fixtures:
  *
  * <pre>
  * Fixture offered = SoftwareSystemFixtures.repositoryBased(); // has authorship data
@@ -169,7 +172,8 @@ public class SoftwareSystemFixtures {
 
 	/**
 	 * Makes a mocked repository answer {@code findBySoftwareSystemId} for each fixture, and
-	 * {@code findBySoftwareSystemIdAndType} and {@code findUploadedBySoftwareSystemId} by the same filters the real default methods apply.
+	 * {@code findBySoftwareSystemIdAndType}, {@code findMonolithRepresentationsBySoftwareSystemId}
+	 * and {@code findMonolithKindsBySoftwareSystemId} by the same filters the real default methods apply.
 	 * Mockito 2.23 cannot call a real default method of an interface mock, hence the explicit
 	 * answer. Returns the repository.
 	 */
@@ -181,8 +185,10 @@ public class SoftwareSystemFixtures {
 				representationRepository.findBySoftwareSystemId(invocation.getArgument(0)),
 				invocation.getArgument(1)))
 				.when(representationRepository).findBySoftwareSystemIdAndType(anyString(), anyString());
-		doAnswer(invocation -> RepresentationRepository.uploaded(representationRepository.findBySoftwareSystemId(invocation.getArgument(0))))
-				.when(representationRepository).findUploadedBySoftwareSystemId(anyString());
+		doAnswer(invocation -> RepresentationRepository.monolithRepresentations(representationRepository.findBySoftwareSystemId(invocation.getArgument(0))))
+				.when(representationRepository).findMonolithRepresentationsBySoftwareSystemId(anyString());
+		doAnswer(invocation -> RepresentationRepository.monolithKinds(representationRepository.findBySoftwareSystemId(invocation.getArgument(0))))
+				.when(representationRepository).findMonolithKindsBySoftwareSystemId(anyString());
 		return representationRepository;
 	}
 

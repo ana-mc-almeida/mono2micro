@@ -14,7 +14,6 @@ import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -124,34 +123,6 @@ public class SoftwareSystemController {
 		} catch (KeyAlreadyExistsException e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getSoftwareSystemRepresentationGroups")
-	public ResponseEntity<List<String>> getSoftwareSystemRepresentationGroups(
-			@PathVariable String softwareSystemId
-	) {
-		logger.debug("getSoftwareSystemRepresentationGroups");
-
-		try {
-			return new ResponseEntity<>(softwareSystemService.getSoftwareSystemRepresentationGroups(softwareSystemId), HttpStatus.OK);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/softwareSystems/getRepresentationGroups")
-	public ResponseEntity<Map<String, List<String>>> getRepresentationGroups() {
-		logger.debug("getRepresentationInfoTypes");
-
-		try {
-			return new ResponseEntity<>(softwareSystemService.getRepresentationGroups(), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();

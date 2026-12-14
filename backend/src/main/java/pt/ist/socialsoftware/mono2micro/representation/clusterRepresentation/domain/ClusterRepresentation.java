@@ -1,13 +1,11 @@
 package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 
 import java.util.*;
 
@@ -39,12 +37,6 @@ public abstract class ClusterRepresentation extends Representation {
 	/** A cluster representation of {@code similarity}'s software system, measured with it. */
 	public ClusterRepresentation(Similarity similarity) {
 		setSimilarity(similarity);
-	}
-
-	/** A cluster representation is imported or produced, never read from an uploaded representation file. */
-	@Override
-	public String init(SoftwareSystem softwareSystem, byte[] representationFile) {
-		throw new UnsupportedOperationException("A cluster representation is not read from a representation file.");
 	}
 
 	/**
@@ -92,13 +84,6 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public void setExpert(boolean expert) {
 		this.expert = expert;
-	}
-
-	/** A cluster representation is imported or produced, never uploaded. */
-	@JsonIgnore
-	@Override
-	public boolean isUploaded() {
-		return false;
 	}
 
 	public List<RepresentationInformation> getRepresentationInformations() {

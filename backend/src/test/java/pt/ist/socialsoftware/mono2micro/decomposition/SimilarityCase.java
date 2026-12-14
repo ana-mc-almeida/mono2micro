@@ -42,12 +42,6 @@ final class SimilarityCase {
 	private static final String CODE_EMBEDDINGS = "Code Embeddings";
 	private static final String STRUCTURE = "Structure";
 
-	// Representation groups (Representation.java:25-28).
-	private static final String ACCESSES_GROUP = "Accesses Based";
-	private static final String REPOSITORY_GROUP = "Repository Based";
-	private static final String CODE_EMBEDDINGS_GROUP = "Code Embeddings Based";
-	private static final String STRUCTURE_GROUP = "Structure Based";
-
 	// Similarity type discriminators (SimilarityDto.java:14-21). Accesses and Repository share
 	// one implementation, SimilarityScipyAccessesAndRepository.
 	static final String SIMILARITY_ACCESSES_REPOSITORY = "SIMILARITY_SCIPY_ACCESSES_REPOSITORY";
@@ -59,7 +53,6 @@ final class SimilarityCase {
 
 	private final String label;
 	private final String kindName;
-	private final String representationGroup;
 
 	/** Representation type → fixture filename suffix, in upload order. */
 	private final Map<String, String> representations;
@@ -73,7 +66,6 @@ final class SimilarityCase {
 	private SimilarityCase(
 			String label,
 			String kindName,
-			String representationGroup,
 			Map<String, String> representations,
 			String similarityType,
 			List<Map<String, Object>> weights,
@@ -81,7 +73,6 @@ final class SimilarityCase {
 	) {
 		this.label = label;
 		this.kindName = kindName;
-		this.representationGroup = representationGroup;
 		this.representations = representations;
 		this.similarityType = similarityType;
 		this.weights = weights;
@@ -114,7 +105,6 @@ final class SimilarityCase {
 		return new SimilarityCase(
 				"accesses",
 				"Accesses",
-				ACCESSES_GROUP,
 				files,
 				SIMILARITY_ACCESSES_REPOSITORY,
 				Collections.singletonList(accessesWeights(25, 25, 25, 25)),
@@ -138,7 +128,6 @@ final class SimilarityCase {
 		return new SimilarityCase(
 				"repository",
 				"Accesses and Repository",
-				REPOSITORY_GROUP,
 				files,
 				SIMILARITY_ACCESSES_REPOSITORY,
 				Arrays.asList(accessesWeights(17, 17, 17, 17), repositoryWeights(16, 16)),
@@ -151,7 +140,6 @@ final class SimilarityCase {
 		return new SimilarityCase(
 				"class-vectorization",
 				"Class Vectorization",
-				CODE_EMBEDDINGS_GROUP,
 				codeEmbeddingsFiles(),
 				SIMILARITY_CLASS_VECTORIZATION,
 				Collections.emptyList(),
@@ -162,7 +150,6 @@ final class SimilarityCase {
 		return new SimilarityCase(
 				"entity-vectorization",
 				"Entity Vectorization",
-				CODE_EMBEDDINGS_GROUP,
 				codeEmbeddingsFiles(),
 				SIMILARITY_ENTITY_VECTORIZATION,
 				Collections.emptyList(),
@@ -185,7 +172,6 @@ final class SimilarityCase {
 		return new SimilarityCase(
 				"fv-callgraph",
 				"Functionality Vectorization Call Graph",
-				CODE_EMBEDDINGS_GROUP,
 				codeEmbeddingsFiles(),
 				SIMILARITY_FV_CALLGRAPH,
 				Collections.singletonList(weights),
@@ -201,7 +187,6 @@ final class SimilarityCase {
 		return new SimilarityCase(
 				"fv-sequence-accesses",
 				"Functionality Vectorization Sequence Accesses",
-				CODE_EMBEDDINGS_GROUP,
 				codeEmbeddingsFiles(),
 				SIMILARITY_FV_SEQUENCE_ACCESSES,
 				Collections.singletonList(weights),
@@ -229,7 +214,6 @@ final class SimilarityCase {
 		return new SimilarityCase(
 				"structure",
 				"Structure",
-				STRUCTURE_GROUP,
 				files,
 				SIMILARITY_STRUCTURE,
 				Collections.singletonList(weights),
@@ -287,10 +271,6 @@ final class SimilarityCase {
 		return kindName;
 	}
 
-	String representationGroup() {
-		return representationGroup;
-	}
-
 	Map<String, String> representations() {
 		return representations;
 	}
@@ -311,7 +291,7 @@ final class SimilarityCase {
 	SimilarityCase withProfile(String profileId) {
 		Map<String, Object> extra = new LinkedHashMap<>(extraSimilarityFields);
 		extra.put("profileId", profileId);
-		return new SimilarityCase(label, kindName, representationGroup, representations, similarityType, weights, extra);
+		return new SimilarityCase(label, kindName, representations, similarityType, weights, extra);
 	}
 
 	@Override

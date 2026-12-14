@@ -6,15 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 
-import javax.management.openmbean.KeyAlreadyExistsException;
 import javax.servlet.http.HttpServletResponse;
 import java.nio.file.NoSuchFileException;
 import java.util.Map;
-import java.util.Optional;
 import java.util.zip.ZipOutputStream;
 
 @RestController
@@ -25,28 +22,6 @@ public class ClusterRepresentationController {
 
 	@Autowired
 	ClusterRepresentationService clusterRepresentationService;
-
-	@PostMapping(value = "/similarity/{similarityId}/createExpertClusterRepresentation")
-	public ResponseEntity<HttpStatus> createExpertClusterRepresentation(
-			@PathVariable String similarityId,
-			@RequestParam String expertName,
-			@RequestParam Optional<MultipartFile> expertFile
-	) {
-		logger.debug("createExpertClusterRepresentation");
-
-		try {
-			clusterRepresentationService.createExpertClusterRepresentation(similarityId, expertName, expertFile);
-			return new ResponseEntity<>(HttpStatus.OK);
-
-		} catch (KeyAlreadyExistsException e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
 
 	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/getClusters")
 	public ResponseEntity<Map<String, Cluster>> getClusters(

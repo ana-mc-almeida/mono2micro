@@ -3,6 +3,7 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
@@ -45,9 +46,8 @@ public class ClusterRepresentationTest {
 	}
 
 	@Test
-	public void itIsNotReadFromARepresentationFile() {
-		assertThatThrownBy(() -> new PartitionsClusterRepresentation().init(system, new byte[0]))
-				.isInstanceOf(UnsupportedOperationException.class);
+	public void itIsNotAMonolithRepresentation() {
+		assertThat(new PartitionsClusterRepresentation()).isNotInstanceOf(MonolithRepresentation.class);
 	}
 
 	private static Similarity similarityOf(SoftwareSystem softwareSystem) {

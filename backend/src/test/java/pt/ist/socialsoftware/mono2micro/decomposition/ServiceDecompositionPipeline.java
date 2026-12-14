@@ -1,12 +1,12 @@
 package pt.ist.socialsoftware.mono2micro.decomposition;
 
-import org.springframework.mock.web.MockMultipartFile;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
-import pt.ist.socialsoftware.mono2micro.representation.service.RepresentationService;
+import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportRequest;
+import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityScipyAccessesAndRepositoryDto;
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityScipyClassVectorizationDto;
@@ -45,7 +45,7 @@ import java.util.TreeMap;
 class ServiceDecompositionPipeline implements DecompositionPipeline {
 
 	private final SoftwareSystemService softwareSystemService;
-	private final RepresentationService representationService;
+	private final ExternalImportService externalImportService;
 	private final SimilarityService similarityService;
 	private final ClusterRepresentationService clusterRepresentationService;
 	private final EditingChainService editingChainService;
@@ -55,14 +55,14 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 
 	ServiceDecompositionPipeline(
 			SoftwareSystemService softwareSystemService,
-			RepresentationService representationService,
+			ExternalImportService externalImportService,
 			SimilarityService similarityService,
 			ClusterRepresentationService clusterRepresentationService,
 			EditingChainService editingChainService,
 			String caseName
 	) {
 		this.softwareSystemService = softwareSystemService;
-		this.representationService = representationService;
+		this.externalImportService = externalImportService;
 		this.similarityService = similarityService;
 		this.clusterRepresentationService = clusterRepresentationService;
 		this.editingChainService = editingChainService;
@@ -81,19 +81,16 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 
 	@Override
 	public void addRepresentations(String softwareSystemId, SimilarityCase similarityCase) {
-		List<String> types = new ArrayList<>();
-		List<Object> files = new ArrayList<>();
+		List<String> kinds = new ArrayList<>();
+		List<byte[]> files = new ArrayList<>();
 
 		for (Map.Entry<String, String> representation : similarityCase.representations().entrySet()) {
-			byte[] content = RepresentationFiles.read(caseName, representation.getValue());
-			types.add(representation.getKey());
-			files.add(new MockMultipartFile(
-					"representations", caseName + representation.getValue(), "application/json", content));
+			kinds.add(representation.getKey());
+			files.add(RepresentationFiles.read(caseName, representation.getValue()));
 		}
 
 		try {
-			representationService.addRepresentations(
-					softwareSystemId, similarityCase.representationGroup(), types, files);
+			externalImportService.importFiles(new ExternalImportRequest(softwareSystemId, kinds, files, null, null));
 		} catch (Exception e) {
 			throw new AssertionError("Could not add representations to " + softwareSystemId, e);
 		}
