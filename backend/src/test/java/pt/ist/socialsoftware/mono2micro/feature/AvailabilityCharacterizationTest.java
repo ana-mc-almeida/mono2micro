@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
@@ -28,7 +29,6 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.RepositoryKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,7 +52,7 @@ import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation.COMMIT;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.STRUCTURE_TYPE;
+import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.STRUCTURE_BASED;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
 import static pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY;
 import static pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind.CLASS_VECTORIZATION;
@@ -70,7 +70,7 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVect
  * produced it. Whatever replaces those internals must keep these answers, except where a test
  * names the decision that changes one.
  *
- * <p>Follows {@code SoftwareSystemServiceAvailabilityTest}: in-memory fixtures, a stubbed repository,
+ * <p>Follows {@code SoftwareSystemAvailabilityTest}: in-memory fixtures, a stubbed repository,
  * no Spring, Mongo or Docker.
  */
 public class AvailabilityCharacterizationTest {
@@ -105,8 +105,7 @@ public class AvailabilityCharacterizationTest {
 	@Mock
 	private RepresentationRepository representationRepository;
 
-	@InjectMocks
-	private SoftwareSystemService softwareSystemService;
+	private ExternalImportService externalImportService;
 
 	@InjectMocks
 	private SimilarityService similarityService;
@@ -114,6 +113,7 @@ public class AvailabilityCharacterizationTest {
 	@BeforeEach
 	public void givenTheFixtureSoftwareSystemsExist() {
 		MockitoAnnotations.initMocks(this);
+		externalImportService = new ExternalImportService(Collections.emptyList(), representationRepository);
 		for (Fixture fixture : SoftwareSystemFixtures.all())
 			givenTheRepositoryFinds(fixture);
 		givenTheRepositoryFinds(SoftwareSystemFixtures.softwareSystemWith(
@@ -222,8 +222,8 @@ public class AvailabilityCharacterizationTest {
 	public void structureIsWithheldWithoutEntityToIdAndItsUploadGroupIsNotSatisfied() {
 		assertThat(offeredKinds(UNGROUPED_STRUCTURE_NAME))
 				.containsExactlyInAnyOrder(AccessesKind.ACCESSES);
-		assertThat(softwareSystemService.getSoftwareSystemRepresentationGroups(UNGROUPED_STRUCTURE_NAME))
-				.doesNotContain(STRUCTURE_TYPE);
+		assertThat(externalImportService.getSoftwareSystemUploadGroups(UNGROUPED_STRUCTURE_NAME))
+				.doesNotContain(STRUCTURE_BASED);
 	}
 
 	// Similarity kinds the SciPy algorithm accepts

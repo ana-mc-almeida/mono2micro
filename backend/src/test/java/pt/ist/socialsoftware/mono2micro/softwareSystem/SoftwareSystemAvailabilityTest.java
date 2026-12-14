@@ -5,17 +5,20 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.RepositoryKind;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
 
+import java.util.Collections;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.ACCESSES_BASED_NAME;
 import static pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.EMPTY_NAME;
 import static pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.REPOSITORY_BASED_NAME;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
+import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.ACCESSES_BASED;
 
 /**
  * Shows the fixture pattern in use against the availability seam, and is the worked example
@@ -27,13 +30,12 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  * answer, never which map was read or which method was called, because those internals are
  * exactly what the Phase 1 refactor is meant to be free to change.
  */
-public class SoftwareSystemServiceAvailabilityTest {
+public class SoftwareSystemAvailabilityTest {
 
 	@Mock
 	private RepresentationRepository representationRepository;
 
-	@InjectMocks
-	private SoftwareSystemService softwareSystemService;
+	private ExternalImportService externalImportService;
 
 	@InjectMocks
 	private SimilarityService similarityService;
@@ -41,6 +43,7 @@ public class SoftwareSystemServiceAvailabilityTest {
 	@BeforeEach
 	public void givenTheFixtureSoftwareSystemsExist() {
 		MockitoAnnotations.initMocks(this);
+		externalImportService = new ExternalImportService(Collections.emptyList(), representationRepository);
 		SoftwareSystemFixtures.stubbed(representationRepository,
 				SoftwareSystemFixtures.empty(),
 				SoftwareSystemFixtures.accessesBased(),
@@ -78,7 +81,7 @@ public class SoftwareSystemServiceAvailabilityTest {
 
 	@Test
 	public void representationGroupsAreDerivedFromTheSameUploads() {
-		assertThat(softwareSystemService.getSoftwareSystemRepresentationGroups(ACCESSES_BASED_NAME))
-				.containsExactly(ACCESSES_TYPE);
+		assertThat(externalImportService.getSoftwareSystemUploadGroups(ACCESSES_BASED_NAME))
+				.containsExactly(ACCESSES_BASED);
 	}
 }

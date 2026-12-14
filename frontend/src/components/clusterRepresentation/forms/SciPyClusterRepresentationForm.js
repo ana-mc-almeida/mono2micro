@@ -11,7 +11,7 @@ import HttpStatus from "http-status-codes";
 
 
 export const SciPyClusterRepresentationForm = ({loadClusterRepresentations}) => {
-    let { similarityId } = useParams();
+    let { softwareSystemId, similarityId } = useParams();
 
     const [createExpert, setCreateExpert] = useState(undefined);
 
@@ -79,11 +79,12 @@ export const SciPyClusterRepresentationForm = ({loadClusterRepresentations}) => 
 
         const service = new APIService();
         service.createExpertClusterRepresentation(
+            softwareSystemId,
             similarityId,
             expertName,
             expertFile
         ).then(response => {
-            if (response.status === HttpStatus.OK) {
+            if (response.status === HttpStatus.CREATED) {
                 loadClusterRepresentations();
                 setIsUploaded("");
                 setCreateExpert(undefined);

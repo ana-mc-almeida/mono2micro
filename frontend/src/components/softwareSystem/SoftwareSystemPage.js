@@ -173,7 +173,7 @@ export function SoftwareSystemPage() {
         setIsUploaded("Uploading...");
 
         const service = new APIService();
-        service.addRepresentations(softwareSystemId, selectedRepresentationType, addedRepresentations)
+        service.addRepresentations(softwareSystemId, addedRepresentations)
             .then(response => {
                 if (response.status === HttpStatus.CREATED) {
                     loadSoftwareSystemRepresentationGroups();

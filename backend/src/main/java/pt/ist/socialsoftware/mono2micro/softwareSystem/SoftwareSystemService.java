@@ -18,8 +18,6 @@ import pt.ist.socialsoftware.mono2micro.representation.service.RepresentationSer
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -49,19 +47,6 @@ public class SoftwareSystemService {
 		return softwareSystemRepository.save(new SoftwareSystem(softwareSystemName));
 	}
 
-	public Map<String, List<String>> getRepresentationGroups() {
-		return Representation.representationGroupToRepresentations;
-	}
-
-	public List<String> getSoftwareSystemRepresentationGroups(String softwareSystemId) {
-		Set<String> representationTypes = representationKinds(softwareSystemId);
-
-		return Representation.representationGroupToRepresentations.entrySet().stream()
-				.filter(entry -> representationTypes.containsAll(entry.getValue()))
-				.map(Map.Entry::getKey)
-				.collect(Collectors.toList());
-	}
-
 	public List<SoftwareSystem> getSoftwareSystems() {
 		return softwareSystemRepository.getSoftwareSystems();
 	}
@@ -74,9 +59,10 @@ public class SoftwareSystemService {
 		return RepresentationDtoFactory.getFactory().getRepresentationDtos(getRepresentations(softwareSystemId));
 	}
 
-	/** The representations the software system uploaded; its cluster representations are listed by Similarity. */
+	// FIXME (ticket 36): returns monolith representations only, though typed Representation; ticket 36 decides whether it moves or is retyped
+	/** The software system's monolith representations; its cluster representations are listed by Similarity. */
 	public List<Representation> getRepresentations(String softwareSystemId) {
-		return representationRepository.findUploadedBySoftwareSystemId(softwareSystemId);
+		return representationRepository.findMonolithRepresentationsBySoftwareSystemId(softwareSystemId);
 	}
 
 	/** The cluster representations of the software system: those of its Similarities. */
@@ -95,11 +81,5 @@ public class SoftwareSystemService {
 		for (Representation representation : representationRepository.findBySoftwareSystemId(softwareSystemId))
 			representationService.deleteRepresentation(representation.getId());
 		softwareSystemRepository.delete(softwareSystem);
-	}
-
-	private Set<String> representationKinds(String softwareSystemId) {
-		return representationRepository.findUploadedBySoftwareSystemId(softwareSystemId).stream()
-				.map(Representation::getType)
-				.collect(Collectors.toSet());
 	}
 }

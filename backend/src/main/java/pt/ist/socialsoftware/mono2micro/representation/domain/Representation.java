@@ -11,32 +11,17 @@ import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation.AUTHOR;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CodeEmbeddingsRepresentation.CODE_EMBEDDINGS;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation.COMMIT;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
 
 /**
- * Represents an imported file during the creation of the software system
- * Inheritors might contain additional information relevant to the imported file
+ * A representation of a software system: of its monolith, a {@link MonolithRepresentation}, or of candidate microservices, a cluster
+ * representation. They are the model's two Types (D-042).
  */
 public abstract class Representation {
+	// FIXME (ticket 39): the information blocks' names; they move to the information block classes.
 	public static final String ACCESSES_TYPE = "Accesses Based";
 	public static final String REPOSITORY_TYPE = "Repository Based";
 	public static final String CODE_EMBEDDINGS_TYPE = "Code Embeddings Based";
 	public static final String STRUCTURE_TYPE = "Structure Based";
-
-	public static final Map<String, List<String>> representationGroupToRepresentations = Stream.of(
-			new AbstractMap.SimpleImmutableEntry<>(ACCESSES_TYPE, new ArrayList<>(Arrays.asList(ID_TO_ENTITY, ACCESSES))),
-			new AbstractMap.SimpleImmutableEntry<>(REPOSITORY_TYPE, new ArrayList<>(Arrays.asList(ID_TO_ENTITY, ACCESSES, AUTHOR, COMMIT))),
-			new AbstractMap.SimpleImmutableEntry<>(CODE_EMBEDDINGS_TYPE, new ArrayList<>(Arrays.asList(ID_TO_ENTITY, ENTITY_TO_ID, ACCESSES, CODE_EMBEDDINGS))),
-			new AbstractMap.SimpleImmutableEntry<>(STRUCTURE_TYPE, new ArrayList<>(Arrays.asList(ENTITY_TO_ID, ID_TO_ENTITY, ACCESSES, STRUCTURE)))
-	).collect(Collectors.toMap(AbstractMap.SimpleImmutableEntry::getKey, AbstractMap.SimpleImmutableEntry::getValue));
 
 	@Id
 	protected String id = new ObjectId().toHexString();
@@ -45,16 +30,8 @@ public abstract class Representation {
 	@DBRef(lazy = true)
 	protected SoftwareSystem softwareSystem;
 
-	public abstract String init(SoftwareSystem softwareSystem, byte[] representationFile) throws Exception;
-
 	@JsonIgnore
 	public abstract String getType();
-
-	/** Whether the representation was read from a file the software system uploaded. A cluster representation is imported or produced instead. */
-	@JsonIgnore
-	public boolean isUploaded() {
-		return true;
-	}
 
 	/**
 	 * Every unit in this representation's file that a profile can select (D-017), or null when no profile can scope this

@@ -174,20 +174,27 @@ export class APIService {
 
     //Representation
 
-    addRepresentations(
+    // Every upload goes through the one import entry, which reads each file as the kind at the same position.
+    importFiles(
         softwareSystemId: string,
-        selectedRepresentationType: string,
-        representations: Map<string, File>
+        data: FormData
     ) {
         const config = {
             headers: {
                 'content-type': 'multipart/form-data'
             }
         }
-        const data = new FormData();
-        Object.entries(representations).forEach((entry) => {data.append("representationTypes", entry[0]); data.append("representations", entry[1])});
+        return this.axios.post<null>("/softwareSystems/" + softwareSystemId + "/import", data, config);
+    }
 
-        return this.axios.post<null>("/softwareSystems/" + softwareSystemId + "/addRepresentations/" + selectedRepresentationType, data, config);
+    addRepresentations(
+        softwareSystemId: string,
+        representations: Map<string, File>
+    ) {
+        const data = new FormData();
+        Object.entries(representations).forEach((entry) => {data.append("kinds", entry[0]); data.append("files", entry[1])});
+
+        return this.importFiles(softwareSystemId, data);
     }
 
     getRepresentations(softwareSystemId: string) {
@@ -279,20 +286,18 @@ export class APIService {
     }
 
     createExpertClusterRepresentation(
+        softwareSystemId: string,
         similarityId: string,
         expertName: string,
         expertFile: any
     ) {
-        const config = {
-            headers: {
-                'content-type': 'multipart/form-data'
-            }
-        }
         const data = new FormData();
-        data.append('expertName', expertName);
-        data.append('expertFile', expertFile);
+        data.append('kinds', 'Expert Clustering');
+        data.append('files', expertFile);
+        data.append('similarityId', similarityId);
+        data.append('name', expertName);
 
-        return this.axios.post<null>("/similarity/" + similarityId + "/createExpertClusterRepresentation", data, config);
+        return this.importFiles(softwareSystemId, data);
     }
 
     //ClusterRepresentation
