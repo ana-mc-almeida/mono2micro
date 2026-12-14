@@ -241,7 +241,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		ClusterRepresentation candidate = cut.apply(similarity);
 		candidate.setName(similarityMatrixName + "," + numberOfClusters);
 		candidate.setup();
-		MetricsRecord metrics = MetricsRecord.measured(candidate, cut.measuredByTheRun());
+		MetricsRecord metricsRecord = MetricsRecord.measured(candidate, cut.measuredByTheRun());
 
 		JSONObject clusterRepresentationJSON = new JSONObject();
 		clusterRepresentationJSON.put("name", candidate.getName());
@@ -250,7 +250,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 			clusterRepresentationJSON.put(weightName, weights[i++]);
 		clusterRepresentationJSON.put("numberOfClusters", weights[i]);
 		clusterRepresentationJSON.put("maxClusterSize", candidate.maxClusterSize());
-		for (Map.Entry<String, Object> metric : metrics.getMetrics().entrySet())
+		for (Map.Entry<String, Object> metric : metricsRecord.getMetrics().entrySet())
 			clusterRepresentationJSON.put(metric.getKey(), metric.getValue());
 		return clusterRepresentationJSON;
 	}
