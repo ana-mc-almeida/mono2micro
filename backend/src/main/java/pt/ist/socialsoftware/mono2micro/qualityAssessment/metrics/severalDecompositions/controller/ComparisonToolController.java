@@ -35,9 +35,7 @@ public class ComparisonToolController {
 			ClusterRepresentation clusterRepresentation2 = clusterRepresentationService.getClusterRepresentationById(clusterRepresentation2Id);
 
 			ComparisonToolResponse comparisonToolResponse = ComparisonToolResponseFactory.getComparisonToolResponse(
-					clusterRepresentation1,
 					metricsRecordService.upToDateMetricsOf(clusterRepresentation1),
-					clusterRepresentation2,
 					metricsRecordService.upToDateMetricsOf(clusterRepresentation2));
 			return new ResponseEntity<>(comparisonToolResponse, HttpStatus.OK);
 		} catch (Exception e) {

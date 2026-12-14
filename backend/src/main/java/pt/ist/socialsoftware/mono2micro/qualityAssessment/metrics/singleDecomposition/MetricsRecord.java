@@ -78,7 +78,8 @@ public class MetricsRecord {
 
 	/**
 	 * Measures {@code clusterRepresentation} again, which is this record's, after its update created again the functionalities an edit dropped:
-	 * computes those functionalities' metrics and every cluster representation and cluster metric, and marks the record up to date.
+	 * computes those functionalities' metrics and every cluster representation and cluster metric, and marks the record up to date. The record then
+	 * points to {@code clusterRepresentation}, not to the copy it was read with, which the update did not reach.
 	 *
 	 * @throws IllegalArgumentException
 	 * if {@code clusterRepresentation} is not this record's
@@ -88,6 +89,7 @@ public class MetricsRecord {
 			throw new IllegalArgumentException("Metrics record " + id + " is cluster representation " + this.clusterRepresentation.getId()
 					+ "'s, not " + clusterRepresentation.getId() + "'s.");
 		measure(clusterRepresentation);
+		this.clusterRepresentation = clusterRepresentation;
 	}
 
 	/**

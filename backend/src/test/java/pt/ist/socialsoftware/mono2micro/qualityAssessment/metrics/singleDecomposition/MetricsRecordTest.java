@@ -79,6 +79,18 @@ class MetricsRecordTest {
 			assertThatThrownBy(() -> record.remeasure(ClusterRepresentationFixture.with().cluster("C1", 1).build()))
 					.isInstanceOf(IllegalArgumentException.class);
 		}
+
+		@Test
+		@DisplayName("points, once measured again, to the cluster representation it was measured with, not to the copy it was read with")
+		void pointsToTheRemeasuredClusterRepresentation() throws Exception {
+			MetricsRecord record = MetricsRecord.measured(input, Collections.emptyMap());
+			PartitionsClusterRepresentation updated = sameClustersAs(input);
+			updated.setId(input.getId());
+
+			record.remeasure(updated);
+
+			assertThat(record.getClusterRepresentation()).isSameAs(updated);
+		}
 	}
 
 	@Nested
