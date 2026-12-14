@@ -26,7 +26,8 @@ public final class ExternalImportRequest {
 		List<String> pairedKinds = kinds == null ? Collections.emptyList() : kinds;
 		List<byte[]> pairedContents = contents == null ? Collections.emptyList() : contents;
 		if (pairedKinds.size() != pairedContents.size())
-			throw new IllegalArgumentException("Number of representations is different from the number of representation types.");
+			throw new IllegalArgumentException("The request has " + pairedKinds.size() + " kinds and " + pairedContents.size()
+					+ " files; each file needs one kind.");
 
 		List<ExternalFile> files = new ArrayList<>();
 		for (int i = 0; i < pairedKinds.size(); i++)
