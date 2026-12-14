@@ -13,7 +13,8 @@ e2e job does. So locally, read the skip count before trusting a green run.
 | `java/.../servicesRefactoring/manualEditing/` | offline | the five edit operations and the editing chain they run through — has its own `README.md` |
 | `java/.../servicesRefactoring/editingChain/` | offline | `EditingChainServiceTest`, the chain's service over mocks, and `ChainLinkSettersTest`, which checks that only the chain calls the setters that link an operation (D-040) |
 | `java/.../servicesRefactoring/algorithms/` | offline | `AlgorithmOperationFamilyTest`, the algorithm family's boot check |
-| `java/.../decomposition/` | stack | `DecompositionE2ETest`, the real pipeline per case × Similarity kind, `PipelineCharacterizationE2ETest`, editing through export, `EditingChainE2ETest`, what the editing chain adds against Mongo, and `ExternalImportE2ETest`, the import entry's refusals |
+| `java/.../representation/service/` | offline | `MonolithRepresentationServiceTest`, the monolith representation's service over mocks: its reads and their refusals (D-048) |
+| `java/.../decomposition/` | stack | `DecompositionE2ETest`, the real pipeline per case × Similarity kind, `PipelineCharacterizationE2ETest`, editing through export, `EditingChainE2ETest`, what the editing chain adds against Mongo, `ExternalImportE2ETest`, the import entry's refusals, and `MonolithRepresentationE2ETest`, the monolith representation's endpoints |
 | `resources/characterization/` | expected values | JSON recorded from today's tool — see `decomposition/Golden` |
 | `java/.../Mono2microApplicationTests` | stack | context-load smoke test |
 | `resources/representations/` | fixtures | committed collector output — has its own `README.md` |

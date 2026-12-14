@@ -10,8 +10,12 @@ import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresenta
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
+/**
+ * Reads and deletes monolith representations, the model's Monolith Type (D-048). Its reads refuse a cluster representation, which has endpoints
+ * of its own and is deleted through its editing chain. Monolith representations come in through the import entry.
+ */
 @Service
-public class RepresentationService {
+public class MonolithRepresentationService {
 	@Autowired
 	RepresentationRepository representationRepository;
 
@@ -27,17 +31,33 @@ public class RepresentationService {
 	@Autowired
 	RecommendationService recommendationService;
 
-	public Representation getSoftwareSystemRepresentation(String softwareSystemId, String representationType) {
-		return representationRepository.findBySoftwareSystemIdAndType(softwareSystemId, representationType)
-				.orElseThrow(() -> new RuntimeException("No representation with type" + representationType));
+	/**
+	 * @throws IllegalArgumentException
+	 * if the software system has no representation of that kind, or if it is a cluster representation
+	 */
+	public MonolithRepresentation getSoftwareSystemRepresentation(String softwareSystemId, String representationType) {
+		return monolithRepresentation(representationRepository.findBySoftwareSystemIdAndType(softwareSystemId, representationType)
+				.orElseThrow(() -> new IllegalArgumentException(
+						"No representation of kind " + representationType + " in software system " + softwareSystemId + ".")));
 	}
 
-	public Representation getRepresentationById(String representationId) {
-		return representationRepository.getById(representationId);
+	/**
+	 * @throws IllegalArgumentException
+	 * if it is a cluster representation
+	 */
+	public MonolithRepresentation getRepresentationById(String representationId) {
+		return monolithRepresentation(representationRepository.getById(representationId));
 	}
 
+	private static MonolithRepresentation monolithRepresentation(Representation representation) {
+		if (!(representation instanceof MonolithRepresentation))
+			throw new IllegalArgumentException("Representation " + representation.getId() + " is a cluster representation, not a monolith representation.");
+		return (MonolithRepresentation) representation;
+	}
+
+	/** Deletes a representation, its profiles and its file, for a software system's delete, which has deleted its Similarities and recommendations. */
 	public void deleteRepresentation(String representationId) {
-		Representation representation = getRepresentationById(representationId);
+		Representation representation = representationRepository.getById(representationId);
 		profileRepository.deleteByRepresentationId(representationId);
 		gridFsService.deleteFile(representation.getId());
 		representationRepository.deleteById(representationId);
@@ -51,9 +71,7 @@ public class RepresentationService {
 	 * if it is a cluster representation
 	 */
 	public void deleteSingleRepresentation(String representationId) {
-		Representation representation = getRepresentationById(representationId);
-		if (!(representation instanceof MonolithRepresentation))
-			throw new IllegalArgumentException("Representation " + representationId + " is a cluster representation, so it is not deleted here.");
+		MonolithRepresentation representation = getRepresentationById(representationId);
 		similarityService.deleteSimilaritiesReading(representationId);
 		recommendationService.deleteRecommendationsReading(representationId);
 

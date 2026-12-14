@@ -6,20 +6,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-// FIXME (ticket 07): unused import, left over from a copied logger; remove
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemController;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
-import pt.ist.socialsoftware.mono2micro.representation.service.RepresentationService;
+import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
 
+/** The monolith representation's endpoints (D-048). Get by kind, get by id and delete answer 400 for a cluster representation. */
 @RestController
 @RequestMapping(value = "/mono2micro")
-public class RepresentationController {
+public class MonolithRepresentationController {
 
-	private static final Logger logger = LoggerFactory.getLogger(RepresentationController.class);
+	private static final Logger logger = LoggerFactory.getLogger(MonolithRepresentationController.class);
 
 	@Autowired
-	RepresentationService representationService;
+	MonolithRepresentationService monolithRepresentationService;
 
 	@GetMapping(value = "/softwareSystems/{softwareSystemId}/representation/{representationType}/getSoftwareSystemRepresentation")
 	public ResponseEntity<RepresentationDto> getSoftwareSystemRepresentation(
@@ -31,7 +30,7 @@ public class RepresentationController {
 		try {
 			return new ResponseEntity<>(
 					RepresentationDtoFactory.getFactory()
-							.getRepresentationDto(representationService.getSoftwareSystemRepresentation(softwareSystemId, representationType)),
+							.getRepresentationDto(monolithRepresentationService.getSoftwareSystemRepresentation(softwareSystemId, representationType)),
 					HttpStatus.OK
 			);
 		} catch (Exception e) {
@@ -42,11 +41,10 @@ public class RepresentationController {
 
 	@DeleteMapping(value = "/representation/{representationId}/delete")
 	public ResponseEntity<HttpStatus> deleteRepresentation(@PathVariable String representationId) {
-		// FIXME (ticket 07): copied from deleteSoftwareSystem; should be "deleteRepresentation"
-		logger.debug("deleteSoftwareSystem");
+		logger.debug("deleteRepresentation");
 
 		try {
-			representationService.deleteSingleRepresentation(representationId);
+			monolithRepresentationService.deleteSingleRepresentation(representationId);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {
@@ -61,7 +59,7 @@ public class RepresentationController {
 
 		try {
 			return new ResponseEntity<>(
-					RepresentationDtoFactory.getFactory().getRepresentationDto(representationService.getRepresentationById(representationId)),
+					RepresentationDtoFactory.getFactory().getRepresentationDto(monolithRepresentationService.getRepresentationById(representationId)),
 					HttpStatus.OK);
 
 		} catch (Exception e) {

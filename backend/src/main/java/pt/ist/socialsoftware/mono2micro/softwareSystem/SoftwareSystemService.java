@@ -15,7 +15,7 @@ import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.representation.service.RepresentationService;
+import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.List;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 public class SoftwareSystemService {
 
 	@Autowired
-	RepresentationService representationService;
+	MonolithRepresentationService monolithRepresentationService;
 
 	@Autowired
 	SoftwareSystemRepository softwareSystemRepository;
@@ -79,7 +79,7 @@ public class SoftwareSystemService {
 		for (Recommendation recommendation : recommendationService.getRecommendations(softwareSystemId))
 			recommendationService.deleteRecommendation(recommendation);
 		for (Representation representation : representationRepository.findBySoftwareSystemId(softwareSystemId))
-			representationService.deleteRepresentation(representation.getId());
+			monolithRepresentationService.deleteRepresentation(representation.getId());
 		softwareSystemRepository.delete(softwareSystem);
 	}
 }
