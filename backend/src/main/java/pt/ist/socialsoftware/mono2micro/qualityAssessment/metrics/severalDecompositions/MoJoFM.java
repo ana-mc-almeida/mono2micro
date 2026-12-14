@@ -292,6 +292,8 @@ public class MoJoFM extends Analysis {
 			precision = (float) truePositive / (truePositive + falsePositive);
 			precision = Float.isNaN(precision) ? -1 : BigDecimal.valueOf(precision).setScale(2, RoundingMode.HALF_UP).floatValue();
 
+			// FIXME (Phase 2): recall and the F-measure have no NaN guard, so a source of truth with no two shared entities in one cluster
+			// answers 400 (../implementation/docs/open-questions.md, "A comparison against a source of truth with no shared clusters")
 			recall = (float) truePositive / (truePositive + falseNegative);
 			recall = BigDecimal.valueOf(recall).setScale(2, RoundingMode.HALF_UP).floatValue();
 
