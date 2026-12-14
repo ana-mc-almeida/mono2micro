@@ -5,6 +5,7 @@ import {
 } from '../constants/constants';
 import {
     ComparisonToolDto,
+    ClusterRepresentationMetrics,
     Cluster,
     LocalTransactionsGraph,
     RefactorSoftwareSystem,
@@ -334,11 +335,24 @@ export class APIService {
         return this.axios.get<Record<string, Record<string, number>>>("/clusterRepresentation/" + clusterRepresentationId + "/clusterMetrics");
     }
 
+    // The metrics each card shows, by the card's id, as stored: an outdated one is not recomputed.
+    // A card is sent without them, so a list reads all its cards' at once (ticket 13, D-047).
+    getClusterRepresentationsMetrics(
+        clusterRepresentationIds: string[]
+    ): Promise<Record<string, ClusterRepresentationMetrics>> {
+        if (clusterRepresentationIds.length === 0)
+            return Promise.resolve({});
+        return this.axios.get<Record<string, ClusterRepresentationMetrics>>(
+            "/clusterRepresentations/metrics", {params: {ids: clusterRepresentationIds.join(",")}}
+        ).then(response => response.data);
+    }
+
+    // Update Metrics: the card's metrics, recomputed first if an edit made them outdated.
     updateClusterRepresentation(
         clusterRepresentationId: string
     ) {
-        return this.axios.get<ClusterRepresentation>(
-            "/clusterRepresentation/" + clusterRepresentationId + "/update"
+        return this.axios.post<ClusterRepresentationMetrics>(
+            "/clusterRepresentation/" + clusterRepresentationId + "/updateMetrics"
         );
     }
 

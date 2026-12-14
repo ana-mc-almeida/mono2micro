@@ -4,9 +4,12 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto.RepresentationInfoDtoFactory;
 
 public class PartitionsClusterRepresentationDto extends ClusterRepresentationDto {
-	private boolean outdated;
 	private boolean expert;
 
+	/**
+	 * The card of {@code clusterRepresentation}. It carries neither the cluster representation's metrics nor {@code outdated}: the screens that show
+	 * them read them on their own (D-047).
+	 */
 	public PartitionsClusterRepresentationDto(PartitionsClusterRepresentation clusterRepresentation) {
 		this.setId(clusterRepresentation.getId());
 		this.setSoftwareSystemId(clusterRepresentation.getSoftwareSystem().getId());
@@ -15,19 +18,9 @@ public class PartitionsClusterRepresentationDto extends ClusterRepresentationDto
 		this.setSimilarityName(clusterRepresentation.getSimilarity().getName());
 		this.setName(clusterRepresentation.getName());
 		this.type = clusterRepresentation.getType();
-		this.setMetrics(clusterRepresentation.getMetrics());
-		this.outdated = clusterRepresentation.isOutdated();
 		this.expert = clusterRepresentation.isExpert();
 		this.clusters = clusterRepresentation.getClusters();
 		this.representationInformations = RepresentationInfoDtoFactory.getRepresentationInfoDtos(clusterRepresentation.getRepresentationInformations());
-	}
-
-	public boolean isOutdated() {
-		return outdated;
-	}
-
-	public void setOutdated(boolean outdated) {
-		this.outdated = outdated;
 	}
 
 	public boolean isExpert() {

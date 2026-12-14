@@ -60,13 +60,11 @@ function clusterRepresentation(name, overrides = {}) {
         softwareSystemId: 'sys1',
         similarityId: 'sim1',
         type: 'Partitions Cluster Representation',
-        metrics: { Complexity: 12.5, Cohesion: 0.75 },
         clusters: {
             C0: { name: 'C0', elements: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }], metrics: {} },
             C1: { name: 'C1', elements: [{ id: 3, name: 'C' }], metrics: {} },
         },
         representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }],
-        outdated: false,
         expert: false,
         ...overrides,
     };
@@ -97,8 +95,17 @@ const RESULT = [
     resultRow('sim_a,4', '4', 22),
 ];
 
+// Ticket 13: a card is sent without its metrics. The screen reads every card's at once, right
+// after the cards, by the cards' ids (D-047). This route answers METRICS for each id asked.
+const METRICS = { metrics: { Complexity: 12.5, Cohesion: 0.75 }, outdated: false };
+const LOAD_METRICS = 'GET /clusterRepresentations/metrics';
+const answerMetrics = request =>
+    Object.fromEntries(new URLSearchParams(request.query).get('ids').split(',').map(id => [id, METRICS]));
+
 const LOAD_CLUSTER_REPRESENTATIONS = 'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations';
-const OPENING = ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', LOAD_CLUSTER_REPRESENTATIONS];
+const loading = cardId => [LOAD_CLUSTER_REPRESENTATIONS, `${LOAD_METRICS}?ids=${cardId}`];
+const opening = cardId => ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', ...loading(cardId)];
+const OPENING = opening('cr1');
 
 const KIND_KEY = 'GET /similarityKinds/Accesses%20and%20Repository';
 const PROFILES_OFFERED = 'GET /softwareSystems/sys1/profiles/available';
@@ -142,6 +149,7 @@ describe('the recommendation screen', () => {
             'GET /softwareSystems/sys1': SOFTWARE_SYSTEM,
             'GET /softwareSystems/sys1/similarities/available': OFFERED_KINDS,
             [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
+            [LOAD_METRICS]: answerMetrics,
             [KIND_KEY]: KIND_DESCRIPTION,
             [PROFILES_OFFERED]: offered(true),
             [PROFILES_LIST]: PROFILES,
@@ -433,7 +441,7 @@ describe('the recommendation screen', () => {
 
         expect(await within(dialog).findByText('Decompositions created.')).toBeInTheDocument();
         await waitFor(() => expect(backend.sent()).toEqual([
-            ...OPENING, ...CHOOSING, ...RECOMMENDING, CREATE, LOAD_CLUSTER_REPRESENTATIONS,
+            ...OPENING, ...CHOOSING, ...RECOMMENDING, CREATE, ...loading('cr1'),
         ]));
         // The trailing empty name keeps Spring from splitting names on commas.
         expect(backend.bodyOf(CREATE)).toEqual({ clusterRepresentationNames: ['sim_a,4', ''] });
@@ -497,7 +505,7 @@ describe('the recommendation screen', () => {
         await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => expect(backend.sent()).toEqual([
-            ...OPENING, ...CHOOSING, 'DELETE /clusterRepresentation/cr1/delete', LOAD_CLUSTER_REPRESENTATIONS,
+            ...opening('cr2'), ...CHOOSING, 'DELETE /clusterRepresentation/cr1/delete', ...loading('cr2'),
         ]));
     });
 });

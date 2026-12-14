@@ -34,26 +34,33 @@ function clusterRepresentation(name, overrides = {}) {
         softwareSystemId: 'sys1',
         similarityId: 'sim1',
         type: 'Partitions Cluster Representation',
-        metrics: { Complexity: 12.5, Cohesion: 0.75, Coupling: 0.25 },
         clusters: {
             C0: { name: 'C0', elements: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }], metrics: {} },
             C1: { name: 'C1', elements: [{ id: 4, name: 'D' }], metrics: {} },
             C2: { name: 'C2', elements: [{ id: 5, name: 'E' }], metrics: {} },
         },
         representationInformations: [{ type: 'Accesses Based' }],
-        outdated: false,
         expert: false,
         ...overrides,
     };
 }
 
+// Ticket 13: a card is sent without its metrics. The screen reads every card's at once, right
+// after the cards, by the cards' ids (D-047). This route answers `metrics` for each id asked.
+const METRICS = { metrics: { Complexity: 12.5, Cohesion: 0.75, Coupling: 0.25 }, outdated: false };
+const LOAD_METRICS = 'GET /clusterRepresentations/metrics';
+const metricsFor = metrics => request =>
+    Object.fromEntries(new URLSearchParams(request.query).get('ids').split(',').map(id => [id, metrics]));
+
 const LOAD_CLUSTER_REPRESENTATIONS = 'GET /similarities/sim1/clusterRepresentations';
-const OPENING = [
+const loading = cardId => [LOAD_CLUSTER_REPRESENTATIONS, `${LOAD_METRICS}?ids=${cardId}`];
+const opening = cardId => [
     'GET /softwareSystems/sys1',
     'GET /similarity/sim1/getSimilarity',
     'GET /similarities/sim1/operations/available',
-    LOAD_CLUSTER_REPRESENTATIONS,
+    ...loading(cardId),
 ];
+const OPENING = opening('cr1');
 const RUN = 'POST /similarities/sim1/operations';
 const URL_PATH = '/softwareSystems/sys1/similarities/sim1/clusterRepresentation';
 const PAGES = '/softwareSystems/sys1/similarities/sim1/cr1';
@@ -73,10 +80,12 @@ describe('the decomposition screen', () => {
             'GET /similarity/sim1/getSimilarity': SIMILARITY,
             'GET /similarities/sim1/operations/available': OPERATIONS,
             [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
+            [LOAD_METRICS]: metricsFor(METRICS),
             [RUN]: reply(201),
             'POST /similarity/sim1/createExpertClusterRepresentation': reply(200),
             'DELETE /clusterRepresentation/cr1/delete': reply(200),
-            'GET /clusterRepresentation/cr2/update': clusterRepresentation('cr1', EDITED),
+            // Ticket 13: it answers the metrics alone, not the card (D-047).
+            'POST /clusterRepresentation/cr2/updateMetrics': METRICS,
             'GET /clusterRepresentation/cr2/export': 'zip-bytes',
         });
     });
@@ -178,7 +187,7 @@ describe('the decomposition screen', () => {
             await user.type(screen.getByLabelText('Height'), '1.5');
             await user.click(screen.getByRole('button', { name: 'Generate' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, LOAD_CLUSTER_REPRESENTATIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, ...loading('cr1')]));
             expect(backend.bodyOf(RUN)).toEqual({ type: 'SciPy Clustering', cutType: 'H', cutValue: 1.5 });
             await waitFor(() => expect(screen.queryByLabelText('Height')).toBeNull());
         });
@@ -190,7 +199,7 @@ describe('the decomposition screen', () => {
             await user.type(screen.getByLabelText('Number of Clusters'), '4');
             await user.click(screen.getByRole('button', { name: 'Generate' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, LOAD_CLUSTER_REPRESENTATIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, RUN, ...loading('cr1')]));
             expect(backend.bodyOf(RUN)).toEqual({ type: 'SciPy Clustering', cutType: 'N', cutValue: 4 });
         });
 
@@ -266,7 +275,7 @@ describe('the decomposition screen', () => {
             await user.click(screen.getByRole('button', { name: 'Create Expert' }));
 
             await waitFor(() => expect(backend.sent()).toEqual(
-                [...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation', LOAD_CLUSTER_REPRESENTATIONS]));
+                [...OPENING, 'POST /similarity/sim1/createExpertClusterRepresentation', ...loading('cr1')]));
             expect(backend.bodyOf('POST /similarity/sim1/createExpertClusterRepresentation'))
                 .toEqual({ expertName: 'exp1', expertFile: 'File(expert.json)' });
             await waitFor(() => expect(screen.queryByLabelText('Expert Name')).toBeNull());
@@ -351,20 +360,22 @@ describe('the decomposition screen', () => {
         });
 
         it('offer Update Metrics first when the decomposition is outdated', async () => {
-            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', { outdated: true })]);
+            backend.on(LOAD_METRICS, metricsFor({ ...METRICS, outdated: true }));
             await open();
 
             expect(buttonsOf(cardOf('cr1'))).toEqual(['Update Metrics', 'View Accesses', 'Refactorization Tool', 'Delete']);
         });
 
         it('update the metrics by id, then reload the decompositions', async () => {
-            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', { ...EDITED, outdated: true })]);
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', EDITED)]);
+            backend.on(LOAD_METRICS, metricsFor({ ...METRICS, outdated: true }));
             const { user } = await open();
 
             await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Update Metrics' }));
 
             // Ticket 12: the current position's id, cr2 (it was the card's only id, cr1).
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr2/update', LOAD_CLUSTER_REPRESENTATIONS]));
+            // Ticket 13: a POST to updateMetrics, as it saves what it computes (D-041); it was GET .../update.
+            await waitFor(() => expect(backend.sent()).toEqual([...opening('cr2'), 'POST /clusterRepresentation/cr2/updateMetrics', ...loading('cr2')]));
             expect(await screen.findByText('Success updating decomposition!')).toBeInTheDocument();
         });
 
@@ -374,7 +385,7 @@ describe('the decomposition screen', () => {
 
             await user.click(within(cardOf('cr1')).getByRole('button', { name: 'Delete' }));
 
-            await waitFor(() => expect(backend.sent()).toEqual([...OPENING, 'DELETE /clusterRepresentation/cr1/delete', LOAD_CLUSTER_REPRESENTATIONS]));
+            await waitFor(() => expect(backend.sent()).toEqual([...opening('cr2'), 'DELETE /clusterRepresentation/cr1/delete', ...loading('cr2')]));
             expect(await screen.findByText('Decomposition deleted.')).toBeInTheDocument();
         });
 
@@ -404,7 +415,7 @@ describe('the decomposition screen', () => {
 
                 expect(await screen.findByText('Decomposition exported.')).toBeInTheDocument();
                 // Ticket 12: the current position's id, cr2 (it was the card's only id, cr1).
-                expect(backend.sent()).toEqual([...OPENING, 'GET /clusterRepresentation/cr2/export']);
+                expect(backend.sent()).toEqual([...opening('cr2'), 'GET /clusterRepresentation/cr2/export']);
                 expect(clicked).toEqual([['blob:zip', 'm2m_decomposition_data.zip']]);
                 expect(window.URL.createObjectURL.mock.calls[0][0].type).toBe('application/zip');
             });
