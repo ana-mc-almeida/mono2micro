@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.dto.ComparisonToolResponseFactory;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.dto.ComparisonToolResponse;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
@@ -19,6 +20,9 @@ public class ComparisonToolController {
 	@Autowired
 	ClusterRepresentationService clusterRepresentationService;
 
+	@Autowired
+	MetricsRecordService metricsRecordService;
+
 	@PostMapping(value = "/comparison/{clusterRepresentation1Id}/{clusterRepresentation2Id}")
 	public ResponseEntity<ComparisonToolResponse> getAnalysis(
 			@PathVariable String clusterRepresentation1Id,
@@ -27,12 +31,12 @@ public class ComparisonToolController {
 		logger.debug("getAnalysis");
 
 		try {
-			ClusterRepresentation clusterRepresentation1 = clusterRepresentationService.updateClusterRepresentation(clusterRepresentation1Id);
-			ClusterRepresentation clusterRepresentation2 = clusterRepresentationService.updateClusterRepresentation(clusterRepresentation2Id);
+			ClusterRepresentation clusterRepresentation1 = clusterRepresentationService.getClusterRepresentationById(clusterRepresentation1Id);
+			ClusterRepresentation clusterRepresentation2 = clusterRepresentationService.getClusterRepresentationById(clusterRepresentation2Id);
 
 			ComparisonToolResponse comparisonToolResponse = ComparisonToolResponseFactory.getComparisonToolResponse(
-					clusterRepresentation1,
-					clusterRepresentation2);
+					metricsRecordService.upToDateMetricsOf(clusterRepresentation1),
+					metricsRecordService.upToDateMetricsOf(clusterRepresentation2));
 			return new ResponseEntity<>(comparisonToolResponse, HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();

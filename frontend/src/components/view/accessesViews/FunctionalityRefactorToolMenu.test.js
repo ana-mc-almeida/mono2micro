@@ -9,7 +9,7 @@ const URL = '/softwareSystems/sys1/similarities/sim1/cr0/functionalityRefactor';
 // Ticket 07: the view loads its cluster representation by id, for the breadcrumbs' names.
 const CLUSTER_REPRESENTATION = {
     id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
-    type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false, clusters: {},
+    type: 'Partitions Cluster Representation', expert: false, clusters: {},
     representationInformations: [{ type: 'Accesses Based' }],
 };
 

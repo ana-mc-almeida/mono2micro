@@ -26,7 +26,6 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 	public void apply(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		split(operation, clusterRepresentation);
 		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				clusterRepresentation,
 				clusterRepresentation.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
 		)
 		);

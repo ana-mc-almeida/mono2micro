@@ -3,15 +3,12 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.do
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public abstract class Cluster {
 	String name;
-	Map<String, Object> metrics = new HashMap<>(); // Map<MetricCalculator type, MetricCalculator value>
 	Set<Element> elements = new HashSet<>();
 
 	public String getName() {
@@ -58,17 +55,5 @@ public abstract class Cluster {
 
 	public void removeElement(Element element) {
 		this.elements = this.elements.stream().filter(e -> !e.getId().equals(element.getId())).collect(Collectors.toSet());
-	}
-
-	public Map<String, Object> getMetrics() {
-		return metrics;
-	}
-
-	public void setMetrics(Map<String, Object> metrics) {
-		this.metrics = metrics;
-	}
-
-	public void addMetric(String type, Object value) {
-		this.metrics.put(type, value);
 	}
 }

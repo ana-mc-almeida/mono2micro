@@ -271,6 +271,9 @@ class PipelineCharacterizationE2ETest {
 		JsonNode updated = built.pipeline.updateClusterRepresentation(built.clusterRepresentation);
 		assertThat(updated.path("outdated").asBoolean()).as("outdated after the update").isFalse();
 
+		// Ticket 13: the recorded file lost the algorithm run's "Silhouette Score": 0.3. It describes the algorithm's clusters, so only an
+		// algorithm's output and its snapshots keep it, and an edit's output does not (D-011, D-041). Every other value is as recorded.
+		assertThat(updated.path("metrics").has("Silhouette Score")).as("no Silhouette Score after an edit").isFalse();
 		Golden.assertMatches("metrics/" + CASE + "/accesses/cluster-representation-after-merge.json", metricsOf(updated));
 	}
 

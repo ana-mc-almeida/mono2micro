@@ -29,16 +29,17 @@ export const DefaultComparisonTool = ({comparisonData}) => {
                                     <Grid item xs={4}> <Item>{Object.values(comparisonData.clusterRepresentation1.clusters).reduce((p, c) => c.elements.length === 1? p + 1: p, 0)}</Item> </Grid>
                                     <Grid item xs={4}> <Item>{Object.values(comparisonData.clusterRepresentation2.clusters).reduce((p, c) => c.elements.length === 1? p + 1: p, 0)}</Item> </Grid>
 
-                                    {Object.entries(comparisonData.clusterRepresentation1.metrics).map(([metricName, metric]) => {
-                                        const clusterRepresentationMetric = comparisonData.clusterRepresentation2.metrics[metricName];
+                                    {/* Each one's metrics come beside its card, which is sent without them (ticket 13, D-047). */}
+                                    {Object.entries(comparisonData.clusterRepresentation1Metrics).map(([metricName, metric]) => {
+                                        const clusterRepresentationMetric = comparisonData.clusterRepresentation2Metrics[metricName];
                                         return (<React.Fragment key={metricName}>
                                             <Grid item xs={4}> <ItemCorner>{metricName}:</ItemCorner> </Grid>
                                             <Grid item xs={4}> <Item>{metric}</Item> </Grid>
                                             <Grid item xs={4}> <Item>{clusterRepresentationMetric !== undefined? clusterRepresentationMetric : ""} {clusterRepresentationMetric === undefined && <i>Not Present</i>}</Item> </Grid>
                                         </React.Fragment>);
                                     })}
-                                    {Object.entries(comparisonData.clusterRepresentation2.metrics).map(([metricName, metric]) => {
-                                        if (Object.keys(comparisonData.clusterRepresentation1.metrics).includes(metricName))
+                                    {Object.entries(comparisonData.clusterRepresentation2Metrics).map(([metricName, metric]) => {
+                                        if (Object.keys(comparisonData.clusterRepresentation1Metrics).includes(metricName))
                                             return undefined;
                                         return (<React.Fragment key={metricName}>
                                             <Grid item xs={4}> <ItemCorner>{metricName}:</ItemCorner> </Grid>

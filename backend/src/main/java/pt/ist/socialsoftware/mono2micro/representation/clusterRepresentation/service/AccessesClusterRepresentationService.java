@@ -5,6 +5,8 @@ import org.jgrapht.graph.DirectedAcyclicGraph;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
@@ -47,8 +49,13 @@ public class AccessesClusterRepresentationService {
 	@Autowired
 	GridFsService gridFsService;
 
+	@Autowired
+	MetricsRecordService metricsRecordService;
+
+	/** The functionality view: each functionality with its redesigns and metrics, after recomputing outdated metrics (D-041). */
 	public Map<String, Object> getFunctionalitiesAndFunctionalitiesClusters(String clusterRepresentationId) throws Exception {
-		ClusterRepresentation clusterRepresentation = clusterRepresentationService.updateClusterRepresentation(clusterRepresentationId);
+		ClusterRepresentation clusterRepresentation = clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId);
+		MetricsRecord record = metricsRecordService.upToDateMetricsOf(clusterRepresentation);
 		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 
 		Map<String, Set<Cluster>> functionalitiesClusters = Utils.getFunctionalitiesClusters(
@@ -62,7 +69,8 @@ public class AccessesClusterRepresentationService {
 		Map<String, List<FunctionalityRedesign>> functionalityRedesignsPerFunctionality = functionalities.values().stream()
 				.collect(Collectors.toMap(Functionality::getName, functionalityService::getFunctionalityRedesigns));
 		Map<String, FunctionalityDto> functionalitiesWithRedesigns = functionalities.values().stream()
-				.map(functionality -> new FunctionalityDto(functionality, functionalityRedesignsPerFunctionality.get(functionality.getName())))
+				.map(functionality -> new FunctionalityDto(functionality, functionalityRedesignsPerFunctionality.get(functionality.getName()),
+						record.functionalityMetrics(functionality.getName())))
 				.collect(Collectors.toMap(FunctionalityDto::getName, functionalityDto -> functionalityDto));
 		response.put("functionalities", functionalitiesWithRedesigns);
 		response.put("functionalitiesClusters", functionalitiesClusters);
@@ -70,8 +78,13 @@ public class AccessesClusterRepresentationService {
 		return response;
 	}
 
+	/**
+	 * The views' metric table and modal: each cluster, and the functionalities that access it. An outdated cluster representation is brought up to
+	 * date first, since its update creates again the functionalities an edit dropped. The clusters' metrics are read on their own (D-044).
+	 */
 	public Map<String, Object> getClustersAndClustersFunctionalities(String clusterRepresentationId) throws Exception {
-		ClusterRepresentation clusterRepresentation = clusterRepresentationService.updateClusterRepresentation(clusterRepresentationId);
+		ClusterRepresentation clusterRepresentation = clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId);
+		metricsRecordService.upToDateMetricsOf(clusterRepresentation);
 
 		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(clusterRepresentation);
 

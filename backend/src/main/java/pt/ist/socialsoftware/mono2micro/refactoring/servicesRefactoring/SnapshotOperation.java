@@ -5,8 +5,8 @@ import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 
 /**
- * A copy of an editing chain's current position, as the Snapshot button takes it: its clusters, functionalities, redesigns, metrics and graph
- * layout, under the name "{@code <name> SNAPSHOT}". The copy is the root of an editing chain of its own.
+ * A copy of an editing chain's current position, as the Snapshot button takes it: its clusters, functionalities, redesigns and graph layout, under
+ * the name "{@code <name> SNAPSHOT}". The editing chain copies its metrics record too (D-041). The copy is the root of a chain of its own.
  *
  * <p>It is not a {@code ManualOperation}: it edits nothing, and a manual operation's output continues its input's chain, where one input has at
  * most one edit. Nor is it a variable feature: nothing gates it, so no derivation record lists it.

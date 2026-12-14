@@ -1,6 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.decomposition;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -13,6 +14,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -154,8 +156,9 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/softwareSystems/{id}/similarities", softwareSystemId);
 	}
 
+	/** The software system's cards, each with its {@code metrics} and {@code outdated} (see {@link #withMetrics(JsonNode)}). */
 	JsonNode getSoftwareSystemClusterRepresentations(String softwareSystemId) {
-		return getJson("/softwareSystems/{id}/getSoftwareSystemClusterRepresentations", softwareSystemId);
+		return withMetrics(getJson("/softwareSystems/{id}/getSoftwareSystemClusterRepresentations", softwareSystemId));
 	}
 
 	void deleteRepresentation(String representationId) {
@@ -328,14 +331,71 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	// Quality assessment.
 
-	/** The chain's current position as stored, as the view reads it: metrics are those of its last calculation. */
+	/**
+	 * The chain's current position as stored, as the view reads it: metrics are those of its last calculation (see {@link #withMetrics(JsonNode)}
+	 * and {@link #withClusterMetrics}).
+	 */
 	JsonNode getClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId);
+		return withClusterMetrics(withMetrics(getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId)));
 	}
 
-	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
+	/**
+	 * The Update Metrics button: the cluster representation after recalculating its metrics if an edit made them outdated. The button's answer is
+	 * the metrics alone (D-047), so the card is read after it, and the answer is put into it.
+	 */
 	JsonNode updateClusterRepresentation(String clusterRepresentationId) {
-		return getJson("/clusterRepresentation/{id}/update", currentPosition(clusterRepresentationId));
+		ResponseEntity<JsonNode> response = rest.postForEntity(
+				base + "/clusterRepresentation/{id}/updateMetrics", null, JsonNode.class, currentPosition(clusterRepresentationId));
+		require(response, HttpStatus.OK, "update the metrics of " + clusterRepresentationId);
+		return withClusterMetrics(withMetrics(getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId), response.getBody()));
+	}
+
+	/**
+	 * The card, or each card of a list, in its shape before ticket 13, with its {@code metrics} and {@code outdated}: since D-047 a card carries
+	 * neither, and a list's cards have theirs read at once, as stored, by the cards' ids.
+	 */
+	private JsonNode withMetrics(JsonNode cards) {
+		List<JsonNode> each = new ArrayList<>();
+		if (cards.isArray())
+			cards.forEach(each::add);
+		else
+			each.add(cards);
+		if (each.isEmpty())
+			return cards;
+
+		String ids = each.stream().map(card -> card.path("id").asText()).collect(Collectors.joining(","));
+		JsonNode metrics = getJson("/clusterRepresentations/metrics?ids={ids}", ids);
+		for (JsonNode card : each) {
+			JsonNode cardMetrics = metrics.get(card.path("id").asText());
+			if (cardMetrics == null)
+				throw new AssertionError("No metrics for card " + card.path("id").asText() + " in " + metrics);
+			withMetrics(card, cardMetrics);
+		}
+		return cards;
+	}
+
+	private static JsonNode withMetrics(JsonNode card, JsonNode metrics) {
+		((ObjectNode) card).set("metrics", metrics.path("metrics"));
+		((ObjectNode) card).set("outdated", metrics.path("outdated"));
+		return card;
+	}
+
+	/**
+	 * The card in its shape before ticket 13, each cluster with its {@code metrics}: since D-044 the card's clusters carry none, and each cluster's
+	 * metrics are read from the metric table's endpoint. Only an up-to-date card gets them, since that read brings an outdated one up to date, which
+	 * a test of {@code outdated} must not see; no test reads a cluster's metrics from an outdated card.
+	 */
+	private JsonNode withClusterMetrics(JsonNode card) {
+		if (card.path("outdated").asBoolean())
+			return card;
+		JsonNode clusterMetrics = getJson("/clusterRepresentation/{id}/clusterMetrics", card.path("id").asText());
+		card.path("clusters").fields().forEachRemaining(cluster -> ((ObjectNode) cluster.getValue()).set("metrics", clusterMetrics.path(cluster.getKey())));
+		return card;
+	}
+
+	/** The metric table's read: each cluster's metrics by cluster name, recalculated first if an edit made them outdated (D-044). */
+	JsonNode getClusterMetrics(String clusterRepresentationId) {
+		return getJson("/clusterRepresentation/{id}/clusterMetrics", currentPosition(clusterRepresentationId));
 	}
 
 	/** Functionality metrics, keyed by functionality name under {@code functionalities}. */
@@ -351,12 +411,19 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return names;
 	}
 
-	/** MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. */
+	/**
+	 * MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. The response is in its shape before
+	 * ticket 13: since D-047 each cluster representation's metrics come beside it, as {@code clusterRepresentation1Metrics} and
+	 * {@code clusterRepresentation2Metrics}, and here they are put back into it, as {@code metrics}.
+	 */
 	JsonNode compare(String clusterRepresentation1Id, String clusterRepresentation2Id) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
 				base + "/comparison/{one}/{two}", null, JsonNode.class, currentPosition(clusterRepresentation1Id), currentPosition(clusterRepresentation2Id));
 		require(response, HttpStatus.OK, "compare " + clusterRepresentation1Id + " with " + clusterRepresentation2Id);
-		return response.getBody();
+		ObjectNode comparison = (ObjectNode) response.getBody();
+		for (String clusterRepresentation : Arrays.asList("clusterRepresentation1", "clusterRepresentation2"))
+			((ObjectNode) comparison.path(clusterRepresentation)).set("metrics", comparison.remove(clusterRepresentation + "Metrics"));
+		return comparison;
 	}
 
 	// Expert import.
@@ -449,8 +516,9 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 				"delete similarity " + similarityId);
 	}
 
+	/** The Similarity's cards, each with its {@code metrics} and {@code outdated} (see {@link #withMetrics(JsonNode)}). */
 	JsonNode getClusterRepresentations(String similarityId) {
-		return getJson("/similarities/{id}/clusterRepresentations", similarityId);
+		return withMetrics(getJson("/similarities/{id}/clusterRepresentations", similarityId));
 	}
 
 	// Export to Context Mapper.

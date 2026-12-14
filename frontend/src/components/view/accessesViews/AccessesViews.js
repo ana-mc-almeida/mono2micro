@@ -297,6 +297,7 @@ export const AccessesViews = () => {
                 <>
                     <div id="metricTable"></div> {/*This is used as an anchor*/}
                     <AccessesViewMetricTable
+                        clusterRepresentationId={currentPositionId}
                         clusters={clusters}
                         clustersFunctionalities={clustersFunctionalities}
                         outdated={outdated}

@@ -1,3 +1,5 @@
+import {ClusterRepresentationMetrics} from "../../type-declarations/types";
+
 export default abstract class ClusterRepresentation {
     id: string;
     // On a card only: the id of the editing chain the card shows, its root's. The card's id is the chain's
@@ -11,7 +13,6 @@ export default abstract class ClusterRepresentation {
     type: string;
     expert: boolean;
     clusters: any;
-    metrics: Record<string, any>;
     representationInformations: string[];
 
     protected constructor(clusterRepresentation: any) {
@@ -25,11 +26,12 @@ export default abstract class ClusterRepresentation {
         this.type = clusterRepresentation.type;
         this.expert = clusterRepresentation.expert;
         this.clusters = clusterRepresentation.clusters;
-        this.metrics = clusterRepresentation.metrics;
         this.representationInformations = clusterRepresentation.representationInformations;
     }
 
+    // The card, showing the metrics its list read for it: a card is sent without them (ticket 13, D-047).
     abstract printCard(
+        metrics: ClusterRepresentationMetrics,
         reloadClusterRepresentations: () => void,
         handleDeleteClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void,
         handleExportClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void

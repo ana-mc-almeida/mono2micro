@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorit
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.json.JSONObject;
+import org.springframework.data.annotation.Transient;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.WebClient;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
@@ -14,6 +15,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static pt.ist.socialsoftware.mono2micro.utils.Constants.SCRIPTS_ADDRESS;
 
@@ -24,9 +26,14 @@ import static pt.ist.socialsoftware.mono2micro.utils.Constants.SCRIPTS_ADDRESS;
 @JsonTypeName(SciPyOperation.SCIPY)
 public class SciPyOperation extends AlgorithmOperation {
 	public static final String SCIPY = "SciPy Clustering";
+	/** Written by the run, so only its output and that output's snapshots have one (D-011, D-049). */
+	public static final String SILHOUETTE_SCORE = "Silhouette Score";
 
 	private String cutType;
 	private float cutValue;
+	/** The last run's, which its output's metrics record keeps, not the operation (D-011). */
+	@Transient
+	private Double silhouetteScore;
 
 	public SciPyOperation() {}
 
@@ -48,9 +55,17 @@ public class SciPyOperation extends AlgorithmOperation {
 		output.setName(similarity.getName() + " " + cutType + Float.valueOf(cutValue).toString().replaceAll("\\.?0*$", ""));
 
 		JSONObject response = cut(similarity.getId(), similarity.getLinkageType());
-		output.addMetric("Silhouette Score", response.getDouble("silhouetteScore"));
+		silhouetteScore = response.getDouble("silhouetteScore");
 		output.addClusters(new JSONObject(response.getString("clusters")), similarity.getIDToEntityName());
 		return output;
+	}
+
+	/** The Silhouette Score of the last run's clusters; none before a run. */
+	@Override
+	public Map<String, Object> measuredByTheRun() {
+		if (silhouetteScore == null)
+			return Collections.emptyMap();
+		return Collections.singletonMap(SILHOUETTE_SCORE, silhouetteScore);
 	}
 
 	private JSONObject cut(String similarityMatrixName, String linkageType) {

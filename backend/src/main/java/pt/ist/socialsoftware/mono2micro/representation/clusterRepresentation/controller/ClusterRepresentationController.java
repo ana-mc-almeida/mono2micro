@@ -7,8 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 
 import javax.servlet.http.HttpServletResponse;
@@ -125,22 +123,6 @@ public class ClusterRepresentationController {
 
 		try {
 			return new ResponseEntity<>(clusterRepresentationService.getSearchItems(clusterRepresentationId, representationInfo), HttpStatus.OK);
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/update")
-	public ResponseEntity<ClusterRepresentationDto> update(
-			@PathVariable String clusterRepresentationId
-	) {
-		logger.debug("update");
-
-		try {
-			return new ResponseEntity<>(ClusterRepresentationDtoFactory.getClusterRepresentationDto(
-					clusterRepresentationService.updateClusterRepresentation(clusterRepresentationId)), HttpStatus.OK);
-
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
