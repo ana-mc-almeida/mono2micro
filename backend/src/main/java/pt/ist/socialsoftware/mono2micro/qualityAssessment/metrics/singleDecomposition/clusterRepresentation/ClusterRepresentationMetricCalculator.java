@@ -1,8 +1,12 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.MetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 
 public abstract class ClusterRepresentationMetricCalculator extends MetricCalculator {
-	public abstract Object calculateMetric(ClusterRepresentation clusterRepresentation);
+	/**
+	 * The cluster representation's metric. A calculator that also measures each cluster writes those values into {@code record}.
+	 */
+	public abstract Object calculateMetric(ClusterRepresentation clusterRepresentation, MetricsRecord record);
 }

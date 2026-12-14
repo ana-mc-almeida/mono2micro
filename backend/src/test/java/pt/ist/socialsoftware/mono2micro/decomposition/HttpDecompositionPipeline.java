@@ -154,6 +154,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/softwareSystems/{id}/similarities", softwareSystemId);
 	}
 
+	/** The software system's cards, each with its {@code metrics} and {@code outdated} (see {@link #withMetrics(JsonNode)}). */
 	JsonNode getSoftwareSystemClusterRepresentations(String softwareSystemId) {
 		return withMetrics(getJson("/softwareSystems/{id}/getSoftwareSystemClusterRepresentations", softwareSystemId));
 	}
@@ -348,8 +349,8 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	/**
-	 * The card, or each card of a list, with its {@code metrics} and {@code outdated} read from the list's metrics endpoint (D-047), as stored, by
-	 * the cards' ids, so the tests read them through that endpoint and not from the card.
+	 * The card, or each card of a list, in its shape before ticket 13, with its {@code metrics} and {@code outdated}: since D-047 a card carries
+	 * neither, and a list's cards have theirs read at once, as stored, by the cards' ids.
 	 */
 	private JsonNode withMetrics(JsonNode cards) {
 		List<JsonNode> each = new ArrayList<>();
@@ -378,8 +379,8 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	/**
-	 * The card with each cluster's {@code metrics} read from the metric table's endpoint (D-044), so the tests read them through that endpoint and
-	 * not from the clusters. Only an up-to-date card gets them, since that read brings an outdated one up to date, which
+	 * The card in its shape before ticket 13, each cluster with its {@code metrics}: since D-044 the card's clusters carry none, and each cluster's
+	 * metrics are read from the metric table's endpoint. Only an up-to-date card gets them, since that read brings an outdated one up to date, which
 	 * a test of {@code outdated} must not see; no test reads a cluster's metrics from an outdated card.
 	 */
 	private JsonNode withClusterMetrics(JsonNode card) {
@@ -409,9 +410,9 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	/**
-	 * MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. Each cluster representation's metrics
-	 * come beside it (D-047), as {@code clusterRepresentation1Metrics} and {@code clusterRepresentation2Metrics}, and here they are put into it, as
-	 * {@code metrics}, so the tests read them through those fields.
+	 * MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. The response is in its shape before
+	 * ticket 13: since D-047 each cluster representation's metrics come beside it, as {@code clusterRepresentation1Metrics} and
+	 * {@code clusterRepresentation2Metrics}, and here they are put back into it, as {@code metrics}.
 	 */
 	JsonNode compare(String clusterRepresentation1Id, String clusterRepresentation2Id) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
@@ -505,6 +506,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 				"delete similarity " + similarityId);
 	}
 
+	/** The Similarity's cards, each with its {@code metrics} and {@code outdated} (see {@link #withMetrics(JsonNode)}). */
 	JsonNode getClusterRepresentations(String similarityId) {
 		return withMetrics(getJson("/similarities/{id}/clusterRepresentations", similarityId));
 	}

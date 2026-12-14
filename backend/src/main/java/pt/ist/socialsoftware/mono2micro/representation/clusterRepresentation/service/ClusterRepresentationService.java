@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import pt.ist.socialsoftware.mono2micro.clusteringAlgorithm.Expert;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
@@ -36,6 +37,9 @@ public class ClusterRepresentationService {
 	@Autowired
 	GridFsService gridFsService;
 
+	@Autowired
+	MetricsRecordService metricsRecordService;
+
 	public void createExpertClusterRepresentation(String similarityId, String expertName, Optional<MultipartFile> expertFile) throws Exception {
 		Similarity similarity = similarityRepository.getById(similarityId);
 		Expert expert = new Expert();
@@ -47,27 +51,16 @@ public class ClusterRepresentationService {
 	}
 
 	/**
-	 * Sets up the new cluster representation's information blocks, has it measured whole, and saves it. {@code measuredByTheRun} is what the run
-	 * that produced it measured itself, such as Silhouette Score, which is kept beside the computed metrics (D-011).
+	 * Sets up the new cluster representation's information blocks, has it measured whole, and saves it, its metrics record first (D-041).
+	 * {@code measuredByTheRun} is what the run that produced it measured itself, such as Silhouette Score, which the record keeps beside the
+	 * computed metrics.
 	 */
 	public void setupClusterRepresentation(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) throws Exception {
 		clusterRepresentation.setup();
-		measuredByTheRun.forEach(clusterRepresentation::addMetric);
-		clusterRepresentation.calculateMetrics();
+		metricsRecordService.measureNew(clusterRepresentation, measuredByTheRun);
 
 		clusterRepresentationRepository.save(clusterRepresentation);
 		similarityRepository.save(clusterRepresentation.getSimilarity());
-	}
-
-	public ClusterRepresentation updateClusterRepresentation(String clusterRepresentationId) throws Exception {
-		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
-		if (clusterRepresentation.isOutdated()) {
-			clusterRepresentation.update();
-			clusterRepresentation.calculateMetrics();
-			clusterRepresentation.setOutdated(false);
-			clusterRepresentationRepository.save(clusterRepresentation);
-		}
-		return clusterRepresentation;
 	}
 
 	public ClusterRepresentation getClusterRepresentationById(String clusterRepresentationId) {
@@ -91,11 +84,12 @@ public class ClusterRepresentationService {
 	}
 
 	/**
-	 * Deletes the cluster representation and its information blocks' files. It knows nothing of editing chains: deleting one through the REST API
-	 * goes through the editing chain, which deletes the whole chain.
+	 * Deletes the cluster representation, its information blocks' files and its metrics record. It knows nothing of editing chains: deleting one
+	 * through the REST API goes through the editing chain, which deletes the whole chain.
 	 */
 	public void deleteClusterRepresentation(ClusterRepresentation clusterRepresentation) {
 		clusterRepresentation.deleteProperties();
+		metricsRecordService.deleteRecordOf(clusterRepresentation.getId());
 		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}
 

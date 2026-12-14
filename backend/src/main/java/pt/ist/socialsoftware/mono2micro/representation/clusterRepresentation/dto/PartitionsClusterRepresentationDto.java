@@ -7,8 +7,8 @@ public class PartitionsClusterRepresentationDto extends ClusterRepresentationDto
 	private boolean expert;
 
 	/**
-	 * The card of {@code clusterRepresentation}. It carries neither the cluster representation's metrics nor {@code outdated}: the screens that show
-	 * them read them on their own (D-047).
+	 * The card of {@code clusterRepresentation}. It carries no metrics: the screens that show them read them on their own, the card's (D-047) and
+	 * each cluster's (D-044).
 	 */
 	public PartitionsClusterRepresentationDto(PartitionsClusterRepresentation clusterRepresentation) {
 		this.setId(clusterRepresentation.getId());

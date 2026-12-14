@@ -27,8 +27,6 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 		this.name = snapshotName;
 		setSimilarity(clusterRepresentation.getSimilarity());
-		this.metrics = new HashMap<>(clusterRepresentation.getMetrics());
-		this.outdated = clusterRepresentation.isOutdated();
 		this.expert = clusterRepresentation.isExpert();
 		for (Cluster cluster : clusterRepresentation.getClusters().values())
 			addCluster(new PartitionCluster((PartitionCluster) cluster));
@@ -57,14 +55,6 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 			}
 			addCluster(cluster);
 		}
-	}
-
-	@Override
-	public void calculateMetrics() {
-		this.representationInformations.stream()
-				.map(RepresentationInformation::getClusterRepresentationMetrics)
-				.flatMap(Collection::stream)
-				.forEach(metric -> this.metrics.put(metric.getType(), metric.calculateMetric(this)));
 	}
 
 	@Override

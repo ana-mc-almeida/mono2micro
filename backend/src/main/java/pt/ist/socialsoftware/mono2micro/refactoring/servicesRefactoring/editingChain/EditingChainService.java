@@ -6,6 +6,8 @@ import pt.ist.socialsoftware.mono2micro.feature.AvailabilityCheck;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityContext;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperationRepository;
@@ -66,6 +68,9 @@ public class EditingChainService {
 	@Autowired
 	SnapshotOperationRepository snapshotOperationRepository;
 
+	@Autowired
+	MetricsRecordService metricsRecordService;
+
 	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
 	public DerivationRecord getAvailableAlgorithmOperations(String similarityId) {
 		Similarity similarity = similarityRepository.getById(similarityId);
@@ -92,8 +97,8 @@ public class EditingChainService {
 
 	/**
 	 * Applies {@code operation} to {@code input}, then sets up and saves its output under a name its Similarity's other cluster representations do
-	 * not use, with what the run measured itself (D-011), and saves the operation linked to it. {@code input} need not be saved yet: a
-	 * recommendation's candidate may run on a new Similarity, which the set-up saves.
+	 * not use, with its metrics record, which keeps what the run measured itself (D-011), and saves the operation linked to it. {@code input} need
+	 * not be saved yet: a recommendation's candidate may run on a new Similarity, which the set-up saves.
 	 *
 	 * @throws pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException
 	 * if the operation is not available for {@code input}, before anything is computed (D-003); every run is checked here, so no caller can skip it
@@ -112,9 +117,10 @@ public class EditingChainService {
 
 	/**
 	 * Applies {@code operation} to the current position of the chain {@code representationId} belongs to, and saves its output, which becomes the
-	 * new current position. The undone branch that started at the old position is deleted after the edit is applied, so a refused edit leaves redo
-	 * as it was, and before the output and the operation are saved, so the chain never holds two edits from one position. There is no transaction:
-	 * if a save fails, redo is lost and the functionalities and redesigns the edit copied are left behind.
+	 * new current position, with a copy of its input's metrics record (D-041). The undone branch that started at the old position is deleted after
+	 * the edit is applied, so a refused edit leaves redo as it was, and before the output and the operation are saved, so the chain never holds two
+	 * edits from one position. There is no transaction: if a save fails, redo is lost and the functionalities and redesigns the edit copied are left
+	 * behind.
 	 *
 	 * @throws pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException
 	 * if the operation is not available for the current position, before anything is copied (D-003)
@@ -122,10 +128,13 @@ public class EditingChainService {
 	public ClusterRepresentation applyManualOperation(String representationId, ManualOperation operation) throws Exception {
 		ClusterRepresentation input = currentPosition(representationId);
 		AvailabilityCheck.requireAvailable(operation, contextOf(input.getSoftwareSystem(), input));
+		MetricsRecord inputMetrics = metricsRecordService.recordOf(input.getId());
 		ClusterRepresentation output = operation.apply(input);
+		MetricsRecord outputMetrics = inputMetrics.copyFor(output);
 
 		undoneFrom(input).ifPresent(this::deleteBranch);
 		clusterRepresentationRepository.save(output);
+		metricsRecordService.save(outputMetrics);
 		operation.setInput(input);
 		operation.setOutput(output);
 		operationRepository.save(operation);
@@ -171,16 +180,18 @@ public class EditingChainService {
 
 	/**
 	 * Copies the chain's current position, after recomputing what an edit left outdated, into a new cluster representation named
-	 * "{@code <name> SNAPSHOT}", unique among its Similarity's, and returns the copy. The copy is the root of its own chain, and a
-	 * {@link SnapshotOperation} links it to what it copied.
+	 * "{@code <name> SNAPSHOT}", unique among its Similarity's, with a copy of its metrics record, Silhouette Score included (D-041), and returns
+	 * the copy. The copy is the root of its own chain, and a {@link SnapshotOperation} links it to what it copied.
 	 */
 	public ClusterRepresentation snapshot(String representationId) throws Exception {
-		ClusterRepresentation original = clusterRepresentationService.updateClusterRepresentation(currentPosition(representationId).getId());
+		ClusterRepresentation original = currentPosition(representationId);
+		MetricsRecord originalMetrics = metricsRecordService.upToDateMetricsOf(original);
 		SnapshotOperation operation = new SnapshotOperation();
 		ClusterRepresentation copy = operation.apply(original);
 		copy.setName(uniqueName(copy.getName(), clusterRepresentationRepository.findNamesBySimilarityId(original.getSimilarity().getId())));
 
 		clusterRepresentationRepository.save(copy);
+		metricsRecordService.save(originalMetrics.snapshotFor(copy));
 		operation.setOriginal(original);
 		operation.setOutput(copy);
 		operationRepository.save(operation);
@@ -189,8 +200,8 @@ public class EditingChainService {
 
 	/**
 	 * Deletes the chain whose root is {@code representationId}: every position on every branch, undone ones included, with the manual operations
-	 * between them and their information blocks. The operation that produced the root goes with it. The snapshots taken of any position lose their
-	 * operation but stay, each the root of its own chain.
+	 * between them, their information blocks and their metrics records. The operation that produced the root goes with it. The snapshots taken of
+	 * any position lose their operation but stay, each the root of its own chain.
 	 *
 	 * @throws IllegalArgumentException
 	 * if {@code representationId} is not a chain's root
@@ -271,8 +282,8 @@ public class EditingChainService {
 	}
 
 	/**
-	 * Deletes {@code operation}, its output, and every edit made from that output, recursively, with the snapshot operations taken of each output.
-	 * Similarities and snapshot copies are kept (D-016).
+	 * Deletes {@code operation}, its output with its metrics record, and every edit made from that output, recursively, with the snapshot operations
+	 * taken of each output. Similarities and snapshot copies are kept (D-016).
 	 */
 	private void deleteBranch(ManualOperation operation) {
 		ClusterRepresentation output = operation.getOutput();

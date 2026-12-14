@@ -29,7 +29,6 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 	public void apply(FormClusterOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		formCluster(operation, clusterRepresentation);
 		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				clusterRepresentation,
 				operation.getEntities().values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
 		)
 		);

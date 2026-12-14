@@ -16,14 +16,12 @@ import java.util.*;
  * the others, and was either collected (imported) or produced by an operation. It does not know which: only the operation links the two (D-016).
  *
  * <p>It is measured with a Similarity of its own software system, which it keeps for good (D-015): its metrics, functionalities and edge weights
- * read their settings through it.
+ * read their settings through it. Its metrics are in its metrics record, which points to it (D-011, D-041).
  */
 @Document("representation")
 public abstract class ClusterRepresentation extends Representation {
 	String type;
 	boolean expert;
-	boolean outdated; // Used to avoid long waiting times during interaction
-	Map<String, Object> metrics = new HashMap<>(); // Map<MetricCalculator type, MetricCalculator value>
 	Map<String, Cluster> clusters = new HashMap<>();
 	/** Eager: the information blocks downcast it, and a lazy reference to an abstract type cannot be downcast (D-024). */
 	@DBRef
@@ -72,10 +70,8 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public abstract void deleteProperties();
 
-	public abstract void calculateMetrics();
-
 	/**
-	 * A new cluster representation with a new id, its own copy of every cluster, and the same name, Similarity and metrics, but no graph layout.
+	 * A new cluster representation with a new id, its own copy of every cluster, and the same name and Similarity, but no graph layout.
 	 * Its information blocks are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are
 	 * saved.
 	 */
@@ -98,31 +94,11 @@ public abstract class ClusterRepresentation extends Representation {
 		this.expert = expert;
 	}
 
-	public boolean isOutdated() {
-		return outdated;
-	}
-
 	/** A cluster representation is imported or produced, never uploaded. */
 	@JsonIgnore
 	@Override
 	public boolean isUploaded() {
 		return false;
-	}
-
-	public void setOutdated(boolean outdated) {
-		this.outdated = outdated;
-	}
-
-	public Map<String, Object> getMetrics() {
-		return metrics;
-	}
-
-	public void setMetrics(Map<String, Object> metrics) {
-		this.metrics = metrics;
-	}
-
-	public void addMetric(String metricType, Object metricValue) {
-		this.metrics.put(metricType, metricValue);
 	}
 
 	public List<RepresentationInformation> getRepresentationInformations() {

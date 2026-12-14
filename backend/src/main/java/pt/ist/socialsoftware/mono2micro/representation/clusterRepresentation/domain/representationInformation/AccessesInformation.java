@@ -342,11 +342,10 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation clusterRepresentation, Set<Short> elements) {
+	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements) {
 		FunctionalityService functionalityService = ContextManager.get().getBean(FunctionalityService.class);
 		for (Short entityId : elements)
 			functionalityService.deleteFunctionalities(removeFunctionalityWithEntity(entityId));
-		clusterRepresentation.setOutdated(true);
 	}
 
 	private List<Functionality> removeFunctionalityWithEntity(short entityID) {

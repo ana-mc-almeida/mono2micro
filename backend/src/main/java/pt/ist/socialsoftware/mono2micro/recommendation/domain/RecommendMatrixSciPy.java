@@ -12,6 +12,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendMatrixSciPyDto;
 import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendationDto;
 import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
@@ -225,7 +226,10 @@ public class RecommendMatrixSciPy extends Recommendation {
 		setCompleted(true);
 	}
 
-	/** Cuts the matrix into {@code numberOfClusters} and describes the candidate: its name, weights, number of clusters, size and metrics. */
+	/**
+	 * Cuts the matrix into {@code numberOfClusters} and describes the candidate: its name, weights, number of clusters, size and metrics. The
+	 * candidate is measured in memory: neither it nor its metrics record is saved (D-041).
+	 */
 	private JSONObject measureCandidate(String similarityMatrixName, int numberOfClusters, Map<Short, String> idToEntity) throws Exception {
 		String[] weights = (similarityMatrixName + "," + numberOfClusters).split(",");
 		SimilarityScipy similarity = (SimilarityScipy) candidateRequest(weightsOf(weights)).newSimilarity(getRepresentations());
@@ -237,8 +241,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		ClusterRepresentation candidate = cut.apply(similarity);
 		candidate.setName(similarityMatrixName + "," + numberOfClusters);
 		candidate.setup();
-		cut.measuredByTheRun().forEach(candidate::addMetric);
-		candidate.calculateMetrics();
+		MetricsRecord metrics = MetricsRecord.measured(candidate, cut.measuredByTheRun());
 
 		JSONObject clusterRepresentationJSON = new JSONObject();
 		clusterRepresentationJSON.put("name", candidate.getName());
@@ -247,7 +250,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 			clusterRepresentationJSON.put(weightName, weights[i++]);
 		clusterRepresentationJSON.put("numberOfClusters", weights[i]);
 		clusterRepresentationJSON.put("maxClusterSize", candidate.maxClusterSize());
-		for (Map.Entry<String, Object> metric : candidate.getMetrics().entrySet())
+		for (Map.Entry<String, Object> metric : metrics.getMetrics().entrySet())
 			clusterRepresentationJSON.put(metric.getKey(), metric.getValue());
 		return clusterRepresentationJSON;
 	}

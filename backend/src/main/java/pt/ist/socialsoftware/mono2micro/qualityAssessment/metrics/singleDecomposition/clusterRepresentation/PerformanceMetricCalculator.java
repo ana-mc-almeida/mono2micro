@@ -1,5 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
@@ -18,7 +19,7 @@ public class PerformanceMetricCalculator extends ClusterRepresentationMetricCalc
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation, MetricsRecord record) {
 		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		double performance = 0;
 

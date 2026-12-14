@@ -1,0 +1,169 @@
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
+
+import org.bson.types.ObjectId;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
+
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
+
+/**
+ * The metrics of one cluster representation (D-011, D-016, D-041): its own, and each cluster's by name. It points to its cluster representation,
+ * which does not point back, so a cluster representation never changes when its metrics are filled in.
+ *
+ * <p>An algorithm run and an expert import measure their output whole when they create it ({@link #measured}). An edit copies its input's record
+ * ({@link #copyFor}), keeping what the edit cannot have changed, and the copy is outdated unless no cluster's entities changed. An outdated record
+ * is measured again on the next read that needs it ({@link #remeasure}), after the cluster representation's update creates again the
+ * functionalities the edit dropped.
+ */
+@Document("metricsRecord")
+public class MetricsRecord {
+	/** Written by the algorithm run, so only an algorithm's output and its snapshots have one (D-011). */
+	public static final String SILHOUETTE_SCORE = "Silhouette Score";
+
+	@Id
+	private String id = new ObjectId().toHexString();
+	/** Eager, as an abstract type (D-024). */
+	@DBRef
+	private ClusterRepresentation clusterRepresentation;
+	private Map<String, Object> metrics = new HashMap<>();
+	/** By cluster name. */
+	private Map<String, Map<String, Object>> clusterMetrics = new HashMap<>();
+	private boolean outdated;
+
+	/** For Spring Data. */
+	public MetricsRecord() {}
+
+	/** An empty record of {@code clusterRepresentation}, up to date: what {@link #measured} fills, and what a test starts from. */
+	public MetricsRecord(ClusterRepresentation clusterRepresentation) {
+		this.clusterRepresentation = clusterRepresentation;
+	}
+
+	/**
+	 * A new record of {@code clusterRepresentation}, which was just set up, measured whole, with {@code measuredByTheRun} beside the computed metrics:
+	 * what the run that produced it measured itself, such as Silhouette Score.
+	 */
+	public static MetricsRecord measured(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) throws Exception {
+		MetricsRecord record = new MetricsRecord(clusterRepresentation);
+		record.metrics.putAll(measuredByTheRun);
+		record.measure(clusterRepresentation);
+		return record;
+	}
+
+	/**
+	 * Measures {@code clusterRepresentation} again, which is this record's, after its update created again the functionalities an edit dropped:
+	 * computes every cluster representation and cluster metric, and marks the record up to date.
+	 *
+	 * @throws IllegalArgumentException
+	 * if {@code clusterRepresentation} is not this record's
+	 */
+	public void remeasure(ClusterRepresentation clusterRepresentation) throws Exception {
+		if (!clusterRepresentation.getId().equals(this.clusterRepresentation.getId()))
+			throw new IllegalArgumentException("Metrics record " + id + " is cluster representation " + this.clusterRepresentation.getId()
+					+ "'s, not " + clusterRepresentation.getId() + "'s.");
+		measure(clusterRepresentation);
+	}
+
+	/**
+	 * The record of {@code output}, an edit of this record's cluster representation (D-041), not saved:
+	 *
+	 * <ul>
+	 * <li>this record's metrics, without Silhouette Score, which describes only the algorithm's clusters;
+	 * <li>a cluster's metrics when an output cluster holds exactly its entities, under the output cluster's name, so a rename keeps them all.
+	 * </ul>
+	 *
+	 * <p>It is outdated when any cluster's entities changed, or the edit dropped a functionality, which only the update creates again, or when this
+	 * record is. A rename does neither, so its copy is as up to date as its input's.
+	 */
+	public MetricsRecord copyFor(ClusterRepresentation output) {
+		MetricsRecord copy = new MetricsRecord(output);
+		copy.metrics.putAll(metrics);
+		copy.metrics.remove(SILHOUETTE_SCORE);
+
+		Map<Set<Short>, Deque<String>> inputClustersByEntities = new HashMap<>();
+		for (Cluster cluster : clusterRepresentation.getClusters().values())
+			inputClustersByEntities.computeIfAbsent(cluster.getElementsIDs(), entities -> new ArrayDeque<>()).add(cluster.getName());
+		boolean entitiesChanged = false;
+		for (Cluster cluster : output.getClusters().values()) {
+			Deque<String> sameEntities = inputClustersByEntities.get(cluster.getElementsIDs());
+			if (sameEntities == null || sameEntities.isEmpty()) {
+				entitiesChanged = true;
+				continue;
+			}
+			String inputCluster = sameEntities.remove(cluster.getName()) ? cluster.getName() : sameEntities.poll();
+			Map<String, Object> inputClusterMetrics = clusterMetrics.get(inputCluster);
+			if (inputClusterMetrics != null)
+				copy.clusterMetrics.put(cluster.getName(), new HashMap<>(inputClusterMetrics));
+		}
+		entitiesChanged |= inputClustersByEntities.values().stream().anyMatch(names -> !names.isEmpty());
+
+		AccessesInformation inputAccesses = accessesOf(clusterRepresentation);
+		AccessesInformation outputAccesses = accessesOf(output);
+		boolean functionalitiesDropped = inputAccesses != null && outputAccesses != null
+				&& !outputAccesses.getFunctionalities().keySet().containsAll(inputAccesses.getFunctionalities().keySet());
+
+		copy.outdated = outdated || entitiesChanged || functionalitiesDropped;
+		return copy;
+	}
+
+	/** The record of {@code copy}, a snapshot of this record's cluster representation, not saved: every metric as it is, Silhouette Score included. */
+	public MetricsRecord snapshotFor(ClusterRepresentation copy) {
+		MetricsRecord snapshot = new MetricsRecord(copy);
+		snapshot.metrics.putAll(metrics);
+		clusterMetrics.forEach((name, values) -> snapshot.clusterMetrics.put(name, new HashMap<>(values)));
+		snapshot.outdated = outdated;
+		return snapshot;
+	}
+
+	public String getId() {
+		return id;
+	}
+
+	public ClusterRepresentation getClusterRepresentation() {
+		return clusterRepresentation;
+	}
+
+	/** The cluster representation's own metrics, by metric name. */
+	public Map<String, Object> getMetrics() {
+		return metrics;
+	}
+
+	/** Whether an edit changed what these metrics measure since they were computed: they are recomputed on the next read that needs them. */
+	public boolean isOutdated() {
+		return outdated;
+	}
+
+	/** The cluster's metrics by metric name; none when it has not been measured since an edit changed its entities. */
+	public Map<String, Object> clusterMetrics(String clusterName) {
+		return clusterMetrics.getOrDefault(clusterName, Collections.emptyMap());
+	}
+
+	/** Sets one of the cluster's metrics, as a cluster representation metric's calculator measures it. */
+	public void addClusterMetric(String clusterName, String metricType, Object value) {
+		clusterMetrics.computeIfAbsent(clusterName, name -> new HashMap<>()).put(metricType, value);
+	}
+
+	/** Computes every cluster representation and cluster metric its information blocks list. */
+	private void measure(ClusterRepresentation clusterRepresentation) throws Exception {
+		for (RepresentationInformation representationInformation : clusterRepresentation.getRepresentationInformations())
+			for (ClusterRepresentationMetricCalculator calculator : representationInformation.getClusterRepresentationMetrics())
+				metrics.put(calculator.getType(), calculator.calculateMetric(clusterRepresentation, this));
+		outdated = false;
+	}
+
+	private static AccessesInformation accessesOf(ClusterRepresentation clusterRepresentation) {
+		return (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+	}
+}

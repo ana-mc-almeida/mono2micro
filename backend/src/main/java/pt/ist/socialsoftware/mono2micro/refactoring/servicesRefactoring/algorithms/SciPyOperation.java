@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.WebClient;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
@@ -29,7 +30,7 @@ public class SciPyOperation extends AlgorithmOperation {
 
 	private String cutType;
 	private float cutValue;
-	/** The last run's, which is kept with its output, not with the operation (D-011). */
+	/** The last run's, which its output's metrics record keeps, not the operation (D-011). */
 	@Transient
 	private Double silhouetteScore;
 
@@ -63,7 +64,7 @@ public class SciPyOperation extends AlgorithmOperation {
 	public Map<String, Object> measuredByTheRun() {
 		if (silhouetteScore == null)
 			return Collections.emptyMap();
-		return Collections.singletonMap("Silhouette Score", silhouetteScore);
+		return Collections.singletonMap(MetricsRecord.SILHOUETTE_SCORE, silhouetteScore);
 	}
 
 	private JSONObject cut(String similarityMatrixName, String linkageType) {

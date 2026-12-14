@@ -27,7 +27,6 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 	public void apply(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		transfer(operation, clusterRepresentation);
 		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				clusterRepresentation,
 				Arrays.stream(operation.getEntities().split(",")).map(Short::valueOf).collect(Collectors.toSet())
 		)
 		);

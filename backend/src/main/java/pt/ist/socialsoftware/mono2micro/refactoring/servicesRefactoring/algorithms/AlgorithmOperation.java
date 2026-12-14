@@ -39,8 +39,8 @@ public abstract class AlgorithmOperation extends Operation implements VariableFe
 	public abstract ClusterRepresentation apply(Similarity input) throws Exception;
 
 	/**
-	 * What the last {@link #apply} measured of its output itself, by metric name, which is kept beside the metrics Quality Assessment computes
-	 * (D-011): none, unless the operation says otherwise.
+	 * What the last {@link #apply} measured of its output itself, by metric name, which the output's metrics record keeps beside the metrics Quality
+	 * Assessment computes (D-011): none, unless the operation says otherwise.
 	 */
 	public Map<String, Object> measuredByTheRun() {
 		return Collections.emptyMap();

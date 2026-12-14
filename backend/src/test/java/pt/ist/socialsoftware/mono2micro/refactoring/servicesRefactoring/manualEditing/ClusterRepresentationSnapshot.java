@@ -28,11 +28,8 @@ import java.util.stream.Collectors;
  * {@code TreeMap} reads as an ordered diff, and {@code HashSet} iteration order otherwise adds
  * noise that has nothing to do with the operation under test.
  *
- * <p><b>Deliberately not compared.</b> {@code Cluster.metrics}, because {@code merge} builds a
- * fresh {@code PartitionCluster} and so drops the metrics of both inputs — real lossiness, but a
- * separate finding, and including it here would make every merge round-trip fail for a reason
- * unrelated to the cluster arithmetic being tested. Also {@code ClusterRepresentation.outdated}, which
- * only {@code AccessesInformation} sets and which no operation restores on undo.
+ * <p>Metrics are not here: they are in the cluster representation's metrics record (D-041), which
+ * {@code MetricsRecordTest} and {@code ManualOperationCharacterizationTest} pin.
  */
 public final class ClusterRepresentationSnapshot {
 

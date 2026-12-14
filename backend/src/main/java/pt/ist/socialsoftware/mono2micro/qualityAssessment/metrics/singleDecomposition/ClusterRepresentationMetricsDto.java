@@ -2,14 +2,14 @@ package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompo
 
 import java.util.Map;
 
-/** What a card shows of its metrics: the cluster representation's own metrics, and whether an edit left them outdated (D-047). */
+/** What a card shows of its metrics record: the cluster representation's own metrics, and whether an edit left them outdated (D-047). */
 public class ClusterRepresentationMetricsDto {
 	private final Map<String, Object> metrics;
 	private final boolean outdated;
 
-	public ClusterRepresentationMetricsDto(Map<String, Object> metrics, boolean outdated) {
-		this.metrics = metrics;
-		this.outdated = outdated;
+	public ClusterRepresentationMetricsDto(MetricsRecord record) {
+		this.metrics = record.getMetrics();
+		this.outdated = record.isOutdated();
 	}
 
 	public Map<String, Object> getMetrics() {

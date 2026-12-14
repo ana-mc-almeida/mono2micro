@@ -1,5 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
@@ -18,7 +19,7 @@ public class CouplingMetricCalculator extends ClusterRepresentationMetricCalcula
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation, MetricsRecord record) {
 		int graphClustersAmount = clusterRepresentation.getClusters().size();
 		double coupling = 0;
 
@@ -35,7 +36,7 @@ public class CouplingMetricCalculator extends ClusterRepresentationMetricCalcula
 					.setScale(3, RoundingMode.HALF_UP)
 					.doubleValue();
 
-			partitionCluster.addMetric(COUPLING, clusterCoupling);
+			record.addClusterMetric(partitionCluster.getName(), COUPLING, clusterCoupling);
 
 			coupling += clusterCoupling;
 		}

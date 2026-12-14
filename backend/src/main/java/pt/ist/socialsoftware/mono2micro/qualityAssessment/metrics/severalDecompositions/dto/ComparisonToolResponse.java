@@ -10,7 +10,7 @@ import java.util.Map;
 public abstract class ComparisonToolResponse {
 	protected ClusterRepresentationDto clusterRepresentation1;
 	protected ClusterRepresentationDto clusterRepresentation2;
-	/** Each cluster representation's own metrics, read beside its card (D-047). */
+	/** Each cluster representation's own metrics, which its card is sent without (D-047). */
 	protected Map<String, Object> clusterRepresentation1Metrics;
 	protected Map<String, Object> clusterRepresentation2Metrics;
 

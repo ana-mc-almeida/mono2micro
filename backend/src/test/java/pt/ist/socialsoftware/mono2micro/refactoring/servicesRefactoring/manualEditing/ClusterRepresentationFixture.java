@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * <p>The operations under test need no Spring context, no Mongo and no Docker, because
  * everything they touch is a plain object: {@code PartitionsClusterRepresentation}'s no-argument
- * constructor only sets a type string, and {@code clusters}, {@code metrics} and
+ * constructor only sets a type string, and {@code clusters} and
  * {@code representationInformations} all have inline initializers, so a bare instance has
  * non-null empty collections.
  *

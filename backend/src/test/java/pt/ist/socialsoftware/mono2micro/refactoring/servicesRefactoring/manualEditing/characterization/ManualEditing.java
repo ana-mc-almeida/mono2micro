@@ -1,6 +1,9 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.characterization;
 
 import org.springframework.test.util.ReflectionTestUtils;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordRepository;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationRepository;
@@ -38,8 +41,9 @@ import static org.mockito.Mockito.mock;
  * {@code History}), and the tests built on this are how they showed that nothing changed but what
  * D-023 allows. When the entry points move, this class is the one place to follow them.
  *
- * <p>The repositories the service reads are mocks backed by two maps, representations and
- * operations by id, so a test can see what was saved and what was deleted. A save stores the
+ * <p>The repositories the service reads are mocks backed by three maps, representations and
+ * operations by id and metrics records by their representation's id, so a test can see what was
+ * saved and what was deleted. A save stores the
  * object itself, not a copy, which is why "the input is unchanged" is checked on the object a
  * test holds. The software system holds no representation: a manual operation requires only its
  * input's kind. Deleting goes through the real {@code ClusterRepresentationService}, over the
@@ -49,12 +53,15 @@ final class ManualEditing {
 
 	private final Map<String, ClusterRepresentation> representations = new LinkedHashMap<>();
 	private final Map<String, Operation> operations = new LinkedHashMap<>();
+	private final Map<String, MetricsRecord> metricsRecords = new LinkedHashMap<>();
 	private final EditingChainService service = new EditingChainService();
 	private final String rootId;
 
-	ManualEditing(ClusterRepresentation root) {
+	/** The chain of {@code root}, whose metrics record is {@code rootMetrics}, as the algorithm run or the expert import saved it. */
+	ManualEditing(ClusterRepresentation root, MetricsRecord rootMetrics) {
 		this.rootId = root.getId();
 		representations.put(rootId, root);
+		metricsRecords.put(rootId, rootMetrics);
 
 		ClusterRepresentationRepository clusterRepresentationRepository = mock(ClusterRepresentationRepository.class);
 		doAnswer(invocation -> Optional.ofNullable(representations.get(invocation.<String>getArgument(0)))
@@ -87,8 +94,24 @@ final class ManualEditing {
 				&& ((SnapshotOperation) operation).getOriginal().getId().equals(invocation.getArgument(0))))
 				.when(snapshotOperationRepository).deleteByOriginal_Id(anyString());
 
+		MetricsRecordRepository metricsRecordRepository = mock(MetricsRecordRepository.class);
+		doAnswer(invocation -> Optional.ofNullable(metricsRecords.get(invocation.<String>getArgument(0))))
+				.when(metricsRecordRepository).findByClusterRepresentation_Id(anyString());
+		doAnswer(invocation -> {
+			MetricsRecord record = invocation.getArgument(0);
+			metricsRecords.put(record.getClusterRepresentation().getId(), record);
+			return record;
+		}).when(metricsRecordRepository).save(any());
+		doAnswer(invocation -> metricsRecords.remove(invocation.<String>getArgument(0)))
+				.when(metricsRecordRepository).deleteByClusterRepresentation_Id(anyString());
+
+		MetricsRecordService metricsRecordService = new MetricsRecordService();
+		ReflectionTestUtils.setField(metricsRecordService, "metricsRecordRepository", metricsRecordRepository);
+		ReflectionTestUtils.setField(metricsRecordService, "clusterRepresentationRepository", clusterRepresentationRepository);
+
 		ClusterRepresentationService clusterRepresentationService = new ClusterRepresentationService();
 		ReflectionTestUtils.setField(clusterRepresentationService, "clusterRepresentationRepository", clusterRepresentationRepository);
+		ReflectionTestUtils.setField(clusterRepresentationService, "metricsRecordService", metricsRecordService);
 
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
@@ -96,6 +119,7 @@ final class ManualEditing {
 		ReflectionTestUtils.setField(service, "snapshotOperationRepository", snapshotOperationRepository);
 		ReflectionTestUtils.setField(service, "representationRepository", mock(RepresentationRepository.class));
 		ReflectionTestUtils.setField(service, "clusterRepresentationService", clusterRepresentationService);
+		ReflectionTestUtils.setField(service, "metricsRecordService", metricsRecordService);
 	}
 
 	ManualEditing merge(String cluster1, String cluster2, String newName) {
@@ -194,6 +218,16 @@ final class ManualEditing {
 	/** Every cluster representation stored, the root included. */
 	Collection<ClusterRepresentation> representations() {
 		return representations.values();
+	}
+
+	/** The metrics record stored for the representation, or null when none is. */
+	MetricsRecord metricsOf(ClusterRepresentation representation) {
+		return metricsRecords.get(representation.getId());
+	}
+
+	/** Every metrics record stored, by its representation's id. */
+	Map<String, MetricsRecord> metricsRecords() {
+		return metricsRecords;
 	}
 
 	/** Every operation stored. */

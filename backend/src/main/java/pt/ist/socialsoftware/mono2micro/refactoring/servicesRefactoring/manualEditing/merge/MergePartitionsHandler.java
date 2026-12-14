@@ -28,7 +28,6 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 	public void apply(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
 		merge(operation, clusterRepresentation);
 		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				clusterRepresentation,
 				clusterRepresentation.getCluster(operation.getNewName()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
 		)
 		);

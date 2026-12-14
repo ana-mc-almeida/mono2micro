@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
@@ -22,18 +22,18 @@ public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalcu
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation, MetricsRecord record) {
 		Map<String, List<Functionality>> clustersFunctionalities = Utils.getClustersFunctionalities(clusterRepresentation);
-		return calculateMetric(clusterRepresentation, clustersFunctionalities);
+		return calculateMetric(clusterRepresentation, clustersFunctionalities, record);
 	}
 
-	public static Double calculateMetric(ClusterRepresentation clusterRepresentation, Map<String, List<Functionality>> clustersFunctionalities) {
+	public static Double calculateMetric(ClusterRepresentation clusterRepresentation, Map<String, List<Functionality>> clustersFunctionalities,
+			MetricsRecord record) {
 		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
 		double complexity;
 
 		// Set cluster complexity
-		for (Cluster c : clusterRepresentation.getClusters().values()) {
-			PartitionCluster cluster = (PartitionCluster) c;
+		for (Cluster cluster : clusterRepresentation.getClusters().values()) {
 			List<Functionality> functionalitiesThatAccessThisCluster = clustersFunctionalities.get(cluster.getName());
 
 			complexity = 0;
@@ -47,7 +47,7 @@ public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalcu
 				complexity /= functionalitiesThatAccessThisCluster.size();
 			complexity = BigDecimal.valueOf(complexity).setScale(3, RoundingMode.HALF_UP).doubleValue();
 
-			cluster.addMetric(COMPLEXITY, complexity);
+			record.addClusterMetric(cluster.getName(), COMPLEXITY, complexity);
 		}
 
 		// Return overall complexity

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
@@ -68,9 +69,9 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  *
  * <p><b>The functionality rule.</b> Rename edits functionalities: the renamed cluster's key in {@code entitiesPerCluster} and every local
  * transaction in that cluster, in every redesign, on the output's copies. Every other operation keeps a functionality untouched if it touches none
- * of the entities the operation reports as affected, and otherwise drops it, deleting its redesigns, and marks the output outdated. An outdated
- * cluster representation recomputes its missing functionalities from the traces when {@code ClusterRepresentationService.updateClusterRepresentation}
- * next runs on it, which is not reached offline; "outdated" is what promises it here.
+ * of the entities the operation reports as affected, and otherwise drops it, deleting its redesigns. An outdated cluster representation
+ * recomputes its missing functionalities from the traces when {@code MetricsRecordService.upToDateMetricsOf} next runs on it, which is not
+ * reached offline; its metrics record's "outdated" is what promises it here.
  *
  * <p><b>Undo restores what the edit dropped</b> (D-023). Before ticket 12, undo replayed the inverse operation on the one cluster representation,
  * which dropped functionalities again rather than restoring them; tests named "today, …" pinned that defect, and a {@code @Disabled} twin of each
@@ -79,7 +80,7 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  *
  * <p>Ticket 11's tests of the chain itself are here too: the input is unchanged, the output's functionalities and redesigns are deep copies with
  * new ids, undo and redo delete nothing, a new edit deletes the undone branch, and a refused edit leaves nothing behind. So are ticket 12's: the
- * Snapshot button's copy, and deleting a chain.
+ * Snapshot button's copy, and deleting a chain. And ticket 13's: each position's metrics record, which an edit copies from its input's (D-041).
  */
 @DisplayName("Manual operations, as the architect sees them")
 class ManualOperationCharacterizationTest {
@@ -90,6 +91,7 @@ class ManualOperationCharacterizationTest {
 	/** Which entities of other clusters each cluster reaches, as F12 and F23 imply. */
 	private static final String ORIGINAL_DEPENDENCIES = "{C1={C2=[3]}, C2={C3=[5]}, C3={}}";
 	private static final String METRIC = "Cohesion";
+	private static final double SILHOUETTE_SCORE = 0.25;
 
 	private static final String F12 = "F12 {C1=[1], C2=[3]} [1: C1, 2: C2]";
 	private static final String F1 = "F1 {C1=[2]} [1: C1]";
@@ -99,6 +101,8 @@ class ManualOperationCharacterizationTest {
 	private InMemoryFunctionalityService functionalityService;
 	private Similarity similarity;
 	private PartitionsClusterRepresentation root;
+	/** The root's metrics record, as an algorithm run saved it: with a Silhouette Score and each cluster's metrics. */
+	private MetricsRecord rootMetrics;
 	/** The root's functionality ids, taken before any edit. */
 	private Set<String> rootFunctionalityIds;
 	private ManualEditing editing;
@@ -128,11 +132,15 @@ class ManualOperationCharacterizationTest {
 				.representationInformation(accessesInformation)
 				.build();
 		root.setName(ROOT_NAME);
-		root.addMetric(METRIC, 0.5);
-		root.getCluster("C1").addMetric(METRIC, 0.7);
 		accessesInformation.setClusterRepresentationId(root.getId());
+		rootMetrics = new MetricsRecord(root);
+		rootMetrics.getMetrics().put(METRIC, 0.5);
+		rootMetrics.getMetrics().put(MetricsRecord.SILHOUETTE_SCORE, SILHOUETTE_SCORE);
+		rootMetrics.addClusterMetric("C1", METRIC, 0.7);
+		rootMetrics.addClusterMetric("C2", METRIC, 0.6);
+		rootMetrics.addClusterMetric("C3", METRIC, 0.9);
 		rootFunctionalityIds = functionalityIds(root);
-		editing = new ManualEditing(root);
+		editing = new ManualEditing(root, rootMetrics);
 	}
 
 	@AfterEach
@@ -170,7 +178,7 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching the merged cluster, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F3);
-			assertThat(editing.current().isOutdated()).isTrue();
+			assertThat(outdated()).isTrue();
 			assertEveryRedesignIsOwned();
 		}
 
@@ -239,7 +247,7 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching the new cluster, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F12, F23, F3);
-			assertThat(editing.current().isOutdated()).isTrue();
+			assertThat(outdated()).isTrue();
 			assertEveryRedesignIsOwned();
 		}
 
@@ -311,7 +319,7 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching a transferred entity, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F1, F12, F3);
-			assertThat(editing.current().isOutdated()).isTrue();
+			assertThat(outdated()).isTrue();
 			assertEveryRedesignIsOwned();
 		}
 
@@ -379,7 +387,7 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("keeps every functionality, renaming the cluster in them and in their redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F1, F12_RENAMED, F23_RENAMED, F3);
-			assertThat(editing.current().isOutdated()).isFalse();
+			assertThat(outdated()).isFalse();
 			assertEveryRedesignIsOwned();
 		}
 
@@ -403,7 +411,7 @@ class ManualOperationCharacterizationTest {
 
 			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
 			assertThat(functionalities()).containsExactly(F1, F12, F23, F3);
-			assertThat(editing.current().isOutdated()).isFalse();
+			assertThat(outdated()).isFalse();
 			assertPosition(0, 1);
 		}
 
@@ -443,7 +451,7 @@ class ManualOperationCharacterizationTest {
 		@DisplayName("drops every functionality touching a moved entity, and its redesigns")
 		void resultingFunctionalities() {
 			assertThat(functionalities()).containsExactly(F3);
-			assertThat(editing.current().isOutdated()).isTrue();
+			assertThat(outdated()).isTrue();
 			assertEveryRedesignIsOwned();
 		}
 
@@ -504,15 +512,13 @@ class ManualOperationCharacterizationTest {
 		}
 
 		@Test
-		@DisplayName("has its own clusters and metrics, even those the edit did not touch")
+		@DisplayName("has its own clusters, even those the edit did not touch")
 		void ownClusters() {
 			editing.rename("C2", "R");
 
 			ClusterRepresentation output = editing.current();
 			assertThat(output.getCluster("C1")).isNotSameAs(root.getCluster("C1"));
 			assertThat(output.getCluster("C1").getElements()).isNotSameAs(root.getCluster("C1").getElements());
-			assertThat(output.getCluster("C1").getMetrics()).isNotSameAs(root.getCluster("C1").getMetrics()).isEqualTo(root.getCluster("C1").getMetrics());
-			assertThat(output.getMetrics()).isNotSameAs(root.getMetrics()).isEqualTo(root.getMetrics());
 		}
 
 		@Test
@@ -688,6 +694,118 @@ class ManualOperationCharacterizationTest {
 		}
 	}
 
+	/**
+	 * Each position's metrics record (ticket 13, D-041). An edit copies its input's record: every metric but Silhouette Score, and each cluster's
+	 * whose entities it did not change, under the cluster's new name. The copy is outdated unless the edit changed no
+	 * cluster's entities and dropped no functionality, and its input's was up to date. Snapshot copies its original's as it is, and deleting a
+	 * position deletes its record.
+	 */
+	@Nested
+	@DisplayName("the metrics records")
+	class MetricsRecords {
+
+		@Test
+		@DisplayName("a rename copies every metric but Silhouette Score, each cluster's under its new name, and is up to date")
+		void aRenameKeepsTheMetrics() {
+			editing.rename("C2", "R");
+
+			MetricsRecord renamed = editing.metricsOf(editing.current());
+			assertThat(renamed).isNotSameAs(rootMetrics);
+			assertThat(renamed.getMetrics()).containsOnly(entry(METRIC, 0.5));
+			assertThat(renamed.clusterMetrics("C1")).containsExactly(entry(METRIC, 0.7));
+			assertThat(renamed.clusterMetrics("R")).containsExactly(entry(METRIC, 0.6));
+			assertThat(renamed.clusterMetrics("C2")).isEmpty();
+			assertThat(renamed.isOutdated()).isFalse();
+		}
+
+		@Test
+		@DisplayName("a merge keeps the metrics of the cluster it did not touch, and is outdated")
+		void aMergeKeepsWhatItDidNotTouch() {
+			editing.merge("C1", "C2", "M");
+
+			MetricsRecord merged = editing.metricsOf(editing.current());
+			assertThat(merged.getMetrics()).as("shown as outdated until a read recomputes them").containsOnly(entry(METRIC, 0.5));
+			assertThat(merged.clusterMetrics("C3")).containsExactly(entry(METRIC, 0.9));
+			assertThat(merged.clusterMetrics("M")).isEmpty();
+			assertThat(merged.isOutdated()).isTrue();
+		}
+
+		@Test
+		@DisplayName("an edit of an outdated position is outdated, even a rename")
+		void anEditOfAnOutdatedPositionIsOutdated() {
+			editing.merge("C1", "C2", "M").rename("C3", "R");
+
+			assertThat(outdated()).isTrue();
+		}
+
+		/** Transfer drops the functionalities touching every entity it was asked for, moved or not (see {@code RecordingRepresentationInformation}). */
+		@Test
+		@DisplayName("a transfer that moves nothing but drops functionalities is outdated, so a read creates them again")
+		void aTransferThatMovesNothing() {
+			editing.transfer("C1", "C2", "5");
+
+			assertThat(clusters()).isEqualTo(ORIGINAL_CLUSTERS);
+			assertThat(functionalities()).containsExactly(F1, F12);
+			assertThat(outdated()).isTrue();
+		}
+
+		@Test
+		@DisplayName("undo and redo leave every record as it was")
+		void undoAndRedoChangeNoRecord() {
+			editing.merge("C1", "C2", "M");
+			MetricsRecord merged = editing.metricsOf(editing.current());
+
+			editing.undo();
+			assertThat(editing.metricsOf(editing.current())).isSameAs(rootMetrics);
+			assertThat(outdated()).isFalse();
+
+			editing.redo();
+			assertThat(editing.metricsOf(editing.current())).isSameAs(merged);
+			assertThat(outdated()).isTrue();
+		}
+
+		@Test
+		@DisplayName("a snapshot copies its original's record as it is, Silhouette Score included")
+		void aSnapshotKeepsEveryMetric() {
+			ClusterRepresentation copy = editing.snapshot();
+
+			MetricsRecord copied = editing.metricsOf(copy);
+			assertThat(copied).isNotSameAs(rootMetrics);
+			assertThat(copied.getMetrics()).isEqualTo(rootMetrics.getMetrics()).containsEntry(MetricsRecord.SILHOUETTE_SCORE, SILHOUETTE_SCORE);
+			assertThat(copied.clusterMetrics("C2")).isEqualTo(rootMetrics.clusterMetrics("C2"));
+			assertThat(copied.isOutdated()).isFalse();
+		}
+
+		@Test
+		@DisplayName("a new edit after undo deletes the undone positions' records, recursively")
+		void aNewEditDeletesTheUndoneRecords() {
+			editing.split("C1", "N", "2").transfer("C2", "C3", "4").undo().undo();
+
+			editing.rename("C3", "R");
+
+			assertThat(editing.metricsRecords()).containsOnlyKeys(root.getId(), editing.current().getId());
+		}
+
+		@Test
+		@DisplayName("deleting the chain deletes every position's record, undone ones included, and keeps the snapshot's")
+		void deletingTheChainDeletesItsRecords() {
+			ClusterRepresentation copy = editing.rename("C2", "R").snapshot();
+			editing.merge("C1", "R", "M").undo();
+
+			editing.deleteChain();
+
+			assertThat(editing.metricsRecords()).containsOnlyKeys(copy.getId());
+		}
+
+		@Test
+		@DisplayName("a refused edit saves no record")
+		void aRefusedEditSavesNoRecord() {
+			assertThatThrownBy(() -> editing.merge("C1", "C2", "C3")).isInstanceOf(KeyAlreadyExistsException.class);
+
+			assertThat(editing.metricsRecords()).containsOnlyKeys(root.getId());
+		}
+	}
+
 	/** The Snapshot button: a copy of the current position, as a chain of its own (ticket 12). */
 	@Nested
 	@DisplayName("a snapshot")
@@ -714,7 +832,7 @@ class ManualOperationCharacterizationTest {
 			assertThat(clustersOf(copy)).isEqualTo(RENAMED);
 			assertThat(functionalitiesOf(copy)).isEqualTo(functionalitiesOf(renamed));
 			assertThat(functionalityIds(copy)).doesNotContainAnyElementsOf(functionalityIds(renamed));
-			assertThat(copy.getMetrics()).isEqualTo(renamed.getMetrics());
+			assertThat(editing.metricsOf(copy).getMetrics()).isEqualTo(editing.metricsOf(renamed).getMetrics());
 			assertThat(copy.getGraphLayout()).isEqualTo(LAYOUT);
 			assertEveryRedesignIsOwned();
 		}
@@ -790,7 +908,7 @@ class ManualOperationCharacterizationTest {
 	 */
 	private void assertOriginalFunctionalities() {
 		assertThat(functionalities()).containsExactly(F1, F12, F23, F3);
-		assertThat(editing.current().isOutdated()).isFalse();
+		assertThat(outdated()).isFalse();
 		assertEveryRedesignIsOwned();
 	}
 
@@ -798,11 +916,12 @@ class ManualOperationCharacterizationTest {
 	private void assertRootUnchanged() {
 		assertThat(clustersOf(root)).isEqualTo(ORIGINAL_CLUSTERS);
 		assertThat(ClusterRepresentationSnapshot.of(root).dependencies()).hasToString(ORIGINAL_DEPENDENCIES);
-		assertThat(root.getMetrics()).containsExactly(entry(METRIC, 0.5));
-		assertThat(root.getCluster("C1").getMetrics()).containsExactly(entry(METRIC, 0.7));
+		assertThat(editing.metricsOf(root)).isSameAs(rootMetrics);
+		assertThat(rootMetrics.getMetrics()).containsOnly(entry(METRIC, 0.5), entry(MetricsRecord.SILHOUETTE_SCORE, SILHOUETTE_SCORE));
+		assertThat(rootMetrics.clusterMetrics("C1")).containsExactly(entry(METRIC, 0.7));
+		assertThat(rootMetrics.isOutdated()).isFalse();
 		assertThat(functionalityIds(root)).isEqualTo(rootFunctionalityIds);
 		assertThat(functionalitiesOf(root)).containsExactly(F1, F12, F23, F3);
-		assertThat(root.isOutdated()).isFalse();
 		assertThat(functionalityService.redesignFileNames()).containsAll(redesignFiles(root));
 	}
 
@@ -823,6 +942,11 @@ class ManualOperationCharacterizationTest {
 
 	private String clusters() {
 		return clustersOf(editing.current());
+	}
+
+	/** Whether the current position's metrics record is outdated. */
+	private boolean outdated() {
+		return editing.metricsOf(editing.current()).isOutdated();
 	}
 
 	/** Cluster name → entity IDs, sorted, as one string so a failure reads as a diff. */
