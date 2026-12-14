@@ -23,7 +23,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
 
     handleUpdate(reloadClusterRepresentations: () => void) {
         const service = new APIService();
-        const promise = service.updateClusterRepresentation(this.id);
+        const promise = service.updateMetrics(this.id);
         toast.promise(promise, {
             pending: "Updating Decomposition...",
             success: {render: "Success updating decomposition!", autoClose: 2000},

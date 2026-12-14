@@ -349,7 +349,7 @@ export class APIService {
     }
 
     // Update Metrics: the card's metrics, recomputed first if an edit made them outdated.
-    updateClusterRepresentation(
+    updateMetrics(
         clusterRepresentationId: string
     ) {
         return this.axios.post<ClusterRepresentationMetrics>(
