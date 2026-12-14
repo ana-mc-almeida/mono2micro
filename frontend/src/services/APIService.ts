@@ -327,16 +327,17 @@ export class APIService {
         return this.axios.get<Record<number, Cluster>>("/clusterRepresentation/" + clusterRepresentationId + "/getClusters");
     }
 
-    // Each cluster's metrics by cluster name, recomputed first if an edit made them outdated. Only
-    // the metric table shows them, so it reads them on its own (ticket 13, D-044).
+    // Each cluster's metrics by cluster name, recomputed first if an edit made them outdated. The
+    // clusters come without them, since only the metric table shows them (ticket 13, D-044).
     getClusterMetrics(
         clusterRepresentationId: string
     ) {
         return this.axios.get<Record<string, Record<string, number>>>("/clusterRepresentation/" + clusterRepresentationId + "/clusterMetrics");
     }
 
-    // The metrics each card shows, by the card's id, as stored: an outdated one is not recomputed.
-    // A card is sent without them, so a list reads all its cards' at once (ticket 13, D-047).
+    // The metrics each card shows, by the card's id, as their records hold them: an outdated one
+    // is not recomputed. A card is sent without them, so a list reads all its cards' at once
+    // (ticket 13, D-047).
     getClusterRepresentationsMetrics(
         clusterRepresentationIds: string[]
     ): Promise<Record<string, ClusterRepresentationMetrics>> {

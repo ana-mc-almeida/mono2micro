@@ -40,8 +40,8 @@ const TABLE_TYPE = {
 export const AccessesViewMetricTable = ({clusterRepresentationId, clusters, clustersFunctionalities, outdated}) => {
 
     const [selectedTable, setSelectedTable] = useState(1);
-    // Ticket 13: only this table shows each cluster's metrics, so it reads them on its own, once
-    // the view has brought the cluster representation up to date (D-044).
+    // Ticket 13: the clusters come without their metrics, which only this table shows, so it reads
+    // them on its own, once the view has brought the cluster representation up to date (D-044).
     const [clusterMetrics, setClusterMetrics] = useState(undefined);
 
     useEffect(() => {

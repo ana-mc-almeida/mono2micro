@@ -43,7 +43,7 @@ const CLUSTERS = {
         elements: [{ id: 4, name: 'Shelf' }], couplingDependencies: {},
     },
 };
-// Ticket 13: the metric table reads each cluster's metrics on its own (D-044), so the clusters here carry none.
+// Ticket 13: the clusters come without their metrics; the metric table reads them on its own (D-044).
 const CLUSTER_METRICS = {
     Cluster0: { Cohesion: 0.5, Coupling: 0.25, Complexity: 3 },
     Cluster1: { Cohesion: 1, Coupling: 0.5, Complexity: 2 },

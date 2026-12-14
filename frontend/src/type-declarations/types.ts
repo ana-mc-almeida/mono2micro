@@ -96,7 +96,7 @@ export interface ComparisonToolDto {
     clusterRepresentation2Metrics?: Record<string, any>;
 }
 
-// What a card shows of its metrics, which the card is sent without (ticket 13, D-047).
+// What a card shows of its metrics record, which the card is sent without (ticket 13, D-047).
 export interface ClusterRepresentationMetrics {
     metrics: Record<string, any>;
     outdated: boolean;
