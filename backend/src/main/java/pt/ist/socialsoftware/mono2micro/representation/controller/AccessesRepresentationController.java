@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemController;
-import pt.ist.socialsoftware.mono2micro.representation.service.AccessesRepresentationService;
+import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
 
 @RestController
 @RequestMapping(value = "/mono2micro")
@@ -16,7 +16,7 @@ public class AccessesRepresentationController {
 	private static final Logger logger = LoggerFactory.getLogger(SoftwareSystemController.class);
 
 	@Autowired
-	AccessesRepresentationService accessesRepresentationService;
+	MonolithRepresentationService monolithRepresentationService;
 
 	// FIXME (ticket 07): the path variable is a software system name, not a representation name;
 	// move to /softwareSystems/{softwareSystemName}/getIdToEntity
@@ -25,7 +25,7 @@ public class AccessesRepresentationController {
 		logger.debug("getIdToEntity");
 
 		try {
-			return new ResponseEntity<>(accessesRepresentationService.getIdToEntity(softwareSystemId), HttpStatus.OK);
+			return new ResponseEntity<>(monolithRepresentationService.getIdToEntity(softwareSystemId), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -9,7 +9,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * The monolith representation's endpoints over REST (ticket 36, D-048): a cluster representation is neither read nor deleted as a monolith
- * representation.
+ * The monolith representation's endpoints over REST (ticket 36, D-048): the ID-to-entity map is the software system's, and a cluster
+ * representation is neither read nor deleted as a monolith representation.
  */
 @Tag("integration")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -39,6 +41,18 @@ class MonolithRepresentationE2ETest {
 	void removeCreatedSoftwareSystems() {
 		cleanups.forEach(Runnable::run);
 		cleanups.clear();
+	}
+
+	@Test
+	@DisplayName("The ID-to-entity map is served as the uploaded file")
+	void theIdToEntityMapIsServedAsTheUploadedFile() {
+		HttpDecompositionPipeline pipeline = pipeline();
+		String softwareSystem = system(pipeline);
+
+		ResponseEntity<String> idToEntity = pipeline.getIdToEntity(softwareSystem);
+
+		assertThat(idToEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
+		assertThat(idToEntity.getBody()).isEqualTo(new String(RepresentationFiles.idToEntity(CASE), StandardCharsets.UTF_8));
 	}
 
 	@Test

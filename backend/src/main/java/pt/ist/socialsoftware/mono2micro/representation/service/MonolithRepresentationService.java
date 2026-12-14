@@ -1,5 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.representation.service;
 
+import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
@@ -9,6 +10,11 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowle
 import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 
 /**
  * Reads and deletes monolith representations, the model's Monolith Type (D-048). It refuses a cluster representation, which has endpoints of its
@@ -70,5 +76,11 @@ public class MonolithRepresentationService {
 		profileRepository.deleteByRepresentationId(representationId);
 		gridFsService.deleteFile(representation.getId());
 		representationRepository.deleteById(representationId);
+	}
+
+	/** The software system's ID-to-entity map, as its {@code IDToEntity} representation's file holds it. */
+	public String getIdToEntity(String softwareSystemId) throws IOException {
+		MonolithRepresentation representation = getSoftwareSystemRepresentation(softwareSystemId, ID_TO_ENTITY);
+		return IOUtils.toString(gridFsService.getFile(representation.getId()), StandardCharsets.UTF_8);
 	}
 }

@@ -131,8 +131,8 @@ make build
     deleted, with its whole chain, `ExternalImportE2ETest`, which pins the import entry's
     refusals over REST: a re-sent kind, and an expert clustering measured with another
     software system's Similarity, and `MonolithRepresentationE2ETest`, which pins the
-    monolith representation's endpoints over REST: the 400s for a cluster representation
-    (D-048). **Needs the stack up** —
+    monolith representation's endpoints over REST: the ID-to-entity map, and the 400s for a
+    cluster representation (D-048). **Needs the stack up** —
     `docker compose up -d mongo scripts`, plus `functionality_refactor` for the export —
     and **skips**, naming the service, when one is unreachable (`decomposition/Stack`).
     The skip is per test, so surefire counts it. With `REQUIRE_STACK=true` it **fails**

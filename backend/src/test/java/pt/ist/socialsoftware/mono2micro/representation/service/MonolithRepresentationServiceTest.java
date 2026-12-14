@@ -14,8 +14,12 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.Accesse
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,6 +29,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyZeroInteractions;
+import static org.mockito.Mockito.when;
 
 /**
  * The monolith representation's service (D-048), offline: the software system's representations are a fixture's, served by a mocked
@@ -117,5 +122,13 @@ public class MonolithRepresentationServiceTest {
 		verifyZeroInteractions(similarityService, recommendationService, profileRepository, gridFsService);
 		verify(representationRepository, never()).deleteById(anyString());
 		verify(representationRepository, never()).delete(any());
+	}
+
+	@Test
+	public void theIdToEntityMapIsTheSoftwareSystemsIdToEntityFile() throws Exception {
+		String idToEntity = system.getRepresentations().stream().filter(IDToEntityRepresentation.class::isInstance).findFirst().get().getId();
+		when(gridFsService.getFile(idToEntity)).thenReturn(new ByteArrayInputStream("{\"1\": \"Quiz\"}".getBytes(StandardCharsets.UTF_8)));
+
+		assertThat(service.getIdToEntity(system.getId())).isEqualTo("{\"1\": \"Quiz\"}");
 	}
 }
