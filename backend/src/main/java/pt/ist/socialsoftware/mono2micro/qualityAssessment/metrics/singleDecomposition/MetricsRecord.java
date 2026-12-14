@@ -31,10 +31,10 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  * its cluster representation, which does not point back, so a cluster representation never changes when its metrics are filled in.
  *
  * <p>An algorithm run and an expert import measure their output whole when they create it ({@link #measured}). An edit copies its input's record
- * ({@link #copyFor}), keeping what the edit cannot have changed, and the copy is outdated unless no cluster's entities changed. An outdated record
- * is measured again on the next read that needs it ({@link #remeasure}). A functionality's metrics need its traces, which exist only while the
- * functionality is being created, so a remeasure computes only the functionalities that have no metrics yet: those the edit dropped and the
- * update created again. The others keep the values they were created with.
+ * ({@link #copyFor}), keeping what the edit cannot have changed, and the copy is outdated unless no cluster's entities changed and no functionality
+ * was dropped. An outdated record is measured again on the next read that needs it ({@link #remeasure}). A functionality's metrics need its
+ * traces, which exist only while the functionality is being created, so a remeasure computes only the functionalities that have no metrics yet:
+ * those the edit dropped and the update created again. The others keep the values they were created with.
  */
 @Document("metricsRecord")
 public class MetricsRecord {
