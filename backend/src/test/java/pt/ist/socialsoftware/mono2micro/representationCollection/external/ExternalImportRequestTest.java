@@ -29,6 +29,16 @@ class ExternalImportRequestTest {
 	}
 
 	@Test
+	@DisplayName("Keeps the Similarity and the expert's name an expert clustering comes with")
+	void keepsTheSimilarityAndTheExpertsName() {
+		ExternalImportRequest request = new ExternalImportRequest("sys1", Collections.singletonList("Expert Clustering"),
+				Collections.singletonList("{}".getBytes()), "similarity1", "expert");
+
+		assertThat(request.getSimilarityId()).isEqualTo("similarity1");
+		assertThat(request.getName()).isEqualTo("expert");
+	}
+
+	@Test
 	@DisplayName("A request with neither list has no files")
 	void aRequestWithNeitherListHasNoFiles() {
 		assertThat(new ExternalImportRequest("sys1", null, null, null, null).getFiles()).isEmpty();

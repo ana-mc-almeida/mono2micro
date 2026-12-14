@@ -37,6 +37,19 @@ class ExternalImportServiceTest {
 	}
 
 	@Test
+	@DisplayName("An expert clustering's Similarity and name reach its importer")
+	void anExpertClusteringsSimilarityAndNameReachItsImporter() throws Exception {
+		service.importFiles(new ExternalImportRequest("sys1", Collections.singletonList("Expert Clustering"),
+				Collections.singletonList("{}".getBytes()), "similarity1", "expert"));
+
+		assertThat(clusters.imported).hasSize(1);
+		ExternalImportRequest received = clusters.imported.get(0);
+		assertThat(received.getSimilarityId()).isEqualTo("similarity1");
+		assertThat(received.getName()).isEqualTo("expert");
+		assertThat(files.imported).isEmpty();
+	}
+
+	@Test
 	@DisplayName("A request whose kinds two importers read is refused, and nothing is imported")
 	void aRequestSpanningTwoImportersIsRefused() {
 		assertThatThrownBy(() -> service.importFiles(request("Accesses", "Expert Clustering")))
