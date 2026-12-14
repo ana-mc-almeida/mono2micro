@@ -124,8 +124,8 @@ public class MonolithRepresentationServiceTest {
 
 	@Test
 	public void theIdToEntityMapIsTheSoftwareSystemsIdToEntityFile() throws Exception {
-		String idToEntity = system.representation(IDToEntityRepresentation.class).getId();
-		when(gridFsService.getFile(idToEntity)).thenReturn(new ByteArrayInputStream("{\"1\": \"Quiz\"}".getBytes(StandardCharsets.UTF_8)));
+		String idToEntityId = system.representation(IDToEntityRepresentation.class).getId();
+		when(gridFsService.getFile(idToEntityId)).thenReturn(new ByteArrayInputStream("{\"1\": \"Quiz\"}".getBytes(StandardCharsets.UTF_8)));
 
 		assertThat(service.getIdToEntity(system.getId())).isEqualTo("{\"1\": \"Quiz\"}");
 	}
