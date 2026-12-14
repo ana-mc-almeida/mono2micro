@@ -23,7 +23,7 @@ const URL = '/softwareSystems/sys1/similarities/sim1/cr0/accessesViews';
 // position, so a read sent to the chain, or a chain request sent to the position, finds no route.
 const CLUSTER_REPRESENTATION = {
     id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
-    type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false, clusters: {},
+    type: 'Partitions Cluster Representation', expert: false, clusters: {},
     representationInformations: [{ type: 'Accesses Based' }],
 };
 // Ticket 12: an edit answers with the chain's new current position, cr2.

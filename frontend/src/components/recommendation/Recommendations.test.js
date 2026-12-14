@@ -61,8 +61,8 @@ function clusterRepresentation(name, overrides = {}) {
         similarityId: 'sim1',
         type: 'Partitions Cluster Representation',
         clusters: {
-            C0: { name: 'C0', elements: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }], metrics: {} },
-            C1: { name: 'C1', elements: [{ id: 3, name: 'C' }], metrics: {} },
+            C0: { name: 'C0', elements: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }] },
+            C1: { name: 'C1', elements: [{ id: 3, name: 'C' }] },
         },
         representationInformations: [{ type: 'Accesses Based' }, { type: 'Repository Based' }],
         expert: false,

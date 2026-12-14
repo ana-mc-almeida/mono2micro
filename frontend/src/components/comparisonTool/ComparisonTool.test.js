@@ -15,7 +15,7 @@ function clusterRepresentation(name, expert, clusters) {
         id: name + '-id', chainId: name + '-id', name, softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
         type: 'Partitions Cluster Representation', expert,
         clusters: Object.fromEntries(Object.entries(clusters).map(([clusterName, elements]) =>
-            [clusterName, { name: clusterName, metrics: {}, couplingDependencies: {}, elements }])),
+            [clusterName, { name: clusterName, couplingDependencies: {}, elements }])),
         representationInformations: [{ type: 'Accesses Based' }],
     };
 }
