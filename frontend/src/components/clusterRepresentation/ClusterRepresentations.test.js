@@ -145,6 +145,8 @@ describe('the decomposition screen', () => {
 
         await waitFor(() => expect(screen.queryByRole('heading', { name: 'Decompositions' })).toBeNull());
         expect(screen.queryByText('cr1')).toBeNull();
+        // Ticket 13: with no cards, there are no metrics to read.
+        expect(backend.sent()).not.toContain(`${LOAD_METRICS}?ids=`);
     });
 
     describe('generating a decomposition by cutting the dendrogram', () => {
@@ -321,6 +323,19 @@ describe('the decomposition screen', () => {
             expect(cardOf('cr1')).toHaveTextContent(
                 'cr1Type: Partitions Cluster Representation Number of Clusters: 3 Number of Entities: 5 ' +
                 'Singleton Clusters: 2 Maximum Cluster Size: 3 Complexity: 12.5 Cohesion: 0.75 Coupling: 0.25');
+        });
+
+        // Ticket 13: one request reads every card's metrics, and each card shows its own (D-047).
+        it('read every card\'s metrics in one request, and show each card its own', async () => {
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1'), clusterRepresentation('cr3')]);
+            backend.on(LOAD_METRICS, { cr1: METRICS, cr3: { metrics: { Complexity: 3 }, outdated: true } });
+            await open();
+
+            expect(backend.sent()).toEqual(opening('cr1%2Ccr3'));
+            expect(cardOf('cr1')).toHaveTextContent('Maximum Cluster Size: 3 Complexity: 12.5 Cohesion: 0.75 Coupling: 0.25');
+            expect(cardOf('cr3')).toHaveTextContent('Maximum Cluster Size: 3 Complexity: 3');
+            expect(buttonsOf(cardOf('cr1'))).not.toContain('Update Metrics');
+            expect(buttonsOf(cardOf('cr3'))).toContain('Update Metrics');
         });
 
         it('link to the accesses views and the refactorization tool for an accesses-based decomposition', async () => {
