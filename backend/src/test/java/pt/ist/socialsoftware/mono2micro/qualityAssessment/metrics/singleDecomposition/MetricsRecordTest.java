@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
@@ -14,7 +15,9 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,10 +65,10 @@ class MetricsRecordTest {
 		@Test
 		@DisplayName("holds what the run measured beside each computed metric, and each cluster's, and is up to date")
 		void holdsTheRunsMetrics() throws Exception {
-			MetricsRecord record = MetricsRecord.measured(input, Collections.singletonMap(MetricsRecord.SILHOUETTE_SCORE, 0.4));
+			MetricsRecord record = MetricsRecord.measured(input, Collections.singletonMap(SciPyOperation.SILHOUETTE_SCORE, 0.4));
 
 			assertThat(record.getClusterRepresentation()).isSameAs(input);
-			assertThat(record.getMetrics()).containsOnly(entry(MetricsRecord.SILHOUETTE_SCORE, 0.4), entry(SIZE, 3.0));
+			assertThat(record.getMetrics()).containsOnly(entry(SciPyOperation.SILHOUETTE_SCORE, 0.4), entry(SIZE, 3.0));
 			assertThat(record.clusterMetrics("C1")).containsExactly(entry(SIZE, 2.0));
 			assertThat(record.clusterMetrics("C3")).containsExactly(entry(SIZE, 1.0));
 			assertThat(record.isOutdated()).isFalse();
@@ -101,7 +104,7 @@ class MetricsRecordTest {
 
 		@BeforeEach
 		void measureTheInput() throws Exception {
-			inputMetrics = MetricsRecord.measured(input, Collections.singletonMap(MetricsRecord.SILHOUETTE_SCORE, 0.4));
+			inputMetrics = MetricsRecord.measured(input, Collections.singletonMap(SciPyOperation.SILHOUETTE_SCORE, 0.4));
 		}
 
 		@Test
@@ -138,12 +141,18 @@ class MetricsRecordTest {
 		}
 
 		@Test
-		@DisplayName("keeps every metric but Silhouette Score, which describes only the algorithm's clusters")
-		void dropsSilhouetteScore() {
-			MetricsRecord copy = inputMetrics.copyFor(sameClustersAs(input));
+		@DisplayName("keeps every computed metric, and none the run measured, which describe only the run's clusters (D-049)")
+		void dropsWhatTheRunMeasured() throws Exception {
+			String anotherAlgorithmsMetric = "Modularity";
+			Map<String, Object> measuredByTheRun = new HashMap<>();
+			measuredByTheRun.put(SciPyOperation.SILHOUETTE_SCORE, 0.4);
+			measuredByTheRun.put(anotherAlgorithmsMetric, 0.8);
+			MetricsRecord runOutput = MetricsRecord.measured(input, measuredByTheRun);
+
+			MetricsRecord copy = runOutput.copyFor(sameClustersAs(input));
 
 			assertThat(copy.getMetrics()).containsOnly(entry(SIZE, 3.0));
-			assertThat(inputMetrics.getMetrics()).containsKey(MetricsRecord.SILHOUETTE_SCORE);
+			assertThat(runOutput.getMetrics()).containsKeys(SciPyOperation.SILHOUETTE_SCORE, anotherAlgorithmsMetric);
 		}
 
 		@Test
@@ -177,14 +186,14 @@ class MetricsRecordTest {
 	@Test
 	@DisplayName("copied by a snapshot keeps every metric, Silhouette Score included, in maps of its own")
 	void copiedByASnapshot() throws Exception {
-		MetricsRecord record = MetricsRecord.measured(input, Collections.singletonMap(MetricsRecord.SILHOUETTE_SCORE, 0.4));
+		MetricsRecord record = MetricsRecord.measured(input, Collections.singletonMap(SciPyOperation.SILHOUETTE_SCORE, 0.4));
 		PartitionsClusterRepresentation copy = sameClustersAs(input);
 
 		MetricsRecord snapshot = record.snapshotFor(copy);
 		snapshot.addClusterMetric("C1", SIZE, 99.0);
 
 		assertThat(snapshot.getClusterRepresentation()).isSameAs(copy);
-		assertThat(snapshot.getMetrics()).isEqualTo(record.getMetrics()).isNotSameAs(record.getMetrics());
+		assertThat(snapshot.getMetrics()).isEqualTo(record.getMetrics()).containsKey(SciPyOperation.SILHOUETTE_SCORE);
 		assertThat(snapshot.clusterMetrics("C2")).isEqualTo(record.clusterMetrics("C2"));
 		assertThat(record.clusterMetrics("C1")).as("the original's").containsExactly(entry(SIZE, 2.0));
 		assertThat(snapshot.isOutdated()).isFalse();
@@ -209,7 +218,7 @@ class MetricsRecordTest {
 		@DisplayName("when up to date, is returned as stored, and nothing is computed or saved")
 		void upToDate() throws Exception {
 			MetricsRecord record = MetricsRecord.measured(input, Collections.emptyMap());
-			record.getMetrics().put(SIZE, 99.0);
+			record.addMetric(SIZE, 99.0);
 			when(metricsRecordRepository.findByClusterRepresentation_Id(input.getId())).thenReturn(Optional.of(record));
 			counting.reset();
 

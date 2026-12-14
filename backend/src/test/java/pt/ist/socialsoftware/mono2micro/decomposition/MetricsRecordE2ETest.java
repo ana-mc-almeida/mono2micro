@@ -13,6 +13,7 @@ import org.springframework.boot.web.server.LocalServerPort;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordRepository;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.CohesionMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class MetricsRecordE2ETest {
 
 	private static final String CASE = "quizzes-tutor";
-	private static final String SILHOUETTE_SCORE = MetricsRecord.SILHOUETTE_SCORE;
+	private static final String SILHOUETTE_SCORE = SciPyOperation.SILHOUETTE_SCORE;
 	private static final String COHESION = CohesionMetricCalculator.COHESION;
 
 	@LocalServerPort
@@ -78,7 +79,7 @@ class MetricsRecordE2ETest {
 		assertThat(recordOf(read).clusterMetrics("Merged")).containsKey(COHESION);
 
 		MetricsRecord stored = recordOf(merged);
-		stored.getMetrics().put(COHESION, 99.0);
+		stored.addMetric(COHESION, 99.0);
 		metricsRecordRepository.save(stored);
 
 		pipeline.getFunctionalities(root);

@@ -28,7 +28,8 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
 
 /**
  * The metrics of one cluster representation (D-011, D-016, D-041): its own, each cluster's by name, and each functionality's by name. It points to
- * its cluster representation, which does not point back, so a cluster representation never changes when its metrics are filled in.
+ * its cluster representation, which does not point back, so a cluster representation never changes when its metrics are filled in. Its own are
+ * what Quality Assessment computed and, kept apart, what the run that produced it measured itself (D-049).
  *
  * <p>An algorithm run and an expert import measure their output whole when they create it ({@link #measured}). An edit copies its input's record
  * ({@link #copyFor}), keeping what the edit cannot have changed, and the copy is outdated unless no cluster's entities changed and no functionality
@@ -38,9 +39,6 @@ import static pt.ist.socialsoftware.mono2micro.representation.domain.Representat
  */
 @Document("metricsRecord")
 public class MetricsRecord {
-	/** Written by the algorithm run, so only an algorithm's output and its snapshots have one (D-011). */
-	public static final String SILHOUETTE_SCORE = "Silhouette Score";
-
 	private static final List<FunctionalityMetricCalculator> FUNCTIONALITY_METRICS = Collections.unmodifiableList(Arrays.asList(
 			new FunctionalityComplexityMetricCalculator(),
 			new FunctionalityPerformanceMetricCalculator()));
@@ -50,7 +48,13 @@ public class MetricsRecord {
 	/** Eager, as an abstract type (D-024). */
 	@DBRef
 	private ClusterRepresentation clusterRepresentation;
+	/** What Quality Assessment computed. */
 	private Map<String, Object> metrics = new HashMap<>();
+	/**
+	 * What the run that produced the cluster representation measured itself, such as Silhouette Score (D-011, D-049). It describes only that run's
+	 * clusters, so an edit's copy drops it all, and a snapshot, whose clusters are its original's, keeps it.
+	 */
+	private Map<String, Object> measuredByTheRun = new HashMap<>();
 	/** By cluster name. */
 	private Map<String, Map<String, Object>> clusterMetrics = new HashMap<>();
 	/** By functionality, under {@link AccessesInformation#functionalityKey}. */
@@ -60,9 +64,15 @@ public class MetricsRecord {
 	/** For Spring Data. */
 	public MetricsRecord() {}
 
-	/** An empty record of {@code clusterRepresentation}, up to date: what {@link #measured} fills, and what a test starts from. */
+	/** An empty record of {@code clusterRepresentation}, up to date: what an edit's or a snapshot's copy fills, and what a test starts from. */
 	public MetricsRecord(ClusterRepresentation clusterRepresentation) {
+		this(clusterRepresentation, Collections.emptyMap());
+	}
+
+	/** A record of {@code clusterRepresentation} that holds only what the run that produced it measured itself: what {@link #measured} fills. */
+	public MetricsRecord(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) {
 		this.clusterRepresentation = clusterRepresentation;
+		this.measuredByTheRun.putAll(measuredByTheRun);
 	}
 
 	/**
@@ -70,8 +80,7 @@ public class MetricsRecord {
 	 * what the run that produced it measured itself, such as Silhouette Score.
 	 */
 	public static MetricsRecord measured(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) throws Exception {
-		MetricsRecord record = new MetricsRecord(clusterRepresentation);
-		record.metrics.putAll(measuredByTheRun);
+		MetricsRecord record = new MetricsRecord(clusterRepresentation, measuredByTheRun);
 		record.measure(clusterRepresentation);
 		return record;
 	}
@@ -96,7 +105,7 @@ public class MetricsRecord {
 	 * The record of {@code output}, an edit of this record's cluster representation (D-041), not saved:
 	 *
 	 * <ul>
-	 * <li>this record's metrics, without Silhouette Score, which describes only the algorithm's clusters;
+	 * <li>this record's computed metrics, without any the run measured, which describe only the run's clusters (D-049);
 	 * <li>a cluster's metrics when an output cluster holds exactly its entities, under the output cluster's name, so a rename keeps them all;
 	 * <li>the metrics of the functionalities {@code output} kept.
 	 * </ul>
@@ -107,7 +116,6 @@ public class MetricsRecord {
 	public MetricsRecord copyFor(ClusterRepresentation output) {
 		MetricsRecord copy = new MetricsRecord(output);
 		copy.metrics.putAll(metrics);
-		copy.metrics.remove(SILHOUETTE_SCORE);
 
 		Map<Set<Short>, Deque<String>> inputClustersByEntities = new HashMap<>();
 		for (Cluster cluster : clusterRepresentation.getClusters().values())
@@ -143,9 +151,12 @@ public class MetricsRecord {
 		return copy;
 	}
 
-	/** The record of {@code copy}, a snapshot of this record's cluster representation, not saved: every metric as it is, Silhouette Score included. */
+	/**
+	 * The record of {@code copy}, a snapshot of this record's cluster representation, not saved: every metric as it is, what the run measured
+	 * included.
+	 */
 	public MetricsRecord snapshotFor(ClusterRepresentation copy) {
-		MetricsRecord snapshot = new MetricsRecord(copy);
+		MetricsRecord snapshot = new MetricsRecord(copy, measuredByTheRun);
 		snapshot.metrics.putAll(metrics);
 		clusterMetrics.forEach((name, values) -> snapshot.clusterMetrics.put(name, new HashMap<>(values)));
 		functionalityMetrics.forEach((name, values) -> snapshot.functionalityMetrics.put(name, new HashMap<>(values)));
@@ -161,9 +172,16 @@ public class MetricsRecord {
 		return clusterRepresentation;
 	}
 
-	/** The cluster representation's own metrics, by metric name. */
+	/** The cluster representation's own metrics, by metric name, as shown: what the run measured and what Quality Assessment computed. */
 	public Map<String, Object> getMetrics() {
-		return metrics;
+		Map<String, Object> shown = new HashMap<>(measuredByTheRun);
+		shown.putAll(metrics);
+		return Collections.unmodifiableMap(shown);
+	}
+
+	/** Sets one of the cluster representation's computed metrics. */
+	public void addMetric(String metricType, Object value) {
+		metrics.put(metricType, value);
 	}
 
 	/** Whether an edit changed what these metrics measure since they were computed: they are recomputed on the next read that needs them. */
@@ -211,7 +229,7 @@ public class MetricsRecord {
 
 		for (RepresentationInformation representationInformation : clusterRepresentation.getRepresentationInformations())
 			for (ClusterRepresentationMetricCalculator calculator : representationInformation.getClusterRepresentationMetrics())
-				metrics.put(calculator.getType(), calculator.calculateMetric(clusterRepresentation, this));
+				addMetric(calculator.getType(), calculator.calculateMetric(clusterRepresentation, this));
 		outdated = false;
 	}
 

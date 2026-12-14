@@ -10,6 +10,7 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompos
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ClusterRepresentationSnapshot;
@@ -134,9 +135,8 @@ class ManualOperationCharacterizationTest {
 				.build();
 		root.setName(ROOT_NAME);
 		accessesInformation.setClusterRepresentationId(root.getId());
-		rootMetrics = new MetricsRecord(root);
-		rootMetrics.getMetrics().put(METRIC, 0.5);
-		rootMetrics.getMetrics().put(MetricsRecord.SILHOUETTE_SCORE, SILHOUETTE_SCORE);
+		rootMetrics = new MetricsRecord(root, Collections.singletonMap(SciPyOperation.SILHOUETTE_SCORE, SILHOUETTE_SCORE));
+		rootMetrics.addMetric(METRIC, 0.5);
 		rootMetrics.addClusterMetric("C1", METRIC, 0.7);
 		rootMetrics.addClusterMetric("C2", METRIC, 0.6);
 		rootMetrics.addClusterMetric("C3", METRIC, 0.9);
@@ -778,7 +778,7 @@ class ManualOperationCharacterizationTest {
 
 			MetricsRecord copied = editing.metricsOf(copy);
 			assertThat(copied).isNotSameAs(rootMetrics);
-			assertThat(copied.getMetrics()).isEqualTo(rootMetrics.getMetrics()).containsEntry(MetricsRecord.SILHOUETTE_SCORE, SILHOUETTE_SCORE);
+			assertThat(copied.getMetrics()).isEqualTo(rootMetrics.getMetrics()).containsEntry(SciPyOperation.SILHOUETTE_SCORE, SILHOUETTE_SCORE);
 			assertThat(copied.clusterMetrics("C2")).isEqualTo(rootMetrics.clusterMetrics("C2"));
 			assertThat(copied.functionalityMetrics("F23")).isEqualTo(rootMetrics.functionalityMetrics("F23"));
 			assertThat(copied.isOutdated()).isFalse();
@@ -925,7 +925,7 @@ class ManualOperationCharacterizationTest {
 		assertThat(clustersOf(root)).isEqualTo(ORIGINAL_CLUSTERS);
 		assertThat(ClusterRepresentationSnapshot.of(root).dependencies()).hasToString(ORIGINAL_DEPENDENCIES);
 		assertThat(editing.metricsOf(root)).isSameAs(rootMetrics);
-		assertThat(rootMetrics.getMetrics()).containsOnly(entry(METRIC, 0.5), entry(MetricsRecord.SILHOUETTE_SCORE, SILHOUETTE_SCORE));
+		assertThat(rootMetrics.getMetrics()).containsOnly(entry(METRIC, 0.5), entry(SciPyOperation.SILHOUETTE_SCORE, SILHOUETTE_SCORE));
 		assertThat(rootMetrics.clusterMetrics("C1")).containsExactly(entry(METRIC, 0.7));
 		assertThat(rootMetrics.isOutdated()).isFalse();
 		assertThat(functionalityIds(root)).isEqualTo(rootFunctionalityIds);
