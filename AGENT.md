@@ -109,8 +109,9 @@ make build
     (the five cluster representation edit operations, and the editing chain's undo, redo,
     snapshot and delete), `editingChain/` (`EditingChainService` over mocks, and
     `ChainLinkSettersTest`, D-040) and `algorithms/` (the algorithm family's boot check).
-    `<pkg>/representation/service/` (`MonolithRepresentationServiceTest`) pins the monolith
-    representation's service over mocks (D-048).
+    `<pkg>/representation/service/` (`MonolithRepresentationServiceTest`) and
+    `<pkg>/softwareSystem/` (`SoftwareSystemServiceTest`) pin the monolith representation's
+    service and a software system's delete over mocks (D-048).
     `manualEditing/` stays offline because a hand-built
     `PartitionsClusterRepresentation` has an empty `representationInformations` list, which
     keeps `AccessesInformation`'s `ContextManager` lookup out of reach.

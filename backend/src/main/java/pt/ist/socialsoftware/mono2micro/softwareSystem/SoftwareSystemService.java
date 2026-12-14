@@ -11,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.repository.SoftwareSystemRepository;
 import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
@@ -78,7 +77,8 @@ public class SoftwareSystemService {
 			similarityService.deleteSimilarity(similarity);
 		for (Recommendation recommendation : recommendationService.getRecommendations(softwareSystemId))
 			recommendationService.deleteRecommendation(recommendation);
-		for (Representation representation : representationRepository.findBySoftwareSystemId(softwareSystemId))
+		// Its cluster representations went with its Similarities: ClusterRepresentationSaveCheck saves none without one (D-048)
+		for (MonolithRepresentation representation : getRepresentations(softwareSystemId))
 			monolithRepresentationService.deleteRepresentation(representation.getId());
 		softwareSystemRepository.delete(softwareSystem);
 	}

@@ -20,7 +20,11 @@ import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyZeroInteractions;
 
 /**
  * The monolith representation's service (D-048), offline: the software system's representations are a fixture's, served by a mocked
@@ -93,5 +97,25 @@ public class MonolithRepresentationServiceTest {
 		assertThatThrownBy(() -> service.getSoftwareSystemRepresentation(system.getId(), StructureRepresentation.STRUCTURE))
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessage("No representation of kind Structure in software system " + system.getId() + ".");
+	}
+
+	@Test
+	public void deletingAMonolithRepresentationDeletesWhatReadsItAndWhatItHolds() {
+		service.deleteRepresentation(accesses.getId());
+
+		verify(similarityService).deleteSimilaritiesReading(accesses.getId());
+		verify(recommendationService).deleteRecommendationsReading(accesses.getId());
+		verify(profileRepository).deleteByRepresentationId(accesses.getId());
+		verify(gridFsService).deleteFile(accesses.getId());
+		verify(representationRepository).deleteById(accesses.getId());
+	}
+
+	@Test
+	public void refusesToDeleteAClusterRepresentationAndDeletesNothing() {
+		assertThatThrownBy(() -> service.deleteRepresentation(clusterRepresentation.getId())).isInstanceOf(IllegalArgumentException.class);
+
+		verifyZeroInteractions(similarityService, recommendationService, profileRepository, gridFsService);
+		verify(representationRepository, never()).deleteById(anyString());
+		verify(representationRepository, never()).delete(any());
 	}
 }

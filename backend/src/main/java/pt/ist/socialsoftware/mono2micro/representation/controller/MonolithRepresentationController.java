@@ -44,7 +44,7 @@ public class MonolithRepresentationController {
 		logger.debug("deleteRepresentation");
 
 		try {
-			monolithRepresentationService.deleteSingleRepresentation(representationId);
+			monolithRepresentationService.deleteRepresentation(representationId);
 			return new ResponseEntity<>(HttpStatus.OK);
 
 		} catch (Exception e) {

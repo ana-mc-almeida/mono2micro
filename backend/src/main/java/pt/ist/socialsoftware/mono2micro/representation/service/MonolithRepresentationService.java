@@ -11,8 +11,8 @@ import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 /**
- * Reads and deletes monolith representations, the model's Monolith Type (D-048). Its reads refuse a cluster representation, which has endpoints
- * of its own and is deleted through its editing chain. Monolith representations come in through the import entry.
+ * Reads and deletes monolith representations, the model's Monolith Type (D-048). It refuses a cluster representation, which has endpoints of its
+ * own and is deleted through its editing chain. Monolith representations come in through the import entry.
  */
 @Service
 public class MonolithRepresentationService {
@@ -55,22 +55,14 @@ public class MonolithRepresentationService {
 		return (MonolithRepresentation) representation;
 	}
 
-	/** Deletes a representation, its profiles and its file, for a software system's delete, which has deleted its Similarities and recommendations. */
-	public void deleteRepresentation(String representationId) {
-		Representation representation = representationRepository.getById(representationId);
-		profileRepository.deleteByRepresentationId(representationId);
-		gridFsService.deleteFile(representation.getId());
-		representationRepository.deleteById(representationId);
-	}
-
-	// FIXME (ticket 36): deletes monolith representations only; ticket 36 decides whether it moves to a monolith representation's service
 	/**
-	 * Deletes a monolith representation, with the Similarities and recommendations that read it.
+	 * Deletes a monolith representation, with the Similarities and recommendations that read it, its profiles and its file. A software system's
+	 * delete calls it too, once it has deleted its Similarities and recommendations, so for it they find nothing.
 	 *
 	 * @throws IllegalArgumentException
-	 * if it is a cluster representation
+	 * if it is a cluster representation, which is deleted through its editing chain
 	 */
-	public void deleteSingleRepresentation(String representationId) {
+	public void deleteRepresentation(String representationId) {
 		MonolithRepresentation representation = getRepresentationById(representationId);
 		similarityService.deleteSimilaritiesReading(representationId);
 		recommendationService.deleteRecommendationsReading(representationId);
