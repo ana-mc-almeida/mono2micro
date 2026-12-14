@@ -14,6 +14,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -154,7 +155,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	JsonNode getSoftwareSystemClusterRepresentations(String softwareSystemId) {
-		return getJson("/softwareSystems/{id}/getSoftwareSystemClusterRepresentations", softwareSystemId);
+		return withMetrics(getJson("/softwareSystems/{id}/getSoftwareSystemClusterRepresentations", softwareSystemId));
 	}
 
 	void deleteRepresentation(String representationId) {
@@ -327,14 +328,53 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	// Quality assessment.
 
-	/** The chain's current position as stored, as the view reads it: metrics are those of its last calculation (see {@link #withClusterMetrics}). */
+	/**
+	 * The chain's current position as stored, as the view reads it: metrics are those of its last calculation (see {@link #withMetrics(JsonNode)}
+	 * and {@link #withClusterMetrics}).
+	 */
 	JsonNode getClusterRepresentation(String clusterRepresentationId) {
-		return withClusterMetrics(getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId));
+		return withClusterMetrics(withMetrics(getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId)));
 	}
 
-	/** The cluster representation after recalculating its metrics if an edit made them outdated. */
+	/**
+	 * The Update Metrics button: the cluster representation after recalculating its metrics if an edit made them outdated. The button's answer is
+	 * the metrics alone (D-047), so the card is read after it, and the answer is put into it.
+	 */
 	JsonNode updateClusterRepresentation(String clusterRepresentationId) {
-		return withClusterMetrics(getJson("/clusterRepresentation/{id}/update", currentPosition(clusterRepresentationId)));
+		ResponseEntity<JsonNode> response = rest.postForEntity(
+				base + "/clusterRepresentation/{id}/updateMetrics", null, JsonNode.class, currentPosition(clusterRepresentationId));
+		require(response, HttpStatus.OK, "update the metrics of " + clusterRepresentationId);
+		return withClusterMetrics(withMetrics(getJson("/clusterRepresentation/{id}/currentPosition", clusterRepresentationId), response.getBody()));
+	}
+
+	/**
+	 * The card, or each card of a list, with its {@code metrics} and {@code outdated} read from the list's metrics endpoint (D-047), as stored, by
+	 * the cards' ids, so the tests read them through that endpoint and not from the card.
+	 */
+	private JsonNode withMetrics(JsonNode cards) {
+		List<JsonNode> each = new ArrayList<>();
+		if (cards.isArray())
+			cards.forEach(each::add);
+		else
+			each.add(cards);
+		if (each.isEmpty())
+			return cards;
+
+		String ids = each.stream().map(card -> card.path("id").asText()).collect(Collectors.joining(","));
+		JsonNode metrics = getJson("/clusterRepresentations/metrics?ids={ids}", ids);
+		for (JsonNode card : each) {
+			JsonNode cardMetrics = metrics.get(card.path("id").asText());
+			if (cardMetrics == null)
+				throw new AssertionError("No metrics for card " + card.path("id").asText() + " in " + metrics);
+			withMetrics(card, cardMetrics);
+		}
+		return cards;
+	}
+
+	private static JsonNode withMetrics(JsonNode card, JsonNode metrics) {
+		((ObjectNode) card).set("metrics", metrics.path("metrics"));
+		((ObjectNode) card).set("outdated", metrics.path("outdated"));
+		return card;
 	}
 
 	/**
@@ -368,12 +408,19 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return names;
 	}
 
-	/** MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. */
+	/**
+	 * MoJo and Purity of the second cluster representation against the first, under {@code analysisList}. Each cluster representation's metrics
+	 * come beside it (D-047), as {@code clusterRepresentation1Metrics} and {@code clusterRepresentation2Metrics}, and here they are put into it, as
+	 * {@code metrics}, so the tests read them through those fields.
+	 */
 	JsonNode compare(String clusterRepresentation1Id, String clusterRepresentation2Id) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
 				base + "/comparison/{one}/{two}", null, JsonNode.class, currentPosition(clusterRepresentation1Id), currentPosition(clusterRepresentation2Id));
 		require(response, HttpStatus.OK, "compare " + clusterRepresentation1Id + " with " + clusterRepresentation2Id);
-		return response.getBody();
+		ObjectNode comparison = (ObjectNode) response.getBody();
+		for (String clusterRepresentation : Arrays.asList("clusterRepresentation1", "clusterRepresentation2"))
+			((ObjectNode) comparison.path(clusterRepresentation)).set("metrics", comparison.remove(clusterRepresentation + "Metrics"));
+		return comparison;
 	}
 
 	// Expert import.
@@ -459,7 +506,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 	}
 
 	JsonNode getClusterRepresentations(String similarityId) {
-		return getJson("/similarities/{id}/clusterRepresentations", similarityId);
+		return withMetrics(getJson("/similarities/{id}/clusterRepresentations", similarityId));
 	}
 
 	// Export to Context Mapper.

@@ -5,10 +5,14 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public abstract class ComparisonToolResponse {
 	protected ClusterRepresentationDto clusterRepresentation1;
 	protected ClusterRepresentationDto clusterRepresentation2;
+	/** Each cluster representation's own metrics, read beside its card (D-047). */
+	protected Map<String, Object> clusterRepresentation1Metrics;
+	protected Map<String, Object> clusterRepresentation2Metrics;
 
 	protected List<Analysis> analysisList = new ArrayList<>();
 
@@ -26,6 +30,14 @@ public abstract class ComparisonToolResponse {
 
 	public void setClusterRepresentation1(ClusterRepresentationDto clusterRepresentation1) {
 		this.clusterRepresentation1 = clusterRepresentation1;
+	}
+
+	public Map<String, Object> getClusterRepresentation1Metrics() {
+		return clusterRepresentation1Metrics;
+	}
+
+	public Map<String, Object> getClusterRepresentation2Metrics() {
+		return clusterRepresentation2Metrics;
 	}
 
 	public List<Analysis> getAnalysisList() {
