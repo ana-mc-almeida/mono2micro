@@ -14,6 +14,8 @@ import pt.ist.socialsoftware.mono2micro.utils.export.ContextMapperContractBuilde
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -41,11 +43,16 @@ public class ClusterRepresentationService {
 		ClusterRepresentation clusterRepresentation = expert.generateClusters(similarity, expertName, expertFile,
 				clusterRepresentationRepository.findNamesBySimilarityId(similarityId));
 
-		setupClusterRepresentation(clusterRepresentation);
+		setupClusterRepresentation(clusterRepresentation, Collections.emptyMap());
 	}
 
-	public void setupClusterRepresentation(ClusterRepresentation clusterRepresentation) throws Exception {
+	/**
+	 * Sets up the new cluster representation's information blocks, has it measured whole, and saves it. {@code measuredByTheRun} is what the run
+	 * that produced it measured itself, such as Silhouette Score, which is kept beside the computed metrics (D-011).
+	 */
+	public void setupClusterRepresentation(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) throws Exception {
 		clusterRepresentation.setup();
+		measuredByTheRun.forEach(clusterRepresentation::addMetric);
 		clusterRepresentation.calculateMetrics();
 
 		clusterRepresentationRepository.save(clusterRepresentation);

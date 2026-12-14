@@ -233,9 +233,11 @@ public class RecommendMatrixSciPy extends Recommendation {
 		similarity.setProfile(getProfile());
 		similarity.useIDToEntityName(idToEntity);
 
-		ClusterRepresentation candidate = new SciPyOperation("N", numberOfClusters).apply(similarity);
+		SciPyOperation cut = new SciPyOperation("N", numberOfClusters);
+		ClusterRepresentation candidate = cut.apply(similarity);
 		candidate.setName(similarityMatrixName + "," + numberOfClusters);
 		candidate.setup();
+		cut.measuredByTheRun().forEach(candidate::addMetric);
 		candidate.calculateMetrics();
 
 		JSONObject clusterRepresentationJSON = new JSONObject();

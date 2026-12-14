@@ -8,6 +8,9 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operatio
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 
+import java.util.Collections;
+import java.util.Map;
+
 /**
  * An operation that clusters a Similarity, such as a run of a clustering algorithm (D-012). Each one is a variable feature that declares which
  * Similarities it can cluster, and registers itself: its {@code @JsonTypeName} is its name, its JSON type and the type of the request that runs
@@ -34,4 +37,12 @@ public abstract class AlgorithmOperation extends Operation implements VariableFe
 	 * neither saves the output nor sets up its information blocks: the editing chain does, or a recommendation measures it without keeping it.
 	 */
 	public abstract ClusterRepresentation apply(Similarity input) throws Exception;
+
+	/**
+	 * What the last {@link #apply} measured of its output itself, by metric name, which is kept beside the metrics Quality Assessment computes
+	 * (D-011): none, unless the operation says otherwise.
+	 */
+	public Map<String, Object> measuredByTheRun() {
+		return Collections.emptyMap();
+	}
 }

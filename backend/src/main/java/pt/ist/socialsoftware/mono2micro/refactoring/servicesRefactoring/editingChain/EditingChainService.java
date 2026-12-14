@@ -92,8 +92,8 @@ public class EditingChainService {
 
 	/**
 	 * Applies {@code operation} to {@code input}, then sets up and saves its output under a name its Similarity's other cluster representations do
-	 * not use, and saves the operation linked to it. {@code input} need not be saved yet: a recommendation's candidate may run on a new Similarity,
-	 * which the set-up saves.
+	 * not use, with what the run measured itself (D-011), and saves the operation linked to it. {@code input} need not be saved yet: a
+	 * recommendation's candidate may run on a new Similarity, which the set-up saves.
 	 *
 	 * @throws pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException
 	 * if the operation is not available for {@code input}, before anything is computed (D-003); every run is checked here, so no caller can skip it
@@ -102,7 +102,7 @@ public class EditingChainService {
 		AvailabilityCheck.requireAvailable(operation, contextOf(input.getSoftwareSystem(), input));
 		ClusterRepresentation output = operation.apply(input);
 		output.setName(uniqueName(output.getName(), clusterRepresentationRepository.findNamesBySimilarityId(input.getId())));
-		clusterRepresentationService.setupClusterRepresentation(output);
+		clusterRepresentationService.setupClusterRepresentation(output, operation.measuredByTheRun());
 
 		operation.setSimilarity(input);
 		operation.setOutput(output);
