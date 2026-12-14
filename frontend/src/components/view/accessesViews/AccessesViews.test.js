@@ -91,7 +91,8 @@ describe('the accesses view screen', () => {
             'GET /clusterRepresentation/cr0/currentPosition': CLUSTER_REPRESENTATION,
             'GET /accesses/cr1/getClustersAndClustersFunctionalities':
                 { clusters: CLUSTERS, clustersFunctionalities: CLUSTERS_FUNCTIONALITIES },
-            'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
+            // Ticket 36: the ID-to-entity map is served under the software system (upstream: /representation/sys1/getIdToEntity).
+            'GET /softwareSystems/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
             'GET /clusterRepresentation/cr1/Accesses%20Based/getEdgeWeights': EDGE_WEIGHTS,
             'GET /clusterRepresentation/cr0/canUndoRedo': { undo: false, redo: false },
             'GET /clusterRepresentation/cr1/graphLayout': reply(404),
@@ -125,7 +126,7 @@ describe('the accesses view screen', () => {
         // Ticket 12: the chain's current position first, then the reads with its id, cr1; undo/redo asks the chain, cr0.
         expect(backend.sent()).toEqual([
             'GET /clusterRepresentation/cr0/currentPosition',
-            'GET /representation/sys1/getIdToEntity',
+            'GET /softwareSystems/sys1/getIdToEntity',
             'GET /clusterRepresentation/cr0/canUndoRedo',
             'GET /clusterRepresentation/cr0/canUndoRedo',
             'GET /accesses/cr1/getClustersAndClustersFunctionalities',

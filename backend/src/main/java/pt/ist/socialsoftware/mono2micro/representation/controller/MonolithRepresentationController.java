@@ -67,4 +67,17 @@ public class MonolithRepresentationController {
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 	}
+
+	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getIdToEntity")
+	public ResponseEntity<String> getIdToEntity(@PathVariable String softwareSystemId) {
+		logger.debug("getIdToEntity");
+
+		try {
+			return new ResponseEntity<>(monolithRepresentationService.getIdToEntity(softwareSystemId), HttpStatus.OK);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
 }

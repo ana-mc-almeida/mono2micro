@@ -507,7 +507,7 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	/** The software system's ID-to-entity map, as the views read it. */
 	ResponseEntity<String> getIdToEntity(String softwareSystemId) {
-		return rest.getForEntity(base + "/representation/{id}/getIdToEntity", String.class, softwareSystemId);
+		return rest.getForEntity(base + "/softwareSystems/{id}/getIdToEntity", String.class, softwareSystemId);
 	}
 
 	/** Returns the new profile's id. */

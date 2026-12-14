@@ -44,8 +44,8 @@ class MonolithRepresentationE2ETest {
 	}
 
 	@Test
-	@DisplayName("The ID-to-entity map is served as the uploaded file")
-	void theIdToEntityMapIsServedAsTheUploadedFile() {
+	@DisplayName("The ID-to-entity map is served under the software system, as the uploaded file, and no longer under /representation")
+	void theIdToEntityMapIsServedUnderTheSoftwareSystem() {
 		HttpDecompositionPipeline pipeline = pipeline();
 		String softwareSystem = system(pipeline);
 
@@ -53,6 +53,8 @@ class MonolithRepresentationE2ETest {
 
 		assertThat(idToEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(idToEntity.getBody()).isEqualTo(new String(RepresentationFiles.idToEntity(CASE), StandardCharsets.UTF_8));
+		assertThat(rest.getForEntity("http://localhost:" + port + "/mono2micro/representation/{id}/getIdToEntity", String.class, softwareSystem)
+				.getStatusCode()).as("the old route").isEqualTo(HttpStatus.NOT_FOUND);
 	}
 
 	@Test
