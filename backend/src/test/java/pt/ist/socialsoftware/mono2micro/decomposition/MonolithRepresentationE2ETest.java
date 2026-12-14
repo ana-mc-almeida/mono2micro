@@ -53,8 +53,7 @@ class MonolithRepresentationE2ETest {
 
 		assertThat(idToEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(idToEntity.getBody()).isEqualTo(new String(RepresentationFiles.idToEntity(CASE), StandardCharsets.UTF_8));
-		assertThat(rest.getForEntity("http://localhost:" + port + "/mono2micro/representation/{id}/getIdToEntity", String.class, softwareSystem)
-				.getStatusCode()).as("the old route").isEqualTo(HttpStatus.NOT_FOUND);
+		assertThat(pipeline.requestIdToEntityAtTheOldRoute(softwareSystem)).as("the old route").isEqualTo(HttpStatus.NOT_FOUND);
 	}
 
 	@Test

@@ -510,6 +510,11 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return rest.getForEntity(base + "/softwareSystems/{id}/getIdToEntity", String.class, softwareSystemId);
 	}
 
+	/** The status of a request for the ID-to-entity map at its route before ticket 36, for a test that expects it gone. */
+	HttpStatus requestIdToEntityAtTheOldRoute(String softwareSystemId) {
+		return rest.getForEntity(base + "/representation/{id}/getIdToEntity", String.class, softwareSystemId).getStatusCode();
+	}
+
 	/** Returns the new profile's id. */
 	String createProfile(String representationId, String profileName) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
