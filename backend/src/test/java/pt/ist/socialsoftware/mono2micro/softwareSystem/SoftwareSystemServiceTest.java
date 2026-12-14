@@ -68,7 +68,7 @@ public class SoftwareSystemServiceTest {
 	}
 
 	@Test
-	public void deletesItsClusterRepresentationsWithItsSimilarities() {
+	public void deletesEachOfItsSimilarities() {
 		service.deleteSoftwareSystem(system.getId());
 
 		verify(similarityService).deleteSimilarity(similarity);
