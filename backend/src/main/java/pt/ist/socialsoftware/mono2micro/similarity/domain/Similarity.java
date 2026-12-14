@@ -72,6 +72,10 @@ public abstract class Similarity {
 		return representations.get(0).getSoftwareSystem();
 	}
 
+	public boolean belongsTo(String softwareSystemId) {
+		return getSoftwareSystem().getId().equals(softwareSystemId);
+	}
+
 	public String getKindName() {
 		return kindName;
 	}

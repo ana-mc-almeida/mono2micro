@@ -48,9 +48,10 @@ public class ClusterRepresentationImporter implements ExternalImporter {
 	public void importFiles(ExternalImportRequest request) throws Exception {
 		if (request.getFiles().size() != 1 || request.getName() == null || request.getSimilarityId() == null)
 			throw new IllegalArgumentException("An expert clustering is imported as one file, with the expert's name and the Similarity it is measured with.");
+		ExternalFile expertFile = request.getFiles().get(0);
 
 		Similarity similarity = similarityRepository.getById(request.getSimilarityId());
-		if (!similarity.getSoftwareSystem().getId().equals(request.getSoftwareSystemId()))
+		if (!similarity.belongsTo(request.getSoftwareSystemId()))
 			throw new IllegalArgumentException("Similarity " + similarity.getId() + " is not of software system " + request.getSoftwareSystemId() + ".");
 
 		String name = similarity.getName() + " " + request.getName();
@@ -60,7 +61,7 @@ public class ClusterRepresentationImporter implements ExternalImporter {
 		PartitionsClusterRepresentation clusterRepresentation = new PartitionsClusterRepresentation(similarity);
 		clusterRepresentation.setName(name);
 		clusterRepresentation.setExpert(true);
-		JSONObject clusters = new JSONObject(new String(request.getFiles().get(0).getContent(), StandardCharsets.UTF_8)).getJSONObject("clusters");
+		JSONObject clusters = new JSONObject(new String(expertFile.getContent(), StandardCharsets.UTF_8)).getJSONObject("clusters");
 		clusterRepresentation.addClusters(clusters, similarity.getIDToEntityName());
 
 		clusterRepresentationService.setupClusterRepresentation(clusterRepresentation);
