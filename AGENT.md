@@ -109,6 +109,10 @@ make build
     (the five cluster representation edit operations, and the editing chain's undo, redo,
     snapshot and delete), `editingChain/` (`EditingChainService` over mocks, and
     `ChainLinkSettersTest`, D-040) and `algorithms/` (the algorithm family's boot check).
+    `<pkg>/representation/service/` (`MonolithRepresentationServiceTest`) and
+    `<pkg>/softwareSystem/` (`SoftwareSystemServiceTest`) pin the monolith representation's
+    service and a software system's delete over mocks (D-048); `softwareSystem/` also holds
+    `SoftwareSystemAvailabilityTest`, the fixtures' worked example.
     `manualEditing/` stays offline because a hand-built
     `PartitionsClusterRepresentation` has an empty `representationInformations` list, which
     keeps `AccessesInformation`'s `ContextManager` lookup out of reach.
@@ -127,7 +131,10 @@ make build
     is a chain of its own, the graph layout is kept per representation, and only a root can be
     deleted, with its whole chain, `ExternalImportE2ETest`, which pins the import entry's
     refusals over REST: a re-sent kind, and an expert clustering measured with another
-    software system's Similarity, and `MetricsRecordE2ETest`, which pins when the metrics records are computed and deleted over REST against Mongo (D-041). **Needs the stack up** —
+    software system's Similarity, `MonolithRepresentationE2ETest`, which pins the
+    monolith representation's endpoints over REST: the ID-to-entity route, and the 400s for a
+    cluster representation (D-048), and `MetricsRecordE2ETest`, which pins when the metrics
+    records are computed and deleted over REST against Mongo (D-041). **Needs the stack up** —
     `docker compose up -d mongo scripts`, plus `functionality_refactor` for the export —
     and **skips**, naming the service, when one is unreachable (`decomposition/Stack`).
     The skip is per test, so surefire counts it. With `REQUIRE_STACK=true` it **fails**
@@ -398,7 +405,7 @@ A service that needs a software system's representation of some kind calls
 | Concept | Location | Notes |
 | ------- | -------- | ----- |
 | **SoftwareSystem** | `<pkg>/softwareSystem/` | Top-level container `{id, name}`; REST under `/softwareSystems`. Not `System`, because of `java.lang.System` |
-| **Representation** | `<pkg>/representation/` | Abstract, in `domain/`. Its abstract subclass `MonolithRepresentation` (D-042), the model's Monolith Type, is the parent of every kind that represents the monolith: 7 kinds, 5 in `analytical/` and the 2 id maps in `entityDictionary/`, each named by its `@JsonTypeName`, that share one `init()`. `ClusterRepresentation` is the Microservices Type. `representation/` reads and deletes them; they come in through the import entry |
+| **Representation** | `<pkg>/representation/` | Abstract, in `domain/`. Its abstract subclass `MonolithRepresentation` (D-042), the model's Monolith Type, is the parent of every kind that represents the monolith: 7 kinds, 5 in `analytical/` and the 2 id maps in `entityDictionary/`, each named by its `@JsonTypeName`, that share one `init()`. `ClusterRepresentation` is the Microservices Type. `MonolithRepresentationService` and `MonolithRepresentationController` read and delete them, refusing a cluster representation (400), and serve the ID-to-entity map at `GET /softwareSystems/{id}/getIdToEntity` (D-048); they come in through the import entry |
 | **External import** | `<pkg>/representationCollection/external/` | The model's _External_ (D-006, D-018): one entry, `POST /softwareSystems/{id}/import`, multipart with index-aligned `kinds` and `files`, and `similarityId` and `name` for an expert clustering; 201 on success, 401 on a taken expert name, else 400. `ExternalImportService` sends each request to the `ExternalImporter` that reads its kinds; importers are Spring components, so a new one is its class, and two that read one kind stop the boot. `RepresentationFileImporter` reads every `MonolithRepresentation` kind the scan finds, refuses one the software system holds, and calls each kind's `init()`. `ClusterRepresentationImporter` reads `Expert Clustering` and requires a Similarity of the software system in the path (D-015). The upload screen's four groups (`Accesses Based`, `Repository Based`, `Code Embeddings Based`, `Structure Based`) are `UploadGroups`, used for grouping uploads only (D-019), with names of their own (D-042) |
 | **Similarity** | `<pkg>/similarity/domain/` | Abstract; `SimilarityScipy` mid-layer; 6 concrete leaves. Each leaf builds its own DTO (`toDto()`), and each request DTO, a JSON subtype found by the scan, builds its Similarity (`newSimilarity(representations)`), so no factory lists the types (D-030). Holds `kindName` and the `representations` its kind reads, and is unique on them, its profile, settings and weights (D-010, D-016). Made on the software system: `GET /softwareSystems/{id}/similarities/available` is the kinds' derivation record, `POST …/similarities/create` refuses a kind the system does not offer with 422 |
 | **Similarity kind** | `<pkg>/similarity/kind/` | 8 kinds, each a `VariableFeature` of `SimilarityKindFamily` named by its `@JsonTypeName`. A kind declares what it requires, the `SimilarityScipy` type that computes it (`similarityType()`), its `informationBlocks()`, its `defaultWeights()` (whose types a request must send), its `settings()` (what its form shows besides the linkage type, the profile and the weights), and where they apply `scopedRepresentationType()` (the representation a profile of it selects) and `requiresClusterTypeConversion()`. `SimilarityKind.getByName` finds one |
