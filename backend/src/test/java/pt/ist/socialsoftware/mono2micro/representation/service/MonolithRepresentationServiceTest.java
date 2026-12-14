@@ -60,10 +60,8 @@ public class MonolithRepresentationServiceTest {
 	public void givenASoftwareSystemWithAClusterRepresentation() {
 		MockitoAnnotations.initMocks(this);
 		system = SoftwareSystemFixtures.accessesBased();
-		accesses = (AccessesRepresentation) system.getRepresentations().stream().filter(AccessesRepresentation.class::isInstance).findFirst().get();
-		clusterRepresentation = new PartitionsClusterRepresentation();
-		clusterRepresentation.setSoftwareSystem(system.getSoftwareSystem());
-		system.getRepresentations().add(clusterRepresentation);
+		accesses = system.representation(AccessesRepresentation.class);
+		clusterRepresentation = system.addClusterRepresentation();
 		SoftwareSystemFixtures.stubbed(representationRepository, system);
 		doAnswer(invocation -> system.getRepresentations().stream()
 				.filter(representation -> representation.getId().equals(invocation.getArgument(0)))
@@ -126,7 +124,7 @@ public class MonolithRepresentationServiceTest {
 
 	@Test
 	public void theIdToEntityMapIsTheSoftwareSystemsIdToEntityFile() throws Exception {
-		String idToEntity = system.getRepresentations().stream().filter(IDToEntityRepresentation.class::isInstance).findFirst().get().getId();
+		String idToEntity = system.representation(IDToEntityRepresentation.class).getId();
 		when(gridFsService.getFile(idToEntity)).thenReturn(new ByteArrayInputStream("{\"1\": \"Quiz\"}".getBytes(StandardCharsets.UTF_8)));
 
 		assertThat(service.getIdToEntity(system.getId())).isEqualTo("{\"1\": \"Quiz\"}");

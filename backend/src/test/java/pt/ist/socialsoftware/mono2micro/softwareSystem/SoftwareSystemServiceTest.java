@@ -57,9 +57,7 @@ public class SoftwareSystemServiceTest {
 	public void givenASoftwareSystemWithAClusterRepresentation() {
 		MockitoAnnotations.initMocks(this);
 		system = SoftwareSystemFixtures.accessesBased();
-		clusterRepresentation = new PartitionsClusterRepresentation();
-		clusterRepresentation.setSoftwareSystem(system.getSoftwareSystem());
-		system.getRepresentations().add(clusterRepresentation);
+		clusterRepresentation = system.addClusterRepresentation();
 		SoftwareSystemFixtures.stubbed(representationRepository, system);
 		when(softwareSystemRepository.getById(system.getId())).thenReturn(system.getSoftwareSystem());
 		similarity = mock(Similarity.class);

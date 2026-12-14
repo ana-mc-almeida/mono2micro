@@ -5,6 +5,7 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.Accesse
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CodeEmbeddingsRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
@@ -89,6 +90,23 @@ public class SoftwareSystemFixtures {
 
 		public String getId() {
 			return softwareSystem.getId();
+		}
+
+		/** Its first representation of that class; a named fixture has at most one of each. */
+		public <T extends Representation> T representation(Class<T> kind) {
+			return representations.stream().filter(kind::isInstance).map(kind::cast).findFirst()
+					.orElseThrow(() -> new IllegalArgumentException(getId() + " has no " + kind.getSimpleName() + "."));
+		}
+
+		/**
+		 * Adds a cluster representation of this software system and returns it. It belongs to the software system, as
+		 * {@code ClusterRepresentationSaveCheck} requires, so a lookup by the software system finds it.
+		 */
+		public PartitionsClusterRepresentation addClusterRepresentation() {
+			PartitionsClusterRepresentation clusterRepresentation = new PartitionsClusterRepresentation();
+			clusterRepresentation.setSoftwareSystem(softwareSystem);
+			representations.add(clusterRepresentation);
+			return clusterRepresentation;
 		}
 	}
 
