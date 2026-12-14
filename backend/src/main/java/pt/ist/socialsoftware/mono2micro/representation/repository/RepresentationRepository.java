@@ -12,13 +12,11 @@ import java.util.stream.Collectors;
 public interface RepresentationRepository extends MongoRepository<Representation, String> {
 	List<Representation> findBySoftwareSystemId(String softwareSystemId);
 
-	// FIXME (ticket 36): monolith representations only, though typed Representation, as is monolithRepresentations; they follow
-	// SoftwareSystemService.getRepresentations if ticket 36 retypes it
 	/**
 	 * The software system's monolith representations: all its representations but the cluster representations, which are listed by their
 	 * Similarity.
 	 */
-	default List<Representation> findMonolithRepresentationsBySoftwareSystemId(String softwareSystemId) {
+	default List<MonolithRepresentation> findMonolithRepresentationsBySoftwareSystemId(String softwareSystemId) {
 		return monolithRepresentations(findBySoftwareSystemId(softwareSystemId));
 	}
 
@@ -33,8 +31,9 @@ public interface RepresentationRepository extends MongoRepository<Representation
 	}
 
 	/** Those of {@code representations} that are monolith representations. */
-	static List<Representation> monolithRepresentations(List<Representation> representations) {
-		return representations.stream().filter(MonolithRepresentation.class::isInstance).collect(Collectors.toList());
+	static List<MonolithRepresentation> monolithRepresentations(List<Representation> representations) {
+		return representations.stream().filter(MonolithRepresentation.class::isInstance).map(MonolithRepresentation.class::cast)
+				.collect(Collectors.toList());
 	}
 
 	/** A kind is the class's constant, not a stored field, so the filter runs here rather than in the query. */

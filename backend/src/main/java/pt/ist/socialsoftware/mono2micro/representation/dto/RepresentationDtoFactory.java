@@ -44,7 +44,7 @@ public class RepresentationDtoFactory {
 		}
 	}
 
-	public List<RepresentationDto> getRepresentationDtos(List<Representation> representations) {
+	public List<RepresentationDto> getRepresentationDtos(List<? extends Representation> representations) {
 		if (representations == null)
 			return null;
 		List<RepresentationDto> representationDtos = new ArrayList<>();
