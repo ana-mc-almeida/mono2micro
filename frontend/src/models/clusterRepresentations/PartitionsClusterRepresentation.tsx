@@ -8,23 +8,22 @@ import {APIService} from "../../services/APIService";
 import {toast} from "react-toastify";
 import {RepresentationType} from "../representation/Representation";
 import {similarityBase} from "../../services/similarityRoutes";
+import {ClusterRepresentationMetrics} from "../../type-declarations/types";
 
 const PARTITIONS_CLUSTER_REPRESENTATION = "Partitions Cluster Representation";
 export {PARTITIONS_CLUSTER_REPRESENTATION};
 
 export default class PartitionsClusterRepresentation extends ClusterRepresentation {
-    outdated: boolean;
     representationInformationsTypes: string;
 
     constructor(clusterRepresentation: any) {
         super(clusterRepresentation);
-        this.outdated = clusterRepresentation.outdated;
         this.representationInformationsTypes = clusterRepresentation.representationInformations.map((rep:any) => rep.type);
     }
 
     handleUpdate(reloadClusterRepresentations: () => void) {
         const service = new APIService();
-        const promise = service.updateClusterRepresentation(this.id);
+        const promise = service.updateMetrics(this.id);
         toast.promise(promise, {
             pending: "Updating Decomposition...",
             success: {render: "Success updating decomposition!", autoClose: 2000},
@@ -33,6 +32,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
     }
 
     printCard(
+        metrics: ClusterRepresentationMetrics,
         reloadClusterRepresentations: () => void,
         handleDeleteClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void,
         handleExportClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void
@@ -60,9 +60,9 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                         Number of Entities: {totalEntities} <br />
                         Singleton Clusters: {amountOfSingletonClusters} <br />
                         Maximum Cluster Size: {maxClusterSize} <br />
-                        {Object.entries(this.metrics).map(([name, val]) => <span key={name}>{name}: {val} <br /></span>)}
+                        {Object.entries(metrics.metrics).map(([name, val]) => <span key={name}>{name}: {val} <br /></span>)}
                     </Card.Text>
-                    {this.outdated &&
+                    {metrics.outdated &&
                         <Button
                             onClick={() => this.handleUpdate(reloadClusterRepresentations)}
                             className="mb-2"

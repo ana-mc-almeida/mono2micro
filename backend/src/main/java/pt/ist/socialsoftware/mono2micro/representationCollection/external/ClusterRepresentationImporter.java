@@ -64,6 +64,6 @@ public class ClusterRepresentationImporter implements ExternalImporter {
 		JSONObject clusters = new JSONObject(new String(expertFile.getContent(), StandardCharsets.UTF_8)).getJSONObject("clusters");
 		clusterRepresentation.addClusters(clusters, similarity.getIDToEntityName());
 
-		clusterRepresentationService.setupClusterRepresentation(clusterRepresentation);
+		clusterRepresentationService.setupClusterRepresentation(clusterRepresentation, Collections.emptyMap());
 	}
 }

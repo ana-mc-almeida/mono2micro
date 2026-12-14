@@ -91,6 +91,15 @@ export interface DomainEntity extends Elem {
 export interface ComparisonToolDto {
     clusterRepresentation1?: ClusterRepresentation;
     clusterRepresentation2?: ClusterRepresentation;
+    // Each one's own metrics, which its card is sent without (ticket 13, D-047).
+    clusterRepresentation1Metrics?: Record<string, any>;
+    clusterRepresentation2Metrics?: Record<string, any>;
+}
+
+// What a card shows of its metrics record, which the card is sent without (ticket 13, D-047).
+export interface ClusterRepresentationMetrics {
+    metrics: Record<string, any>;
+    outdated: boolean;
 }
 
 export interface DefaultComparisonToolDto extends ComparisonToolDto {

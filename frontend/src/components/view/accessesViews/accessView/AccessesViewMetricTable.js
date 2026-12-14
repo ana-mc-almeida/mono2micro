@@ -1,9 +1,10 @@
 import BootstrapTable from "react-bootstrap-table-next";
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import Button from "react-bootstrap/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import {MetricType} from "../../../../type-declarations/types";
+import {APIService} from "../../../../services/APIService";
 
 const metricsColumns = [{
     dataField: 'cluster',
@@ -36,19 +37,39 @@ const TABLE_TYPE = {
     COUPLING: 2
 }
 
-export const AccessesViewMetricTable = ({clusters, clustersFunctionalities, outdated}) => {
+export const AccessesViewMetricTable = ({clusterRepresentationId, clusters, clustersFunctionalities, outdated}) => {
 
     const [selectedTable, setSelectedTable] = useState(1);
+    // Ticket 13: the clusters come without their metrics, which only this table shows, so it reads
+    // them on its own, once the view has brought the cluster representation up to date (D-044).
+    const [clusterMetrics, setClusterMetrics] = useState(undefined);
 
-    const metricsRows = clusters.map(({ name, elements, metrics }) => {
+    useEffect(() => {
+        setClusterMetrics(undefined);
+        if (outdated)
+            return;
+
+        let current = true;
+        new APIService().getClusterMetrics(clusterRepresentationId).then(response => {
+            if (current)
+                setClusterMetrics(response.data);
+        });
+        return () => { current = false; };
+    }, [clusterRepresentationId, outdated]);
+
+    function metricOf(clusterName, metricType) {
+        return clusterMetrics === undefined ? "fetching..." : clusterMetrics[clusterName]?.[metricType];
+    }
+
+    const metricsRows = clusters.map(({ name, elements }) => {
         return {
             name: name,
             cluster: name,
             entities: elements.length,
             functionalities: clustersFunctionalities[name] === undefined ? "fetching..." : clustersFunctionalities[name].length,
-            cohesion: metrics[MetricType.COHESION],
-            coupling: metrics[MetricType.COUPLING],
-            complexity: metrics[MetricType.COMPLEXITY]
+            cohesion: metricOf(name, MetricType.COHESION),
+            coupling: metricOf(name, MetricType.COUPLING),
+            complexity: metricOf(name, MetricType.COMPLEXITY)
         }
     });
 

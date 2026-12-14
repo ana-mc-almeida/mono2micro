@@ -15,7 +15,6 @@ public abstract class ClusterRepresentationDto {
 	String similarityId;
 	String similarityName;
 	String type;
-	Map<String, Object> metrics;
 	Map<String, Cluster> clusters;
 	List<RepresentationInfoDto> representationInformations;
 
@@ -81,14 +80,6 @@ public abstract class ClusterRepresentationDto {
 
 	public void setType(String type) {
 		this.type = type;
-	}
-
-	public Map<String, Object> getMetrics() {
-		return metrics;
-	}
-
-	public void setMetrics(Map<String, Object> metrics) {
-		this.metrics = metrics;
 	}
 
 	public Map<String, Cluster> getClusters() {

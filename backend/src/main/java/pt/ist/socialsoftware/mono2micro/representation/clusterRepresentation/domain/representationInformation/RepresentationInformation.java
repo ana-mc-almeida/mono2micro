@@ -25,7 +25,7 @@ public abstract class RepresentationInformation {
 
 	public void renameClusterInFunctionalities(String clusterName, String newName) {}
 
-	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation clusterRepresentation, Set<Short> elements) {}
+	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements) {}
 
 	public abstract String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws Exception;
 

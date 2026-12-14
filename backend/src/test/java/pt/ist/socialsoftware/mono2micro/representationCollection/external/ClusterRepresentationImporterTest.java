@@ -96,7 +96,7 @@ class ClusterRepresentationImporterTest {
 	private void assertRefused(ExternalImportRequest request, Class<? extends Exception> refusal) throws Exception {
 		assertThatThrownBy(() -> importer.importFiles(request)).isInstanceOf(refusal);
 
-		verify(clusterRepresentationService, never()).setupClusterRepresentation(any());
+		verify(clusterRepresentationService, never()).setupClusterRepresentation(any(), any());
 	}
 
 	private static ExternalImportRequest request(String softwareSystemId, String similarityId, String name, int fileCount) {

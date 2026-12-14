@@ -102,8 +102,13 @@ public class AccessesInformation extends RepresentationInformation {
 		this.functionalities = functionalities;
 	}
 
+	/** The key a functionality is kept under, here and in its metrics record: its name, each dot replaced, since a Mongo key cannot hold one. */
+	public static String functionalityKey(String functionalityName) {
+		return functionalityName.replace(".", "_");
+	}
+
 	public Functionality getFunctionality(String functionalityName) {
-		Functionality c = getFunctionalities().get(functionalityName.replace(".", "_"));
+		Functionality c = getFunctionalities().get(functionalityKey(functionalityName));
 
 		if (c == null) throw new Error("Functionality with name: " + functionalityName + " not found");
 
@@ -111,13 +116,17 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	public boolean functionalityExists(String functionalityName) {
-		return getFunctionalities().containsKey(functionalityName.replace(".", "_"));
+		return getFunctionalities().containsKey(functionalityKey(functionalityName));
 	}
 
 	public void addFunctionality(Functionality functionality) {
-		getFunctionalities().put(functionality.getName().replace(".", "_"), functionality);
+		getFunctionalities().put(functionalityKey(functionality.getName()), functionality);
 	}
 
+	/**
+	 * Creates, from the traces, each functionality of the Similarity's profile that it does not hold yet, with its default redesign, and saves it.
+	 * Each new one keeps its traces in memory, where its metrics record computes its metrics next (D-041): the traces are not stored.
+	 */
 	public void setupFunctionalities(ClusterRepresentation clusterRepresentation) throws Exception {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		FunctionalityRepository functionalityRepository = ContextManager.get().getBean(FunctionalityRepository.class);
@@ -156,11 +165,8 @@ public class AccessesInformation extends RepresentationInformation {
 			this.addFunctionality(functionality);
 		}
 
-		System.out.println("Calculating functionality metrics...");
-
 		for (Functionality functionality : newFunctionalities) {
 			functionality.defineFunctionalityType();
-			functionality.calculateMetrics(this, clusterRepresentation);
 
 			// Functionality Redesigns
 			if (similarity.getName() != null) { // If it does not have name, it means recommendation is using the similarity as a DTO
@@ -342,11 +348,10 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void removeFunctionalitiesWithEntityIDs(ClusterRepresentation clusterRepresentation, Set<Short> elements) {
+	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements) {
 		FunctionalityService functionalityService = ContextManager.get().getBean(FunctionalityService.class);
 		for (Short entityId : elements)
 			functionalityService.deleteFunctionalities(removeFunctionalityWithEntity(entityId));
-		clusterRepresentation.setOutdated(true);
 	}
 
 	private List<Functionality> removeFunctionalityWithEntity(short entityID) {

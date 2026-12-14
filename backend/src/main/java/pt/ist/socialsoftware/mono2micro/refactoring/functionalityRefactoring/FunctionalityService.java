@@ -7,6 +7,7 @@ import org.jgrapht.graph.DirectedAcyclicGraph;
 import org.jgrapht.traverse.BreadthFirstIterator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
@@ -15,6 +16,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dom
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.AccessDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.FunctionalityDto;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
@@ -45,6 +47,9 @@ public class FunctionalityService {
 
 	@Autowired
 	GridFsService gridFsService;
+
+	@Autowired
+	MetricsRecordService metricsRecordService;
 
 	public static FunctionalityRedesign createFunctionalityRedesign(
 			GridFsService gridFsService,
@@ -143,6 +148,12 @@ public class FunctionalityService {
 				throw new RuntimeException(e);
 			}
 		}).collect(Collectors.toList());
+	}
+
+	/** The functionality as the functionality view shows it: with its redesigns, and its metrics as its cluster representation's record holds them. */
+	public FunctionalityDto dtoOf(String clusterRepresentationId, Functionality functionality) {
+		return new FunctionalityDto(functionality, getFunctionalityRedesigns(functionality),
+				metricsRecordService.recordOf(clusterRepresentationId).functionalityMetrics(functionality.getName()));
 	}
 
 	public Functionality addCompensating(

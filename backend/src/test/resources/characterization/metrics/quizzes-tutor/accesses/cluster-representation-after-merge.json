@@ -15,7 +15,6 @@
     "Cohesion" : 0.45,
     "Complexity" : 45.17,
     "Coupling" : 0.857,
-    "Performance" : 6.319,
-    "Silhouette Score" : 0.3
+    "Performance" : 6.319
   }
 }

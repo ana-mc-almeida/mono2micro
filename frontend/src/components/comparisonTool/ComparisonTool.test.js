@@ -9,13 +9,13 @@ const SOFTWARE_SYSTEMS = [
     { id: 'sys2', name: 'quizzes', representations: [] },
 ];
 
-function clusterRepresentation(name, expert, clusters, metrics) {
+function clusterRepresentation(name, expert, clusters) {
     return {
         // Ticket 07: ids differ from names, so a request by name would show; ticket 10: the type
         id: name + '-id', chainId: name + '-id', name, softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
-        type: 'Partitions Cluster Representation', metrics, outdated: false, expert,
+        type: 'Partitions Cluster Representation', expert,
         clusters: Object.fromEntries(Object.entries(clusters).map(([clusterName, elements]) =>
-            [clusterName, { name: clusterName, metrics: {}, couplingDependencies: {}, elements }])),
+            [clusterName, { name: clusterName, couplingDependencies: {}, elements }])),
         representationInformations: [{ type: 'Accesses Based' }],
     };
 }
@@ -25,16 +25,17 @@ const BOOK = { id: 2, name: 'Book' };
 const READER = { id: 3, name: 'Reader' };
 const SHELF = { id: 4, name: 'Shelf' };
 
-const EXPERT = clusterRepresentation('expert', true,
-    { A: [AUTHOR, BOOK], B: [READER, SHELF] }, { Cohesion: 0.8, Coupling: 0.2 });
-const CR1 = clusterRepresentation('cr1', false,
-    { A: [AUTHOR], C: [BOOK, READER, SHELF] }, { Cohesion: 0.5, Coupling: 0.3, 'Silhouette Score': 0.1 });
-const CR2 = clusterRepresentation('cr2', false, { A: [AUTHOR, BOOK, READER, SHELF] }, {});
+const EXPERT = clusterRepresentation('expert', true, { A: [AUTHOR, BOOK], B: [READER, SHELF] });
+const CR1 = clusterRepresentation('cr1', false, { A: [AUTHOR], C: [BOOK, READER, SHELF] });
+const CR2 = clusterRepresentation('cr2', false, { A: [AUTHOR, BOOK, READER, SHELF] });
 
 // Shapes from comparisonTool/dto/DefaultComparisonToolResponse and domain/{MoJoFM,Purity}.java
 const COMPARISON = {
     clusterRepresentation1: EXPERT,
     clusterRepresentation2: CR1,
+    // Ticket 13: each one's metrics come beside its card, which is sent without them (D-047).
+    clusterRepresentation1Metrics: { Cohesion: 0.8, Coupling: 0.2 },
+    clusterRepresentation2Metrics: { Cohesion: 0.5, Coupling: 0.3, 'Silhouette Score': 0.1 },
     analysisList: [
         {
             type: 'MOJO',

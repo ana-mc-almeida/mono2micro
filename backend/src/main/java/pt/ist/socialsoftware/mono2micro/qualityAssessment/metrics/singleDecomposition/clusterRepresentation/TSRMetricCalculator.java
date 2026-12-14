@@ -1,5 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepositoryInformation;
@@ -22,7 +23,7 @@ public class TSRMetricCalculator extends ClusterRepresentationMetricCalculator {
 	}
 
 	@Override
-	public Double calculateMetric(ClusterRepresentation clusterRepresentation) {
+	public Double calculateMetric(ClusterRepresentation clusterRepresentation, MetricsRecord record) {
 		RepositoryInformation repositoryInformation = (RepositoryInformation) clusterRepresentation.getRepresentationInformationByType(REPOSITORY_TYPE);
 		double authorsPerClusterSum = 0;
 		double cpm;

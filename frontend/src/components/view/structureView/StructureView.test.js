@@ -17,16 +17,16 @@ const URL = '/softwareSystems/sys1/similarities/sim1/cr0/structureView';
 
 const CLUSTERS = {
     Cluster0: {
-        name: 'Cluster0', metrics: {}, couplingDependencies: {},
+        name: 'Cluster0', couplingDependencies: {},
         elements: [{ id: 1, name: 'Author' }, { id: 2, name: 'Book' }],
     },
-    Cluster1: { name: 'Cluster1', metrics: {}, couplingDependencies: {}, elements: [{ id: 3, name: 'Reader' }] },
-    Cluster2: { name: 'Cluster2', metrics: {}, couplingDependencies: {}, elements: [{ id: 4, name: 'Shelf' }] },
+    Cluster1: { name: 'Cluster1', couplingDependencies: {}, elements: [{ id: 3, name: 'Reader' }] },
+    Cluster2: { name: 'Cluster2', couplingDependencies: {}, elements: [{ id: 4, name: 'Shelf' }] },
 };
 
 const CLUSTER_REPRESENTATION = {
     id: 'cr1', name: 'cr1', softwareSystemId: 'sys1', softwareSystemName: 'ldod', similarityId: 'sim1', similarityName: 'sim1',
-    type: 'Partitions Cluster Representation', metrics: {}, outdated: false, expert: false,
+    type: 'Partitions Cluster Representation', expert: false,
     clusters: CLUSTERS,
     representationInformations: [{
         type: 'Structure Based',

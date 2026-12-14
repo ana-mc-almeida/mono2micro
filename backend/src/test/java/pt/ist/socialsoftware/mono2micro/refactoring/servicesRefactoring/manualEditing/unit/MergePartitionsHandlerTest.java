@@ -72,27 +72,6 @@ class MergePartitionsHandlerTest {
 			assertThat(clusterRepresentation.getCluster(newName).getElementsIDs())
 					.containsExactlyInAnyOrder((short) 1, (short) 2, (short) 3);
 		}
-
-		/**
-		 * {@code merge} builds a fresh {@code PartitionCluster} rather than growing one of the inputs,
-		 * so any metrics already computed for either input are discarded. Recorded in the gap
-		 * analysis; {@link ClusterRepresentationSnapshot} deliberately ignores metrics so that this does
-		 * not fail every merge round-trip for an unrelated reason.
-		 */
-		@Test
-		@DisplayName("discards the metrics of both inputs")
-		void discardsInputMetrics() {
-			PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with()
-					.cluster("C1", 1)
-					.cluster("C2", 2)
-					.build();
-			clusterRepresentation.getCluster("C1").addMetric("cohesion", 0.5);
-			clusterRepresentation.getCluster("C2").addMetric("cohesion", 0.25);
-
-			apply(merge("C1", "C2", "M"), clusterRepresentation);
-
-			assertThat(clusterRepresentation.getCluster("M").getMetrics()).isEmpty();
-		}
 	}
 
 	@Nested

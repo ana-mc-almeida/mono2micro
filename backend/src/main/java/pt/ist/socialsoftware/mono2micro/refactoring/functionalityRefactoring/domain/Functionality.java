@@ -12,15 +12,10 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityType;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.AccessDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.ReducedTraceElementDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.TraceDto;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityComplexityMetricCalculator;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityMetricCalculator;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityPerformanceMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.utils.*;
 import static org.jgrapht.Graphs.successorListOf;
 
@@ -30,7 +25,6 @@ public class Functionality {
 	private String id;
 	private String name;
 	private FunctionalityType type;
-	private Map<String, Object> metrics = new HashMap<>();
 	private Map<Short, Byte> entities = new HashMap<>(); // <entityID, mode>
 	private Map<String, String> functionalityRedesigns = new HashMap<>(); // <redesignName, redesignFileName>
 	private String functionalityRedesignNameUsedForMetrics;
@@ -55,7 +49,6 @@ public class Functionality {
 		this.id = new ObjectId().toHexString();
 		this.name = functionality.getName();
 		this.type = functionality.getType();
-		this.metrics = new HashMap<>(functionality.getMetrics());
 		this.entities = new HashMap<>(functionality.getEntities());
 		functionality.getEntitiesPerCluster().forEach((cluster, entityIDs) -> entitiesPerCluster.put(cluster, new HashSet<>(entityIDs)));
 	}
@@ -74,22 +67,6 @@ public class Functionality {
 
 	public void setName(String name) {
 		this.name = name;
-	}
-
-	public Map<String, Object> getMetrics() {
-		return metrics;
-	}
-
-	public Object getMetric(String metricType) {
-		return this.metrics.get(metricType);
-	}
-
-	public void setMetrics(Map<String, Object> metrics) {
-		this.metrics = metrics;
-	}
-
-	public void addMetric(String metricType, Object metricValue) {
-		this.metrics.put(metricType, metricValue);
 	}
 
 	public Map<Short, Byte> getEntities() {
@@ -373,13 +350,5 @@ public class Functionality {
 			LocalTransaction lt
 	) {
 		return successorListOf(localTransactionsGraph, lt);
-	}
-
-	public void calculateMetrics(AccessesInformation accessesInformation, ClusterRepresentation clusterRepresentation) throws Exception {
-		FunctionalityMetricCalculator[] metricObjects = new FunctionalityMetricCalculator[] { new FunctionalityComplexityMetricCalculator(),
-				new FunctionalityPerformanceMetricCalculator() };
-
-		for (FunctionalityMetricCalculator metric : metricObjects)
-			this.metrics.put(metric.getType(), metric.calculateMetric(accessesInformation, clusterRepresentation, this));
 	}
 }

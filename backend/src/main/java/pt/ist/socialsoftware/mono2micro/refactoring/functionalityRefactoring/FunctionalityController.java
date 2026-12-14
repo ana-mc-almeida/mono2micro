@@ -33,7 +33,7 @@ public class FunctionalityController {
 
 		try {
 			Functionality functionality = functionalityService.addCompensating(clusterRepresentationId, functionalityName, redesignName, data);
-			return new ResponseEntity<>(new FunctionalityDto(functionality, functionalityService.getFunctionalityRedesigns(functionality)), HttpStatus.OK);
+			return new ResponseEntity<>(functionalityService.dtoOf(clusterRepresentationId, functionality), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -49,7 +49,7 @@ public class FunctionalityController {
 		logger.debug("sequenceChange");
 		try {
 			Functionality functionality = functionalityService.sequenceChange(clusterRepresentationId, functionalityName, redesignName, data);
-			return new ResponseEntity<>(new FunctionalityDto(functionality, functionalityService.getFunctionalityRedesigns(functionality)), HttpStatus.OK);
+			return new ResponseEntity<>(functionalityService.dtoOf(clusterRepresentationId, functionality), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -68,7 +68,7 @@ public class FunctionalityController {
 		logger.debug("dcgi");
 		try {
 			Functionality functionality = functionalityService.dcgi(clusterRepresentationId, functionalityName, redesignName, data);
-			return new ResponseEntity<>(new FunctionalityDto(functionality, functionalityService.getFunctionalityRedesigns(functionality)), HttpStatus.OK);
+			return new ResponseEntity<>(functionalityService.dtoOf(clusterRepresentationId, functionality), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -89,7 +89,7 @@ public class FunctionalityController {
 
 			Functionality functionality = functionalityService.pivotTransaction(clusterRepresentationId, functionalityName, redesignName, transactionID,
 					newRedesignName);
-			return new ResponseEntity<>(new FunctionalityDto(functionality, functionalityService.getFunctionalityRedesigns(functionality)), HttpStatus.OK);
+			return new ResponseEntity<>(functionalityService.dtoOf(clusterRepresentationId, functionality), HttpStatus.OK);
 		} catch (NameAlreadyBoundException e) {
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		} catch (Exception e) {
@@ -110,7 +110,7 @@ public class FunctionalityController {
 		logger.debug("changeLTName");
 		try {
 			Functionality functionality = functionalityService.changeLTName(clusterRepresentationId, functionalityName, redesignName, transactionID, newName);
-			return new ResponseEntity<>(new FunctionalityDto(functionality, functionalityService.getFunctionalityRedesigns(functionality)), HttpStatus.OK);
+			return new ResponseEntity<>(functionalityService.dtoOf(clusterRepresentationId, functionality), HttpStatus.OK);
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -127,7 +127,7 @@ public class FunctionalityController {
 		logger.debug("deleteRedesign");
 		try {
 			Functionality functionality = functionalityService.deleteRedesign(clusterRepresentationId, functionalityName, redesignName);
-			return new ResponseEntity<>(new FunctionalityDto(functionality, functionalityService.getFunctionalityRedesigns(functionality)), HttpStatus.OK);
+			return new ResponseEntity<>(functionalityService.dtoOf(clusterRepresentationId, functionality), HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -143,7 +143,7 @@ public class FunctionalityController {
 		logger.debug("useForMetrics");
 		try {
 			Functionality functionality = functionalityService.useForMetrics(clusterRepresentationId, functionalityName, redesignName);
-			return new ResponseEntity<>(new FunctionalityDto(functionality, functionalityService.getFunctionalityRedesigns(functionality)), HttpStatus.OK);
+			return new ResponseEntity<>(functionalityService.dtoOf(clusterRepresentationId, functionality), HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
