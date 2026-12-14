@@ -91,6 +91,7 @@ class ManualOperationCharacterizationTest {
 	/** Which entities of other clusters each cluster reaches, as F12 and F23 imply. */
 	private static final String ORIGINAL_DEPENDENCIES = "{C1={C2=[3]}, C2={C3=[5]}, C3={}}";
 	private static final String METRIC = "Cohesion";
+	private static final String FUNCTIONALITY_METRIC = "Complexity";
 	private static final double SILHOUETTE_SCORE = 0.25;
 
 	private static final String F12 = "F12 {C1=[1], C2=[3]} [1: C1, 2: C2]";
@@ -101,7 +102,7 @@ class ManualOperationCharacterizationTest {
 	private InMemoryFunctionalityService functionalityService;
 	private Similarity similarity;
 	private PartitionsClusterRepresentation root;
-	/** The root's metrics record, as an algorithm run saved it: with a Silhouette Score and each cluster's metrics. */
+	/** The root's metrics record, as an algorithm run saved it: with a Silhouette Score, each cluster's metrics and each functionality's. */
 	private MetricsRecord rootMetrics;
 	/** The root's functionality ids, taken before any edit. */
 	private Set<String> rootFunctionalityIds;
@@ -139,6 +140,8 @@ class ManualOperationCharacterizationTest {
 		rootMetrics.addClusterMetric("C1", METRIC, 0.7);
 		rootMetrics.addClusterMetric("C2", METRIC, 0.6);
 		rootMetrics.addClusterMetric("C3", METRIC, 0.9);
+		for (String functionality : Arrays.asList("F12", "F1", "F3", "F23"))
+			rootMetrics.addFunctionalityMetric(functionality, FUNCTIONALITY_METRIC, (double) functionality.length());
 		rootFunctionalityIds = functionalityIds(root);
 		editing = new ManualEditing(root, rootMetrics);
 	}
@@ -695,8 +698,8 @@ class ManualOperationCharacterizationTest {
 	}
 
 	/**
-	 * Each position's metrics record (ticket 13, D-041). An edit copies its input's record: every metric but Silhouette Score, and each cluster's
-	 * whose entities it did not change, under the cluster's new name. The copy is outdated unless the edit changed no
+	 * Each position's metrics record (ticket 13, D-041). An edit copies its input's record: every metric but Silhouette Score, each cluster's whose
+	 * entities it did not change, under the cluster's new name, and each functionality's it kept. The copy is outdated unless the edit changed no
 	 * cluster's entities and dropped no functionality, and its input's was up to date. Snapshot copies its original's as it is, and deleting a
 	 * position deletes its record.
 	 */
@@ -715,11 +718,12 @@ class ManualOperationCharacterizationTest {
 			assertThat(renamed.clusterMetrics("C1")).containsExactly(entry(METRIC, 0.7));
 			assertThat(renamed.clusterMetrics("R")).containsExactly(entry(METRIC, 0.6));
 			assertThat(renamed.clusterMetrics("C2")).isEmpty();
+			assertThat(renamed.functionalityMetrics("F12")).containsExactly(entry(FUNCTIONALITY_METRIC, 3.0));
 			assertThat(renamed.isOutdated()).isFalse();
 		}
 
 		@Test
-		@DisplayName("a merge keeps the metrics of the cluster it did not touch, and is outdated")
+		@DisplayName("a merge keeps the metrics of the cluster and the functionality it did not touch, and is outdated")
 		void aMergeKeepsWhatItDidNotTouch() {
 			editing.merge("C1", "C2", "M");
 
@@ -727,6 +731,9 @@ class ManualOperationCharacterizationTest {
 			assertThat(merged.getMetrics()).as("shown as outdated until a read recomputes them").containsOnly(entry(METRIC, 0.5));
 			assertThat(merged.clusterMetrics("C3")).containsExactly(entry(METRIC, 0.9));
 			assertThat(merged.clusterMetrics("M")).isEmpty();
+			assertThat(merged.functionalityMetrics("F3")).containsExactly(entry(FUNCTIONALITY_METRIC, 2.0));
+			for (String dropped : Arrays.asList("F12", "F1", "F23"))
+				assertThat(merged.functionalityMetrics(dropped)).as(dropped).isEmpty();
 			assertThat(merged.isOutdated()).isTrue();
 		}
 
@@ -773,6 +780,7 @@ class ManualOperationCharacterizationTest {
 			assertThat(copied).isNotSameAs(rootMetrics);
 			assertThat(copied.getMetrics()).isEqualTo(rootMetrics.getMetrics()).containsEntry(MetricsRecord.SILHOUETTE_SCORE, SILHOUETTE_SCORE);
 			assertThat(copied.clusterMetrics("C2")).isEqualTo(rootMetrics.clusterMetrics("C2"));
+			assertThat(copied.functionalityMetrics("F23")).isEqualTo(rootMetrics.functionalityMetrics("F23"));
 			assertThat(copied.isOutdated()).isFalse();
 		}
 

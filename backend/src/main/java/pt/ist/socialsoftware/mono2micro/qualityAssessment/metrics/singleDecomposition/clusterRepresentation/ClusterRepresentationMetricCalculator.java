@@ -6,7 +6,8 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 
 public abstract class ClusterRepresentationMetricCalculator extends MetricCalculator {
 	/**
-	 * The cluster representation's metric. A calculator that also measures each cluster writes those values into {@code record}.
+	 * The cluster representation's metric. A calculator that also measures each cluster writes those values into {@code record}, which also holds
+	 * the functionalities' metrics it may read.
 	 */
 	public abstract Object calculateMetric(ClusterRepresentation clusterRepresentation, MetricsRecord record);
 }

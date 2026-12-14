@@ -5,33 +5,45 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityComplexityMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityPerformanceMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation.functionalityKey;
 import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 /**
- * The metrics of one cluster representation (D-011, D-016, D-041): its own, and each cluster's by name. It points to its cluster representation,
- * which does not point back, so a cluster representation never changes when its metrics are filled in.
+ * The metrics of one cluster representation (D-011, D-016, D-041): its own, each cluster's by name, and each functionality's by name. It points to
+ * its cluster representation, which does not point back, so a cluster representation never changes when its metrics are filled in.
  *
  * <p>An algorithm run and an expert import measure their output whole when they create it ({@link #measured}). An edit copies its input's record
  * ({@link #copyFor}), keeping what the edit cannot have changed, and the copy is outdated unless no cluster's entities changed. An outdated record
- * is measured again on the next read that needs it ({@link #remeasure}), after the cluster representation's update creates again the
- * functionalities the edit dropped.
+ * is measured again on the next read that needs it ({@link #remeasure}). A functionality's metrics need its traces, which exist only while the
+ * functionality is being created, so a remeasure computes only the functionalities that have no metrics yet: those the edit dropped and the
+ * update created again. The others keep the values they were created with.
  */
 @Document("metricsRecord")
 public class MetricsRecord {
 	/** Written by the algorithm run, so only an algorithm's output and its snapshots have one (D-011). */
 	public static final String SILHOUETTE_SCORE = "Silhouette Score";
+
+	private static final List<FunctionalityMetricCalculator> FUNCTIONALITY_METRICS = Collections.unmodifiableList(Arrays.asList(
+			new FunctionalityComplexityMetricCalculator(),
+			new FunctionalityPerformanceMetricCalculator()));
 
 	@Id
 	private String id = new ObjectId().toHexString();
@@ -41,6 +53,8 @@ public class MetricsRecord {
 	private Map<String, Object> metrics = new HashMap<>();
 	/** By cluster name. */
 	private Map<String, Map<String, Object>> clusterMetrics = new HashMap<>();
+	/** By functionality, under {@link AccessesInformation#functionalityKey}. */
+	private Map<String, Map<String, Object>> functionalityMetrics = new HashMap<>();
 	private boolean outdated;
 
 	/** For Spring Data. */
@@ -64,7 +78,7 @@ public class MetricsRecord {
 
 	/**
 	 * Measures {@code clusterRepresentation} again, which is this record's, after its update created again the functionalities an edit dropped:
-	 * computes every cluster representation and cluster metric, and marks the record up to date.
+	 * computes those functionalities' metrics and every cluster representation and cluster metric, and marks the record up to date.
 	 *
 	 * @throws IllegalArgumentException
 	 * if {@code clusterRepresentation} is not this record's
@@ -81,11 +95,12 @@ public class MetricsRecord {
 	 *
 	 * <ul>
 	 * <li>this record's metrics, without Silhouette Score, which describes only the algorithm's clusters;
-	 * <li>a cluster's metrics when an output cluster holds exactly its entities, under the output cluster's name, so a rename keeps them all.
+	 * <li>a cluster's metrics when an output cluster holds exactly its entities, under the output cluster's name, so a rename keeps them all;
+	 * <li>the metrics of the functionalities {@code output} kept.
 	 * </ul>
 	 *
-	 * <p>It is outdated when any cluster's entities changed, or the edit dropped a functionality, which only the update creates again, or when this
-	 * record is. A rename does neither, so its copy is as up to date as its input's.
+	 * <p>It is outdated when any cluster's entities changed, or the edit dropped a functionality, whose metrics only the update can compute again,
+	 * or when this record is. A rename does neither, so its copy is as up to date as its input's.
 	 */
 	public MetricsRecord copyFor(ClusterRepresentation output) {
 		MetricsRecord copy = new MetricsRecord(output);
@@ -111,8 +126,16 @@ public class MetricsRecord {
 
 		AccessesInformation inputAccesses = accessesOf(clusterRepresentation);
 		AccessesInformation outputAccesses = accessesOf(output);
-		boolean functionalitiesDropped = inputAccesses != null && outputAccesses != null
-				&& !outputAccesses.getFunctionalities().keySet().containsAll(inputAccesses.getFunctionalities().keySet());
+		boolean functionalitiesDropped = false;
+		if (outputAccesses != null) {
+			for (Functionality functionality : outputAccesses.getFunctionalities().values()) {
+				Map<String, Object> kept = functionalityMetrics.get(functionalityKey(functionality.getName()));
+				if (kept != null)
+					copy.functionalityMetrics.put(functionalityKey(functionality.getName()), new HashMap<>(kept));
+			}
+			functionalitiesDropped = inputAccesses != null
+					&& !outputAccesses.getFunctionalities().keySet().containsAll(inputAccesses.getFunctionalities().keySet());
+		}
 
 		copy.outdated = outdated || entitiesChanged || functionalitiesDropped;
 		return copy;
@@ -123,6 +146,7 @@ public class MetricsRecord {
 		MetricsRecord snapshot = new MetricsRecord(copy);
 		snapshot.metrics.putAll(metrics);
 		clusterMetrics.forEach((name, values) -> snapshot.clusterMetrics.put(name, new HashMap<>(values)));
+		functionalityMetrics.forEach((name, values) -> snapshot.functionalityMetrics.put(name, new HashMap<>(values)));
 		snapshot.outdated = outdated;
 		return snapshot;
 	}
@@ -155,12 +179,46 @@ public class MetricsRecord {
 		clusterMetrics.computeIfAbsent(clusterName, name -> new HashMap<>()).put(metricType, value);
 	}
 
-	/** Computes every cluster representation and cluster metric its information blocks list. */
+	/** The functionality's metrics by metric name; none when it has not been measured since it was created. */
+	public Map<String, Object> functionalityMetrics(String functionalityName) {
+		return functionalityMetrics.getOrDefault(functionalityKey(functionalityName), Collections.emptyMap());
+	}
+
+	/** Sets one of the functionality's metrics. */
+	public void addFunctionalityMetric(String functionalityName, String metricType, Object value) {
+		functionalityMetrics.computeIfAbsent(functionalityKey(functionalityName), name -> new HashMap<>()).put(metricType, value);
+	}
+
+	/** One of the functionality's metrics, or null when it has none. */
+	public Object functionalityMetric(String functionalityName, String metricType) {
+		return functionalityMetrics(functionalityName).get(metricType);
+	}
+
+	/**
+	 * Computes the metrics of every functionality that has none, while it still holds the traces it was created with, then every cluster
+	 * representation and cluster metric its information blocks list.
+	 */
 	private void measure(ClusterRepresentation clusterRepresentation) throws Exception {
+		AccessesInformation accesses = accessesOf(clusterRepresentation);
+		if (accesses != null) {
+			for (Functionality functionality : accesses.getFunctionalities().values()) {
+				if (!functionalityMetrics.containsKey(functionalityKey(functionality.getName())))
+					measureFunctionality(accesses, clusterRepresentation, functionality);
+			}
+		}
+
 		for (RepresentationInformation representationInformation : clusterRepresentation.getRepresentationInformations())
 			for (ClusterRepresentationMetricCalculator calculator : representationInformation.getClusterRepresentationMetrics())
 				metrics.put(calculator.getType(), calculator.calculateMetric(clusterRepresentation, this));
 		outdated = false;
+	}
+
+	private void measureFunctionality(AccessesInformation accesses, ClusterRepresentation clusterRepresentation, Functionality functionality) throws Exception {
+		if (functionality.getTraces() == null)
+			throw new IllegalStateException("Functionality " + functionality.getName() + " has no metrics, and no traces to compute them from: only a"
+					+ " functionality being created holds its traces.");
+		for (FunctionalityMetricCalculator calculator : FUNCTIONALITY_METRICS)
+			addFunctionalityMetric(functionality.getName(), calculator.getType(), calculator.calculateMetric(accesses, clusterRepresentation, functionality));
 	}
 
 	private static AccessesInformation accessesOf(ClusterRepresentation clusterRepresentation) {

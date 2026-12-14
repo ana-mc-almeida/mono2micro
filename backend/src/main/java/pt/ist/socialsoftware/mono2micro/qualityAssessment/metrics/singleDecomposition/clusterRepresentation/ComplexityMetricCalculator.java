@@ -39,7 +39,7 @@ public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalcu
 			complexity = 0;
 
 			for (Functionality functionality : functionalitiesThatAccessThisCluster) {
-				Object complexityMetric = functionality.getMetric(COMPLEXITY);
+				Object complexityMetric = record.functionalityMetric(functionality.getName(), COMPLEXITY);
 				complexity += (Double) complexityMetric;
 			}
 
@@ -54,7 +54,7 @@ public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalcu
 		complexity = 0;
 
 		for (Functionality functionality : accessesInformation.getFunctionalities().values()) {
-			Double complexityMetric = (Double) functionality.getMetric(COMPLEXITY);
+			Double complexityMetric = (Double) record.functionalityMetric(functionality.getName(), COMPLEXITY);
 			complexity += complexityMetric;
 		}
 

@@ -24,7 +24,7 @@ public class PerformanceMetricCalculator extends ClusterRepresentationMetricCalc
 		double performance = 0;
 
 		for (Functionality functionality : accessesInformation.getFunctionalities().values()) {
-			Double performanceMetric = (Double) functionality.getMetric(PERFORMANCE);
+			Double performanceMetric = (Double) record.functionalityMetric(functionality.getName(), PERFORMANCE);
 			performance += performanceMetric;
 		}
 

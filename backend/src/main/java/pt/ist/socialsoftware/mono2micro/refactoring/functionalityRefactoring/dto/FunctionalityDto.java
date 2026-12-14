@@ -17,10 +17,11 @@ public class FunctionalityDto {
 	private String functionalityRedesignNameUsedForMetrics;
 	private Map<String, Set<Short>> entitiesPerCluster;
 
-	public FunctionalityDto(Functionality functionality, List<FunctionalityRedesign> functionalityRedesigns) {
+	/** The functionality with its redesigns, and {@code metrics}, which its cluster representation's metrics record holds (D-041). */
+	public FunctionalityDto(Functionality functionality, List<FunctionalityRedesign> functionalityRedesigns, Map<String, Object> metrics) {
 		this.name = functionality.getName();
 		this.type = functionality.getType();
-		this.metrics = functionality.getMetrics();
+		this.metrics = metrics;
 		this.entities = functionality.getEntities();
 		this.functionalityRedesignNameUsedForMetrics = functionality.getFunctionalityRedesignNameUsedForMetrics();
 		this.entitiesPerCluster = functionality.getEntitiesPerCluster();

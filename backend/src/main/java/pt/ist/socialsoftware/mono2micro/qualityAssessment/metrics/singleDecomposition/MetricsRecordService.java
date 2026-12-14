@@ -25,7 +25,7 @@ public class MetricsRecordService {
 	/**
 	 * Measures {@code clusterRepresentation}, which was just set up, whole, and saves its record. {@code measuredByTheRun} is what the run that
 	 * produced it measured itself, such as Silhouette Score, which the record keeps beside the computed metrics. It is measured before it is saved,
-	 * so a failed measure leaves nothing behind.
+	 * while its new functionalities still hold their traces, so a failed measure leaves nothing behind.
 	 */
 	public void measureNew(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) throws Exception {
 		metricsRecordRepository.save(MetricsRecord.measured(clusterRepresentation, measuredByTheRun));
@@ -44,8 +44,8 @@ public class MetricsRecordService {
 
 	/**
 	 * The cluster representation's metrics record, recomputed first if an edit left it outdated (D-041, point 4). The update creates again the
-	 * functionalities the edit dropped, the record computes every cluster representation and cluster metric, and both are saved, the record up to
-	 * date. A second read finds it up to date and computes nothing. Every read that shows metrics an edit may have outdated goes
+	 * functionalities the edit dropped, the record computes their metrics and every cluster representation and cluster metric, and both are saved,
+	 * the record up to date. A second read finds it up to date and computes nothing. Every read that shows metrics an edit may have outdated goes
 	 * through here: Update Metrics, the views' metric table and modal, the functionality view, the comparison and Snapshot.
 	 */
 	public MetricsRecord upToDateMetricsOf(ClusterRepresentation clusterRepresentation) throws Exception {
