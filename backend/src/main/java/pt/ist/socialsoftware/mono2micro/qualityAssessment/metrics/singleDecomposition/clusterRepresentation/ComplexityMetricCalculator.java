@@ -11,8 +11,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
-
 public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalculator {
 	public static final String COMPLEXITY = "Complexity";
 
@@ -29,7 +27,7 @@ public class ComplexityMetricCalculator extends ClusterRepresentationMetricCalcu
 
 	public static Double calculateMetric(ClusterRepresentation clusterRepresentation, Map<String, List<Functionality>> clustersFunctionalities,
 			MetricsRecord record) {
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		double complexity;
 
 		// Set cluster complexity

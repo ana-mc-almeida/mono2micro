@@ -35,7 +35,6 @@ import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 public class AccessesInformation extends RepresentationInformation {
 	@DBRef(lazy = true)
@@ -54,13 +53,13 @@ public class AccessesInformation extends RepresentationInformation {
 	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) throws IOException {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		copyFunctionalities(accessesInformation);
 	}
 
 	@Override
 	public String getType() {
-		return ACCESSES_TYPE;
+		return "Accesses Based";
 	}
 
 	@Override

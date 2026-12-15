@@ -357,8 +357,8 @@ HTTP → controller/ → service/ → repository/ → MongoDB
 
 Conventions: `*Controller` routes with no logic · `*Service` does the work ·
 `*Repository` is usually a bodyless Spring interface · `*Factory` picks an
-implementation by type string · `domain/` holds persisted objects · `dto/` holds their
-API shapes.
+implementation by type string, or by class · `domain/` holds persisted objects · `dto/`
+holds their API shapes.
 
 Large artifacts (similarity matrices, dendrogram PNGs, recommendation results) go to
 **GridFS** via `<pkg>/fileManager/GridFsService.java`. Domain objects are not Spring
@@ -423,10 +423,10 @@ A service that needs a software system's representation of some kind calls
 
 ## Extension points
 
-Six factories still dispatch on a type string: `RecommendationFactory`,
-`RecommendationDtoFactory`, `RepresentationDtoFactory`, `RepresentationInfoDtoFactory`,
-`ClusterRepresentationDtoFactory` and `ComparisonToolResponseFactory`. The other axes
-register themselves:
+Five factories still dispatch on a type string: `RecommendationFactory`,
+`RecommendationDtoFactory`, `RepresentationDtoFactory`, `ClusterRepresentationDtoFactory`
+and `ComparisonToolResponseFactory`. `RepresentationInfoDtoFactory` picks an information
+block's DTO by the block's class (D-050). The other axes register themselves:
 Similarity types through their request DTOs, algorithm operations, representation kinds and
 `Weights` by the self-registration scan, manual operations through the
 `ManualOperationHandlers` registry (D-014), and importers as Spring components (D-045).
@@ -587,7 +587,8 @@ FenixFramework.
 - Adding a variant of a self-registered axis (see "Extension points") means adding its
   classes, with no list to edit. For an axis still behind a `*Factory`, register it in
   **every** factory that knows the concept; grep for an existing type string to find them
-  all, frontend `*Factory.ts` files included.
+  all, frontend `*Factory.ts` files included. A factory that picks by class has no type
+  string: grep for an existing class's name instead.
 - When a change relates to a feature-model axis, use the model's vocabulary in
   commits and comments, and note the outcome in `../implementation/docs/decisions.md`.
 - Comments and this file cite code by class or member (`{@code MergePartitionsHandler.merge}`,

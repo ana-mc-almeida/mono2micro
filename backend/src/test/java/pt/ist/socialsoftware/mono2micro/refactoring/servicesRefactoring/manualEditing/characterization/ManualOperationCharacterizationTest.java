@@ -40,7 +40,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 /**
  * What each manual operation does to a cluster representation, and what undo and redo give back, pinned as the architect sees it: the resulting
@@ -996,7 +995,7 @@ class ManualOperationCharacterizationTest {
 	}
 
 	private static AccessesInformation accessesOf(ClusterRepresentation representation) {
-		return (AccessesInformation) representation.getRepresentationInformationByType(ACCESSES_TYPE);
+		return representation.getRepresentationInformation(AccessesInformation.class);
 	}
 
 	private static Set<String> functionalityIds(ClusterRepresentation representation) {

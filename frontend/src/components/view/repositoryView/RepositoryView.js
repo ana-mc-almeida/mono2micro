@@ -12,7 +12,7 @@ import {Redo, Search, Undo} from "@mui/icons-material";
 import {RepositoryViewModal} from "./RepositoryViewModal";
 import Popover from "react-bootstrap/Popover";
 import {ViewSearchBar} from "../utils/ViewSearchBar";
-import {RepresentationType} from "../../../models/representation/Representation";
+import {InformationBlockName} from "../../../models/representation/Representation";
 import {similarityBase} from "../../../services/similarityRoutes";
 
 export const repositoryViewHelp = (<div>
@@ -62,11 +62,11 @@ export const RepositoryView = () => {
             setClusterRepresentation(response);
             setCurrentPositionId(response.id);
             setClusters(Object.values(response.clusters));
-            let representationInfo = response.representationInformations.find(rep => rep.type === RepresentationType.REPOSITORY_TYPE);
+            let representationInfo = response.representationInformations.find(rep => rep.type === InformationBlockName.REPOSITORY);
             setAuthors(representationInfo.authors);
             setCommitsInCommon(representationInfo.commitsInCommon);
             setTotalCommits(representationInfo.totalCommits);
-            return service.getEdgeWeights(response.id, RepresentationType.REPOSITORY_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
+            return service.getEdgeWeights(response.id, InformationBlockName.REPOSITORY).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
         }).then(() => setDisplayRepository("block"));
     }, []);
 
@@ -150,7 +150,7 @@ export const RepositoryView = () => {
 
             <ViewSearchBar
                 currentPositionId={currentPositionId}
-                viewType={RepresentationType.REPOSITORY_TYPE}
+                viewType={InformationBlockName.REPOSITORY}
                 dataFields={['name', 'type', 'cluster', 'entities']}
                 openSearch={openSearch}
                 setOpenSearch={setOpenSearch}

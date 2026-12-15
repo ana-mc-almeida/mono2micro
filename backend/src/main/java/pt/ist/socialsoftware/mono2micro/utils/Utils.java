@@ -14,7 +14,6 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto
 import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 public class Utils {
 	public static void print(String message, Integer lineNumber) { System.out.println("[" + lineNumber + "] " + message); }
@@ -237,7 +236,7 @@ public class Utils {
 	) {
 		Map<String, List<Functionality>> clustersFunctionalities = new HashMap<>();
 		Map<Short, String> entityIDToClusterName = clusterRepresentation.getEntityIDToClusterName();
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 
 		for (String clusterkey : clusterRepresentation.getClusters().keySet()) {
 			clustersFunctionalities.put(clusterRepresentation.getClusters().get(clusterkey).getName(), new ArrayList<>());

@@ -12,7 +12,7 @@ import {Redo, Search, Undo} from "@mui/icons-material";
 import {StructureViewModal} from "./StructureViewModal";
 import Popover from "react-bootstrap/Popover";
 import {ViewSearchBar} from "../utils/ViewSearchBar";
-import {RepresentationType} from "../../../models/representation/Representation";
+import {InformationBlockName} from "../../../models/representation/Representation";
 import {similarityBase} from "../../../services/similarityRoutes";
 
 export const structureViewHelp = (<div>
@@ -64,10 +64,10 @@ export const StructureView = () => {
             setClusterRepresentation(response);
             setCurrentPositionId(response.id);
             setClusters(Object.values(response.clusters));
-            let representationInfo = response.representationInformations.find(rep => rep.type === RepresentationType.STRUCTURE_TYPE);
+            let representationInfo = response.representationInformations.find(rep => rep.type === InformationBlockName.STRUCTURE);
             setEntitiesContained(representationInfo.entitiesContained);
             setEntitySuperClass(representationInfo.entitySuperClass);
-            return service.getEdgeWeights(response.id, RepresentationType.STRUCTURE_TYPE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
+            return service.getEdgeWeights(response.id, InformationBlockName.STRUCTURE).then(response => { setNow(n => n + 30); setEdgeWeights(response.data);});
         }).then(() => setDisplayStructure("block"));
     }, []);
 
@@ -151,7 +151,7 @@ export const StructureView = () => {
 
             <ViewSearchBar
                 currentPositionId={currentPositionId}
-                viewType={RepresentationType.STRUCTURE_TYPE}
+                viewType={InformationBlockName.STRUCTURE}
                 dataFields={['name', 'type', 'cluster', 'entities']}
                 openSearch={openSearch}
                 setOpenSearch={setOpenSearch}

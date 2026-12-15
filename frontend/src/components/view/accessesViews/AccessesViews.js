@@ -15,7 +15,7 @@ import {FunctionalityView, functionalityViewHelp} from "./functionalityView/Func
 import AppContext from "../../AppContext";
 import {AccessesViewModal} from "./accessView/AccessesViewModal";
 import {AccessesViewMetricTable} from "./accessView/AccessesViewMetricTable";
-import {RepresentationType} from "../../../models/representation/Representation";
+import {InformationBlockName} from "../../../models/representation/Representation";
 import {similarityBase} from "../../../services/similarityRoutes";
 
 export const clusterViewHelp = (<div>
@@ -80,7 +80,7 @@ export const AccessesViews = () => {
                 setClusters(Object.values(response.data.clusters).sort((a, b) => a.name - b.name));
                 setClustersFunctionalities(response.data.clustersFunctionalities);
 
-                service.getEdgeWeights(current.id, RepresentationType.ACCESSES_TYPE).then(response => {
+                service.getEdgeWeights(current.id, InformationBlockName.ACCESSES).then(response => {
                     setNow(n => n + 30);
                     setEdgeWeights(response.data);
                 });
@@ -255,7 +255,7 @@ export const AccessesViews = () => {
 
             <ViewSearchBar
                 currentPositionId={currentPositionId}
-                viewType={RepresentationType.ACCESSES_TYPE}
+                viewType={InformationBlockName.ACCESSES}
                 dataFields={['name', 'type', 'funcType', 'cluster', 'entities']}
                 openSearch={openSearch}
                 setOpenSearch={setOpenSearch}
