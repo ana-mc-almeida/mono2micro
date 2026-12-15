@@ -30,8 +30,10 @@ export default abstract class ClusterRepresentation {
     }
 
     // The card, showing the metrics its list read for it: a card is sent without them (ticket 13, D-047).
+    // `exports` are the names of the exports its export record offers (ticket 15, D-051).
     abstract printCard(
         metrics: ClusterRepresentationMetrics,
+        exports: string[],
         reloadClusterRepresentations: () => void,
         handleDeleteClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void,
         handleExportClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void

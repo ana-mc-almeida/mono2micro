@@ -15,7 +15,7 @@ export const ClusterRepresentations = () => {
     let { softwareSystemId, similarityId } = useParams();
     const [softwareSystemName, setSoftwareSystemName] = useState("");
     const [similarity, setSimilarity] = useState({});
-    // Each card with the metrics it shows, read beside it (ticket 13, D-047).
+    // Each card with the metrics it shows, read beside it (ticket 13, D-047), and the exports it offers (ticket 15).
     const [clusterRepresentations, setClusterRepresentations] = useState([]);
     const [operations, setOperations] = useState([]);
 
@@ -35,13 +35,14 @@ export const ClusterRepresentations = () => {
         const toastId = toast.loading("Fetching Decompositions...");
         service.getClusterRepresentations(
             similarityId
-        ).then(response =>
-            service.getClusterRepresentationsMetrics(response.map(clusterRepresentation => clusterRepresentation.id))
-            .then(metrics => {
-                setClusterRepresentations(response.map(clusterRepresentation => ({clusterRepresentation, metrics: metrics[clusterRepresentation.id]})));
+        ).then(response => {
+            // Ticket 15: each card's exports come from its export record (D-051).
+            return service.getCards(response).then(cards => {
+                setClusterRepresentations(cards);
                 toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decompositions Loaded.", isLoading: false});
-                setTimeout(() => {toast.dismiss(toastId)}, 1000);}
-            )).catch(() => {
+                setTimeout(() => {toast.dismiss(toastId)}, 1000);
+            });
+        }).catch(() => {
             toast.update(toastId, {type: toast.TYPE.ERROR, render: "Error Loading Decompositions.", isLoading: false});
         });
     }
@@ -136,7 +137,7 @@ export const ClusterRepresentations = () => {
             }
 
             <Row className={"d-flex flex-wrap mw-100"} style={{gap: '1rem 1rem'}}>
-                {clusterRepresentations.map(({clusterRepresentation, metrics}) => clusterRepresentation.printCard(metrics, loadClusterRepresentations, handleDeleteClusterRepresentation, handleExportClusterRepresentation))}
+                {clusterRepresentations.map(({clusterRepresentation, metrics, exports}) => clusterRepresentation.printCard(metrics, exports, loadClusterRepresentations, handleDeleteClusterRepresentation, handleExportClusterRepresentation))}
             </Row>
         </div>
     );

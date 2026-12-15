@@ -52,13 +52,24 @@ const LOAD_METRICS = 'GET /clusterRepresentations/metrics';
 const metricsFor = metrics => request =>
     Object.fromEntries(new URLSearchParams(request.query).get('ids').split(',').map(id => [id, metrics]));
 
+// Ticket 15: and each card's export record, one request per card, after the metrics. The card
+// offers the CML export when its record does, not from its information blocks (D-051).
+const loadExports = cardId => `GET /representations/${cardId}/exports/available`;
+const exportRecord = available => ({
+    features: [{ name: 'Context Mapper', available, failedRequirements: available ? [] : ['requires a Structure Similarity kind as input'] }],
+});
+
 const LOAD_CLUSTER_REPRESENTATIONS = 'GET /similarities/sim1/clusterRepresentations';
-const loading = cardId => [LOAD_CLUSTER_REPRESENTATIONS, `${LOAD_METRICS}?ids=${cardId}`];
-const opening = cardId => [
+const loading = (...cardIds) => [
+    LOAD_CLUSTER_REPRESENTATIONS,
+    `${LOAD_METRICS}?ids=${cardIds.join('%2C')}`,
+    ...cardIds.map(loadExports),
+];
+const opening = (...cardIds) => [
     'GET /softwareSystems/sys1',
     'GET /similarity/sim1/getSimilarity',
     'GET /similarities/sim1/operations/available',
-    ...loading(cardId),
+    ...loading(...cardIds),
 ];
 const OPENING = opening('cr1');
 const RUN = 'POST /similarities/sim1/operations';
@@ -84,6 +95,9 @@ describe('the decomposition screen', () => {
             'GET /similarities/sim1/operations/available': OPERATIONS,
             [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
             [LOAD_METRICS]: metricsFor(METRICS),
+            [loadExports('cr1')]: exportRecord(false),
+            [loadExports('cr2')]: exportRecord(false),
+            [loadExports('cr3')]: exportRecord(false),
             [RUN]: reply(201),
             [IMPORT_EXPERT]: reply(201),
             'DELETE /clusterRepresentation/cr1/delete': reply(200),
@@ -334,7 +348,7 @@ describe('the decomposition screen', () => {
             backend.on(LOAD_METRICS, { cr1: METRICS, cr3: { metrics: { Complexity: 3 }, outdated: true } });
             await open();
 
-            expect(backend.sent()).toEqual(opening('cr1%2Ccr3'));
+            expect(backend.sent()).toEqual(opening('cr1', 'cr3'));
             expect(cardOf('cr1')).toHaveTextContent('Maximum Cluster Size: 3 Complexity: 12.5 Cohesion: 0.75 Coupling: 0.25');
             expect(cardOf('cr3')).toHaveTextContent('Maximum Cluster Size: 3 Complexity: 3');
             expect(buttonsOf(cardOf('cr1'))).not.toContain('Update Metrics');
@@ -369,12 +383,41 @@ describe('the decomposition screen', () => {
             backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
                 clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Structure Based' }] }),
             ]);
+            backend.on(loadExports('cr2'), exportRecord(true));
             await open();
 
             const card = cardOf('cr1');
             expect(buttonsOf(card)).toEqual(['View Structure', 'Export to CML', 'Delete']);
             expect(within(card).getByText('View Structure').closest('a'))
                 .toHaveAttribute('href', `${PAGES}/structureView`);
+        });
+
+        // Ticket 15: the export follows the card's export record, not its Structure block (D-051).
+        it('offer no CML export when the export record withholds it, even for a structure-based decomposition', async () => {
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
+                clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Structure Based' }] }),
+            ]);
+            await open();
+
+            expect(buttonsOf(cardOf('cr1'))).toEqual(['View Structure', 'Delete']);
+        });
+
+        it('offer the CML export when the export record does, whatever the information blocks', async () => {
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [clusterRepresentation('cr1', EDITED)]);
+            backend.on(loadExports('cr2'), exportRecord(true));
+            await open();
+
+            expect(buttonsOf(cardOf('cr1'))).toEqual(['View Accesses', 'Refactorization Tool', 'Export to CML', 'Delete']);
+        });
+
+        it('offer no CML export when the export record cannot be read', async () => {
+            backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
+                clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Structure Based' }] }),
+            ]);
+            backend.on(loadExports('cr2'), reply(400));
+            await open();
+
+            expect(buttonsOf(cardOf('cr1'))).toEqual(['View Structure', 'Delete']);
         });
 
         it('offer Update Metrics first when the decomposition is outdated', async () => {
@@ -413,6 +456,7 @@ describe('the decomposition screen', () => {
                 backend.on(LOAD_CLUSTER_REPRESENTATIONS, [
                     clusterRepresentation('cr1', { ...EDITED, representationInformations: [{ type: 'Structure Based' }] }),
                 ]);
+                backend.on(loadExports('cr2'), exportRecord(true));
                 clicked = [];
                 window.URL.createObjectURL = jest.fn(() => 'blob:zip');
                 window.URL.revokeObjectURL = jest.fn();

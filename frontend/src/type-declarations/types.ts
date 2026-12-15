@@ -102,6 +102,13 @@ export interface ClusterRepresentationMetrics {
     outdated: boolean;
 }
 
+// A card of a list of cluster representations, with what its records give it (tickets 13 and 15).
+export interface ClusterRepresentationCard {
+    clusterRepresentation: ClusterRepresentation;
+    metrics: ClusterRepresentationMetrics;
+    exports: string[];
+}
+
 export interface DefaultComparisonToolDto extends ComparisonToolDto {
     truePositive?: number;
     trueNegative?: number;
