@@ -1,11 +1,12 @@
 package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto;
 
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepositoryInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.StructureInformation;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.*;
 
 public class RepresentationInfoDtoFactory {
 	public static List<RepresentationInfoDto> getRepresentationInfoDtos(List<RepresentationInformation> representationInformations) {
@@ -15,18 +16,14 @@ public class RepresentationInfoDtoFactory {
 		return representationInfoDtos;
 	}
 
+	/** The block's DTO, picked by the block's class (D-050). */
 	public static RepresentationInfoDto getRepresentationInfoDto(RepresentationInformation representationInformation) {
-		switch (representationInformation.getType()) {
-		case ACCESSES_TYPE:
+		if (representationInformation instanceof AccessesInformation)
 			return new AccessesInfoDto(representationInformation);
-		case REPOSITORY_TYPE:
+		if (representationInformation instanceof RepositoryInformation)
 			return new RepositoryInfoDto(representationInformation);
-		case CODE_EMBEDDINGS_TYPE:
-			return new CodeEmbeddingsInfoDto(representationInformation);
-		case STRUCTURE_TYPE:
+		if (representationInformation instanceof StructureInformation)
 			return new StructureInfoDto(representationInformation);
-		default:
-			throw new RuntimeException("No known representation type: " + representationInformation.getType());
-		}
+		throw new RuntimeException("No DTO for information block " + representationInformation.getClass().getSimpleName());
 	}
 }
