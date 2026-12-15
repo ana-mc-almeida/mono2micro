@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.utils.export;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.export;
 
 import org.json.JSONArray;
 import org.json.JSONException;
