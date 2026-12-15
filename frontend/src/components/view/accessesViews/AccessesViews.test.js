@@ -312,8 +312,8 @@ describe('the accesses view screen', () => {
         await chooseFromSpeedDial(user, 'Search Element');
 
         const dialog = await screen.findByRole('dialog');
-        // U1 is resolved by ticket 09: the search bar now asks by representation
-        // type ("Accesses Based"), the type the backend looks the items up by.
+        // U1 is resolved by ticket 09: the search bar now asks by the block's name on
+        // the API ("Accesses Based", D-050), the name the backend looks the items up by.
         expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/Accesses%20Based/getSearchItems']);
         await within(dialog).findByText('Author');
         // each header is its title followed by its filter
