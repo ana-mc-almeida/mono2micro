@@ -30,7 +30,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 @Service
 public class AccessesClusterRepresentationService {
@@ -56,7 +55,7 @@ public class AccessesClusterRepresentationService {
 	public Map<String, Object> getFunctionalitiesAndFunctionalitiesClusters(String clusterRepresentationId) throws Exception {
 		ClusterRepresentation clusterRepresentation = clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId);
 		MetricsRecord record = metricsRecordService.upToDateMetricsOf(clusterRepresentation);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 
 		Map<String, Set<Cluster>> functionalitiesClusters = Utils.getFunctionalitiesClusters(
 				clusterRepresentation.getEntityIDToClusterName(),
@@ -98,7 +97,7 @@ public class AccessesClusterRepresentationService {
 	public Utils.GetSerializableLocalTransactionsGraphResult getLocalTransactionGraphForFunctionality(String clusterRepresentationId, String functionalityName)
 			throws JSONException, IOException {
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
 		AccessesRepresentation representation = (AccessesRepresentation) representationRepository
 				.findBySoftwareSystemIdAndType(similarity.getSoftwareSystem().getId(), ACCESSES)

@@ -12,8 +12,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.REPOSITORY_TYPE;
-
 public class TSRMetricCalculator extends ClusterRepresentationMetricCalculator {
 	public static final String TSR = "TSR"; // Team Size Reduction Ratio
 
@@ -24,7 +22,7 @@ public class TSRMetricCalculator extends ClusterRepresentationMetricCalculator {
 
 	@Override
 	public Double calculateMetric(ClusterRepresentation clusterRepresentation, MetricsRecord record) {
-		RepositoryInformation repositoryInformation = (RepositoryInformation) clusterRepresentation.getRepresentationInformationByType(REPOSITORY_TYPE);
+		RepositoryInformation repositoryInformation = clusterRepresentation.getRepresentationInformation(RepositoryInformation.class);
 		double authorsPerClusterSum = 0;
 		double cpm;
 

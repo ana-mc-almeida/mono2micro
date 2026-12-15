@@ -98,6 +98,12 @@ public abstract class ClusterRepresentation extends Representation {
 		this.representationInformations.add(representationInformation);
 	}
 
+	/** Its information block of the given class, or null when it holds none (D-050). */
+	public <T extends RepresentationInformation> T getRepresentationInformation(Class<T> blockClass) {
+		return this.representationInformations.stream().filter(blockClass::isInstance).map(blockClass::cast).findFirst().orElse(null);
+	}
+
+	/** Its information block with the given name on the API, for the routes that take one; inside the backend, look a block up by its class. */
 	public RepresentationInformation getRepresentationInformationByType(String type) {
 		return this.representationInformations.stream().filter(r -> r.getType().equals(type)).findFirst().orElse(null);
 	}

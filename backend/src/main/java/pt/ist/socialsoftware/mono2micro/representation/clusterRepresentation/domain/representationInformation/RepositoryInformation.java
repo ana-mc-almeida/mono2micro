@@ -45,7 +45,7 @@ public class RepositoryInformation extends RepresentationInformation {
 	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
-		RepositoryInformation repositoryInformation = (RepositoryInformation) clusterRepresentation.getRepresentationInformationByType(REPOSITORY_TYPE);
+		RepositoryInformation repositoryInformation = clusterRepresentation.getRepresentationInformation(RepositoryInformation.class);
 		this.authors = repositoryInformation.getAuthors();
 		this.commitsInCommon = repositoryInformation.getCommitsInCommon();
 		this.totalCommits = repositoryInformation.getTotalCommits();

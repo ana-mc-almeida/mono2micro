@@ -60,7 +60,7 @@ public class StructureInformation extends RepresentationInformation {
 	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
-		StructureInformation structureInformation = (StructureInformation) clusterRepresentation.getRepresentationInformationByType(STRUCTURE_TYPE);
+		StructureInformation structureInformation = clusterRepresentation.getRepresentationInformation(StructureInformation.class);
 		this.entitiesContained = structureInformation.getEntitiesContained();
 		this.totalEntities = structureInformation.getTotalEntities();
 	}

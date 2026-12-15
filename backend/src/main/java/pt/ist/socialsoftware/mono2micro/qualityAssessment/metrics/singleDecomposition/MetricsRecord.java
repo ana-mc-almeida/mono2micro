@@ -24,7 +24,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation.functionalityKey;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 /**
  * The metrics of one cluster representation (D-011, D-016, D-041): its own, each cluster's by name, and each functionality's by name. It points to
@@ -242,6 +241,6 @@ public class MetricsRecord {
 	}
 
 	private static AccessesInformation accessesOf(ClusterRepresentation clusterRepresentation) {
-		return (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		return clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 	}
 }
