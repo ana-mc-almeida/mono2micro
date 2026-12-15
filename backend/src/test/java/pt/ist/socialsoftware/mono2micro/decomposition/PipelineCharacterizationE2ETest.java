@@ -412,8 +412,11 @@ class PipelineCharacterizationE2ETest {
 	void exportWithoutStructure() {
 		Built built = build(CASE, SimilarityCase.accesses());
 
-		// Today the frontend hides the button and the backend fails with a 400 (D-018 moves the
-		// gate to the backend).
+		// Ticket 15: the backend withholds the export for a kind other than Structure, and for a software system without a
+		// Structure representation, as this one is (D-051). The download is not gated yet: it still fails with a 400, as
+		// upstream, where the frontend hid the button.
+		assertThat(exportRecordLine(built)).isEqualTo(
+				"Context Mapper available=false failed=[requires a Structure Similarity kind as input, requires a Structure representation]");
 		assertThat(built.pipeline.export(built.clusterRepresentation).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 	}
 
@@ -422,7 +425,20 @@ class PipelineCharacterizationE2ETest {
 	void exportBeforeRefactoring() {
 		Built built = build(STRUCTURE_CASE, SimilarityCase.structure());
 
+		// Ticket 15: the export is offered for the Structure kind, and the missing refactorization is still the
+		// download's 404, not a requirement (D-051).
+		assertThat(exportRecordLine(built)).isEqualTo("Context Mapper available=true failed=[]");
 		assertThat(built.pipeline.export(built.clusterRepresentation).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+	}
+
+	/** The export record's one line, as name, availability and failed requirements. */
+	private static String exportRecordLine(Built built) {
+		JsonNode features = built.pipeline.availableExports(built.clusterRepresentation);
+		assertThat(features.size()).as("one export").isEqualTo(1);
+		JsonNode feature = features.get(0);
+		List<String> failed = new ArrayList<>();
+		feature.path("failedRequirements").forEach(name -> failed.add(name.asText()));
+		return feature.path("name").asText() + " available=" + feature.path("available").asBoolean() + " failed=" + failed;
 	}
 
 	@Test
