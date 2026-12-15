@@ -53,7 +53,8 @@ describe('the functionality refactorization tool screen', () => {
             // cr0 -> cr1: the address holds its root, cr0, and an edit made cr1 its current position.
             'GET /clusterRepresentation/cr0/currentPosition': CLUSTER_REPRESENTATION,
             [VIEW_REFACTOR]: refactorization({ lend: COMPLETED, getBook: FAILED }),
-            'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader' },
+            // Ticket 36: the ID-to-entity map is served under the software system (upstream: /representation/sys1/getIdToEntity).
+            'GET /softwareSystems/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader' },
             [REFACTOR]: refactorization({ lend: COMPLETED }),
         });
     });
@@ -64,7 +65,7 @@ describe('the functionality refactorization tool screen', () => {
         const table = await screen.findByRole('table');
         // U22 is resolved by ticket 12: the refactorization was fetched twice, because the effect on
         // translateEntity also ran on mount. It now waits for the chain's current position, so it runs once.
-        expect(backend.sent()).toEqual(['GET /clusterRepresentation/cr0/currentPosition', 'GET /representation/sys1/getIdToEntity', VIEW_REFACTOR]);
+        expect(backend.sent()).toEqual(['GET /clusterRepresentation/cr0/currentPosition', 'GET /softwareSystems/sys1/getIdToEntity', VIEW_REFACTOR]);
         expect(within(table).getByText('Results of last estimation for the valid Saga functionalities:')).toBeInTheDocument();
         expect(tableRows(table)).toEqual([
             ['Functionality', 'Status', 'Orch.', 'FRC', 'SAC', 'Invocations', 'Accesses', 'FRC Reduction', 'SAC Reduction', 'Merges'],

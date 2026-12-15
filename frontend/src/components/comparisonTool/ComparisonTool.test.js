@@ -59,7 +59,8 @@ describe('the comparison tool screen', () => {
             'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations': [{ ...CR1, id: 'cr1-edited' }, EXPERT, CR2],
             // the backend answers 200, and the screen accepts nothing else
             'POST /comparison/expert-id/cr1-edited': reply(200, COMPARISON),
-            'GET /representation/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
+            // Ticket 36: the ID-to-entity map is served under the software system (upstream: /representation/sys1/getIdToEntity).
+            'GET /softwareSystems/sys1/getIdToEntity': { 1: 'Author', 2: 'Book', 3: 'Reader', 4: 'Shelf' },
         });
     });
 
@@ -135,7 +136,7 @@ describe('the comparison tool screen', () => {
             'GET /softwareSystems',
             'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations',
             'POST /comparison/expert-id/cr1-edited',
-            'GET /representation/sys1/getIdToEntity',
+            'GET /softwareSystems/sys1/getIdToEntity',
         ]));
         expect(backend.bodyOf('POST /comparison/expert-id/cr1-edited')).toBeUndefined();
         // U19: the comparison reports itself in upload wording

@@ -218,8 +218,7 @@ export class APIService {
     }
 
     getIdToEntity(softwareSystemId: string) {
-        // FIXME (ticket 07): takes a software system name under /representation; move with the backend route
-        return this.axios.get<string>("/representation/" + softwareSystemId + "/getIdToEntity");
+        return this.axios.get<string>("/softwareSystems/" + softwareSystemId + "/getIdToEntity");
     }
 
 

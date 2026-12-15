@@ -562,6 +562,27 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return getJson("/representation/{id}/getRepresentation", representationId);
 	}
 
+	/** The status of a request for a representation by id, for a test that expects it refused. */
+	HttpStatus requestRepresentation(String representationId) {
+		return rest.getForEntity(base + "/representation/{id}/getRepresentation", String.class, representationId).getStatusCode();
+	}
+
+	/** The status of a request for the software system's representation of a kind, for a test that expects it refused. */
+	HttpStatus requestSoftwareSystemRepresentation(String softwareSystemId, String representationType) {
+		return rest.getForEntity(base + "/softwareSystems/{id}/representation/{type}/getSoftwareSystemRepresentation", String.class,
+				softwareSystemId, representationType).getStatusCode();
+	}
+
+	/** The software system's ID-to-entity map, as the views read it. */
+	ResponseEntity<String> getIdToEntity(String softwareSystemId) {
+		return rest.getForEntity(base + "/softwareSystems/{id}/getIdToEntity", String.class, softwareSystemId);
+	}
+
+	/** The status of a request for the ID-to-entity map at its route before ticket 36, for a test that expects it gone. */
+	HttpStatus requestIdToEntityAtTheOldRoute(String softwareSystemId) {
+		return rest.getForEntity(base + "/representation/{id}/getIdToEntity", String.class, softwareSystemId).getStatusCode();
+	}
+
 	/** Returns the new profile's id. */
 	String createProfile(String representationId, String profileName) {
 		ResponseEntity<JsonNode> response = rest.postForEntity(
