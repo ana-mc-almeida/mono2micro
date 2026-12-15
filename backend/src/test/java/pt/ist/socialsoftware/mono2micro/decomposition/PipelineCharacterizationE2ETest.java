@@ -413,11 +413,11 @@ class PipelineCharacterizationE2ETest {
 		Built built = build(CASE, SimilarityCase.accesses());
 
 		// Ticket 15: the backend withholds the export for a kind other than Structure, and for a software system without a
-		// Structure representation, as this one is (D-051). The download is not gated yet: it still fails with a 400, as
-		// upstream, where the frontend hid the button.
+		// Structure representation, as this one is, and refuses it with a 422 before reading anything (D-051). Upstream,
+		// the frontend hid the button and the backend failed with a 400.
 		assertThat(exportRecordLine(built)).isEqualTo(
 				"Context Mapper available=false failed=[requires a Structure Similarity kind as input, requires a Structure representation]");
-		assertThat(built.pipeline.export(built.clusterRepresentation).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+		assertThat(built.pipeline.export(built.clusterRepresentation).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
 	}
 
 	@Test
