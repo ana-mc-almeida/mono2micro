@@ -104,8 +104,8 @@ public abstract class ClusterRepresentation extends Representation {
 	}
 
 	/** Its information block with the given name on the API, for the routes that take one; inside the backend, look a block up by its class. */
-	public RepresentationInformation getRepresentationInformationByType(String type) {
-		return this.representationInformations.stream().filter(r -> r.getType().equals(type)).findFirst().orElse(null);
+	public RepresentationInformation getRepresentationInformationByName(String name) {
+		return this.representationInformations.stream().filter(r -> r.getType().equals(name)).findFirst().orElse(null);
 	}
 
 	public Similarity getSimilarity() {
@@ -179,12 +179,12 @@ public abstract class ClusterRepresentation extends Representation {
 	}
 
 	public String getEdgeWeights(String representationInfo) throws Exception {
-		RepresentationInformation representationInformation = getRepresentationInformationByType(representationInfo);
+		RepresentationInformation representationInformation = getRepresentationInformationByName(representationInfo);
 		return representationInformation.getEdgeWeights(this);
 	}
 
 	public String getSearchItems(String representationInfo) throws Exception {
-		RepresentationInformation representationInformation = getRepresentationInformationByType(representationInfo);
+		RepresentationInformation representationInformation = getRepresentationInformationByName(representationInfo);
 		return representationInformation.getSearchItems(this);
 	}
 }

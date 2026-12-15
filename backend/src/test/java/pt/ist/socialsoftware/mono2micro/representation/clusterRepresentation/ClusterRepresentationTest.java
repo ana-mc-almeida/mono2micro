@@ -82,7 +82,7 @@ public class ClusterRepresentationTest {
 		clusterRepresentation.addRepresentationInformation(new AccessesInformation());
 		clusterRepresentation.addRepresentationInformation(repository);
 
-		assertThat(clusterRepresentation.getRepresentationInformationByType("Repository Based")).isSameAs(repository);
+		assertThat(clusterRepresentation.getRepresentationInformationByName("Repository Based")).isSameAs(repository);
 	}
 
 	private static Similarity similarityOf(SoftwareSystem softwareSystem) {
