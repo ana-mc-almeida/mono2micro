@@ -35,7 +35,6 @@ import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 public class AccessesInformation extends RepresentationInformation {
 	@DBRef(lazy = true)
@@ -60,7 +59,7 @@ public class AccessesInformation extends RepresentationInformation {
 
 	@Override
 	public String getType() {
-		return ACCESSES_TYPE;
+		return "Accesses Based";
 	}
 
 	@Override

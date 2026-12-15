@@ -40,7 +40,6 @@ import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.STRUCTURE_TYPE;
 
 public class StructureInformation extends RepresentationInformation {
 	private Map<String, ArrayList<String>> entitiesContained = new HashMap<>();
@@ -67,7 +66,7 @@ public class StructureInformation extends RepresentationInformation {
 
 	@Override
 	public String getType() {
-		return STRUCTURE_TYPE;
+		return "Structure Based";
 	}
 
 	@Override

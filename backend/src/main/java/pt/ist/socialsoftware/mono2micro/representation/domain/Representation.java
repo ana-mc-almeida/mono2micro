@@ -17,12 +17,6 @@ import java.util.stream.Collectors;
  * representation. They are the model's two Types (D-042).
  */
 public abstract class Representation {
-	// FIXME (ticket 39): the information blocks' names; they move to the information block classes.
-	public static final String ACCESSES_TYPE = "Accesses Based";
-	public static final String REPOSITORY_TYPE = "Repository Based";
-	public static final String CODE_EMBEDDINGS_TYPE = "Code Embeddings Based";
-	public static final String STRUCTURE_TYPE = "Structure Based";
-
 	@Id
 	protected String id = new ObjectId().toHexString();
 	protected String name;
