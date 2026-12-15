@@ -28,9 +28,10 @@ export enum RepresentationFile {
     STRUCTURE = 'Structure'
 }
 
-export enum RepresentationType {
-    ACCESSES_TYPE = 'Accesses Based',
-    REPOSITORY_TYPE = 'Repository Based',
-    CODE_EMBEDDINGS_TYPE = 'Code Embeddings Based',
-    STRUCTURE_TYPE = 'Structure Based'
+// The names of a cluster representation's information blocks on the API: each info DTO's type, and the
+// {representationInfo} segment of the edge weights and search items routes (D-050).
+export enum InformationBlockName {
+    ACCESSES = 'Accesses Based',
+    REPOSITORY = 'Repository Based',
+    STRUCTURE = 'Structure Based'
 }
