@@ -113,6 +113,8 @@ make build
     `<pkg>/softwareSystem/` (`SoftwareSystemServiceTest`) pin the monolith representation's
     service and a software system's delete over mocks (D-048); `softwareSystem/` also holds
     `SoftwareSystemAvailabilityTest`, the fixtures' worked example.
+    `<pkg>/representation/dto/` (`MonolithRepresentationDtoTest`) pins the JSON a monolith
+    representation is sent as, whatever its kind (ticket 38).
     `manualEditing/` stays offline because a hand-built
     `PartitionsClusterRepresentation` has an empty `representationInformations` list, which
     keeps `AccessesInformation`'s `ContextManager` lookup out of reach.

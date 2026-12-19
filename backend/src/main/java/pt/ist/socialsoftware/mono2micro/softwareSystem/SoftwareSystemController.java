@@ -10,7 +10,7 @@ import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.dto.SoftwareSystemDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
-import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
+import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.List;
@@ -64,7 +64,7 @@ public class SoftwareSystemController {
 	}
 
 	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getRepresentations")
-	public ResponseEntity<List<RepresentationDto>> getRepresentations(
+	public ResponseEntity<List<MonolithRepresentationDto>> getRepresentations(
 			@PathVariable String softwareSystemId
 	) {
 		logger.debug("getRepresentations");

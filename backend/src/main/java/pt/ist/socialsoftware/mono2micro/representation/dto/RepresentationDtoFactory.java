@@ -21,7 +21,7 @@ public class RepresentationDtoFactory {
 		return factory;
 	}
 
-	public RepresentationDto getRepresentationDto(Representation representation) {
+	public MonolithRepresentationDto getRepresentationDto(Representation representation) {
 		if (representation == null)
 			return null;
 		switch (representation.getType()) {
@@ -44,10 +44,10 @@ public class RepresentationDtoFactory {
 		}
 	}
 
-	public List<RepresentationDto> getRepresentationDtos(List<? extends Representation> representations) {
+	public List<MonolithRepresentationDto> getRepresentationDtos(List<? extends Representation> representations) {
 		if (representations == null)
 			return null;
-		List<RepresentationDto> representationDtos = new ArrayList<>();
+		List<MonolithRepresentationDto> representationDtos = new ArrayList<>();
 		for (Representation representation : representations)
 			representationDtos.add(getRepresentationDto(representation));
 		return representationDtos;

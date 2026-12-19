@@ -8,7 +8,7 @@ import { cardOf } from '../../testing/screenReaders';
 // page now offers the Similarity kinds itself. The kind's form and the Similarity
 // cards are pinned in similarity/forms/SimilarityForm.test.js.
 //
-// Response shapes follow the backend: SoftwareSystemDto, RepresentationDto,
+// Response shapes follow the backend: SoftwareSystemDto, MonolithRepresentationDto,
 // SoftwareSystemController's representation groups, the DerivationRecord of
 // /similarities/available and ProfileController's profiled representation types.
 
