@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 
 import static org.jgrapht.Graphs.successorListOf;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
 
 @Service
 public class FunctionalityService {
@@ -59,7 +58,7 @@ public class FunctionalityService {
 			boolean usedForMetrics,
 			DirectedAcyclicGraph<LocalTransaction, DefaultEdge> localTransactionsGraph
 	) throws Exception {
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		FunctionalityRedesign functionalityRedesign = new FunctionalityRedesign(name);
 		if (usedForMetrics)
 			functionality.setFunctionalityRedesignNameUsedForMetrics(name);
@@ -166,7 +165,7 @@ public class FunctionalityService {
 		String clusterName = (String) data.get("cluster");
 		ArrayList<Integer> accesses = (ArrayList<Integer>) data.get("entities");
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
@@ -189,7 +188,7 @@ public class FunctionalityService {
 		String newCaller = data.get("newCaller");
 
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
@@ -207,7 +206,7 @@ public class FunctionalityService {
 		String localTransactions = data.get("localTransactions");
 
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
@@ -228,7 +227,7 @@ public class FunctionalityService {
 	) throws Exception {
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
 		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 
 		if (newRedesignName.isPresent() && functionality.containsFunctionalityRedesignName(newRedesignName.get()))
@@ -278,7 +277,7 @@ public class FunctionalityService {
 			String newName
 	) throws IOException {
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 		FunctionalityRedesign functionalityRedesign = getFunctionalityRedesign(functionality, redesignName);
 		functionalityRedesign.changeLTName(transactionID, newName);
@@ -289,7 +288,7 @@ public class FunctionalityService {
 
 	public Functionality deleteRedesign(String clusterRepresentationId, String functionalityName, String redesignName) {
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 		functionality.removeFunctionalityRedesign(redesignName);
 		gridFsService.deleteFile(functionality.getFunctionalityRedesignFileName(redesignName));
@@ -299,7 +298,7 @@ public class FunctionalityService {
 
 	public Functionality useForMetrics(String clusterRepresentationId, String functionalityName, String redesignName) {
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		AccessesInformation accessesInformation = (AccessesInformation) clusterRepresentation.getRepresentationInformationByType(ACCESSES_TYPE);
+		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 		functionality.setFunctionalityRedesignNameUsedForMetrics(redesignName);
 		functionalityRepository.save(functionality);

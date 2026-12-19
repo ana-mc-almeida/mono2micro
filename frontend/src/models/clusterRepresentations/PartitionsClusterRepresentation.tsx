@@ -6,7 +6,7 @@ import {Cached} from "@mui/icons-material";
 import {APIService} from "../../services/APIService";
 // @ts-ignore
 import {toast} from "react-toastify";
-import {RepresentationType} from "../representation/Representation";
+import {InformationBlockName} from "../representation/Representation";
 import {similarityBase} from "../../services/similarityRoutes";
 import {ClusterRepresentationMetrics} from "../../type-declarations/types";
 
@@ -77,7 +77,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                         </Button>
                     }
                     <br/>
-                    {this.representationInformationsTypes.includes(RepresentationType.ACCESSES_TYPE) &&
+                    {this.representationInformationsTypes.includes(InformationBlockName.ACCESSES) &&
                         <>
                             <Button
                                 href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/accessesViews`}
@@ -89,7 +89,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                             <br/>
                         </>
                     }
-                    {this.representationInformationsTypes.includes(RepresentationType.REPOSITORY_TYPE) &&
+                    {this.representationInformationsTypes.includes(InformationBlockName.REPOSITORY) &&
                         <>
                             <Button
                                 href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/repositoryView`}
@@ -101,7 +101,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                             <br/>
                         </>
                     }
-                    {this.representationInformationsTypes.includes(RepresentationType.STRUCTURE_TYPE) &&
+                    {this.representationInformationsTypes.includes(InformationBlockName.STRUCTURE) &&
                         <>
                             <Button
                                 href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/structureView`}
@@ -113,7 +113,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                             <br/>
                         </>
                     }
-                    {this.representationInformationsTypes.includes(RepresentationType.ACCESSES_TYPE) &&
+                    {this.representationInformationsTypes.includes(InformationBlockName.ACCESSES) &&
                         <>
                             <Button
                                 href={`${similarityBase(this.softwareSystemId)}/${this.similarityId}/${this.chainId}/functionalityRefactor`}

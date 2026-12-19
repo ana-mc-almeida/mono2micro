@@ -116,8 +116,8 @@ describe('the repository view screen', () => {
         await chooseFromSpeedDial(user, 'Search Element');
 
         const dialog = await screen.findByRole('dialog');
-        // U1 is resolved by ticket 09, as in the accesses view: the representation
-        // type ("Repository Based") is sent.
+        // U1 is resolved by ticket 09, as in the accesses view: the block's name on
+        // the API ("Repository Based", D-050) is sent.
         expect(backend.sent().slice(-1)).toEqual(['GET /clusterRepresentation/cr1/Repository%20Based/getSearchItems']);
         await within(dialog).findByText('Author');
         expect(within(dialog).getAllByRole('columnheader').map(th => th.firstChild.textContent))

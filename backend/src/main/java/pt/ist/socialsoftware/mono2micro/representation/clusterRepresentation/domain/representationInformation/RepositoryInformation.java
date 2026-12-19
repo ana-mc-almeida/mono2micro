@@ -24,7 +24,6 @@ import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation.AUTHOR;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation.COMMIT;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.REPOSITORY_TYPE;
 
 public class RepositoryInformation extends RepresentationInformation {
 	private Map<Short, ArrayList<String>> authors = new HashMap<>();
@@ -45,7 +44,7 @@ public class RepositoryInformation extends RepresentationInformation {
 	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
-		RepositoryInformation repositoryInformation = (RepositoryInformation) clusterRepresentation.getRepresentationInformationByType(REPOSITORY_TYPE);
+		RepositoryInformation repositoryInformation = clusterRepresentation.getRepresentationInformation(RepositoryInformation.class);
 		this.authors = repositoryInformation.getAuthors();
 		this.commitsInCommon = repositoryInformation.getCommitsInCommon();
 		this.totalCommits = repositoryInformation.getTotalCommits();
@@ -54,7 +53,7 @@ public class RepositoryInformation extends RepresentationInformation {
 
 	@Override
 	public String getType() {
-		return REPOSITORY_TYPE;
+		return "Repository Based";
 	}
 
 	@Override

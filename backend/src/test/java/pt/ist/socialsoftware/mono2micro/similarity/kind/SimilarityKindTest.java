@@ -2,9 +2,6 @@ package pt.ist.socialsoftware.mono2micro.similarity.kind;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.ACCESSES_TYPE;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.REPOSITORY_TYPE;
-import static pt.ist.socialsoftware.mono2micro.representation.domain.Representation.STRUCTURE_TYPE;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -17,7 +14,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepositoryInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.StructureInformation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.StructureWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.Weights;
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityDto;
@@ -32,22 +32,23 @@ class SimilarityKindTest {
 	/** Each kind's information blocks, one per representation group it reads; Code Embeddings has no block of its own. */
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("informationBlocksPerKind")
-	void eachKindGetsTheInformationBlocksOfTheGroupsItReads(String kind, List<String> blocks) {
-		assertThat(SimilarityKind.getByName(kind).informationBlocks().stream().map(RepresentationInformation::getType).collect(Collectors.toList()))
+	void eachKindGetsTheInformationBlocksOfTheGroupsItReads(String kind, List<Class<?>> blocks) {
+		assertThat(SimilarityKind.getByName(kind).informationBlocks().stream().<Class<?>>map(RepresentationInformation::getClass).collect(Collectors.toList()))
 				.containsExactlyElementsOf(blocks);
 	}
 
 	static Stream<Arguments> informationBlocksPerKind() {
 		return Stream.of(
-				Arguments.of(AccessesKind.ACCESSES, Arrays.asList(ACCESSES_TYPE)),
-				Arguments.of(RepositoryKind.REPOSITORY, Arrays.asList(ACCESSES_TYPE, REPOSITORY_TYPE)),
+				Arguments.of(AccessesKind.ACCESSES, Arrays.asList(AccessesInformation.class)),
+				Arguments.of(RepositoryKind.REPOSITORY, Arrays.asList(AccessesInformation.class, RepositoryInformation.class)),
 				// Accesses and Repository is its own kind (D-026)
-				Arguments.of(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY, Arrays.asList(ACCESSES_TYPE, REPOSITORY_TYPE)),
-				Arguments.of(StructureKind.STRUCTURE, Arrays.asList(ACCESSES_TYPE, STRUCTURE_TYPE)),
-				Arguments.of(ClassVectorizationKind.CLASS_VECTORIZATION, Arrays.asList(ACCESSES_TYPE)),
-				Arguments.of(EntityVectorizationKind.ENTITY_VECTORIZATION, Arrays.asList(ACCESSES_TYPE)),
-				Arguments.of(FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH, Arrays.asList(ACCESSES_TYPE)),
-				Arguments.of(FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES, Arrays.asList(ACCESSES_TYPE)));
+				Arguments.of(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY, Arrays.asList(AccessesInformation.class, RepositoryInformation.class)),
+				Arguments.of(StructureKind.STRUCTURE, Arrays.asList(AccessesInformation.class, StructureInformation.class)),
+				Arguments.of(ClassVectorizationKind.CLASS_VECTORIZATION, Arrays.asList(AccessesInformation.class)),
+				Arguments.of(EntityVectorizationKind.ENTITY_VECTORIZATION, Arrays.asList(AccessesInformation.class)),
+				Arguments.of(FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH, Arrays.asList(AccessesInformation.class)),
+				Arguments.of(FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES,
+						Arrays.asList(AccessesInformation.class)));
 	}
 
 	/** The weights each kind's form sends today ({@code WeightsFactory.ts}); the two kinds without a weights type send none. */
