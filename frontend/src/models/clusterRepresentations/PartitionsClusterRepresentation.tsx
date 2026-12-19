@@ -13,6 +13,10 @@ import {ClusterRepresentationMetrics} from "../../type-declarations/types";
 const PARTITIONS_CLUSTER_REPRESENTATION = "Partitions Cluster Representation";
 export {PARTITIONS_CLUSTER_REPRESENTATION};
 
+// The backend's Context Mapper export, by its name in the export record: the card offers it when
+// the record does, not from its information blocks (ticket 15, D-051).
+const CONTEXT_MAPPER_EXPORT = "Context Mapper";
+
 export default class PartitionsClusterRepresentation extends ClusterRepresentation {
     representationInformationsTypes: string;
 
@@ -33,6 +37,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
 
     printCard(
         metrics: ClusterRepresentationMetrics,
+        exports: string[],
         reloadClusterRepresentations: () => void,
         handleDeleteClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void,
         handleExportClusterRepresentation: (clusterRepresentation: ClusterRepresentation) => void
@@ -120,7 +125,7 @@ export default class PartitionsClusterRepresentation extends ClusterRepresentati
                             <br/>
                         </>
                     }
-                    {this.representationInformationsTypes.includes(InformationBlockName.STRUCTURE) &&
+                    {exports.includes(CONTEXT_MAPPER_EXPORT) &&
                         <>
                             <Button
                                 onClick={() => handleExportClusterRepresentation(this)}

@@ -1,22 +1,13 @@
 package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service;
 
-import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
-import pt.ist.socialsoftware.mono2micro.utils.export.ContextMapperContractBuilder;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
-import java.io.IOException;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
 
 @Service
 public class ClusterRepresentationService {
@@ -25,12 +16,6 @@ public class ClusterRepresentationService {
 
 	@Autowired
 	ClusterRepresentationRepository clusterRepresentationRepository;
-
-	@Autowired
-	RepresentationRepository representationRepository;
-
-	@Autowired
-	GridFsService gridFsService;
 
 	@Autowired
 	MetricsRecordService metricsRecordService;
@@ -50,22 +35,6 @@ public class ClusterRepresentationService {
 
 	public ClusterRepresentation getClusterRepresentationById(String clusterRepresentationId) {
 		return clusterRepresentationRepository.getById(clusterRepresentationId);
-	}
-
-	public void exportClusterRepresentationToContextMapper(String clusterRepresentationId, ZipOutputStream zipOutputStream) throws IOException, JSONException {
-		ClusterRepresentation clusterRepresentation = getClusterRepresentationById(clusterRepresentationId);
-
-		zipOutputStream.putNextEntry(new ZipEntry("m2m_decomposition.json"));
-		zipOutputStream.write(new ContextMapperContractBuilder(clusterRepresentation)
-				.addStructureRepresentationData(gridFsService.getFile(
-						representationRepository.findBySoftwareSystemIdAndType(clusterRepresentation.getSoftwareSystem().getId(), STRUCTURE)
-								.orElseThrow(() -> new RuntimeException("No representation with type " + STRUCTURE))
-								.getId()))
-				.addSagaRefactorizationData(gridFsService.getFile(clusterRepresentationId + "_refactorization"))
-				.buildContract()
-				.getBytes());
-		zipOutputStream.closeEntry();
-		zipOutputStream.close();
 	}
 
 	/**

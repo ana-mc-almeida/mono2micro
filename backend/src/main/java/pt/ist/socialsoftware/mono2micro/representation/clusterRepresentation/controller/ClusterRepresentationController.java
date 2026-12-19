@@ -9,10 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 
-import javax.servlet.http.HttpServletResponse;
-import java.nio.file.NoSuchFileException;
 import java.util.Map;
-import java.util.zip.ZipOutputStream;
 
 @RestController
 @RequestMapping(value = "/mono2micro")
@@ -35,29 +32,6 @@ public class ClusterRepresentationController {
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/export")
-	public void exportClusterRepresentation(
-			HttpServletResponse response,
-			@PathVariable String clusterRepresentationId
-	) {
-		logger.debug("exportClusterRepresentation");
-
-		try {
-			response.setHeader("Content-Disposition", "attachment; filename=m2m_decomposition_data.zip");
-			response.setContentType("application/zip");
-			clusterRepresentationService.exportClusterRepresentationToContextMapper(clusterRepresentationId, new ZipOutputStream(response.getOutputStream()));
-			response.setStatus(HttpServletResponse.SC_OK);
-			response.flushBuffer();
-
-		} catch (NoSuchFileException e) {
-			e.printStackTrace();
-			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-		} catch (Exception e) {
-			e.printStackTrace();
-			response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 		}
 	}
 

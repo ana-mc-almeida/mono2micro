@@ -9,6 +9,8 @@ import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.export.ContextMapperExport;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.export.Export;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ExpertKnowledge;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
@@ -107,6 +109,19 @@ public class FamilyScanTest {
 		assertThat(record.getFeatures().get(0).getFailedRequirements()).containsExactly("requires any of {an " + AccessesKind.ACCESSES
 				+ " Similarity kind as input, an " + AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY + " Similarity kind as input, a "
 				+ RepositoryKind.REPOSITORY + " Similarity kind as input, a " + StructureKind.STRUCTURE + " Similarity kind as input}");
+	}
+
+	/**
+	 * The export family finds the Context Mapper export. With nothing collected and no input there is neither a Similarity kind nor a Structure
+	 * representation, so it is withheld naming both (D-051).
+	 */
+	@Test
+	public void theContextMapperExportAppearsInTheExportRecordWithheldWithoutAStructureKindOrRepresentation() {
+		DerivationRecord record = AvailabilityCheck.derive(SelfRegistration.prototypes(Export.class).values(), NOTHING_COLLECTED);
+
+		assertThat(record.getFeatures()).extracting(FeatureAvailability::getName).containsExactly(ContextMapperExport.CONTEXT_MAPPER);
+		assertThat(record.getFeatures().get(0).getFailedRequirements())
+				.containsExactly("requires a " + StructureKind.STRUCTURE + " Similarity kind as input", "requires a Structure representation");
 	}
 
 	/** What the boot runs: every family, every variable feature on the classpath, and every requirement add up (D-025 point 7). */

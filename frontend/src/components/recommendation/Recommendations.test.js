@@ -102,8 +102,12 @@ const LOAD_METRICS = 'GET /clusterRepresentations/metrics';
 const answerMetrics = request =>
     Object.fromEntries(new URLSearchParams(request.query).get('ids').split(',').map(id => [id, METRICS]));
 
+// Ticket 15: and each card's export record, one request per card, after the metrics (D-051).
+const loadExports = cardId => `GET /representations/${cardId}/exports/available`;
+const NO_EXPORT = { features: [{ name: 'Context Mapper', available: false, failedRequirements: ['requires a Structure Similarity kind as input'] }] };
+
 const LOAD_CLUSTER_REPRESENTATIONS = 'GET /softwareSystems/sys1/getSoftwareSystemClusterRepresentations';
-const loading = cardId => [LOAD_CLUSTER_REPRESENTATIONS, `${LOAD_METRICS}?ids=${cardId}`];
+const loading = cardId => [LOAD_CLUSTER_REPRESENTATIONS, `${LOAD_METRICS}?ids=${cardId}`, loadExports(cardId)];
 const opening = cardId => ['GET /softwareSystems/sys1', 'GET /softwareSystems/sys1/similarities/available', ...loading(cardId)];
 const OPENING = opening('cr1');
 
@@ -150,6 +154,8 @@ describe('the recommendation screen', () => {
             'GET /softwareSystems/sys1/similarities/available': OFFERED_KINDS,
             [LOAD_CLUSTER_REPRESENTATIONS]: [clusterRepresentation('cr1')],
             [LOAD_METRICS]: answerMetrics,
+            [loadExports('cr1')]: NO_EXPORT,
+            [loadExports('cr2')]: NO_EXPORT,
             [KIND_KEY]: KIND_DESCRIPTION,
             [PROFILES_OFFERED]: offered(true),
             [PROFILES_LIST]: PROFILES,

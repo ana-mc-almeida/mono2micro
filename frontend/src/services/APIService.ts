@@ -5,6 +5,7 @@ import {
 } from '../constants/constants';
 import {
     ComparisonToolDto,
+    ClusterRepresentationCard,
     ClusterRepresentationMetrics,
     Cluster,
     LocalTransactionsGraph,
@@ -350,6 +351,33 @@ export class APIService {
         return this.axios.get<Record<string, ClusterRepresentationMetrics>>(
             "/clusterRepresentations/metrics", {params: {ids: clusterRepresentationIds.join(",")}}
         ).then(response => response.data);
+    }
+
+    // The exports each card offers, by the card's id: the names of the available features of each
+    // card's export record (ticket 15, D-051). A card whose record cannot be read offers none.
+    getAvailableExportNames(
+        clusterRepresentationIds: string[]
+    ): Promise<Record<string, string[]>> {
+        return Promise.all(clusterRepresentationIds.map(id =>
+            this.axios.get<DerivationRecord>("/representations/" + id + "/exports/available").then(
+                response => availableNames(response.data),
+                () => [] as string[])
+        )).then(names => {
+            const byId: Record<string, string[]> = {};
+            clusterRepresentationIds.forEach((id, i) => byId[id] = names[i]);
+            return byId;
+        });
+    }
+
+    // The cards of a list, each with what its records give it: its metrics (ticket 13, D-047) and its exports
+    // (ticket 15, D-051). Both lists of cluster representations read their cards this way.
+    getClusterRepresentationCards(
+        clusterRepresentations: ClusterRepresentation[]
+    ): Promise<ClusterRepresentationCard[]> {
+        const ids = clusterRepresentations.map(clusterRepresentation => clusterRepresentation.id);
+        return Promise.all([this.getClusterRepresentationsMetrics(ids), this.getAvailableExportNames(ids)]).then(([metrics, exports]) =>
+            clusterRepresentations.map(clusterRepresentation =>
+                ({clusterRepresentation, metrics: metrics[clusterRepresentation.id], exports: exports[clusterRepresentation.id]})));
     }
 
     // Update Metrics: the card's metrics, recomputed first if an edit made them outdated.

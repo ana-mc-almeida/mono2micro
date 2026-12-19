@@ -528,6 +528,11 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return rest.getForEntity(base + "/clusterRepresentation/{id}/export", byte[].class, currentPosition(clusterRepresentationId));
 	}
 
+	/** The exports' derivation record for the chain's current position, which the card shows the export from (ticket 15, D-051). */
+	JsonNode availableExports(String clusterRepresentationId) {
+		return getJson("/representations/{id}/exports/available", currentPosition(clusterRepresentationId)).path("features");
+	}
+
 	/**
 	 * Asks the functionality refactoring tool to refactor every functionality of a
 	 * cluster representation, which is what the export reads alongside the Structure representation.
