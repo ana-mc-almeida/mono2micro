@@ -371,7 +371,7 @@ export class APIService {
 
     // The cards of a list, each with what its records give it: its metrics (ticket 13, D-047) and its exports
     // (ticket 15, D-051). Both lists of cluster representations read their cards this way.
-    getCards(
+    getClusterRepresentationCards(
         clusterRepresentations: ClusterRepresentation[]
     ): Promise<ClusterRepresentationCard[]> {
         const ids = clusterRepresentations.map(clusterRepresentation => clusterRepresentation.id);

@@ -34,7 +34,7 @@ export const Recommendations = () => {
             softwareSystemId
         ).then(response => {
             // Ticket 15: each card's exports come from its export record (D-051).
-            return service.getCards(response.data.map(clusterRepresentation => ClusterRepresentationFactory.getClusterRepresentation(clusterRepresentation))).then(cards => {
+            return service.getClusterRepresentationCards(response.data.map(clusterRepresentation => ClusterRepresentationFactory.getClusterRepresentation(clusterRepresentation))).then(cards => {
                 setClusterRepresentations(cards);
                 toast.update(toastId, {type: toast.TYPE.SUCCESS, render: "Decompositions Loaded.", isLoading: false});
                 setTimeout(() => {toast.dismiss(toastId)}, 1000);
