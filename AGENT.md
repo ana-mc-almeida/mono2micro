@@ -427,8 +427,8 @@ Six factories still dispatch on a type string: `RecommendationFactory`,
 `RecommendationDtoFactory`, `RepresentationDtoFactory`, `RepresentationInfoDtoFactory`,
 `ClusterRepresentationDtoFactory` and `ComparisonToolResponseFactory`. The other axes
 register themselves:
-Similarity types through their request DTOs, algorithm operations, representation kinds and
-`Weights` by the self-registration scan, manual operations through the
+Similarity types through their request DTOs, algorithm operations, representation kinds,
+`Weights` and exports by the self-registration scan, manual operations through the
 `ManualOperationHandlers` registry (D-014), and importers as Spring components (D-045).
 
 The Python side documents its own seam in `scripts/main.py`:
