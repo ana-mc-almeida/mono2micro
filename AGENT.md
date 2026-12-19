@@ -425,9 +425,10 @@ A service that needs a software system's representation of some kind calls
 
 ## Extension points
 
-Five factories still dispatch on a type string: `RecommendationFactory`,
-`RecommendationDtoFactory`, `RepresentationDtoFactory`, `ClusterRepresentationDtoFactory`
-and `ComparisonToolResponseFactory`. `RepresentationInfoDtoFactory` picks an information
+Four factories still dispatch on a type string: `RecommendationFactory`,
+`RecommendationDtoFactory`, `ClusterRepresentationDtoFactory` and
+`ComparisonToolResponseFactory`. A monolith representation needs none: every kind is sent as
+one `MonolithRepresentationDto`. `RepresentationInfoDtoFactory` picks an information
 block's DTO by the block's class (D-050). The other axes register themselves:
 Similarity types through their request DTOs, algorithm operations, representation kinds and
 `Weights` by the self-registration scan, manual operations through the
@@ -498,9 +499,9 @@ display it.
 New subclass of `MonolithRepresentation` in `<pkg>/representation/analytical/domain/` with a type
 constant, annotated `@JsonTypeName` with it so `RepresentationKindFamily` and
 `RepresentationFileImporter` find it, and overriding `readUnits` if a profile can select its
-units → entry in `representationCollection/external/UploadGroups` → DTO + case in
-`RepresentationDtoFactory` → matching `RepresentationInformation` subclass + factory case →
-frontend `models/representation/files/` + `RepresentationFactory.ts`.
+units → entry in `representationCollection/external/UploadGroups` → matching
+`RepresentationInformation` subclass + factory case → frontend
+`models/representation/files/` + `RepresentationFactory.ts`.
 
 ### New Similarity kind
 

@@ -7,7 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
 
 /** The monolith representation's endpoints (D-048). Get by kind, get by id and delete answer 400 for a cluster representation. */
@@ -29,8 +28,7 @@ public class MonolithRepresentationController {
 
 		try {
 			return new ResponseEntity<>(
-					RepresentationDtoFactory.getFactory()
-							.getRepresentationDto(monolithRepresentationService.getSoftwareSystemRepresentation(softwareSystemId, representationType)),
+					new MonolithRepresentationDto(monolithRepresentationService.getSoftwareSystemRepresentation(softwareSystemId, representationType)),
 					HttpStatus.OK
 			);
 		} catch (Exception e) {
@@ -59,7 +57,7 @@ public class MonolithRepresentationController {
 
 		try {
 			return new ResponseEntity<>(
-					RepresentationDtoFactory.getFactory().getRepresentationDto(monolithRepresentationService.getRepresentationById(representationId)),
+					new MonolithRepresentationDto(monolithRepresentationService.getRepresentationById(representationId)),
 					HttpStatus.OK);
 
 		} catch (Exception e) {

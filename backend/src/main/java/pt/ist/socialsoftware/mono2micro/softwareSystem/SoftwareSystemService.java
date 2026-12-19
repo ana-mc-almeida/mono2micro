@@ -12,7 +12,6 @@ import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.repository.SoftwareSystemRepository;
 import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
 
@@ -56,7 +55,7 @@ public class SoftwareSystemService {
 	}
 
 	public List<MonolithRepresentationDto> getRepresentationTypes(String softwareSystemId) {
-		return RepresentationDtoFactory.getFactory().getRepresentationDtos(getRepresentations(softwareSystemId));
+		return getRepresentations(softwareSystemId).stream().map(MonolithRepresentationDto::new).collect(Collectors.toList());
 	}
 
 	/** The software system's monolith representations; its cluster representations are listed by Similarity. */
