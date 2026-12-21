@@ -3,9 +3,9 @@ import {Redo, Undo} from "@mui/icons-material";
 import {APIService} from "../../../services/APIService";
 
 // The editing chain shared by the accesses, repository and structure views (ticket 35).
-// It holds the chain's current position, which every read goes to (ticket 12), while undo
-// and redo go to the chain's id, its root's, which the address holds. The view keeps its
-// clusters, saved graph positions and outdated flag, and passes their setters in.
+// It holds the chain's current position, which every read goes to (ticket 12); undo and
+// redo go to chainId. The view keeps its clusters, saved graph positions and outdated
+// flag, and passes their setters in.
 export function useEditingChain(chainId, { setClusters, setReloadPositions, setOutdated }) {
     const [currentPositionId, setCurrentPositionId] = useState(undefined);
 
