@@ -29,6 +29,7 @@ import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -78,6 +79,7 @@ public class EditingChainServiceTest {
 		service.operationRepository = operationRepository;
 		service.similarityRepository = similarityRepository;
 		service.representationRepository = SoftwareSystemFixtures.repositoryServing(system);
+		service.availabilityContexts = new AvailabilityContexts(service.representationRepository);
 		service.clusterRepresentationRepository = clusterRepresentationRepository;
 		service.clusterRepresentationService = clusterRepresentationService;
 		service.manualOperationRepository = manualOperationRepository;

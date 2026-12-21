@@ -16,6 +16,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.rep
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -117,7 +118,9 @@ final class ManualEditing {
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
 		ReflectionTestUtils.setField(service, "manualOperationRepository", manualOperationRepository);
 		ReflectionTestUtils.setField(service, "snapshotOperationRepository", snapshotOperationRepository);
-		ReflectionTestUtils.setField(service, "representationRepository", mock(RepresentationRepository.class));
+		RepresentationRepository representationRepository = mock(RepresentationRepository.class);
+		ReflectionTestUtils.setField(service, "representationRepository", representationRepository);
+		ReflectionTestUtils.setField(service, "availabilityContexts", new AvailabilityContexts(representationRepository));
 		ReflectionTestUtils.setField(service, "clusterRepresentationService", clusterRepresentationService);
 		ReflectionTestUtils.setField(service, "metricsRecordService", metricsRecordService);
 	}
