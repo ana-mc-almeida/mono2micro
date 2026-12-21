@@ -56,6 +56,12 @@ public abstract class ClusterRepresentation extends Representation {
 					+ ", but its Similarity " + similarity.getId() + " to " + similaritySoftwareSystemId + ".");
 	}
 
+	/** Itself, then its Similarity, whose kind the Similarity-kind family answers with: the kind the Context Mapper export requires (D-051). */
+	@Override
+	public List<Object> exportInputs() {
+		return Arrays.asList(this, similarity);
+	}
+
 	public abstract void setup() throws Exception;
 
 	public abstract void update() throws Exception;
