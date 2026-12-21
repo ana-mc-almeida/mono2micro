@@ -11,7 +11,7 @@ e2e job does. So locally, read the skip count before trusting a green run.
 | Where | Kind | What |
 |---|---|---|
 | `java/.../servicesRefactoring/manualEditing/` | offline | the five edit operations and the editing chain they run through — has its own `README.md` |
-| `java/.../servicesRefactoring/editingChain/` | offline | `EditingChainServiceTest`, the chain's service over mocks, and `ChainLinkSettersTest`, which checks that only the chain calls the setters that link an operation (D-040) |
+| `java/.../servicesRefactoring/editingChain/` | offline | `EditingChainServiceTest`, the chain's service over mocks, `ChainEditsTest`, the chain's walk over its edits in memory (D-053), and `ChainLinkSettersTest`, which checks that only the chain calls the setters that link an operation (D-040) |
 | `java/.../servicesRefactoring/algorithms/` | offline | `AlgorithmOperationFamilyTest`, the algorithm family's boot check |
 | `java/.../representation/service/` | offline | `MonolithRepresentationServiceTest`, the monolith representation's service over mocks: its reads, its one delete, and its refusals (D-048) |
 | `java/.../representation/dto/` | offline | `MonolithRepresentationDtoTest`, the JSON a monolith representation is sent as, whatever its kind: exactly `id`, `name`, `type` and `softwareSystemId` (ticket 38) |

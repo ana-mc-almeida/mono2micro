@@ -107,8 +107,9 @@ make build
     Docker, so a bare **`mvn test` runs all of them and nothing else** (~5s). The
     operations' tests are under `<pkg>/refactoring/servicesRefactoring/`: `manualEditing/`
     (the five cluster representation edit operations, and the editing chain's undo, redo,
-    snapshot and delete), `editingChain/` (`EditingChainService` over mocks, and
-    `ChainLinkSettersTest`, D-040) and `algorithms/` (the algorithm family's boot check).
+    snapshot and delete), `editingChain/` (`EditingChainService` over mocks,
+    `ChainEditsTest`, the chain's walk in memory, and `ChainLinkSettersTest`, D-040) and
+    `algorithms/` (the algorithm family's boot check).
     `<pkg>/representation/service/` (`MonolithRepresentationServiceTest`) and
     `<pkg>/softwareSystem/` (`SoftwareSystemServiceTest`) pin the monolith representation's
     service and a software system's delete over mocks (D-048); `softwareSystem/` also holds
