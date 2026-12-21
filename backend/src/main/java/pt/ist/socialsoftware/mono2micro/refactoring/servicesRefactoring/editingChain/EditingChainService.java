@@ -137,6 +137,7 @@ public class EditingChainService {
 		metricsRecordService.save(outputMetrics);
 		operation.setInput(input);
 		operation.setOutput(output);
+		operation.setChainRootId(rootOf(input.getId()).getId());
 		operationRepository.save(operation);
 		return output;
 	}

@@ -22,8 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Pins D-040: the setters that link an operation into its editing chain are public, because the chain is in a package of its own (D-039), and
- * only the chain calls them. A call from anywhere else could link an output, an input or an undone flag past the chain's rules, and nothing would
- * fail to compile.
+ * only the chain calls them. A call from anywhere else could link an output, an input, an undone flag or a chain root past the chain's rules, and
+ * nothing would fail to compile.
  *
  * <p>It reads the compiled main classes, not the source, because a setter's name alone is ambiguous: {@code ClusterRepresentation} has a
  * {@code setSimilarity} of its own. The class a call names is the one it resolves to, so a call counts only when that class is an operation.
@@ -34,8 +34,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public class ChainLinkSettersTest {
 
-	private static final Set<String> CHAIN_LINK_SETTERS = new HashSet<>(Arrays.asList("setOutput", "setInput", "setUndone", "setSimilarity",
-			"setOriginal"));
+	private static final Set<String> CHAIN_LINK_SETTERS = new HashSet<>(Arrays.asList("setOutput", "setInput", "setUndone", "setChainRootId",
+			"setSimilarity", "setOriginal"));
 
 	/** One call to a chain-link setter: the class that makes it, and the setter's name. */
 	private static final class Call {
