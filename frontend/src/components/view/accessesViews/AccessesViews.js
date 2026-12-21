@@ -11,6 +11,7 @@ import {ViewSpeedDial} from "../utils/ViewSpeedDial";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Button from "react-bootstrap/Button";
 import {ClusterView} from "../utils/ClusterView";
+import {useEditingChain} from "../utils/useEditingChain";
 import {FunctionalityView, functionalityViewHelp} from "./functionalityView/FunctionalityView";
 import AppContext from "../../AppContext";
 import {AccessesViewModal} from "./accessView/AccessesViewModal";
@@ -47,8 +48,6 @@ export const AccessesViews = () => {
     // The address holds the editing chain's id, its root's; edits, undo and redo go to the chain.
     let { softwareSystemId, similarityId, chainId } = useParams();
     const [clusterRepresentation, setClusterRepresentation] = useState(undefined);
-    // The chain's current position, which every read goes to (ticket 12).
-    const [currentPositionId, setCurrentPositionId] = useState(undefined);
 
     const [view, setView] = useState(views.CLUSTERS);
     const [displayAccesses, setDisplayAccesses] = useState("block");
@@ -66,6 +65,8 @@ export const AccessesViews = () => {
     const [edgeWeights, setEdgeWeights] = useState(undefined);
 
     const [clusters, setClusters] = useState(undefined);
+    const { currentPositionId, setCurrentPositionId, handleUndo, handleRedo, offerUndoRedo } =
+        useEditingChain(chainId, { setClusters, setReloadPositions, setOutdated });
     const [clustersFunctionalities, setClustersFunctionalities] = useState({});
 
     useEffect(() => {
@@ -138,14 +139,7 @@ export const AccessesViews = () => {
 
     function changeSpeedDial(showTable) {
         setActions(speedDialActions);
-        const service = new APIService();
-        service.canUndoRedo(chainId).then(response => {
-            setActions(actions => [...actions.filter(action => action.name !== "Undo" && action.name !== "Redo")]);
-            if (response.data["undo"])
-                setActions(actions => [...actions, {icon: <Undo/>, name: 'Undo', handler: handleUndo}]);
-            if (response.data["redo"])
-                setActions(actions => [...actions, {icon: <Redo/>, name: 'Redo', handler: handleRedo}]);
-        });
+        offerUndoRedo(setActions);
 
         setActions(actions => [...actions.filter(action => action.name !== "Go to Top" && action.name !== "Go to Metrics")]);
         if (showTable === true)
@@ -190,26 +184,6 @@ export const AccessesViews = () => {
                 </Breadcrumb.Item>
             </Breadcrumb>
         );
-    }
-
-    function handleUndo() {
-        const service = new APIService();
-        service.undoOperation(chainId).then(response => showPosition(service, response.data.id));
-    }
-
-    function handleRedo() {
-        const service = new APIService();
-        service.redoOperation(chainId).then(response => showPosition(service, response.data.id));
-    }
-
-    // Shows the chain's new current position: its clusters, and its saved graph positions.
-    function showPosition(service, currentId) {
-        setCurrentPositionId(currentId);
-        service.getClusters(currentId).then(response => {
-            setClusters(Object.values(response.data));
-            setReloadPositions({});
-        });
-        setOutdated(true);
     }
 
     useEffect(() => { // update speed dial after operation

@@ -554,12 +554,19 @@ known finding, not an accident of your change — see
 New folder under `frontend/src/components/view/` alongside `accessesViews/`,
 `repositoryView/`, `structureView/`, backed by the `getEdgeWeights` / `getSearchItems`
 endpoints that delegate to the matching `RepresentationInformation`. Its route in
-`Main.js` holds the chain's id as `:chainId`. The view asks for the chain's current
-position once (`getCurrentPosition(chainId)`), keeps its id as `currentPositionId`, and
-reads with that id. It passes `currentPositionId` and `setCurrentPositionId` to
-`ClusterView`, and `currentPositionId` to `ViewSearchBar`. Undo, redo and `canUndoRedo`
-take `chainId`; undo and redo answer with the new current position, which the view then
-shows (`showPosition`).
+`Main.js` holds the chain's id as `:chainId`.
+
+The view calls the editing-chain hook, `view/utils/useEditingChain.js`:
+`useEditingChain(chainId, { setClusters, setReloadPositions, setOutdated })`.
+
+- **Current position.** The hook holds it as `currentPositionId`. The view asks for it
+  once (`getCurrentPosition(chainId)`), stores its id with the hook's
+  `setCurrentPositionId`, and reads with `currentPositionId`.
+- **Props.** The view passes `currentPositionId` and `setCurrentPositionId` to
+  `ClusterView`, and `currentPositionId` to `ViewSearchBar`.
+- **Undo and redo.** The hook's `handleUndo` and `handleRedo` go to `chainId` and show the
+  new current position. In its `changeSpeedDial`, the view calls
+  `offerUndoRedo(setActions)`, which adds Undo and Redo when `canUndoRedo` allows them.
 
 ## Frontend
 
