@@ -4,9 +4,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordRepository;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.ChainEdit;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.ChainEditRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
@@ -26,6 +27,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -80,14 +82,23 @@ final class ManualEditing {
 			operations.put(operation.getId(), operation);
 			return operation;
 		}).when(operationRepository).save(any());
-		doAnswer(invocation -> operations.remove(invocation.<Operation>getArgument(0).getId())).when(operationRepository).delete(any());
-		doAnswer(invocation -> atMostOne(operations.values().stream()
-				.filter(operation -> operation.getOutput() != null && operation.getOutput().getId().equals(invocation.getArgument(0)))
-				.collect(Collectors.toList())))
-				.when(operationRepository).findByOutput_Id(anyString());
+		doAnswer(invocation -> operations.remove(invocation.<String>getArgument(0))).when(operationRepository).deleteById(anyString());
 
-		ManualOperationRepository manualOperationRepository = mock(ManualOperationRepository.class);
-		doAnswer(invocation -> editFrom(invocation.<String>getArgument(0))).when(manualOperationRepository).findByInput_Id(anyString());
+		ChainEditRepository chainEditRepository = mock(ChainEditRepository.class);
+		doAnswer(invocation -> edits().stream()
+				.filter(operation -> operation.getOutput().getId().equals(invocation.getArgument(0)))
+				.map(ManualOperation::getChainRootId)
+				.findFirst().orElse(invocation.getArgument(0)))
+				.when(chainEditRepository).rootIdOf(anyString());
+		doAnswer(invocation -> edits().stream()
+				.filter(operation -> invocation.<Collection<String>>getArgument(0).contains(operation.getChainRootId()))
+				.map(operation -> new ChainEdit(operation.getId(), operation.getInput().getId(), operation.getOutput().getId(), operation.isUndone()))
+				.collect(Collectors.toList()))
+				.when(chainEditRepository).editsOfChains(any());
+		doAnswer(invocation -> {
+			ReflectionTestUtils.setField(operations.get(invocation.<String>getArgument(0)), "undone", invocation.<Boolean>getArgument(1));
+			return null;
+		}).when(chainEditRepository).setUndone(anyString(), anyBoolean());
 
 		SnapshotOperationRepository snapshotOperationRepository = mock(SnapshotOperationRepository.class);
 		doAnswer(invocation -> operations.values().removeIf(operation -> operation instanceof SnapshotOperation
@@ -115,7 +126,7 @@ final class ManualEditing {
 
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
-		ReflectionTestUtils.setField(service, "manualOperationRepository", manualOperationRepository);
+		ReflectionTestUtils.setField(service, "chainEditRepository", chainEditRepository);
 		ReflectionTestUtils.setField(service, "snapshotOperationRepository", snapshotOperationRepository);
 		ReflectionTestUtils.setField(service, "representationRepository", mock(RepresentationRepository.class));
 		ReflectionTestUtils.setField(service, "clusterRepresentationService", clusterRepresentationService);
@@ -254,16 +265,22 @@ final class ManualEditing {
 		return chain;
 	}
 
-	/** The edit made from the representation, if any: what the mocked {@code ManualOperationRepository.findByInput_Id} returns too. */
+	/** The edit made from the representation, if any. */
 	private Optional<ManualOperation> editFrom(String representationId) {
-		return atMostOne(operations.values().stream()
-				.filter(ManualOperation.class::isInstance)
-				.map(ManualOperation.class::cast)
+		return atMostOne(edits().stream()
 				.filter(operation -> operation.getInput().getId().equals(representationId))
 				.collect(Collectors.toList()));
 	}
 
-	/** What a Spring Data query returning {@code Optional} does: fail when more than one matches. */
+	/** Every manual operation stored. */
+	private List<ManualOperation> edits() {
+		return operations.values().stream()
+				.filter(ManualOperation.class::isInstance)
+				.map(ManualOperation.class::cast)
+				.collect(Collectors.toList());
+	}
+
+	/** Fails when more than one matches: a chain has at most one edit from each position (D-016). */
 	private static <T> Optional<T> atMostOne(List<T> matches) {
 		if (matches.size() > 1)
 			throw new IllegalStateException("Expected at most one, found " + new ArrayList<>(matches));

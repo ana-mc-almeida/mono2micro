@@ -11,8 +11,6 @@ import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.formCluster.FormClusterOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.rename.RenameOperation;
@@ -34,18 +32,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture.rename;
 
 /**
  * The editing chain runs an algorithm operation on a Similarity: it saves the output and links it on the operation (D-012, D-016), and refuses an
@@ -62,7 +57,7 @@ public class EditingChainServiceTest {
 	private final OperationRepository operationRepository = mock(OperationRepository.class);
 	private final ClusterRepresentationRepository clusterRepresentationRepository = mock(ClusterRepresentationRepository.class);
 	private final ClusterRepresentationService clusterRepresentationService = mock(ClusterRepresentationService.class);
-	private final ManualOperationRepository manualOperationRepository = mock(ManualOperationRepository.class);
+	private final ChainEditRepository chainEditRepository = mock(ChainEditRepository.class);
 	private final EditingChainService service = new EditingChainService();
 
 	@BeforeEach
@@ -80,7 +75,7 @@ public class EditingChainServiceTest {
 		service.representationRepository = SoftwareSystemFixtures.repositoryServing(system);
 		service.clusterRepresentationRepository = clusterRepresentationRepository;
 		service.clusterRepresentationService = clusterRepresentationService;
-		service.manualOperationRepository = manualOperationRepository;
+		service.chainEditRepository = chainEditRepository;
 	}
 
 	@Test
@@ -160,8 +155,7 @@ public class EditingChainServiceTest {
 		SciPyOperation operation = cutWithoutPython();
 		ClusterRepresentation output = service.runAlgorithmOperation(SIMILARITY, operation);
 		when(clusterRepresentationRepository.getById(output.getId())).thenReturn(output);
-		when(operationRepository.findByOutput_Id(output.getId())).thenReturn(Optional.of(operation));
-		when(manualOperationRepository.findByInput_Id(output.getId())).thenReturn(Optional.empty());
+		when(chainEditRepository.rootIdOf(output.getId())).thenReturn(output.getId());
 
 		assertThat(service.rootOf(output.getId())).isSameAs(output);
 		assertThat(service.currentPosition(output.getId())).isSameAs(output);
@@ -219,13 +213,7 @@ public class EditingChainServiceTest {
 		output.setName("Edited, after a rename");
 		ClusterRepresentation untouched = new PartitionsClusterRepresentation(similarity);
 		untouched.setName("Untouched");
-		ManualOperation rename = rename("C1", "C2");
-		rename.setInput(edited);
-		rename.setOutput(output);
-		when(operationRepository.findByOutput_Id(anyString())).thenReturn(Optional.empty());
-		when(operationRepository.findByOutput_Id(output.getId())).thenReturn(Optional.of(rename));
-		when(manualOperationRepository.findByInput_Id(anyString())).thenReturn(Optional.empty());
-		when(manualOperationRepository.findByInput_Id(edited.getId())).thenReturn(Optional.of(rename));
+		when(chainEditRepository.editsOfChains(any())).thenReturn(Collections.singletonList(new ChainEdit("rename", edited.getId(), output.getId(), false)));
 
 		List<ClusterRepresentationDto> cards = service.chainCards(Arrays.asList(edited, output, untouched));
 

@@ -22,20 +22,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Pins D-040: the setters that link an operation into its editing chain are public, because the chain is in a package of its own (D-039), and
- * only the chain calls them. A call from anywhere else could link an output, an input, an undone flag or a chain root past the chain's rules, and
- * nothing would fail to compile.
+ * only the chain calls them. A call from anywhere else could link an output, an input or a chain root past the chain's rules, and nothing would
+ * fail to compile. The undone flag has no setter: the chain writes it with {@code ChainEditRepository.setUndone} (ticket 34).
  *
  * <p>It reads the compiled main classes, not the source, because a setter's name alone is ambiguous: {@code ClusterRepresentation} has a
  * {@code setSimilarity} of its own. The class a call names is the one it resolves to, so a call counts only when that class is an operation.
  *
- * <p>It is a tripwire, not a lock. It sees direct calls, lambdas included, but not a method reference such as {@code ManualOperation::setUndone}, nor a
+ * <p>It is a tripwire, not a lock. It sees direct calls, lambdas included, but not a method reference such as {@code ManualOperation::setInput}, nor a
  * call on a class it cannot load. The setter names are kept by hand, so a new chain-link setter must be added to {@code CHAIN_LINK_SETTERS}. The setters
  * stay public, so the compiler no longer stops a call from elsewhere.
  */
 public class ChainLinkSettersTest {
 
-	private static final Set<String> CHAIN_LINK_SETTERS = new HashSet<>(Arrays.asList("setOutput", "setInput", "setUndone", "setChainRootId",
-			"setSimilarity", "setOriginal"));
+	private static final Set<String> CHAIN_LINK_SETTERS = new HashSet<>(Arrays.asList("setOutput", "setInput", "setChainRootId", "setSimilarity",
+			"setOriginal"));
 
 	/** One call to a chain-link setter: the class that makes it, and the setter's name. */
 	private static final class Call {

@@ -59,8 +59,9 @@ See `AGENT.md`'s Testing section for the tag mechanics and the coverage gate.
 
 `EditingChainLookupTimingE2ETest` builds chains of 50 and 200 edits and times each
 lookup: opening a view, undo, redo, the can-undo/redo check, an edit, and the cards
-of 10 chains of 50. It prints a table of median times and Mongo commands, which
-ticket 34 records.
+of 10 chains of 50. It prints a table of median times and Mongo commands, and fails
+only if a lookup other than an edit issues more queries on the longer chain (ticket 34,
+D-053). Ticket 43 is why an edit is left out of that check.
 
 It never runs in `mvn test`, `make test-all`, `make coverage` or CI. Those clear the
 excluded tags, so it is gated on a system property instead. With the stack up:

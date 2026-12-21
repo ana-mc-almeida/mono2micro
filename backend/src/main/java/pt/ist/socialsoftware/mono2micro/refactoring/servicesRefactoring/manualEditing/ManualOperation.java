@@ -29,7 +29,10 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 	@DBRef
 	@JsonIgnore
 	private ClusterRepresentation input;
-	/** Set by undo and cleared by redo. Only an edit can be undone: an algorithm's output and a snapshot are each a chain's root. */
+	/**
+	 * Set by undo and cleared by redo, through {@code ChainEditRepository.setUndone}, which writes it without loading the operation (ticket 34).
+	 * Only an edit can be undone: an algorithm's output and a snapshot are each a chain's root.
+	 */
 	@JsonIgnore
 	private boolean undone;
 	/**
@@ -51,11 +54,6 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 
 	public boolean isUndone() {
 		return undone;
-	}
-
-	/** Set only by the editing chain, which is in a package of its own (D-039); {@code ChainLinkSettersTest} checks that nothing else calls it (D-040). */
-	public void setUndone(boolean undone) {
-		this.undone = undone;
 	}
 
 	public String getChainRootId() {

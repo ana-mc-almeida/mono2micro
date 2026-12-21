@@ -35,12 +35,13 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture.rename;
 
 /**
  * Times the editing chain's lookups on long chains, and counts the Mongo commands each issues (ticket 34). It prints a table, which ticket 34
- * records, and checks nothing.
+ * records, and checks only that a lookup's queries do not grow with the chain, an edit's aside (ticket 43).
  *
  * <p>It runs only when asked, with {@code -Deditingchain.timing=true} (see {@code src/test/README.md}): {@code make coverage} and CI clear the
  * excluded tags, so the {@code integration} tag alone would not keep it out.
@@ -123,11 +124,19 @@ class EditingChainLookupTimingE2ETest {
 		System.out.println();
 	}
 
+	/**
+	 * An edit is timed but not compared: its availability check loads every cluster representation of the software system, which grows with the
+	 * chain here, but not because of it (ticket 43).
+	 */
 	@Test
-	@DisplayName("Chains of 50 and 200 edits")
+	@DisplayName("Each lookup but an edit issues as many Mongo queries on a chain of 200 edits as on one of 50")
 	void chainsOf50And200() throws Exception {
-		timeTheLookups(50);
-		timeTheLookups(200);
+		Map<String, Integer> queriesOn50 = timeTheLookups(50);
+		Map<String, Integer> queriesOn200 = timeTheLookups(200);
+
+		queriesOn50.remove(AN_EDIT);
+		queriesOn200.remove(AN_EDIT);
+		assertThat(queriesOn200).isEqualTo(queriesOn50);
 	}
 
 	@Test
@@ -179,6 +188,7 @@ class EditingChainLookupTimingE2ETest {
 			ManualOperation operation = rename("Cluster0", "Cluster0");
 			operation.setInput(position);
 			operation.setOutput(next);
+			operation.setChainRootId(rootId);
 			operationRepository.save(operation);
 			position = next;
 		}
