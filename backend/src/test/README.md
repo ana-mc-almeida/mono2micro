@@ -16,7 +16,7 @@ e2e job does. So locally, read the skip count before trusting a green run.
 | `java/.../representation/service/` | offline | `MonolithRepresentationServiceTest`, the monolith representation's service over mocks: its reads, its one delete, and its refusals (D-048) |
 | `java/.../representation/dto/` | offline | `MonolithRepresentationDtoTest`, the JSON a monolith representation is sent as, whatever its kind: exactly `id`, `name`, `type` and `softwareSystemId` (ticket 38) |
 | `java/.../softwareSystem/` | offline | `SoftwareSystemAvailabilityTest`, the Similarity kinds a software system's uploads make available, over the fixtures (the worked example to copy), and `SoftwareSystemServiceTest`, a software system's delete over mocks: its Similarities, and with them its cluster representations, then its monolith representations (D-048) |
-| `java/.../decomposition/` | stack | `DecompositionE2ETest`, the real pipeline per case × Similarity kind, `PipelineCharacterizationE2ETest`, editing through export, `EditingChainE2ETest`, what the editing chain adds against Mongo, `ExternalImportE2ETest`, the import entry's refusals, and `MonolithRepresentationE2ETest`, the monolith representation's endpoints |
+| `java/.../decomposition/` | stack | `DecompositionE2ETest`, the real pipeline per case × Similarity kind, `PipelineCharacterizationE2ETest`, editing through export, `EditingChainE2ETest`, what the editing chain adds against Mongo, `EditingChainLookupTimingE2ETest`, the chain's lookups timed, run only when asked (below), `ExternalImportE2ETest`, the import entry's refusals, and `MonolithRepresentationE2ETest`, the monolith representation's endpoints |
 | `resources/characterization/` | expected values | JSON recorded from today's tool — see `decomposition/Golden` |
 | `java/.../Mono2microApplicationTests` | stack | context-load smoke test |
 | `resources/representations/` | fixtures | committed collector output — has its own `README.md` |
@@ -54,3 +54,21 @@ The Mongo and scripts addresses default to the local stack and are overridable:
 `make test-all MONGO_DB=mongodb://otherhost:27017`.
 
 See `AGENT.md`'s Testing section for the tag mechanics and the coverage gate.
+
+## Timing the editing chain
+
+`EditingChainLookupTimingE2ETest` builds chains of 50 and 200 edits and times each
+lookup: opening a view, undo, redo, the can-undo/redo check, an edit, and the cards
+of 10 chains of 50. It prints a table of median times and Mongo commands, which
+ticket 34 records.
+
+It never runs in `mvn test`, `make test-all`, `make coverage` or CI. Those clear the
+excluded tags, so it is gated on a system property instead. With the stack up:
+
+```bash
+MONGO_DB=mongodb://localhost:27017 MONGO_DB_NAME=mono2micro SCRIPTS_ADDRESS=http://localhost:5002 \
+  mvn -Dexcluded.groups= -Dtest=EditingChainLookupTimingE2ETest -Deditingchain.timing=true test
+```
+
+It takes about a minute and a half. It writes to the database the stack uses, and
+deletes the software systems it created when it ends.
