@@ -5,11 +5,9 @@ import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresenta
 
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.*;
 
-@Document("representation")
 @JsonTypeName(AccessesRepresentation.ACCESSES)
 public class AccessesRepresentation extends MonolithRepresentation {
 

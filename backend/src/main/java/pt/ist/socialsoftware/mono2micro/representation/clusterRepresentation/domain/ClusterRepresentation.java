@@ -1,7 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain;
 
 import org.springframework.data.mongodb.core.mapping.DBRef;
-import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
@@ -16,7 +15,6 @@ import java.util.*;
  * <p>It is measured with a Similarity of its own software system, which it keeps for good (D-015): its metrics, functionalities and edge weights
  * read their settings through it. Its metrics are in its metrics record, which points to it (D-011, D-041).
  */
-@Document("representation")
 public abstract class ClusterRepresentation extends Representation {
 	String type;
 	boolean expert;
@@ -54,6 +52,12 @@ public abstract class ClusterRepresentation extends Representation {
 		if (!softwareSystem.getId().equals(similaritySoftwareSystemId))
 			throw new IllegalStateException("Cluster representation " + id + " belongs to software system " + softwareSystem.getId()
 					+ ", but its Similarity " + similarity.getId() + " to " + similaritySoftwareSystemId + ".");
+	}
+
+	/** Itself, then its Similarity, whose kind the Similarity-kind family answers with: the kind the Context Mapper export requires (D-051). */
+	@Override
+	public List<Object> exportInputs() {
+		return Arrays.asList(this, similarity);
 	}
 
 	public abstract void setup() throws Exception;

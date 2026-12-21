@@ -113,7 +113,8 @@ make build
     `<pkg>/representation/service/` (`MonolithRepresentationServiceTest`) and
     `<pkg>/softwareSystem/` (`SoftwareSystemServiceTest`) pin the monolith representation's
     service and a software system's delete over mocks (D-048); `softwareSystem/` also holds
-    `SoftwareSystemAvailabilityTest`, the fixtures' worked example.
+    `SoftwareSystemAvailabilityTest`, the fixtures' worked example, and
+    `AvailabilityContextsTest`, the bean a software system's context is built by (D-052).
     `<pkg>/representation/dto/` (`MonolithRepresentationDtoTest`) pins the JSON a monolith
     representation is sent as, whatever its kind (ticket 38).
     `manualEditing/` stays offline because a hand-built
@@ -421,7 +422,7 @@ A service that needs a software system's representation of some kind calls
 | **Metrics** | `<pkg>/qualityAssessment/metrics/` | `singleDecomposition/`, with one package per thing measured: `clusterRepresentation/` (Cohesion, Complexity, Coupling, Performance, TSR), `functionality/` and `functionalityRedesign/`. Beside them, `MetricsRecord`, in the `metricsRecord` collection, one per cluster representation and pointing to it: its metrics, each cluster's by name and each functionality's, each a `Map<String,Object>` keyed by metric type, what the run that produced it measured itself (such as its Silhouette Score) kept apart, and `outdated` (D-011, D-041, D-049). An algorithm run and an expert import measure it at creation; an edit copies its input's without what the run measured, outdated unless no cluster's entities changed and no functionality was dropped; a snapshot copies it whole. `MetricsRecordService` owns its lifecycle: an outdated record is recomputed on the first read that shows metrics (`upToDateMetricsOf`), and it is deleted with its cluster representation. No card or cluster carries metrics: they are read on their own (D-044, D-047). `ClusterRepresentationMetricsController` answers `{metrics, outdated}` for a list's cards at once, as stored (`GET /clusterRepresentations/metrics?ids=`), and for Update Metrics, recomputed if outdated (`POST /clusterRepresentation/{id}/updateMetrics`). `ClusterMetricsController` answers each cluster's (`GET /clusterRepresentation/{id}/clusterMetrics`). The comparison sends each one's beside its card (`clusterRepresentation1Metrics`, `clusterRepresentation2Metrics`) |
 | **Manual operation** | `<pkg>/refactoring/servicesRefactoring/manualEditing/` | merge, split, rename, transfer, formCluster, one subpackage each, beside `ManualOperation` and the handler registry. Each extends `ManualOperation`, named by its `@JsonTypeName`, and the editing chain runs it on a copy of the chain's current position. Its code runs through `ManualOperationHandlers`, a registry keyed by (operation, cluster representation kind) that falls back to the kind's superclass (D-014); each `*PartitionsHandler` is the code for `PartitionsClusterRepresentation`, and `ManualOperationHandlerCheck` fails the boot when a pair is covered neither way. A handler has no undo: undo makes the edit's unchanged input current again |
 | **comparisonTool** | `<pkg>/qualityAssessment/metrics/severalDecompositions/` | MoJoFM and Purity; vendored MoJo in `mojo/` |
-| **VariableFeature** | `<pkg>/feature/` | A feature's `requirements()` and an always-empty `excludes()`, read by the one `AvailabilityCheck` into a derivation record (D-019, D-025). The context is the set of present features: built once per software system by asking each family which of its features the system holds, and extended by `withInput`, which asks the families again for an input; every requirement is then a lookup in that set. A requirement has three shapes, all built in `feature/`: `Requires.of(FeatureClass.class)` (that feature), `Requires.of(MemberType.class)` (some feature of that family, as SciPy's `Requires.of(SimilarityKind.class)`), and `Requires.anyOf(...)` over either. Its record line is generated from the family's label. Every feature belongs to one `FeatureFamily`, which lives with the data and decides presence: `representation/RepresentationKindFamily` (a kind is present when the system holds a `MonolithRepresentation` of it, or when the input is one), `similarity/kind/SimilarityKindFamily` (shares IDToEntity and Accesses), `refactoring/servicesRefactoring/algorithms/AlgorithmOperationFamily` and `refactoring/servicesRefactoring/manualEditing/ManualOperationFamily`, `refactoring/domainKnowledge/expertKnowledge/ExpertKnowledgeFamily`, `representation/clusterRepresentation/export/ExportFamily`. A feature's id is its class and its name its `@JsonTypeName`; `utils/SelfRegistration` scans features and families. `feature/` imports no module (D-022), and `FeatureRegistrationCheck` fails the boot when the families do not add up |
+| **VariableFeature** | `<pkg>/feature/` | A feature's `requirements()` and an always-empty `excludes()`, read by the one `AvailabilityCheck` into a derivation record (D-019, D-025). The context is the set of present features: built once per software system by asking each family which of its features the system holds, and extended by `withInput`, which asks the families again for an input. `softwareSystem/AvailabilityContexts` is where a software system's context is built, from its id and any inputs (D-052); a service never calls `FeatureFamilies.contextFor` itself, and the export takes its inputs from `Representation.exportInputs()`; every requirement is then a lookup in that set. A requirement has three shapes, all built in `feature/`: `Requires.of(FeatureClass.class)` (that feature), `Requires.of(MemberType.class)` (some feature of that family, as SciPy's `Requires.of(SimilarityKind.class)`), and `Requires.anyOf(...)` over either. Its record line is generated from the family's label. Every feature belongs to one `FeatureFamily`, which lives with the data and decides presence: `representation/RepresentationKindFamily` (a kind is present when the system holds a `MonolithRepresentation` of it, or when the input is one), `similarity/kind/SimilarityKindFamily` (shares IDToEntity and Accesses), `refactoring/servicesRefactoring/algorithms/AlgorithmOperationFamily` and `refactoring/servicesRefactoring/manualEditing/ManualOperationFamily`, `refactoring/domainKnowledge/expertKnowledge/ExpertKnowledgeFamily`, `representation/clusterRepresentation/export/ExportFamily`. A feature's id is its class and its name its `@JsonTypeName`; `utils/SelfRegistration` scans features and families. `feature/` imports no module (D-022), and `FeatureRegistrationCheck` fails the boot when the families do not add up |
 <!-- prettier-ignore-end -->
 
 ## Extension points
@@ -484,14 +485,21 @@ stops the boot if any pair is left uncovered.
 
 ### New metric
 
-1. Subclass the appropriate `*MetricCalculator`.
-2. Add it to the list returned by the relevant
-   `RepresentationInformation.getClusterRepresentationMetrics()` — `AccessesInformation`,
-   `RepositoryInformation`, or `StructureInformation`.
+1. Subclass the base for what it measures: `ClusterRepresentationMetricCalculator`,
+   `FunctionalityMetricCalculator` or `FunctionalityRedesignMetricCalculator`.
+2. Register it where its base is run:
+   - a cluster representation metric in the list returned by the relevant
+     `RepresentationInformation.getClusterRepresentationMetrics()` — `AccessesInformation`,
+     `RepositoryInformation`, or `StructureInformation`;
+   - a functionality metric in `MetricsRecord.FUNCTIONALITY_METRICS`;
+   - a functionality redesign metric in the array `FunctionalityRedesign` builds for the
+     functionality's type.
 
-The cluster representation's `MetricsRecord` (`qualityAssessment/metrics/singleDecomposition/`)
-then runs it when it measures, and keeps its value (D-041); a calculator that also measures
-each cluster writes those values with `record.addClusterMetric`. Because metrics live in a
+For the first two, the cluster representation's `MetricsRecord`
+(`qualityAssessment/metrics/singleDecomposition/`) then runs it when it measures, and keeps its
+value (D-041); a calculator that also measures each cluster writes those values with
+`record.addClusterMetric`. A functionality redesign metric is run by `FunctionalityRedesign`
+itself, which keeps the value in its own `metrics` map. Because metrics live in a
 `Map<String,Object>`, no schema change is needed — but the frontend must know the key to
 display it.
 
@@ -547,12 +555,19 @@ known finding, not an accident of your change — see
 New folder under `frontend/src/components/view/` alongside `accessesViews/`,
 `repositoryView/`, `structureView/`, backed by the `getEdgeWeights` / `getSearchItems`
 endpoints that delegate to the matching `RepresentationInformation`. Its route in
-`Main.js` holds the chain's id as `:chainId`. The view asks for the chain's current
-position once (`getCurrentPosition(chainId)`), keeps its id as `currentPositionId`, and
-reads with that id. It passes `currentPositionId` and `setCurrentPositionId` to
-`ClusterView`, and `currentPositionId` to `ViewSearchBar`. Undo, redo and `canUndoRedo`
-take `chainId`; undo and redo answer with the new current position, which the view then
-shows (`showPosition`).
+`Main.js` holds the chain's id as `:chainId`.
+
+The view calls the editing-chain hook, `view/utils/useEditingChain.js`:
+`useEditingChain(chainId, { setClusters, setReloadPositions, setOutdated })`.
+
+- **Current position.** The hook holds it as `currentPositionId`. The view asks for it
+  once (`getCurrentPosition(chainId)`), stores its id with the hook's
+  `setCurrentPositionId`, and reads with `currentPositionId`.
+- **Props.** The view passes `currentPositionId` and `setCurrentPositionId` to
+  `ClusterView`, and `currentPositionId` to `ViewSearchBar`.
+- **Undo and redo.** The hook's `handleUndo` and `handleRedo` go to `chainId` and show the
+  new current position. In its `changeSpeedDial`, the view calls
+  `offerUndoRedo(setActions)`, which adds Undo and Redo when `canUndoRedo` allows them.
 
 ## Frontend
 

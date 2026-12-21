@@ -4,6 +4,7 @@ import org.bson.types.ObjectId;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendationDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
 import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
@@ -14,6 +15,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Document("recommendation")
 public abstract class Recommendation {
 	@Id
 	String id = new ObjectId().toHexString();

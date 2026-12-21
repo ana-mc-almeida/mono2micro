@@ -7,7 +7,6 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import java.util.Collection;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityContext;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityCheck;
@@ -15,6 +14,7 @@ import pt.ist.socialsoftware.mono2micro.recommendation.repository.Recommendation
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.ArrayList;
@@ -41,6 +41,9 @@ public class ProfileService {
 
 	@Autowired
 	GridFsService gridFsService;
+
+	@Autowired
+	AvailabilityContexts availabilityContexts;
 
 	public Profile createProfile(String representationId, String name) throws Exception {
 		Representation representation = representationRepository.getById(representationId);
@@ -81,7 +84,7 @@ public class ProfileService {
 	 */
 	public DerivationRecord getAvailability(String softwareSystemId, String kindName) {
 		return AvailabilityCheck.derive(SelfRegistration.prototypes(Profile.class).values(),
-				systemContext(softwareSystemId).withInput(SimilarityKind.getByName(kindName)));
+				availabilityContexts.contextOf(softwareSystemId, SimilarityKind.getByName(kindName)));
 	}
 
 	/**
@@ -93,7 +96,7 @@ public class ProfileService {
 	 */
 	public List<Profile> getOfferedProfiles(String softwareSystemId, String kindName) {
 		SimilarityKind kind = SimilarityKind.getByName(kindName);
-		AvailabilityCheck.requireAvailable(profilePrototype(), systemContext(softwareSystemId).withInput(kind));
+		AvailabilityCheck.requireAvailable(profilePrototype(), availabilityContexts.contextOf(softwareSystemId, kind));
 
 		return representationRepository.findBySoftwareSystemIdAndType(softwareSystemId, kind.scopedRepresentationType())
 				.map(representation -> profileRepository.findByRepresentationIdAndRetiredFalse(representation.getId()))
@@ -106,7 +109,7 @@ public class ProfileService {
 	 * from the kind's {@link SimilarityKind#scopedRepresentationType()}.
 	 */
 	public Set<String> getProfiledRepresentationTypes(String softwareSystemId) {
-		AvailabilityContext context = systemContext(softwareSystemId);
+		AvailabilityContext context = availabilityContexts.contextOf(softwareSystemId);
 		Collection<SimilarityKind> kinds = SelfRegistration.prototypes(SimilarityKind.class).values();
 		Set<String> offeredKinds = new HashSet<>(AvailabilityCheck.derive(kinds, context).availableNames());
 		return kinds.stream()
@@ -127,7 +130,7 @@ public class ProfileService {
 	public Profile getScopingProfile(String profileId, String softwareSystemId, SimilarityKind kind) {
 		if (profileId == null)
 			return null;
-		AvailabilityCheck.requireAvailable(profilePrototype(), systemContext(softwareSystemId).withInput(kind));
+		AvailabilityCheck.requireAvailable(profilePrototype(), availabilityContexts.contextOf(softwareSystemId, kind));
 
 		Profile profile = profileRepository.getById(profileId);
 		if (profile.isRetired() || !profile.belongsTo(softwareSystemId))
@@ -144,10 +147,6 @@ public class ProfileService {
 
 	private static Profile profilePrototype() {
 		return SelfRegistration.prototypes(Profile.class).get(Profile.PROFILE);
-	}
-
-	private AvailabilityContext systemContext(String softwareSystemId) {
-		return FeatureFamilies.scanned().contextFor(representationRepository.findBySoftwareSystemId(softwareSystemId));
 	}
 
 	/** Stops offering the profile: retires it while a Similarity or recommendation uses it, and deletes it otherwise. */
