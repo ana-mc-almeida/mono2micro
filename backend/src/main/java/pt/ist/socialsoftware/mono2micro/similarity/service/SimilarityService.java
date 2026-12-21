@@ -20,6 +20,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowle
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -47,10 +48,13 @@ public class SimilarityService {
 	@Autowired
 	GridFsService gridFsService;
 
+	@Autowired
+	AvailabilityContexts availabilityContexts;
+
 	/** Every Similarity kind, offered or withheld, with what each failed, for the software system's collected representations (D-013). */
 	public DerivationRecord getAvailableKinds(String softwareSystemId) {
 		return AvailabilityCheck.derive(SelfRegistration.prototypes(SimilarityKind.class).values(),
-				FeatureFamilies.scanned().contextFor(representationRepository.findBySoftwareSystemId(softwareSystemId)));
+				availabilityContexts.contextOf(softwareSystemId));
 	}
 
 	/**
@@ -63,7 +67,7 @@ public class SimilarityService {
 	 */
 	public List<Representation> resolveRepresentations(SimilarityKind kind, String softwareSystemId) {
 		List<Representation> systemExistingRepresentations = representationRepository.findBySoftwareSystemId(softwareSystemId);
-		AvailabilityCheck.requireAvailable(kind, FeatureFamilies.scanned().contextFor(systemExistingRepresentations));
+		AvailabilityCheck.requireAvailable(kind, availabilityContexts.contextOf(softwareSystemId));
 		return AvailabilityCheck.requiredFeatures(kind, FeatureFamilies.scanned()).stream()
 				.map(required -> systemExistingRepresentations.stream()
 						.filter(representation -> FeatureId.ofFeature(representation).equals(required))

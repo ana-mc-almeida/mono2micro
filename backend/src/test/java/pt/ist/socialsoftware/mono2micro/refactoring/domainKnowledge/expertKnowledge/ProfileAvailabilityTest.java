@@ -18,6 +18,7 @@ import pt.ist.socialsoftware.mono2micro.representation.repository.Representation
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -46,6 +47,7 @@ public class ProfileAvailabilityTest {
 	@BeforeEach
 	public void initMocks() {
 		MockitoAnnotations.initMocks(this);
+		profileService.availabilityContexts = new AvailabilityContexts(representationRepository);
 	}
 
 	@Test

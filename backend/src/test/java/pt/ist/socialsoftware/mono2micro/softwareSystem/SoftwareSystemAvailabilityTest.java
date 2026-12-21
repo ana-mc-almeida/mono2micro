@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
@@ -43,6 +44,7 @@ public class SoftwareSystemAvailabilityTest {
 	@BeforeEach
 	public void givenTheFixtureSoftwareSystemsExist() {
 		MockitoAnnotations.initMocks(this);
+		ReflectionTestUtils.setField(similarityService, "availabilityContexts", new AvailabilityContexts(representationRepository));
 		externalImportService = new ExternalImportService(Collections.emptyList(), representationRepository);
 		SoftwareSystemFixtures.stubbed(representationRepository,
 				SoftwareSystemFixtures.empty(),

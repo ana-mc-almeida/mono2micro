@@ -15,6 +15,7 @@ import pt.ist.socialsoftware.mono2micro.representation.repository.Representation
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -57,6 +58,7 @@ public class ExportServiceTest {
 		doReturn(clusterRepresentation).when(representationRepository).getById(CLUSTER_REPRESENTATION);
 
 		service.representationRepository = representationRepository;
+		service.availabilityContexts = new AvailabilityContexts(representationRepository);
 		service.gridFsService = gridFsService;
 	}
 

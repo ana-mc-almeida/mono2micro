@@ -41,6 +41,14 @@ public abstract class Representation {
 	}
 
 	/**
+	 * The inputs this representation brings to an export's availability context, in order: itself (D-052 point 4). The editing chain does not
+	 * use it: it passes its own input.
+	 */
+	public List<Object> exportInputs() {
+		return Collections.singletonList(this);
+	}
+
+	/**
 	 * The representation of the given kind that a software system collected, or null if it has none. A software system
 	 * holds at most one per kind, and keeps no list of them: this is a repository query (D-016).
 	 */
