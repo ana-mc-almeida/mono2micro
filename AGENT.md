@@ -483,7 +483,8 @@ stops the boot if any pair is left uncovered.
 
 ### New metric
 
-1. Subclass the appropriate `*MetricCalculator`.
+1. Subclass the base for what it measures: `ClusterRepresentationMetricCalculator`,
+   `FunctionalityMetricCalculator` or `FunctionalityRedesignMetricCalculator`.
 2. Add it to the list returned by the relevant
    `RepresentationInformation.getClusterRepresentationMetrics()` — `AccessesInformation`,
    `RepositoryInformation`, or `StructureInformation`.
