@@ -5,6 +5,7 @@ import org.bson.types.ObjectId;
 import org.json.JSONException;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
  * A representation of a software system: of its monolith, a {@link MonolithRepresentation}, or of candidate microservices, a cluster
  * representation. They are the model's two Types (D-042).
  */
+@Document("representation")
 public abstract class Representation {
 	@Id
 	protected String id = new ObjectId().toHexString();

@@ -4,6 +4,7 @@ import org.bson.types.ObjectId;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
  * A similarity between the elements of one software system. It holds its kind and the representations it reads (D-010, D-016), and is
  * unique on them, its profile, settings and weights.
  */
+@Document("similarity")
 public abstract class Similarity {
 	@Id
 	protected String id = new ObjectId().toHexString();

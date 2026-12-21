@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
@@ -12,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import java.util.*;
 
 @JsonTypeName(PartitionsClusterRepresentation.PARTITIONS_CLUSTER_REPRESENTATION)
-@Document("representation")
 public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	public static final String PARTITIONS_CLUSTER_REPRESENTATION = "Partitions Cluster Representation";
 
