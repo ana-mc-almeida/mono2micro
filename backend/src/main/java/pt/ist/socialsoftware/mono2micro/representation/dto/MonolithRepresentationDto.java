@@ -1,8 +1,9 @@
 package pt.ist.socialsoftware.mono2micro.representation.dto;
 
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
 
-public class RepresentationDto {
+/** A monolith representation as every response sends it; a cluster representation has its own DTOs (ticket 38). */
+public class MonolithRepresentationDto {
 	private String id;
 
 	private String name;
@@ -11,7 +12,7 @@ public class RepresentationDto {
 
 	private String softwareSystemId;
 
-	protected RepresentationDto(Representation representation) {
+	public MonolithRepresentationDto(MonolithRepresentation representation) {
 		this.id = representation.getId();
 		this.name = representation.getName();
 		this.type = representation.getType();

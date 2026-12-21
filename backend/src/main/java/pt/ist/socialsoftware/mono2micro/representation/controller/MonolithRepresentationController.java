@@ -6,8 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
+import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
 
 /** The monolith representation's endpoints (D-048). Get by kind, get by id and delete answer 400 for a cluster representation. */
@@ -21,7 +20,7 @@ public class MonolithRepresentationController {
 	MonolithRepresentationService monolithRepresentationService;
 
 	@GetMapping(value = "/softwareSystems/{softwareSystemId}/representation/{representationType}/getSoftwareSystemRepresentation")
-	public ResponseEntity<RepresentationDto> getSoftwareSystemRepresentation(
+	public ResponseEntity<MonolithRepresentationDto> getSoftwareSystemRepresentation(
 			@PathVariable String softwareSystemId,
 			@PathVariable String representationType
 	) {
@@ -29,8 +28,7 @@ public class MonolithRepresentationController {
 
 		try {
 			return new ResponseEntity<>(
-					RepresentationDtoFactory.getFactory()
-							.getRepresentationDto(monolithRepresentationService.getSoftwareSystemRepresentation(softwareSystemId, representationType)),
+					new MonolithRepresentationDto(monolithRepresentationService.getSoftwareSystemRepresentation(softwareSystemId, representationType)),
 					HttpStatus.OK
 			);
 		} catch (Exception e) {
@@ -54,12 +52,12 @@ public class MonolithRepresentationController {
 	}
 
 	@GetMapping(value = "/representation/{representationId}/getRepresentation")
-	public ResponseEntity<RepresentationDto> getRepresentation(@PathVariable String representationId) {
+	public ResponseEntity<MonolithRepresentationDto> getRepresentation(@PathVariable String representationId) {
 		logger.debug("getRepresentation");
 
 		try {
 			return new ResponseEntity<>(
-					RepresentationDtoFactory.getFactory().getRepresentationDto(monolithRepresentationService.getRepresentationById(representationId)),
+					new MonolithRepresentationDto(monolithRepresentationService.getRepresentationById(representationId)),
 					HttpStatus.OK);
 
 		} catch (Exception e) {

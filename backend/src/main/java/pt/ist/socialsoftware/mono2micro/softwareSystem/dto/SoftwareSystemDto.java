@@ -2,22 +2,22 @@ package pt.ist.socialsoftware.mono2micro.softwareSystem.dto;
 
 import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.dto.RepresentationDtoFactory;
+import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class SoftwareSystemDto {
 	private String id;
 
 	private String name;
 
-	private List<RepresentationDto> representations;
+	private List<MonolithRepresentationDto> representations;
 
 	public SoftwareSystemDto(SoftwareSystem softwareSystem, List<MonolithRepresentation> representations) {
 		this.id = softwareSystem.getId();
 		this.name = softwareSystem.getName();
-		this.representations = RepresentationDtoFactory.getFactory().getRepresentationDtos(representations);
+		this.representations = representations.stream().map(MonolithRepresentationDto::new).collect(Collectors.toList());
 	}
 
 	public String getId() {
@@ -36,11 +36,11 @@ public class SoftwareSystemDto {
 		this.name = name;
 	}
 
-	public List<RepresentationDto> getRepresentations() {
+	public List<MonolithRepresentationDto> getRepresentations() {
 		return representations;
 	}
 
-	public void setRepresentations(List<RepresentationDto> representations) {
+	public void setRepresentations(List<MonolithRepresentationDto> representations) {
 		this.representations = representations;
 	}
 }
