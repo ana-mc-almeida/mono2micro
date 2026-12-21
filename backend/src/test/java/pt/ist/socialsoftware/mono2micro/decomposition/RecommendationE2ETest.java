@@ -10,8 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ class RecommendationE2ETest {
 	private TestRestTemplate rest;
 
 	@Autowired
-	private OperationRepository operationRepository;
+	private MongoTemplate mongoTemplate;
 
 	private final List<Runnable> cleanups = new ArrayList<>();
 
@@ -74,7 +74,7 @@ class RecommendationE2ETest {
 		JsonNode outputs = pipeline.getClusterRepresentations(similarities.get(0).path("id").asText());
 		assertThat(outputs).hasSize(1);
 
-		Operation operation = operationRepository.findByOutput_Id(outputs.get(0).path("id").asText()).orElseThrow(AssertionError::new);
+		Operation operation = storedOperations().producerOf(outputs.get(0).path("id").asText()).orElseThrow(AssertionError::new);
 		assertThat(operation).isInstanceOf(SciPyOperation.class);
 		assertThat(((SciPyOperation) operation).getCutType()).isEqualTo("N");
 		assertThat(((SciPyOperation) operation).getCutValue()).isEqualTo(chosen.path("numberOfClusters").asInt());
@@ -107,6 +107,10 @@ class RecommendationE2ETest {
 			recommendation = pipeline.requestRecommendation(request);
 		}
 		return recommendation;
+	}
+
+	private StoredOperations storedOperations() {
+		return new StoredOperations(mongoTemplate);
 	}
 
 	private HttpDecompositionPipeline pipeline() {

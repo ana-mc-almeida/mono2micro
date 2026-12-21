@@ -13,8 +13,8 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
  */
 public class SnapshotOperation extends Operation {
 	/**
-	 * The cluster representation it copied. Not named {@code input}: the operations share a collection, and a manual operation's
-	 * {@code findByInput_Id} must never find a snapshot. Eager, as an abstract type (D-024).
+	 * The cluster representation it copied. Not named {@code input}, which is an edit's: a snapshot edits nothing and keeps no chain root, so the
+	 * editing chain never walks it (D-053). Eager, as an abstract type (D-024).
 	 */
 	@DBRef
 	@JsonIgnore
