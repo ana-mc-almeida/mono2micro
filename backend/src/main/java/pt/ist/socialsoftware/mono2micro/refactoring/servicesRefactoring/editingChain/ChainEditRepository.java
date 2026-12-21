@@ -43,8 +43,8 @@ public class ChainEditRepository {
 	public List<ChainEdit> editsOfChains(Collection<String> rootIds) {
 		Document filter = new Document("chainRootId", new Document("$in", new ArrayList<>(rootIds)));
 		return mongoTemplate.find(query(filter, "_id", "input", "output", "undone"), Document.class, OPERATIONS).stream()
-				.map(document -> new ChainEdit(idOf(document.get("_id")), idOf(((DBRef) document.get("input")).getId()),
-						idOf(((DBRef) document.get("output")).getId()), Boolean.TRUE.equals(document.get("undone"))))
+				.map(document -> new ChainEdit(idOf(document.get("_id")), refIdOf(document, "input"), refIdOf(document, "output"),
+						Boolean.TRUE.equals(document.get("undone"))))
 				.collect(Collectors.toList());
 	}
 
@@ -63,6 +63,11 @@ public class ChainEditRepository {
 	/** An id as Spring Data stores an id or a reference: a valid hex string as an {@code ObjectId} (D-024). */
 	private static Object stored(String id) {
 		return ObjectId.isValid(id) ? new ObjectId(id) : id;
+	}
+
+	/** The id of the document the reference in {@code field} points to. */
+	private static String refIdOf(Document document, String field) {
+		return idOf(((DBRef) document.get(field)).getId());
 	}
 
 	private static String idOf(Object stored) {
