@@ -483,14 +483,21 @@ stops the boot if any pair is left uncovered.
 
 ### New metric
 
-1. Subclass the appropriate `*MetricCalculator`.
-2. Add it to the list returned by the relevant
-   `RepresentationInformation.getClusterRepresentationMetrics()` — `AccessesInformation`,
-   `RepositoryInformation`, or `StructureInformation`.
+1. Subclass the base for what it measures: `ClusterRepresentationMetricCalculator`,
+   `FunctionalityMetricCalculator` or `FunctionalityRedesignMetricCalculator`.
+2. Register it where its base is run:
+   - a cluster representation metric in the list returned by the relevant
+     `RepresentationInformation.getClusterRepresentationMetrics()` — `AccessesInformation`,
+     `RepositoryInformation`, or `StructureInformation`;
+   - a functionality metric in `MetricsRecord.FUNCTIONALITY_METRICS`;
+   - a functionality redesign metric in the array `FunctionalityRedesign` builds for the
+     functionality's type.
 
-The cluster representation's `MetricsRecord` (`qualityAssessment/metrics/singleDecomposition/`)
-then runs it when it measures, and keeps its value (D-041); a calculator that also measures
-each cluster writes those values with `record.addClusterMetric`. Because metrics live in a
+For the first two, the cluster representation's `MetricsRecord`
+(`qualityAssessment/metrics/singleDecomposition/`) then runs it when it measures, and keeps its
+value (D-041); a calculator that also measures each cluster writes those values with
+`record.addClusterMetric`. A functionality redesign metric is run by `FunctionalityRedesign`
+itself, which keeps the value in its own `metrics` map. Because metrics live in a
 `Map<String,Object>`, no schema change is needed — but the frontend must know the key to
 display it.
 
