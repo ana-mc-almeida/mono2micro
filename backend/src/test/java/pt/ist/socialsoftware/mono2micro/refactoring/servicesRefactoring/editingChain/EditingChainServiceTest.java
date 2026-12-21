@@ -163,6 +163,14 @@ public class EditingChainServiceTest {
 		assertThatThrownBy(() -> service.undo(output.getId())).hasMessage("No more operations to undo");
 	}
 
+	/** An id no cluster representation has is refused, not answered as a chain with nothing to undo or redo. */
+	@Test
+	public void canUndoRedoRefusesAnUnknownId() {
+		when(clusterRepresentationRepository.getById("unknown")).thenThrow(new RuntimeException("No cluster representation unknown found."));
+
+		assertThatThrownBy(() -> service.canUndoRedo("unknown")).hasMessage("No cluster representation unknown found.");
+	}
+
 	/** Every manual operation requires its input to be of a kind its handlers run on: there is one, and every operation offers itself for it. */
 	@Test
 	public void theRecordOffersEveryManualOperationForAPartitionsClusterRepresentation() {

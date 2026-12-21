@@ -172,8 +172,14 @@ public class EditingChainService {
 		return clusterRepresentationRepository.getById(edit.getOutputId());
 	}
 
-	/** Whether the chain's current position can be undone and redone, as {@code {"undo": bool, "redo": bool}}. */
+	/**
+	 * Whether the chain's current position can be undone and redone, as {@code {"undo": bool, "redo": bool}}.
+	 *
+	 * @throws RuntimeException
+	 * if no cluster representation has the id: it is loaded only for this, since the chain's edits would find none and answer both false
+	 */
 	public Map<String, Boolean> canUndoRedo(String representationId) {
+		clusterRepresentationRepository.getById(representationId);
 		ChainEdits edits = editsOf(representationId);
 		String current = edits.currentPosition(representationId);
 		Map<String, Boolean> canUndoRedo = new HashMap<>();
