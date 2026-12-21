@@ -20,6 +20,8 @@ export const Main = () => (
       <Route exact path='/softwareSystems' element={<SoftwareSystems/>} />
       <Route exact path='/softwareSystems/:softwareSystemId' element={<SoftwareSystemPage/>} />
       <Route exact path='/softwareSystems/:softwareSystemId/recommendation' element={<Recommendations/>} />
+      {/* If this path changes, first add clusterRepresentationsPage() to services/similarityRoutes.js
+          and point the 10 links at it (they build this path by hand). */}
       <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/clusterRepresentation' element={<ClusterRepresentations/>} />
       <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:chainId/accessesViews' element={<AccessesViews/>} />
       <Route exact path='/softwareSystems/:softwareSystemId/similarities/:similarityId/:chainId/repositoryView' element={<RepositoryView/>} />
