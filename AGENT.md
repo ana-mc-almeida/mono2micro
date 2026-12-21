@@ -112,7 +112,8 @@ make build
     `<pkg>/representation/service/` (`MonolithRepresentationServiceTest`) and
     `<pkg>/softwareSystem/` (`SoftwareSystemServiceTest`) pin the monolith representation's
     service and a software system's delete over mocks (D-048); `softwareSystem/` also holds
-    `SoftwareSystemAvailabilityTest`, the fixtures' worked example.
+    `SoftwareSystemAvailabilityTest`, the fixtures' worked example, and
+    `AvailabilityContextsTest`, the bean a software system's context is built by (D-052).
     `<pkg>/representation/dto/` (`MonolithRepresentationDtoTest`) pins the JSON a monolith
     representation is sent as, whatever its kind (ticket 38).
     `manualEditing/` stays offline because a hand-built

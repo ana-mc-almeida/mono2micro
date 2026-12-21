@@ -23,6 +23,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weigh
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityScipyAccessesAndRepositoryDto;
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityScipyStructureDto;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -56,6 +57,7 @@ public class SimilarityServiceTest {
 	@BeforeEach
 	public void initMocks() {
 		MockitoAnnotations.initMocks(this);
+		similarityService.availabilityContexts = new AvailabilityContexts(representationRepository);
 	}
 
 	/** The family's shared requirements come first, then the kind's own, whatever order the software system holds them in. */
