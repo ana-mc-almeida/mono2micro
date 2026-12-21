@@ -9,15 +9,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.HttpStatus;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.ChainEdit;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.ChainEditRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.merge.MergeOperation;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,7 +32,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * chain.
  *
  * <p>What each edit, undo and redo does to the clusters is {@code PipelineCharacterizationE2ETest}'s; this class pins what ticket 12 adds. It is
- * also where {@code ManualOperationRepository.findByInput_Id} runs against Mongo, beside the snapshots that share its collection.
+ * also where {@code ChainEditRepository}'s raw queries run against Mongo, beside the snapshots that share its collection (ticket 34).
  */
 @Tag("integration")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -46,10 +49,10 @@ class EditingChainE2ETest {
 	private TestRestTemplate rest;
 
 	@Autowired
-	private OperationRepository operationRepository;
+	private MongoTemplate mongoTemplate;
 
 	@Autowired
-	private ManualOperationRepository manualOperationRepository;
+	private ChainEditRepository chainEditRepository;
 
 	@Autowired
 	private RepresentationRepository representationRepository;
@@ -74,7 +77,7 @@ class EditingChainE2ETest {
 		String current = pipeline.currentPosition(root);
 		assertThat(current).isNotEqualTo(root);
 		assertThat(pipeline.currentPosition(current)).as("any position leads to the same current position").isEqualTo(current);
-		ManualOperation merge = manualOperationRepository.findByInput_Id(root).orElseThrow(AssertionError::new);
+		ManualOperation merge = storedOperations().editFrom(root).orElseThrow(AssertionError::new);
 		assertThat(merge).isInstanceOf(MergeOperation.class);
 		assertThat(merge.getOutput().getId()).isEqualTo(current);
 		assertThat(merge.isUndone()).isFalse();
@@ -99,7 +102,7 @@ class EditingChainE2ETest {
 
 		assertThat(pipeline.undo(root)).isEqualTo(HttpStatus.OK);
 		assertThat(pipeline.currentPosition(root)).isEqualTo(root);
-		assertThat(manualOperationRepository.findByInput_Id(root)).hasValueSatisfying(operation -> assertThat(operation.isUndone()).isTrue());
+		assertThat(storedOperations().editFrom(root)).hasValueSatisfying(operation -> assertThat(operation.isUndone()).isTrue());
 		assertThat(representationRepository.findById(merged)).as("undo deletes nothing").isPresent();
 
 		assertThat(pipeline.redo(merged)).as("any position of the chain addresses it").isEqualTo(HttpStatus.OK);
@@ -119,8 +122,8 @@ class EditingChainE2ETest {
 		pipeline.rename(root, "Cluster1", "Renamed");
 
 		assertThat(representationRepository.findById(merged)).isEmpty();
-		assertThat(operationRepository.findByOutput_Id(merged)).isEmpty();
-		assertThat(manualOperationRepository.findByInput_Id(root)).hasValueSatisfying(operation -> assertThat(operation.isUndone()).isFalse());
+		assertThat(storedOperations().producerOf(merged)).isEmpty();
+		assertThat(storedOperations().editFrom(root)).hasValueSatisfying(operation -> assertThat(operation.isUndone()).isFalse());
 	}
 
 	@Test
@@ -144,10 +147,10 @@ class EditingChainE2ETest {
 		assertThat(pipeline.getClusterRepresentations(similarity)).isEmpty();
 		for (String position : new String[] { root, merged, renamed }) {
 			assertThat(representationRepository.findById(position)).as(position).isEmpty();
-			assertThat(operationRepository.findByOutput_Id(position)).as("the operation producing " + position).isEmpty();
+			assertThat(storedOperations().producerOf(position)).as("the operation producing " + position).isEmpty();
 		}
-		assertThat(manualOperationRepository.findByInput_Id(root)).isEmpty();
-		assertThat(manualOperationRepository.findByInput_Id(merged)).isEmpty();
+		assertThat(storedOperations().editFrom(root)).isEmpty();
+		assertThat(storedOperations().editFrom(merged)).isEmpty();
 	}
 
 	@Test
@@ -169,17 +172,17 @@ class EditingChainE2ETest {
 		assertThat(pipeline.currentPosition(copy)).as("the copy is its own chain's root").isEqualTo(copy);
 		assertThat(pipeline.getClusters(copy)).isEqualTo(pipeline.getClusters(root));
 		assertThat(pipeline.getGraphLayout(copy).getBody()).isEqualTo(LAYOUT);
-		assertThat(operationRepository.findByOutput_Id(copy)).hasValueSatisfying(operation -> {
-			assertThat(operation).isInstanceOf(SnapshotOperation.class);
-			assertThat(((SnapshotOperation) operation).getOriginal().getId()).isEqualTo(merged);
-		});
-		assertThat(manualOperationRepository.findByInput_Id(merged)).as("a snapshot is not an edit of the chain").isEmpty();
+		Operation snapshot = storedOperations().producerOf(copy).orElseThrow(AssertionError::new);
+		assertThat(snapshot).isInstanceOf(SnapshotOperation.class);
+		assertThat(((SnapshotOperation) snapshot).getOriginal().getId()).isEqualTo(merged);
+		assertThat(chainEditRepository.editsOfChains(Collections.singletonList(root))).as("a snapshot is not an edit of the chain")
+				.extracting(ChainEdit::getOperationId).doesNotContain(snapshot.getId());
 		assertThat(pipeline.canUndoRedo(root).path("redo").asBoolean()).isFalse();
 
 		pipeline.deleteClusterRepresentation(root);
 
 		assertThat(pipeline.getClusterRepresentations(similarity)).extracting(card -> card.path("id").asText()).containsExactly(copy);
-		assertThat(operationRepository.findByOutput_Id(copy)).as("its snapshot operation goes with the original").isEmpty();
+		assertThat(storedOperations().producerOf(copy)).as("its snapshot operation goes with the original").isEmpty();
 	}
 
 	@Test
@@ -220,6 +223,10 @@ class EditingChainE2ETest {
 			if (card.path("name").asText().equals(name))
 				return card.path("chainId").asText();
 		throw new AssertionError("No card named " + name + " in " + cards);
+	}
+
+	private StoredOperations storedOperations() {
+		return new StoredOperations(mongoTemplate);
 	}
 
 	private HttpDecompositionPipeline pipeline() {

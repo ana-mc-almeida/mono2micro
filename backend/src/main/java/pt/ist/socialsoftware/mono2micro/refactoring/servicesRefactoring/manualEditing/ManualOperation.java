@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualE
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
@@ -20,7 +21,7 @@ import java.util.List;
  * <p>Each one is a variable feature of {@link ManualOperationFamily} and registers itself: its {@code @JsonTypeName} is its name, its JSON type
  * and the {@code type} of the request that runs it, so a new manual operation needs no endpoint of its own. Its code is in its handlers (D-014).
  *
- * <p>The input and the undone flag are the editing chain's, never a request's, so JSON ignores them.
+ * <p>The input, the undone flag and the chain's root are the editing chain's, never a request's, so JSON ignores them.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 public abstract class ManualOperation extends Operation implements VariableFeature {
@@ -28,9 +29,19 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 	@DBRef
 	@JsonIgnore
 	private ClusterRepresentation input;
-	/** Set by undo and cleared by redo. Only an edit can be undone: an algorithm's output and a snapshot are each a chain's root. */
+	/**
+	 * Set by undo and cleared by redo, through {@code ChainEditRepository.setUndone}, which writes it without loading the operation (ticket 34).
+	 * Only an edit can be undone: an algorithm's output and a snapshot are each a chain's root.
+	 */
 	@JsonIgnore
 	private boolean undone;
+	/**
+	 * The id of its chain's root, set once, when the editing chain saves it, and never changed. A lookup reads a chain's edits by it, so it is
+	 * indexed (ticket 34, D-053).
+	 */
+	@Indexed
+	@JsonIgnore
+	private String chainRootId;
 
 	public ClusterRepresentation getInput() {
 		return input;
@@ -45,9 +56,13 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 		return undone;
 	}
 
+	public String getChainRootId() {
+		return chainRootId;
+	}
+
 	/** Set only by the editing chain, which is in a package of its own (D-039); {@code ChainLinkSettersTest} checks that nothing else calls it (D-040). */
-	public void setUndone(boolean undone) {
-		this.undone = undone;
+	public void setChainRootId(String chainRootId) {
+		this.chainRootId = chainRootId;
 	}
 
 	/** Its name, which is also its {@code @JsonTypeName}. */

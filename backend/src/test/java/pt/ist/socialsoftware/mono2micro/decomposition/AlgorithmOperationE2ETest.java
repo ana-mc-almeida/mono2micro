@@ -9,11 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.HttpStatus;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.CohesionMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.CouplingMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
@@ -44,7 +44,7 @@ class AlgorithmOperationE2ETest {
 	private TestRestTemplate rest;
 
 	@Autowired
-	private OperationRepository operationRepository;
+	private MongoTemplate mongoTemplate;
 
 	@Autowired
 	private RepresentationRepository representationRepository;
@@ -82,7 +82,7 @@ class AlgorithmOperationE2ETest {
 
 		String output = pipeline.createClusterRepresentation(similarity);
 
-		Operation operation = operationRepository.findByOutput_Id(output).orElseThrow(AssertionError::new);
+		Operation operation = storedOperations().producerOf(output).orElseThrow(AssertionError::new);
 		assertThat(operation).isInstanceOf(SciPyOperation.class);
 		assertThat(((SciPyOperation) operation).getCutType()).isEqualTo("N");
 		assertThat(((SciPyOperation) operation).getCutValue()).isEqualTo(3);
@@ -104,7 +104,7 @@ class AlgorithmOperationE2ETest {
 
 		pipeline.deleteSimilarity(similarity);
 
-		assertThat(operationRepository.findByOutput_Id(output)).isEmpty();
+		assertThat(storedOperations().producerOf(output)).isEmpty();
 	}
 
 	@Test
@@ -117,8 +117,8 @@ class AlgorithmOperationE2ETest {
 
 		pipeline.deleteClusterRepresentation(output);
 
-		assertThat(operationRepository.findByOutput_Id(output)).isEmpty();
-		assertThat(operationRepository.findByOutput_Id(other)).as("the other run's operation").isPresent();
+		assertThat(storedOperations().producerOf(output)).isEmpty();
+		assertThat(storedOperations().producerOf(other)).as("the other run's operation").isPresent();
 		assertThat(pipeline.getClusterRepresentations(similarity)).extracting(cr -> cr.path("id").asText()).containsExactly(other);
 	}
 
@@ -132,6 +132,10 @@ class AlgorithmOperationE2ETest {
 
 		assertThat(pipeline.runOperation(similarity, body).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 		assertThat(pipeline.getClusterRepresentations(similarity)).isEmpty();
+	}
+
+	private StoredOperations storedOperations() {
+		return new StoredOperations(mongoTemplate);
 	}
 
 	private HttpDecompositionPipeline pipeline() {
