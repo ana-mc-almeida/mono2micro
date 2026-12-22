@@ -7,6 +7,7 @@ import React from "react";
 import {WeightsFactory} from "../weights/WeightsFactory";
 import Weights from "../weights/Weights";
 import {similarityBase} from "../../services/similarityRoutes";
+import {SimilaritySetting} from "./SimilarityKindDescription";
 
 const SIMILARITY_SCIPY_ACCESSES_REPOSITORY = 'SIMILARITY_SCIPY_ACCESSES_REPOSITORY';
 export {SIMILARITY_SCIPY_ACCESSES_REPOSITORY};
@@ -25,8 +26,8 @@ export default class SimilarityScipyAccessesAndRepository extends Similarity {
         this.profileId =            similarity.profileId               ||     null;
         this.profileName =          similarity.profileName             ||     null;
         this.linkageType =          similarity.linkageType             ||     "average";
-        this.tracesMaxLimit =       similarity.tracesMaxLimit          ||     0;
-        this.traceType =            similarity.traceType               ||     TraceType.ALL;
+        this.tracesMaxLimit =       similarity.settings?.[SimilaritySetting.TRACES_MAX_LIMIT]  ||     0;
+        this.traceType =            similarity.settings?.[SimilaritySetting.TRACE_TYPE]        ||     TraceType.ALL;
         this.weightsList =          WeightsFactory.getWeightsList(similarity.weightsList);
     }
 

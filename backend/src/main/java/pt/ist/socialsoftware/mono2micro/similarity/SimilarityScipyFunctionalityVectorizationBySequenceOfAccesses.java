@@ -15,7 +15,6 @@ import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEnti
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationSequenceOfAccessesWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
@@ -37,7 +36,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 
 	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses(String kindName, List<Representation> representations, String name,
 			SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto dto) {
-		super(kindName, representations, name, dto.getLinkageType(), dto.getWeightsList());
+		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getWeightsList());
 	}
 
 	@Override
@@ -69,16 +68,6 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		}
 
 		return true;
-	}
-
-	@Override
-	public int getTracesMaxLimit() {
-		return 0;
-	}
-
-	@Override
-	public Constants.TraceType getTraceType() {
-		return Constants.TraceType.ALL;
 	}
 
 	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {

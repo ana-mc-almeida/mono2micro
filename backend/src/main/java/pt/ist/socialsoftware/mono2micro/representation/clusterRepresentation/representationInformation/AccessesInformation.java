@@ -22,6 +22,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Loc
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.TraceDto;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
@@ -130,7 +131,7 @@ public class AccessesInformation extends RepresentationInformation {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		FunctionalityRepository functionalityRepository = ContextManager.get().getBean(FunctionalityRepository.class);
 
-		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
+		Similarity similarity = clusterRepresentation.getSimilarity();
 		AccessesRepresentation accesses = (AccessesRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(), ACCESSES);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
 		Set<String> profileFunctionalities = Profile.unitsOf(similarity.getProfile(), accesses, accessesFile);

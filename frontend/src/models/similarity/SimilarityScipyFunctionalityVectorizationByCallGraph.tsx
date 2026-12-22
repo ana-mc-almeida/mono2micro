@@ -6,6 +6,7 @@ import React from "react";
 import {WeightsFactory} from "../weights/WeightsFactory";
 import Weights from "../weights/Weights";
 import {similarityBase} from "../../services/similarityRoutes";
+import {SimilaritySetting} from "./SimilarityKindDescription";
 
 const SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH = 'SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH';
 export {SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH};
@@ -19,7 +20,7 @@ export default class SimilarityScipyFunctionalityVectorizationByCallGraph extend
         super(similarity);
         // Initializes default values if no previous value is provided
         this.linkageType =          similarity.linkageType             ||     "average";
-        this.depth =                similarity.depth                   ||     2;
+        this.depth =                similarity.settings?.[SimilaritySetting.MAX_DEPTH] ||  2;
         this.weightsList =          WeightsFactory.getWeightsList(similarity.weightsList);
     }
 

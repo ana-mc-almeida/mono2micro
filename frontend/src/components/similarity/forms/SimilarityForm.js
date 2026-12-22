@@ -52,9 +52,12 @@ export const SimilarityForm = ({softwareSystemId, kindName, status, onSubmit}) =
             type: kind.similarityType,
             profileId,
             linkageType,
-            ...(takes(SimilaritySetting.TRACES_MAX_LIMIT) && {tracesMaxLimit}),
-            ...(takes(SimilaritySetting.TRACE_TYPE) && {traceType}),
-            ...(takes(SimilaritySetting.MAX_DEPTH) && {depth}),
+            // Only the settings the kind declares: the backend refuses any other (D-054).
+            settings: {
+                ...(takes(SimilaritySetting.TRACES_MAX_LIMIT) && {[SimilaritySetting.TRACES_MAX_LIMIT]: tracesMaxLimit}),
+                ...(takes(SimilaritySetting.TRACE_TYPE) && {[SimilaritySetting.TRACE_TYPE]: traceType}),
+                ...(takes(SimilaritySetting.MAX_DEPTH) && {[SimilaritySetting.MAX_DEPTH]: depth}),
+            },
             ...(hasWeights && {weightsList}),
         });
     }

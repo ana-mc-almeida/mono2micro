@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.similarity;
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 
 import java.util.List;
@@ -13,14 +14,6 @@ import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctio
 public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends SimilarityDto {
 	private String linkageType;
 
-	/**
-	 * 2 when the request names none, as upstream: a recommendation has no depth, so its candidates' Similarities keep the domain class's
-	 * default. The form always sends one.
-	 */
-	// FIXME (Phase 2): a call-graph recommendation always runs with depth 2, which the architect can neither see nor choose; whether that is a bug
-	// is open (../implementation/docs/open-questions.md, "A call-graph recommendation's depth")
-	private int depth = 2;
-
 	private List<Weights> weightsList;
 
 	public SimilarityScipyFunctionalityVectorizationByCallGraphDto() { this.type = SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH; }
@@ -29,7 +22,6 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends Sim
 		super(similarity);
 		this.linkageType = similarity.getLinkageType();
 		this.weightsList = similarity.getWeightsList();
-		this.depth = similarity.getDepth();
 	}
 
 	@Override
@@ -40,7 +32,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends Sim
 	public String getName() {
 		if (this.name == null) {
 			this.name = namePrefix() + " "
-					+ "params" + "(" + this.linkageType + "," + this.depth + ") "
+					+ "params" + "(" + this.linkageType + "," + setting(SimilaritySetting.MAX_DEPTH) + ") "
 					+ this.weightsList.stream()
 							.map(weights -> weights.getName())
 							.collect(Collectors.joining(", "));
@@ -68,14 +60,6 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends Sim
 
 	public void setWeightsList(List<Weights> weightsList) {
 		this.weightsList = weightsList;
-	}
-
-	public int getDepth() {
-		return depth;
-	}
-
-	public void setDepth(int depth) {
-		this.depth = depth;
 	}
 
 }

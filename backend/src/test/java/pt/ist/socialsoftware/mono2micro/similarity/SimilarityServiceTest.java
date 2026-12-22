@@ -6,6 +6,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.ProfileService;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
@@ -13,6 +14,7 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresen
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
@@ -20,11 +22,18 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.RepositoryKind;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
+import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.StructureWeights;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
+import pt.ist.socialsoftware.mono2micro.utils.Constants.TraceType;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,14 +41,20 @@ import static org.mockito.Mockito.when;
 
 /**
  * Which representations a Similarity reads, at the {@link SimilarityService#resolveRepresentations} seam (D-016), and which requests
- * {@link SimilarityService#createSimilarity} refuses before computing anything. No Spring and no Mongo: the software system's
- * representations come from a mocked repository.
+ * {@link SimilarityService#createSimilarity} refuses, or answers with an existing Similarity, before computing anything. No Spring and no Mongo:
+ * the software system's representations and Similarities come from mocked repositories.
  */
 public class SimilarityServiceTest {
 	private static final String SYSTEM = "system";
 
 	@Mock
 	private RepresentationRepository representationRepository;
+
+	@Mock
+	private SimilarityRepository similarityRepository;
+
+	@Mock
+	private ProfileService profileService;
 
 	@InjectMocks
 	private SimilarityService similarityService;
@@ -104,6 +119,47 @@ public class SimilarityServiceTest {
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request)).isInstanceOf(IllegalArgumentException.class);
 	}
 
+	/** A setting the kind does not declare would be ignored, so the request is refused rather than answered with something else (D-054). */
+	@Test
+	public void aSettingTheKindDoesNotDeclareIsRefused() {
+		SimilarityScipyStructureDto request = new SimilarityScipyStructureDto();
+		request.setKindName(StructureKind.STRUCTURE);
+		request.setWeightsList(Collections.singletonList(new StructureWeights()));
+		request.setSettings(Collections.singletonMap(SimilaritySetting.MAX_DEPTH, 3));
+
+		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessage("The Structure kind takes the settings [TRACE_TYPE], not [MAX_DEPTH].");
+	}
+
+	/**
+	 * A request that leaves its settings out gets the kind's defaults, so it reuses the Similarity that was computed with them, not the one beside
+	 * it that differs in a setting. Nothing is computed.
+	 */
+	@Test
+	public void aRequestWithoutSettingsReusesTheSimilarityWithTheDefaults() throws Exception {
+		SoftwareSystem softwareSystem = new SoftwareSystem();
+		List<Representation> representations = Arrays.asList(idToEntity, accesses);
+		representations.forEach(representation -> representation.setSoftwareSystem(softwareSystem));
+		Similarity longestTraces = accessesSimilarity(representations, 0, TraceType.LONGEST);
+		Similarity tenTraces = accessesSimilarity(representations, 10, TraceType.ALL);
+		Similarity defaults = accessesSimilarity(representations, 0, TraceType.ALL);
+		when(representationRepository.findBySoftwareSystemId(SYSTEM)).thenReturn(representations);
+		when(similarityRepository.findByRepresentationsIn(representations)).thenReturn(Arrays.asList(longestTraces, tenTraces, defaults));
+
+		assertThat(similarityService.createSimilarity(SYSTEM, accessesRequest())).isSameAs(defaults);
+	}
+
+	/** An empty string is no number, so a number setting sent as one gets its default, like a setting left out. */
+	@Test
+	public void anEmptyNumberSettingGetsItsDefault() {
+		SimilarityScipyAccessesAndRepositoryDto request = accessesRequest();
+		request.setSettings(Collections.singletonMap(SimilaritySetting.TRACES_MAX_LIMIT, ""));
+
+		assertThat(request.getSettings()).isEmpty();
+		assertThat(new AccessesKind().settingsFor(request.getSettings())).containsEntry(SimilaritySetting.TRACES_MAX_LIMIT, 0);
+	}
+
 	@Test
 	public void aTypeTheKindIsNotComputedByIsRefused() {
 		SimilarityScipyStructureDto request = new SimilarityScipyStructureDto();
@@ -120,5 +176,22 @@ public class SimilarityServiceTest {
 		request.setKindName("Accesses and Structure");
 
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request)).isInstanceOf(IllegalArgumentException.class);
+	}
+
+	private static Similarity accessesSimilarity(List<Representation> representations, int tracesMaxLimit, TraceType traceType) {
+		Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
+		settings.put(SimilaritySetting.TRACES_MAX_LIMIT, tracesMaxLimit);
+		settings.put(SimilaritySetting.TRACE_TYPE, traceType);
+		SimilarityScipyAccessesAndRepositoryDto request = accessesRequest();
+		request.setSettings(settings);
+		return request.newSimilarity(representations);
+	}
+
+	private static SimilarityScipyAccessesAndRepositoryDto accessesRequest() {
+		SimilarityScipyAccessesAndRepositoryDto request = new SimilarityScipyAccessesAndRepositoryDto();
+		request.setKindName(AccessesKind.ACCESSES);
+		request.setLinkageType("average");
+		request.setWeightsList(Collections.singletonList(new AccessesWeights(25, 25, 25, 25)));
+		return request;
 	}
 }

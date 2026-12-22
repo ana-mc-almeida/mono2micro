@@ -30,7 +30,6 @@ import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructure;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.IOException;
@@ -130,11 +129,10 @@ public class StructureInformation extends RepresentationInformation {
 		Map<String, ArrayList<String>> entitiesContainedMap = mapEntitiesContained(jsonData);
 
 		/* Filter out all the primitive types */
-		SimilarityScipyStructure s = (SimilarityScipyStructure) clusterRepresentation.getSimilarity();
 		StructureRepresentation structure = (StructureRepresentation) Representation.ofSoftwareSystem(
 				clusterRepresentation.getSimilarity().getSoftwareSystem(),
 				STRUCTURE);
-		Set<String> entities = Profile.unitsOf(s.getProfile(), structure, structureFile.getBytes(StandardCharsets.UTF_8));
+		Set<String> entities = Profile.unitsOf(clusterRepresentation.getSimilarity().getProfile(), structure, structureFile.getBytes(StandardCharsets.UTF_8));
 		filterEntities(entitiesContainedMap, entities);
 
 		setEntitiesContained(entitiesContainedMap);

@@ -6,7 +6,9 @@ import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weig
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -47,6 +49,23 @@ public abstract class SimilarityKind implements VariableFeature {
 	/** The settings a request for this kind takes besides its linkage type, its profile and its weights, in the order its form shows them. */
 	public List<SimilaritySetting> settings() {
 		return Collections.emptyList();
+	}
+
+	/**
+	 * The settings a Similarity of this kind is computed with, for a request that sends {@code requested}: each setting the kind declares, at its
+	 * default when the request sends none.
+	 *
+	 * @throws IllegalArgumentException
+	 * if {@code requested} has a setting this kind does not declare: the kind would ignore it (D-054)
+	 */
+	public Map<SimilaritySetting, Object> settingsFor(Map<SimilaritySetting, Object> requested) {
+		if (!settings().containsAll(requested.keySet()))
+			throw new IllegalArgumentException("The " + SelfRegistration.nameOf(this) + " kind takes the settings " + settings()
+					+ ", not " + requested.keySet() + ".");
+		Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
+		for (SimilaritySetting setting : settings())
+			settings.put(setting, setting.valueIn(requested));
+		return settings;
 	}
 
 	/**

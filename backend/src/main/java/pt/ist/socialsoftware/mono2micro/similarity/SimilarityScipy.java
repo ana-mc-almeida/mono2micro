@@ -14,8 +14,8 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddings
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.IOException;
@@ -34,8 +34,15 @@ public abstract class SimilarityScipy extends Similarity {
 
 	public SimilarityScipy() {}
 
-	public SimilarityScipy(String kindName, List<Representation> representations, String name, String linkageType, List<Weights> weightsList) {
-		super(kindName, representations, name);
+	public SimilarityScipy(
+			String kindName,
+			List<Representation> representations,
+			String name,
+			Map<SimilaritySetting, Object> settings,
+			String linkageType,
+			List<Weights> weightsList
+	) {
+		super(kindName, representations, name, settings);
 		this.linkageType = linkageType;
 		this.weightsList = weightsList;
 	}
@@ -135,10 +142,6 @@ public abstract class SimilarityScipy extends Similarity {
 	public void setDendrogram(Dendrogram dendrogram) {
 		this.dendrogram = dendrogram;
 	}
-
-	public abstract int getTracesMaxLimit();
-
-	public abstract Constants.TraceType getTraceType();
 
 	public abstract void generate(GridFsService gridFsService, Similarity similarity) throws Exception;
 

@@ -11,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEnti
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
@@ -28,27 +27,16 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 	private static final int INTERVAL = 100;
 	private static final int STEP = 10;
 
-	private int depth = 2;
-
 	public SimilarityScipyFunctionalityVectorizationByCallGraph() {}
 
 	public SimilarityScipyFunctionalityVectorizationByCallGraph(String kindName, List<Representation> representations, String name,
 			SimilarityScipyFunctionalityVectorizationByCallGraphDto dto) {
-		super(kindName, representations, name, dto.getLinkageType(), dto.getWeightsList());
-		this.depth = dto.getDepth();
+		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getWeightsList());
 	}
 
 	@Override
 	public SimilarityDto toDto() {
 		return new SimilarityScipyFunctionalityVectorizationByCallGraphDto(this);
-	}
-
-	public int getDepth() {
-		return depth;
-	}
-
-	public void setDepth(int depth) {
-		this.depth = depth;
 	}
 
 	@Override
@@ -75,16 +63,6 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 		}
 
 		return true;
-	}
-
-	@Override
-	public int getTracesMaxLimit() {
-		return 0;
-	}
-
-	@Override
-	public Constants.TraceType getTraceType() {
-		return Constants.TraceType.ALL;
 	}
 
 	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
@@ -125,7 +103,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 
 					if (method.getString("type").equals("Controller")) {
 
-						Acumulator acumulator = getMethodCallsVectors(packages, classType, method, this.depth);
+						Acumulator acumulator = getMethodCallsVectors(packages, classType, method, getMaxDepth());
 
 						if (acumulator.getCount() > 0) {
 							vectorDivision(acumulator.getSum(), acumulator.getCount());

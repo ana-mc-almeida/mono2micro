@@ -24,6 +24,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.WeightsFactory;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
@@ -42,7 +43,7 @@ import static pt.ist.socialsoftware.mono2micro.utils.Constants.SCRIPTS_ADDRESS;
 public class RecommendMatrixSciPy extends Recommendation {
 	private static final int MIN_CLUSTERS = 3, CLUSTER_STEP = 1;
 	/**
-	 * Reads a candidate's request as the controller reads the frontend's: with the self-registered subtypes, ignoring the settings a type lacks.
+	 * Reads a candidate's request as the controller reads the frontend's: with the self-registered subtypes, ignoring the fields a type lacks.
 	 * Its own mapper, because a domain object cannot be handed Spring's.
 	 */
 	private static final ObjectMapper JSON = new ObjectMapper()
@@ -347,8 +348,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		request.put("kindName", getKindName());
 		request.put("profileId", getProfileId());
 		request.put("linkageType", linkageType);
-		request.put("traceType", traceType == null ? null : traceType.name());
-		request.put("tracesMaxLimit", tracesMaxLimit);
+		request.set("settings", JSON.valueToTree(candidateSettings()));
 		request.set("weightsList", JSON.valueToTree(weightsList));
 		try {
 			SimilarityDto candidate = JSON.treeToValue(request, SimilarityDto.class);
@@ -359,5 +359,18 @@ public class RecommendMatrixSciPy extends Recommendation {
 		} catch (JsonProcessingException e) {
 			throw new IllegalStateException("A " + getKindName() + " recommendation cannot describe its candidates' Similarity.", e);
 		}
+	}
+
+	/**
+	 * The settings a candidate's Similarity is requested with: the kind's, at this recommendation's values. Its form asks for both trace settings
+	 * whatever the kind, so those the kind does not declare are left out.
+	 */
+	private Map<SimilaritySetting, Object> candidateSettings() {
+		SimilarityKind kind = SimilarityKind.getByName(getKindName());
+		Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
+		settings.put(SimilaritySetting.TRACES_MAX_LIMIT, tracesMaxLimit);
+		settings.put(SimilaritySetting.TRACE_TYPE, traceType);
+		settings.keySet().retainAll(kind.settings());
+		return kind.settingsFor(SimilaritySetting.plainValues(settings));
 	}
 }

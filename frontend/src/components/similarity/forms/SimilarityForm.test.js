@@ -11,6 +11,8 @@ import { cardOf } from '../../../testing/screenReaders';
 // controls, defaults), when Generate is enabled, the exact body it posts, and the
 // card a Similarity of its kind shows: so these are ticket 23's "screens unchanged"
 // check, and every difference from upstream is named by the ticket that made it.
+// Ticket 44: every body and Similarity carries its settings in one `settings` object,
+// keyed by the kind's setting (upstream: the fields tracesMaxLimit, traceType and depth).
 
 const AT = '/softwareSystems/sys1';
 const SIMILARITIES_URL = 'GET /softwareSystems/sys1/similarities';
@@ -399,8 +401,7 @@ describe('the Similarity form for the Accesses kind', () => {
             }],
             profileId: null,
             linkageType: 'average',
-            tracesMaxLimit: 0,
-            traceType: 'ALL',
+            settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
         });
     });
 
@@ -432,8 +433,7 @@ describe('the Similarity form for the Accesses kind', () => {
         expect(backend.bodyOf(CREATE)).toEqual(expect.objectContaining({
             profileId: 'p2',
             linkageType: 'complete',
-            tracesMaxLimit: 5,
-            traceType: 'WITH_MORE_DIFFERENT_ACCESSES',
+            settings: { TRACES_MAX_LIMIT: 5, TRACE_TYPE: 'WITH_MORE_DIFFERENT_ACCESSES' },
         }));
         expect(backend.bodyOf(CREATE).weightsList[0]).toEqual(expect.objectContaining({
             accessMetricWeight: 40, writeMetricWeight: 10, readMetricWeight: 25, sequenceMetricWeight: 25,
@@ -448,7 +448,9 @@ describe('the Similarity form for the Accesses kind', () => {
         await user.click(screen.getByRole('button', { name: GENERATE }));
 
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
-        expect(backend.bodyOf(CREATE)).toEqual(expect.objectContaining({ linkageType: 'single', traceType: 'LONGEST' }));
+        expect(backend.bodyOf(CREATE)).toEqual(expect.objectContaining({
+            linkageType: 'single', settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'LONGEST' },
+        }));
     });
 
     it('enables Generate only while the weights sum to 100', async () => {
@@ -478,11 +480,11 @@ describe('the Similarity form for the Accesses kind', () => {
     it('shows each Similarity as a card with profile, traces, trace type, linkage and weights', async () => {
         backend.on(SIMILARITIES_URL, [
             similarity('SIMILARITY_SCIPY_ACCESSES_REPOSITORY', 'sim1', {
-                profileId: null, profileName: null, linkageType: 'average', tracesMaxLimit: 0, traceType: 'ALL',
+                profileId: null, profileName: null, linkageType: 'average', settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
                 weightsList: [ACCESSES_WEIGHTS(25, 25, 25, 25)],
             }),
             similarity('SIMILARITY_SCIPY_ACCESSES_REPOSITORY', 'sim2', {
-                profileId: 'p1', profileName: 'Login', linkageType: 'average', tracesMaxLimit: 0, traceType: 'ALL',
+                profileId: 'p1', profileName: 'Login', linkageType: 'average', settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
                 weightsList: [ACCESSES_WEIGHTS(25, 25, 25, 25)],
             }),
         ]);
@@ -543,8 +545,7 @@ describe('the Similarity form for the Repository kind', () => {
             }],
             profileId: null,
             linkageType: 'average',
-            tracesMaxLimit: 0,
-            traceType: 'ALL',
+            settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
         });
     });
 });
@@ -598,7 +599,7 @@ describe('the Similarity form for the Accesses and Repository kind', () => {
     it('shows both weights on the card', async () => {
         backend.on(SIMILARITIES_URL, [similarity('SIMILARITY_SCIPY_ACCESSES_REPOSITORY', 'sim1', {
             kindName: 'Accesses and Repository', profileId: 'p2', profileName: 'Big Functionalities',
-            linkageType: 'complete', tracesMaxLimit: 10, traceType: 'LONGEST',
+            linkageType: 'complete', settings: { TRACES_MAX_LIMIT: 10, TRACE_TYPE: 'LONGEST' },
             weightsList: [ACCESSES_WEIGHTS(17, 17, 17, 17), REPOSITORY_WEIGHTS(16, 16)],
         })]);
         renderAt(AT);
@@ -672,7 +673,7 @@ describe('the Similarity form for the Structure kind', () => {
             }],
             profileId: null,
             linkageType: 'average',
-            traceType: 'ALL',
+            settings: { TRACE_TYPE: 'ALL' },
         });
     });
 
@@ -691,7 +692,7 @@ describe('the Similarity form for the Structure kind', () => {
 
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
         const body = backend.bodyOf(CREATE);
-        expect(body).toEqual(expect.objectContaining({ profileId: 'p2', linkageType: 'single', traceType: 'LONGEST' }));
+        expect(body).toEqual(expect.objectContaining({ profileId: 'p2', linkageType: 'single', settings: { TRACE_TYPE: 'LONGEST' } }));
         expect(body.weightsList[0]).toEqual(expect.objectContaining({ oneToOneWeight: 50, oneToManyWeight: 33, heritageWeight: 17 }));
     });
 
@@ -699,7 +700,7 @@ describe('the Similarity form for the Structure kind', () => {
         // U14, still present (models/similarity/SimilarityScipyStructure.tsx): the card shows
         // neither the profile, the linkage type nor the type of traces it was made with.
         backend.on(SIMILARITIES_URL, [similarity('SIMILARITY_SCIPY_STRUCTURE', 'sim1', {
-            kindName: 'Structure', profileId: 'p1', profileName: 'Login', linkageType: 'average', traceType: 'ALL',
+            kindName: 'Structure', profileId: 'p1', profileName: 'Login', linkageType: 'average', settings: { TRACE_TYPE: 'ALL' },
             weightsList: [{ type: 'STRUCTURE_WEIGHTS', oneToOneWeight: 33, oneToManyWeight: 33, heritageWeight: 34 }],
         })]);
         renderAt(AT);
@@ -743,7 +744,7 @@ describe.each([
         await user.click(screen.getByRole('button', { name: GENERATE }));
 
         await waitFor(() => expect(backend.sent()).toEqual([...ON_OPENING, ...choosing(kind), ...RELOADED]));
-        expect(backend.bodyOf(CREATE)).toEqual({ kindName: kind, type, profileId: null, linkageType: 'average' });
+        expect(backend.bodyOf(CREATE)).toEqual({ kindName: kind, type, profileId: null, linkageType: 'average', settings: {} });
     });
 
     it('posts the chosen linkage', async () => {
@@ -753,7 +754,7 @@ describe.each([
         await user.click(screen.getByRole('button', { name: GENERATE }));
 
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
-        expect(backend.bodyOf(CREATE)).toEqual({ kindName: kind, type, profileId: null, linkageType: otherLinkage });
+        expect(backend.bodyOf(CREATE)).toEqual({ kindName: kind, type, profileId: null, linkageType: otherLinkage, settings: {} });
     });
 
     it('shows each Similarity as a card with its linkage type', async () => {
@@ -816,7 +817,7 @@ describe('the Similarity form for the Functionality Vectorization Call Graph kin
             type: 'SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH',
             profileId: null,
             linkageType: 'average',
-            depth: 3,
+            settings: { MAX_DEPTH: 3 },
             weightsList: [{
                 type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS', numberOfWeights: 4,
                 weightsLabel: { controllersWeight: 'Controllers Weight', servicesWeight: 'Services Weight', intermediateMethodsWeight: 'Intermediate Methods Weight', entitiesWeight: 'Entities Weight' },
@@ -836,7 +837,7 @@ describe('the Similarity form for the Functionality Vectorization Call Graph kin
 
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
         const body = backend.bodyOf(CREATE);
-        expect(body).toEqual(expect.objectContaining({ linkageType: 'single', depth: 2 }));
+        expect(body).toEqual(expect.objectContaining({ linkageType: 'single', settings: { MAX_DEPTH: 2 } }));
         expect(body.weightsList[0]).toEqual(expect.objectContaining({
             controllersWeight: 40, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 10,
         }));
@@ -844,7 +845,7 @@ describe('the Similarity form for the Functionality Vectorization Call Graph kin
 
     it('shows each Similarity as a card with linkage type, depth and weights', async () => {
         backend.on(SIMILARITIES_URL, [similarity('SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH', 'sim1', {
-            kindName: KIND, linkageType: 'average', depth: 3,
+            kindName: KIND, linkageType: 'average', settings: { MAX_DEPTH: 3 },
             weightsList: [{ type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS', controllersWeight: 25, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 25 }],
         })]);
         renderAt(AT);
@@ -903,6 +904,7 @@ describe('the Similarity form for the Functionality Vectorization Sequence Acces
             type: 'SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES',
             profileId: null,
             linkageType: 'average',
+            settings: {},
             weightsList: [{
                 type: 'FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS', numberOfWeights: 2,
                 weightsLabel: { readMetricWeight: 'Read Weight', writeMetricWeight: 'Write Weight' },

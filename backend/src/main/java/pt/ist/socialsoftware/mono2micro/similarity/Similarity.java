@@ -9,7 +9,10 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.rep
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
+import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -38,14 +41,17 @@ public abstract class Similarity {
 	/** The profile that scopes this Similarity, or null for none: then it is built on every unit (D-017). */
 	@DBRef(lazy = true)
 	private Profile profile;
+	/** The settings its kind declares, each with a plain value (see {@link SimilaritySetting}). */
+	private Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
 
 	public Similarity() {}
 
-	public Similarity(String kindName, List<Representation> representations, String name) {
+	public Similarity(String kindName, List<Representation> representations, String name, Map<SimilaritySetting, Object> settings) {
 		Representation.softwareSystemOf(representations); // refuses none, or a mix of software systems
 		this.kindName = kindName;
 		this.representations = representations;
 		this.name = name;
+		this.settings = settings;
 	}
 
 	public String getId() {
@@ -106,6 +112,22 @@ public abstract class Similarity {
 		return Profile.idOf(profile);
 	}
 
+	public Map<SimilaritySetting, Object> getSettings() {
+		return settings;
+	}
+
+	public int getTracesMaxLimit() {
+		return (Integer) SimilaritySetting.TRACES_MAX_LIMIT.valueIn(settings);
+	}
+
+	public Constants.TraceType getTraceType() {
+		return Constants.TraceType.valueOf((String) SimilaritySetting.TRACE_TYPE.valueIn(settings));
+	}
+
+	public int getMaxDepth() {
+		return (Integer) SimilaritySetting.MAX_DEPTH.valueIn(settings);
+	}
+
 	/** The description of this Similarity, by the request type of its own type. */
 	public abstract SimilarityDto toDto();
 
@@ -117,6 +139,11 @@ public abstract class Similarity {
 
 	/** Whether this Similarity is the one {@code dto} requests, so that the request reuses it. */
 	public abstract boolean equalsDto(SimilarityDto dto);
+
+	/** Whether {@code dto} requests the settings it is computed with. */
+	protected boolean sameSettings(SimilarityDto dto) {
+		return dto.getSettings().equals(settings);
+	}
 
 	/** The part of {@link #equalsDto} every Similarity shares: the same kind and representations. */
 	protected boolean sameSource(SimilarityDto dto) {

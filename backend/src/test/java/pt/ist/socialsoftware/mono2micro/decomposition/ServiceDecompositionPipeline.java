@@ -15,15 +15,16 @@ import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityV
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructureDto;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationSequenceOfAccessesWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.StructureWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -112,22 +113,26 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	 * Builds the DTO subclass the variant requires.
 	 *
 	 * <p>A switch rather than a shared setter list because the six DTOs genuinely differ:
-	 * the class and entity vectorization DTOs carry <em>only</em> {@code linkageType}, the
-	 * structure DTO has no {@code tracesMaxLimit}, and the call-graph DTO adds {@code depth}.
+	 * the class and entity vectorization DTOs carry <em>only</em> {@code linkageType}, and the others
+	 * their weights too.
 	 * Constructing them directly is also why this implementation never exercises the
 	 * {@code @JsonSubTypes} dispatch that {@link HttpDecompositionPipeline} does.
 	 */
 	private SimilarityDto similarityDto(SimilarityCase similarityCase) {
-		Map<String, Object> extra = similarityCase.extraSimilarityFields();
+		SimilarityDto dto = similarityDtoOfItsType(similarityCase);
+		dto.setProfileId(similarityCase.profileId());
+		Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
+		similarityCase.settings().forEach((name, value) -> settings.put(SimilaritySetting.valueOf(name), value));
+		dto.setSettings(settings);
+		return dto;
+	}
 
+	private SimilarityDto similarityDtoOfItsType(SimilarityCase similarityCase) {
 		switch (similarityCase.similarityType()) {
 		case SimilarityCase.SIMILARITY_ACCESSES_REPOSITORY: {
 			SimilarityScipyAccessesAndRepositoryDto dto = new SimilarityScipyAccessesAndRepositoryDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setProfileId((String) extra.get("profileId"));
-			dto.setTracesMaxLimit((Integer) extra.get("tracesMaxLimit"));
-			dto.setTraceType(Constants.TraceType.valueOf((String) extra.get("traceType")));
 			dto.setWeightsList(weightsList(similarityCase));
 			return dto;
 		}
@@ -135,8 +140,6 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 			SimilarityScipyStructureDto dto = new SimilarityScipyStructureDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setProfileId((String) extra.get("profileId"));
-			dto.setTraceType(Constants.TraceType.valueOf((String) extra.get("traceType")));
 			dto.setWeightsList(weightsList(similarityCase));
 			return dto;
 		}
@@ -156,7 +159,6 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 			SimilarityScipyFunctionalityVectorizationByCallGraphDto dto = new SimilarityScipyFunctionalityVectorizationByCallGraphDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setDepth((Integer) extra.get("depth"));
 			dto.setWeightsList(weightsList(similarityCase));
 			return dto;
 		}

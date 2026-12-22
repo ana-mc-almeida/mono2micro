@@ -93,7 +93,7 @@ public class SimilarityService {
 	 * Returns the new Similarity of the requested kind on the software system, or the existing one equal to the request.
 	 *
 	 * @throws IllegalArgumentException
-	 * if no kind has the requested name, or the request's type or weights are not the ones its kind is computed with
+	 * if no kind has the requested name, or the request's type, weights or settings are not the ones its kind is computed with
 	 * @throws pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException
 	 * if the software system's representations do not offer the requested kind
 	 */
@@ -103,6 +103,7 @@ public class SimilarityService {
 			throw new IllegalArgumentException("The " + similarityDto.getKindName() + " kind is computed by " + kind.similarityType()
 					+ ", not " + similarityDto.getType() + ".");
 		kind.requireWeights(similarityDto.weightsTypes());
+		similarityDto.setSettings(kind.settingsFor(similarityDto.getSettings()));
 		List<Representation> representations = resolveRepresentations(kind, softwareSystemId);
 		similarityDto.setSoftwareSystemId(softwareSystemId);
 		similarityDto.setRepresentationIds(representations.stream().map(Representation::getId).collect(Collectors.toList()));

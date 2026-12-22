@@ -14,7 +14,10 @@ import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepositoryDto;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
@@ -22,9 +25,11 @@ import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 /**
  * A recommendation builds the request for each candidate's Similarity itself, as the frontend builds a Similarity request (D-029 item 10): of the
@@ -59,9 +64,22 @@ class CandidateRequestTest {
 		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation.candidateRequest(weights);
 
 		assertThat(request.getLinkageType()).isEqualTo("average");
-		assertThat(request.getTraceType()).isEqualTo(Constants.TraceType.LONGEST);
-		assertThat(request.getTracesMaxLimit()).isEqualTo(7);
+		assertThat(request.getSettings()).containsOnly(entry(SimilaritySetting.TRACES_MAX_LIMIT, 7), entry(SimilaritySetting.TRACE_TYPE, "LONGEST"));
 		assertThat(request.getWeightsList()).isEqualTo(weights);
+	}
+
+	/** The recommendation's form asks for both trace settings whatever the kind, and a request with one its kind does not declare is refused (D-054). */
+	@Test
+	void theRequestLeavesOutTheSettingsItsKindDoesNotDeclare() {
+		assertThat(settingsOfACandidate(StructureKind.STRUCTURE)).containsOnly(entry(SimilaritySetting.TRACE_TYPE, "LONGEST"));
+		assertThat(settingsOfACandidate(ClassVectorizationKind.CLASS_VECTORIZATION)).isEmpty();
+	}
+
+	private static Map<SimilaritySetting, Object> settingsOfACandidate(String kindName) {
+		RecommendMatrixSciPy recommendation = recommendation(kindName);
+		recommendation.setTraceType(Constants.TraceType.LONGEST);
+		recommendation.setTracesMaxLimit(7);
+		return recommendation.candidateRequest(Collections.emptyList()).getSettings();
 	}
 
 	/**
@@ -76,7 +94,7 @@ class CandidateRequestTest {
 		SimilarityScipyFunctionalityVectorizationByCallGraph candidate = (SimilarityScipyFunctionalityVectorizationByCallGraph) recommendation
 				.candidateRequest(Collections.emptyList()).newSimilarity(recommendation.getRepresentations());
 
-		assertThat(candidate.getDepth()).isEqualTo(2);
+		assertThat(candidate.getMaxDepth()).isEqualTo(2);
 	}
 
 	static Stream<String> kindNames() {

@@ -10,7 +10,6 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
@@ -24,17 +23,15 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 	private static final int INTERVAL = 100;
 	private static final int STEP = 10;
 
-	// Used during Similarity Generation
-	private int tracesMaxLimit;
-	private Constants.TraceType traceType;
-
 	public SimilarityScipyAccessesAndRepository() {}
 
-	public SimilarityScipyAccessesAndRepository(String kindName, List<Representation> representations, String name,
-			SimilarityScipyAccessesAndRepositoryDto dto) {
-		super(kindName, representations, name, dto.getLinkageType(), dto.getWeightsList());
-		this.tracesMaxLimit = dto.getTracesMaxLimit();
-		this.traceType = dto.getTraceType();
+	public SimilarityScipyAccessesAndRepository(
+			String kindName,
+			List<Representation> representations,
+			String name,
+			SimilarityScipyAccessesAndRepositoryDto dto
+	) {
+		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getWeightsList());
 	}
 
 	@Override
@@ -55,8 +52,7 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 		SimilarityScipyAccessesAndRepositoryDto similarityDto = (SimilarityScipyAccessesAndRepositoryDto) dto;
 		return sameSource(similarityDto) &&
 				Objects.equals(similarityDto.getProfileId(), getProfileId()) &&
-				similarityDto.getTracesMaxLimit() == this.tracesMaxLimit &&
-				similarityDto.getTraceType() == this.traceType &&
+				sameSettings(similarityDto) &&
 				similarityDto.getLinkageType().equals(this.linkageType) &&
 				equalWeights(similarityDto.getWeightsList());
 	}
@@ -69,22 +65,6 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 		}
 
 		return true;
-	}
-
-	public int getTracesMaxLimit() {
-		return tracesMaxLimit;
-	}
-
-	public void setTracesMaxLimit(int tracesMaxLimit) {
-		this.tracesMaxLimit = tracesMaxLimit;
-	}
-
-	public Constants.TraceType getTraceType() {
-		return traceType;
-	}
-
-	public void setTraceType(Constants.TraceType traceType) {
-		this.traceType = traceType;
 	}
 
 	private int getTotalNumberOfWeights() {

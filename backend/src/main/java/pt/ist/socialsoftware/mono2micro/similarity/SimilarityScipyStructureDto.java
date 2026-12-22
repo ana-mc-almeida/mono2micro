@@ -2,8 +2,8 @@ package pt.ist.socialsoftware.mono2micro.similarity;
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,7 +14,6 @@ import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructu
 public class SimilarityScipyStructureDto extends SimilarityDto {
 	private List<Weights> weightsList;
 	private String linkageType;
-	private Constants.TraceType traceType;
 
 	public SimilarityScipyStructureDto() { this.type = SIMILARITY_SCIPY_STRUCTURE; }
 
@@ -22,7 +21,6 @@ public class SimilarityScipyStructureDto extends SimilarityDto {
 		super(similarity);
 		this.weightsList = similarity.getWeightsList();
 		this.linkageType = similarity.getLinkageType();
-		this.traceType = similarity.getTraceType();
 	}
 
 	@Override
@@ -33,7 +31,7 @@ public class SimilarityScipyStructureDto extends SimilarityDto {
 	public String getName() {
 		if (this.name == null) {
 			this.name = namePrefix() + " "
-					+ "params" + "(" + profileLabel() + "," + this.linkageType + "," + this.traceType + ") "
+					+ "params" + "(" + profileLabel() + "," + this.linkageType + "," + setting(SimilaritySetting.TRACE_TYPE) + ") "
 					+ this.weightsList.stream()
 							.map(weights -> weights.getName())
 							.collect(Collectors.joining(", "));
@@ -61,14 +59,6 @@ public class SimilarityScipyStructureDto extends SimilarityDto {
 
 	public void setLinkageType(String linkageType) {
 		this.linkageType = linkageType;
-	}
-
-	public Constants.TraceType getTraceType() {
-		return traceType;
-	}
-
-	public void setTraceType(Constants.TraceType traceType) {
-		this.traceType = traceType;
 	}
 
 }

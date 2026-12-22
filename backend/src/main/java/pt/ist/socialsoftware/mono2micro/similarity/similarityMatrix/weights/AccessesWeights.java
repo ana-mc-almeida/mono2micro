@@ -12,7 +12,6 @@ import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPy;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepository;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.FunctionalityTracesIterator;
 import pt.ist.socialsoftware.mono2micro.utils.Pair;
@@ -134,9 +133,8 @@ public class AccessesWeights extends Weights {
 	@Override
 	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
 			throws IOException, JSONException {
-		SimilarityScipyAccessesAndRepository s = (SimilarityScipyAccessesAndRepository) similarity;
-		fillMatrixFromAccesses(gridFsService, similarity.getSoftwareSystem(), s.getProfile(), rawMatrix, fillFromIndex, s.getTraceType(),
-				s.getTracesMaxLimit());
+		fillMatrixFromAccesses(gridFsService, similarity.getSoftwareSystem(), similarity.getProfile(), rawMatrix, fillFromIndex, similarity.getTraceType(),
+				similarity.getTracesMaxLimit());
 	}
 
 	@Override

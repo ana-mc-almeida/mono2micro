@@ -10,7 +10,6 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
@@ -24,14 +23,10 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 	private static final int INTERVAL = 100;
 	private static final int STEP = 10;
 
-	// Used during Similarity Generation
-	private Constants.TraceType traceType;
-
 	public SimilarityScipyStructure() {}
 
 	public SimilarityScipyStructure(String kindName, List<Representation> representations, String name, SimilarityScipyStructureDto dto) {
-		super(kindName, representations, name, dto.getLinkageType(), dto.getWeightsList());
-		this.traceType = dto.getTraceType();
+		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getWeightsList());
 	}
 
 	@Override
@@ -84,20 +79,6 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 				allWeightsAsArray[i++] = weight;
 		}
 		return allWeightsAsArray;
-	}
-
-	@Override
-	public int getTracesMaxLimit() {
-		return 0;
-	}
-
-	@Override
-	public Constants.TraceType getTraceType() {
-		return traceType;
-	}
-
-	public void setTraceType(Constants.TraceType traceType) {
-		this.traceType = traceType;
 	}
 
 	@Override

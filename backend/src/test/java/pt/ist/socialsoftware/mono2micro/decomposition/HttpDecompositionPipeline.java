@@ -122,7 +122,8 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		body.put("type", similarityCase.similarityType());
 		body.put("kindName", kindName);
 		body.put("linkageType", "average");
-		body.putAll(similarityCase.extraSimilarityFields());
+		body.put("profileId", similarityCase.profileId());
+		body.put("settings", similarityCase.settings());
 
 		// Class and Entity Vectorization take no weights: their DTOs have no such field, and
 		// sending one would be silently dropped rather than rejected.

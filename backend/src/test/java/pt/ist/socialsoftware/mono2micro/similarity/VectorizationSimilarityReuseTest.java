@@ -14,6 +14,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.EntityVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 import java.util.Arrays;
@@ -139,7 +140,7 @@ class VectorizationSimilarityReuseTest {
 		SimilarityScipyFunctionalityVectorizationByCallGraphDto dto = sourced(new SimilarityScipyFunctionalityVectorizationByCallGraphDto(),
 				FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH);
 		dto.setLinkageType(linkageType);
-		dto.setDepth(depth);
+		dto.setSettings(Collections.singletonMap(SimilaritySetting.MAX_DEPTH, depth));
 		dto.setWeightsList(Collections.singletonList(
 				new FunctionalityVectorizationCallGraphWeights(controllersWeight, 25, 25, 75 - controllersWeight)));
 		return dto;

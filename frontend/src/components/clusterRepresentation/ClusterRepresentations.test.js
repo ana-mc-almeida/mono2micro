@@ -17,8 +17,7 @@ const SIMILARITY = {
     type: 'SIMILARITY_SCIPY_ACCESSES_REPOSITORY',
     name: 'sim1',
     linkageType: 'average',
-    tracesMaxLimit: 0,
-    traceType: 'ALL',
+    settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
     weightsList: [
         { type: 'ACCESSES_WEIGHTS', accessMetricWeight: 25, writeMetricWeight: 25, readMetricWeight: 25, sequenceMetricWeight: 25 },
     ],

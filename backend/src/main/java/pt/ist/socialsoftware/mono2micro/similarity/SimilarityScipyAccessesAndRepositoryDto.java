@@ -2,8 +2,8 @@ package pt.ist.socialsoftware.mono2micro.similarity;
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,8 +14,6 @@ import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccesse
 public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {
 	private List<Weights> weightsList;
 	private String linkageType;
-	private int tracesMaxLimit;
-	private Constants.TraceType traceType;
 
 	public SimilarityScipyAccessesAndRepositoryDto() { this.type = SIMILARITY_SCIPY_ACCESSES_REPOSITORY; }
 
@@ -23,8 +21,6 @@ public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {
 		super(similarity);
 		this.weightsList = similarity.getWeightsList();
 		this.linkageType = similarity.getLinkageType();
-		this.tracesMaxLimit = similarity.getTracesMaxLimit();
-		this.traceType = similarity.getTraceType();
 	}
 
 	@Override
@@ -35,7 +31,8 @@ public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {
 	public String getName() {
 		if (this.name == null) {
 			this.name = namePrefix() + " "
-					+ "params" + "(" + this.linkageType + "," + profileLabel() + "," + this.tracesMaxLimit + "," + this.traceType + ") "
+					+ "params" + "(" + this.linkageType + "," + profileLabel() + "," + setting(SimilaritySetting.TRACES_MAX_LIMIT) + ","
+					+ setting(SimilaritySetting.TRACE_TYPE) + ") "
 					+ this.weightsList.stream()
 							.map(weights -> weights.getName())
 							.collect(Collectors.joining(", "));
@@ -55,22 +52,6 @@ public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {
 
 	public void setWeightsList(List<Weights> weightsList) {
 		this.weightsList = weightsList;
-	}
-
-	public int getTracesMaxLimit() {
-		return tracesMaxLimit;
-	}
-
-	public void setTracesMaxLimit(int tracesMaxLimit) {
-		this.tracesMaxLimit = tracesMaxLimit;
-	}
-
-	public Constants.TraceType getTraceType() {
-		return traceType;
-	}
-
-	public void setTraceType(Constants.TraceType traceType) {
-		this.traceType = traceType;
 	}
 
 	public String getLinkageType() {

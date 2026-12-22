@@ -5,10 +5,13 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -30,10 +33,12 @@ public abstract class SimilarityDto {
 	/** Null for no profile: the Similarity is built on every unit (D-017). */
 	String profileId;
 	String profileName;
+	/** The settings its kind declares, each with a plain value (see {@link SimilaritySetting}). */
+	private Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
 
 	protected SimilarityDto() {}
 
-	/** Describes what every Similarity holds: its id, software system, kind, representations, name, type and profile. */
+	/** Describes what every Similarity holds: its id, software system, kind, representations, name, type, profile and settings. */
 	protected SimilarityDto(Similarity similarity) {
 		this.id = similarity.getId();
 		this.softwareSystemId = similarity.getSoftwareSystem().getId();
@@ -42,6 +47,7 @@ public abstract class SimilarityDto {
 		this.name = similarity.getName();
 		this.type = similarity.getType();
 		copyProfile(similarity.getProfile());
+		this.settings = similarity.getSettings();
 	}
 
 	/** A new Similarity of this request's type, reading {@code representations}, which are those its kind requires. Not yet computed or saved. */
@@ -77,6 +83,20 @@ public abstract class SimilarityDto {
 
 	public void setRepresentationIds(List<String> representationIds) {
 		this.representationIds = representationIds;
+	}
+
+	public Map<SimilaritySetting, Object> getSettings() {
+		return settings;
+	}
+
+	/** Throws {@link IllegalArgumentException} for a value its setting does not take. */
+	public void setSettings(Map<SimilaritySetting, Object> settings) {
+		this.settings = SimilaritySetting.plainValues(settings);
+	}
+
+	/** The setting's value as the generated name shows it. */
+	protected Object setting(SimilaritySetting setting) {
+		return setting.valueIn(settings);
 	}
 
 	/** The types of the weights the request sends, in order, which must be the ones its kind is computed with (D-013). */
