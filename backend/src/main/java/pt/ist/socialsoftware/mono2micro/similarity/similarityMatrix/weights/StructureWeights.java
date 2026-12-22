@@ -9,10 +9,8 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Acc
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FieldDto;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
-import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPy;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructure;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 import pt.ist.socialsoftware.mono2micro.utils.Pair;
@@ -115,15 +113,13 @@ public class StructureWeights extends Weights {
 	@Override
 	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
 			throws IOException, JSONException {
-		SimilarityScipyStructure s = (SimilarityScipyStructure) similarity;
-		fillMatrixFromStructure(gridFsService, similarity.getSoftwareSystem(), s.getProfile(), rawMatrix, fillFromIndex);
+		fillMatrixFromStructure(gridFsService, similarity.getSoftwareSystem(), similarity.getProfile(), rawMatrix, fillFromIndex);
 	}
 
 	@Override
 	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
 			throws IOException, JSONException {
-		RecommendMatrixSciPy r = (RecommendMatrixSciPy) recommendation;
-		fillMatrixFromStructure(gridFsService, recommendation.getSoftwareSystem(), r.getProfile(), rawMatrix, fillFromIndex);
+		fillMatrixFromStructure(gridFsService, recommendation.getSoftwareSystem(), recommendation.getProfile(), rawMatrix, fillFromIndex);
 	}
 
 	/** Fills from the software system's Structure file, on the profile's entities; a null profile means all of them (D-017). */

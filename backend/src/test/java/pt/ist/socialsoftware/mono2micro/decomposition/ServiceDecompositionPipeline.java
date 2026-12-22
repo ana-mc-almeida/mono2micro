@@ -180,7 +180,7 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	 *
 	 * <p>The maps are the wire shape {@link HttpDecompositionPipeline} posts; here they are
 	 * rebuilt as the concrete {@code Weights} subclasses, keyed by the same {@code type}
-	 * literal that {@code WeightsFactory} dispatches on.
+	 * literal that names each one for the self-registration scan.
 	 */
 	private List<Weights> weightsList(SimilarityCase similarityCase) {
 		List<Weights> weightsList = new ArrayList<>();

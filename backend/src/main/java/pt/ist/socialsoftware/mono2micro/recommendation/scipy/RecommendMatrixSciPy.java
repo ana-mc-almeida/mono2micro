@@ -22,10 +22,10 @@ import pt.ist.socialsoftware.mono2micro.similarity.*;
 import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.WeightsFactory;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
+import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
@@ -314,13 +314,15 @@ public class RecommendMatrixSciPy extends Recommendation {
 
 	/** The weights a candidate's name gives after its matrix's prefix, in this recommendation's weights order. */
 	private List<Weights> weightsOf(String[] properties) {
-		List<Weights> localWeightsList = WeightsFactory.getWeightsList(getAllWeightsTypes());
+		List<Weights> localWeightsList = new ArrayList<>();
 		int i = 1;
-		for (Weights weights : localWeightsList) {
+		for (String type : getAllWeightsTypes()) {
+			Weights weights = SelfRegistration.newMember(Weights.class, type);
 			float[] w = new float[weights.getNumberOfWeights()];
 			for (int j = 0; j < w.length; j++)
 				w[j] = Float.parseFloat(properties[i++]);
 			weights.setWeightsFromArray(w);
+			localWeightsList.add(weights);
 		}
 		return localWeightsList;
 	}

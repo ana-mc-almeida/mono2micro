@@ -11,7 +11,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.WeightsFactory;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 /**
@@ -35,13 +34,6 @@ class SelfRegisteredJsonTypesTest {
 				"FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS", "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS");
 		for (String name : weights.keySet())
 			assertThat(mapper.readValue("{\"type\": \"" + name + "\"}", Weights.class).getType()).isEqualTo(name);
-	}
-
-	@Test
-	void theFactoryBuildsAFreshWeightsByName() {
-		for (String name : SelfRegistration.prototypes(Weights.class).keySet())
-			assertThat(WeightsFactory.getWeights(name)).isNotSameAs(SelfRegistration.prototypes(Weights.class).get(name))
-					.extracting(Weights::getType).isEqualTo(name);
 	}
 
 	@Test
