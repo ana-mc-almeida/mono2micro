@@ -18,7 +18,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEd
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.AccessesInformation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 

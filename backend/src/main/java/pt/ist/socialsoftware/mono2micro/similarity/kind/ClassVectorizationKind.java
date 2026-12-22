@@ -7,13 +7,13 @@ import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyClassVectorization.SIMILARITY_SCIPY_CLASS_VECTORIZATION;
+import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyClassVectorization.SIMILARITY_SCIPY_CLASS_VECTORIZATION;
 
 @JsonTypeName(ClassVectorizationKind.CLASS_VECTORIZATION)
 public class ClassVectorizationKind extends SimilarityKind {

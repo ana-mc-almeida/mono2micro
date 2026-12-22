@@ -15,7 +15,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Fun
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.LocalTransaction;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityDto;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.utils.Utils;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 

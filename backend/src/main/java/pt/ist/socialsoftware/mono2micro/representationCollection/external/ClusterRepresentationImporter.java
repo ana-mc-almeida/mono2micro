@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityRepository;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.nio.charset.StandardCharsets;

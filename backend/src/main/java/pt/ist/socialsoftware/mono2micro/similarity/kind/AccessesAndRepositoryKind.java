@@ -9,14 +9,14 @@ import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.RepositoryWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
+import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
+import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyAccessesAndRepository.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
+import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepository.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
 
 /**
  * The access and repository criteria together, a kind of its own beside Repository alone (D-026). It needs

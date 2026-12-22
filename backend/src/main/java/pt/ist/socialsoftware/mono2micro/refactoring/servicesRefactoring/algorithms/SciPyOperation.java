@@ -9,8 +9,8 @@ import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 
 import java.util.Collections;

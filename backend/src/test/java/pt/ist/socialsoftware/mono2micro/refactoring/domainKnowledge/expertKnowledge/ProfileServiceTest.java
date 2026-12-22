@@ -10,7 +10,7 @@ import pt.ist.socialsoftware.mono2micro.recommendation.repository.Recommendation
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityRepository;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.io.ByteArrayInputStream;

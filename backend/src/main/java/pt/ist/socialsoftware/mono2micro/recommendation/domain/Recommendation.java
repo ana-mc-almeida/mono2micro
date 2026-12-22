@@ -10,7 +10,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowle
 import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 
 import java.util.List;
 import java.util.stream.Collectors;

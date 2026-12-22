@@ -7,11 +7,11 @@ import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyAccessesAndRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityScipyAccessesAndRepositoryDto;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepository;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepositoryDto;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
-import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityRepository;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.nio.charset.StandardCharsets;

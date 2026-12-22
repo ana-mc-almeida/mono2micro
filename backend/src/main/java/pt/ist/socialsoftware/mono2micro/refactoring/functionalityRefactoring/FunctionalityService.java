@@ -14,7 +14,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import javax.naming.NameAlreadyBoundException;

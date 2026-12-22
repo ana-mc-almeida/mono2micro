@@ -14,9 +14,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendMatrixSciPy;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyAccessesAndRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyStructure;
-import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepository;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructure;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 

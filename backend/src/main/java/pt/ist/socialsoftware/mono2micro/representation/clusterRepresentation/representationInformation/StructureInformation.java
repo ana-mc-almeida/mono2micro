@@ -25,12 +25,12 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompos
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.dendrogram.Dendrogram;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
+import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 
-import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyStructure;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructure;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.IOException;

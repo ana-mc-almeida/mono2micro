@@ -7,7 +7,7 @@ import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationSer
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ProfileRepository;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 
 import java.io.IOException;

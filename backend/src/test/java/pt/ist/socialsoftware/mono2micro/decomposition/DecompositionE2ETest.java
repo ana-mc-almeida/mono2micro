@@ -16,7 +16,7 @@ import org.springframework.boot.web.server.LocalServerPort;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
-import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
