@@ -15,9 +15,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendMatrixSciPyDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
-import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
+import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPyDto;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;

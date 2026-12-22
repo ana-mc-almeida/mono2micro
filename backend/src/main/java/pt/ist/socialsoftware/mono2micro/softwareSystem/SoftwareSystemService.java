@@ -7,8 +7,8 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationService;
-import pt.ist.socialsoftware.mono2micro.recommendation.domain.Recommendation;
-import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
+import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
+import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationService;
 import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;

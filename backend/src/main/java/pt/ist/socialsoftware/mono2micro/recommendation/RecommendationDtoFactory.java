@@ -1,9 +1,9 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.dto;
+package pt.ist.socialsoftware.mono2micro.recommendation;
 
-import pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendMatrixSciPy;
-import pt.ist.socialsoftware.mono2micro.recommendation.domain.Recommendation;
+import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
 
-import static pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
+import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPy;
+import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPyDto;
 
 public class RecommendationDtoFactory {
 	public static RecommendationDto getRecommendationDto(Recommendation recommendation) {

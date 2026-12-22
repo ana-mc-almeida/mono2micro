@@ -1,13 +1,14 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.domain;
+package pt.ist.socialsoftware.mono2micro.recommendation;
 
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.*;
+import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPy;
+import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPyDto;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendationsType.*;
+import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.*;
 
 public class RecommendationFactory {
 	public static Recommendation getRecommendation(RecommendationDto recommendationDto) {

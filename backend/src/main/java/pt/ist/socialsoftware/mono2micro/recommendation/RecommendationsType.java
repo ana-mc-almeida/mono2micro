@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.domain;
+package pt.ist.socialsoftware.mono2micro.recommendation;
 
 public class RecommendationsType {
 

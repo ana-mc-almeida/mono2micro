@@ -1,7 +1,8 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.dto;
+package pt.ist.socialsoftware.mono2micro.recommendation.scipy;
 
-import pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendMatrixSciPy;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+
+import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationDto;
 import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
@@ -9,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
+import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
 
 @JsonTypeName(RECOMMEND_MATRIX_SCIPY)
 public class RecommendMatrixSciPyDto extends RecommendationDto {
@@ -25,11 +26,11 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 		this.setId(recommendation.getId());
 		this.setSoftwareSystemId(recommendation.getSoftwareSystem().getId());
 		this.setKindName(recommendation.getKindName());
-		this.name = recommendation.getName();
+		this.setName(recommendation.getName());
 		copyProfile(recommendation.getProfile());
 		this.linkageType = recommendation.getLinkageType();
 		this.tracesMaxLimit = recommendation.getTracesMaxLimit();
-		this.isCompleted = recommendation.isCompleted();
+		this.setCompleted(recommendation.isCompleted());
 		this.traceType = recommendation.getTraceType();
 		this.weightsList = recommendation.getWeightsList();
 	}

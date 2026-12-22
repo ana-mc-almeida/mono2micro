@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.controller;
+package pt.ist.socialsoftware.mono2micro.recommendation;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,8 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendationDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
 
 import java.io.*;
 import java.nio.file.NoSuchFileException;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.domain;
+package pt.ist.socialsoftware.mono2micro.recommendation.scipy;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -12,11 +12,10 @@ import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendMatrixSciPyDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendationDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
+import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
+import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.*;
@@ -34,8 +33,9 @@ import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
+import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationRepository;
 
-import static pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
+import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 import static pt.ist.socialsoftware.mono2micro.utils.Constants.SCRIPTS_ADDRESS;
 
@@ -61,7 +61,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		this.tracesMaxLimit = dto.getTracesMaxLimit();
 		this.traceType = dto.getTraceType();
 		this.linkageType = dto.getLinkageType();
-		this.isCompleted = dto.isCompleted();
+		this.setCompleted(dto.isCompleted());
 		this.weightsList = dto.getWeightsList();
 		this.similarityMatricesNames = new HashSet<>();
 	}

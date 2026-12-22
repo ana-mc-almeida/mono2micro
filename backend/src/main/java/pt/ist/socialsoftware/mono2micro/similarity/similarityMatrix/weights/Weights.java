@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.domain.Recommendation;
+import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 
 import java.util.List;

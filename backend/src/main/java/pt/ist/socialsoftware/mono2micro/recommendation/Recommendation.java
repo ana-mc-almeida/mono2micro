@@ -1,13 +1,12 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.domain;
+package pt.ist.socialsoftware.mono2micro.recommendation;
 
 import org.bson.types.ObjectId;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendationDto;
+
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
-import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.Similarity;

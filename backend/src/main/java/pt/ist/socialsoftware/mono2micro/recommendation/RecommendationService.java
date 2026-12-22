@@ -1,14 +1,9 @@
-package pt.ist.socialsoftware.mono2micro.recommendation.service;
+package pt.ist.socialsoftware.mono2micro.recommendation;
 
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.domain.Recommendation;
-import pt.ist.socialsoftware.mono2micro.recommendation.domain.RecommendationFactory;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendationDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendationDtoFactory;
-import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ProfileService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
