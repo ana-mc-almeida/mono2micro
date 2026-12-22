@@ -1,0 +1,73 @@
+package pt.ist.socialsoftware.mono2micro.recommendation;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
+
+import java.io.*;
+import java.nio.file.NoSuchFileException;
+import java.util.*;
+
+@RestController
+@RequestMapping(value = "/mono2micro")
+public class RecommendationController {
+
+	private static final Logger logger = LoggerFactory.getLogger(RecommendationController.class);
+
+	@Autowired
+	RecommendationService recommendationService;
+
+	/** Rejects a kind, or a profile, the software system does not offer with 422, as a Similarity request is (D-003, D-013). */
+	@PutMapping(value = "/recommendation/createRecommendation")
+	public ResponseEntity<RecommendationDto> createRecommendation(@RequestBody RecommendationDto recommendationDto) {
+		logger.debug("Create recommendation");
+
+		try {
+			return new ResponseEntity<>(recommendationService.createRecommendation(recommendationDto), HttpStatus.CREATED);
+		} catch (UnavailableFeatureException e) {
+			logger.debug(e.getMessage());
+			return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	@GetMapping(value = "/recommendation/{recommendationId}/getRecommendationResult")
+	public ResponseEntity<String> getRecommendationResult(
+			@PathVariable String recommendationId
+	) {
+		logger.debug("Get recommendation result");
+
+		try {
+			return new ResponseEntity<>(recommendationService.getRecommendationResult(recommendationId), HttpStatus.OK);
+
+		} catch (NoSuchFileException e) { // Since it is an asynchronous call, the file might not be created yet
+			return new ResponseEntity<>(null, HttpStatus.OK);
+		} catch (IOException e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	@PostMapping(value = "/recommendation/{recommendationId}/createClusterRepresentations")
+	public ResponseEntity<HttpStatus> createClusterRepresentations(
+			@PathVariable String recommendationId,
+			@RequestParam List<String> clusterRepresentationNames
+	) {
+		try {
+			logger.debug("createClusterRepresentations");
+
+			recommendationService.createClusterRepresentations(recommendationId, clusterRepresentationNames);
+			logger.debug("cluster representation creation ended");
+			return new ResponseEntity<>(HttpStatus.OK);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+}

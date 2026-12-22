@@ -3,10 +3,10 @@ package pt.ist.socialsoftware.mono2micro.representationCollection.external;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.repository.SoftwareSystemRepository;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemRepository;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 import java.io.ByteArrayInputStream;

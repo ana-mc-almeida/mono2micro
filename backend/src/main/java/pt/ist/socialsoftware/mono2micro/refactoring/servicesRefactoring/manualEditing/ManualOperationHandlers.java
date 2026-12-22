@@ -1,6 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 import java.util.ArrayList;

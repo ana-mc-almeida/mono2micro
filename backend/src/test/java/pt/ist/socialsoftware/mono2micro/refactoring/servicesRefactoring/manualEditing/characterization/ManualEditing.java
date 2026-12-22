@@ -12,10 +12,10 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operatio
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.OperationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.SnapshotOperationRepository;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.service.ClusterRepresentationService;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 

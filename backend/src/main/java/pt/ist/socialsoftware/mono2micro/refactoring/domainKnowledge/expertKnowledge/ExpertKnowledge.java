@@ -1,6 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge;
 
 import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 
 /**
  * The model's Expert knowledge: what the architect decides about the decomposition, such as which units a Similarity is scoped to

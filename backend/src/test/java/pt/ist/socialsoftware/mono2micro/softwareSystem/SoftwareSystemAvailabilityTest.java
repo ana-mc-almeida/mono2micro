@@ -8,10 +8,10 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.RepositoryKind;
-import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
 
 import java.util.Collections;
 

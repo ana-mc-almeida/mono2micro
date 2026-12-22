@@ -4,9 +4,9 @@ import pt.ist.socialsoftware.mono2micro.feature.FeatureFamily;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureId;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 
 import java.util.Arrays;
 import java.util.Collections;

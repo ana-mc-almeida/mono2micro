@@ -1,8 +1,8 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.rename;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Cluster;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionCluster;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandler;
 
 import javax.management.openmbean.KeyAlreadyExistsException;

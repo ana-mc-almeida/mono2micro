@@ -17,7 +17,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingC
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.ChainEditRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.merge.MergeOperation;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 import java.util.ArrayList;
 import java.util.Collections;

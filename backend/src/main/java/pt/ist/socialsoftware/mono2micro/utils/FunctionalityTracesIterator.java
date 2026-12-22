@@ -4,10 +4,11 @@ import org.apache.commons.io.IOUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.AccessDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.ReducedTraceElementDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.RuleDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.TraceDto;
+
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.AccessDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.ReducedTraceElementDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.RuleDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.TraceDto;
 
 import java.io.IOException;
 import java.io.InputStream;

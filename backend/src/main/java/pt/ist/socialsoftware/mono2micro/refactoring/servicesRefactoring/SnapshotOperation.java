@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.data.mongodb.core.mapping.DBRef;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 
 /**
  * A copy of an editing chain's current position, as the Snapshot button takes it: its clusters, functionalities, redesigns and graph layout, under

@@ -2,8 +2,7 @@ package pt.ist.socialsoftware.mono2micro.representation;
 
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamily;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureId;
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 
 import java.util.Collection;
 import java.util.Collections;

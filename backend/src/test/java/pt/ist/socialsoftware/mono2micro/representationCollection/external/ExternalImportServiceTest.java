@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.representationCollection.external;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 import java.util.ArrayList;
 import java.util.Arrays;

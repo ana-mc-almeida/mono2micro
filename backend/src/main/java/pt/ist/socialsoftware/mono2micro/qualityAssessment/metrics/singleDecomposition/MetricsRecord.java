@@ -4,15 +4,16 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
+
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityComplexityMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityPerformanceMetricCalculator;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Functionality;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Cluster;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.AccessesInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation.functionalityKey;
+import static pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.AccessesInformation.functionalityKey;
 
 /**
  * The metrics of one cluster representation (D-011, D-016, D-041): its own, each cluster's by name, and each functionality's by name. It points to

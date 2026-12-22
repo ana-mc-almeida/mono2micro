@@ -1,6 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 
 /**
  * The code that runs one manual operation on one cluster representation kind (D-014). A handler registers itself by being a concrete class with a no-arg

@@ -15,13 +15,11 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
-import pt.ist.socialsoftware.mono2micro.recommendation.dto.RecommendMatrixSciPyDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
-import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.domain.similarityMatrix.weights.RepositoryWeights;
+import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPyDto;
+import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
+import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
 
 /** Which recommendation requests {@link RecommendationService#createRecommendation} refuses before computing anything. No Spring, no Mongo. */
 class RecommendationServiceTest {

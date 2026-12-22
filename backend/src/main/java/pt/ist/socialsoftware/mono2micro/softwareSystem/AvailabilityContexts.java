@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.softwareSystem;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityContext;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 /**
  * Where a software system's availability context is built (D-052): the scanned feature families asked about the system's representations,

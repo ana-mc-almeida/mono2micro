@@ -1,7 +1,8 @@
 package pt.ist.socialsoftware.mono2micro.representation.entityDictionary;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
+
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 
 @JsonTypeName(IDToEntityRepresentation.ID_TO_ENTITY)
 public class IDToEntityRepresentation extends MonolithRepresentation {
