@@ -13,10 +13,10 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dom
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.LocalTransaction;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.FunctionalityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Functionality;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRedesign;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.LocalTransaction;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityDto;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.utils.Utils;

@@ -8,7 +8,7 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompos
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityComplexityMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.functionality.FunctionalityPerformanceMetricCalculator;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Functionality;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import java.util.List;
 

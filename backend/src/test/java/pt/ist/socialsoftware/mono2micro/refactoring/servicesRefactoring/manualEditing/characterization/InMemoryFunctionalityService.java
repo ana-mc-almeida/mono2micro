@@ -2,8 +2,8 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualE
 
 import org.apache.commons.io.IOUtils;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Functionality;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRedesign;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

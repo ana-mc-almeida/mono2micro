@@ -1,8 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto;
-
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityType;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.Functionality;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain.FunctionalityRedesign;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import java.util.List;
 import java.util.Map;

@@ -1,7 +1,6 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.deserializer.ReducedTraceElementDtoDeserializer;
 
 @JsonDeserialize(using = ReducedTraceElementDtoDeserializer.class)
 public abstract class ReducedTraceElementDto {

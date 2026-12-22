@@ -1,12 +1,9 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.deserializer;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.AccessDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.ReducedTraceElementDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.RuleDto;
 
 import java.io.IOException;
 

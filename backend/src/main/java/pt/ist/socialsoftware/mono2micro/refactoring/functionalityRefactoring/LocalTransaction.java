@@ -1,11 +1,8 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.*;
-
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.AccessDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.LocalTransactionTypes;
 
 @JsonInclude(JsonInclude.Include.USE_DEFAULTS)
 public class LocalTransaction {

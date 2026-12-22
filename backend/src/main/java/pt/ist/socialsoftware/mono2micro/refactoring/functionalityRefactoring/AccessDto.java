@@ -1,9 +1,7 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.deserializer.AccessDtoDeserializer;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.serializer.AccessDtoSerializer;
 
 import java.util.Objects;
 

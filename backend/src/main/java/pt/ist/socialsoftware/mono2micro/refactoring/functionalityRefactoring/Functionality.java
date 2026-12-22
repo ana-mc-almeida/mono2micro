@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.domain;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,10 +12,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityType;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.AccessDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.ReducedTraceElementDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto.TraceDto;
+
 import pt.ist.socialsoftware.mono2micro.utils.*;
 import static org.jgrapht.Graphs.successorListOf;
 

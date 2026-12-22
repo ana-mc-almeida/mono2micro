@@ -1,8 +1,9 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.dto;
+package pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 import pt.ist.socialsoftware.mono2micro.utils.Pair;
 
 import java.util.*;
