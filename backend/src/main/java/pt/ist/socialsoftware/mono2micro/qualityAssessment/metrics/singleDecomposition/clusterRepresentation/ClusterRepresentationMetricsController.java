@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
 
@@ -18,7 +19,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The metrics a card shows, which the cards are sent without (D-047): read for a whole list of cards at once, and brought up to date by Update Metrics. */
+/**
+ * The endpoints for a cluster representation's metrics, which its own responses are sent without: the metrics each card shows, read for a whole
+ * list of cards at once and brought up to date by Update Metrics (D-047), and the metrics of each cluster, which only the views' metric table
+ * shows (D-044).
+ */
 @RestController
 @RequestMapping(value = "/mono2micro")
 public class ClusterRepresentationMetricsController {
@@ -64,6 +69,21 @@ public class ClusterRepresentationMetricsController {
 		try {
 			return new ResponseEntity<>(new ClusterRepresentationMetricsDto(metricsRecordService.upToDateMetricsOf(
 					clusterRepresentationService.getClusterRepresentationById(clusterRepresentationId))), HttpStatus.OK);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	/** The metrics of each of the cluster representation's clusters, by cluster name: {@link MetricsRecordService#clusterMetricsOf}. */
+	@GetMapping(value = "/clusterRepresentation/{clusterRepresentationId}/clusterMetrics")
+	public ResponseEntity<Map<String, Map<String, Object>>> getClusterMetrics(
+			@PathVariable String clusterRepresentationId
+	) {
+		logger.debug("getClusterMetrics");
+
+		try {
+			return new ResponseEntity<>(metricsRecordService.clusterMetricsOf(clusterRepresentationId), HttpStatus.OK);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
