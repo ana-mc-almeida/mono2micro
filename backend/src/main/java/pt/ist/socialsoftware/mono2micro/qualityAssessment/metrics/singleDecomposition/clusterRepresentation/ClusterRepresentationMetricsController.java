@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
 
 import java.util.LinkedHashMap;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.dto;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.comparisonTool;
 
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 

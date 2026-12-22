@@ -1,10 +1,10 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.dto;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.comparisonTool;
 
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.MoJoFM;
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.Purity;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDtoFactory;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.MoJoFM;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.Purity;
 
 public class DefaultComparisonToolResponse extends ComparisonToolResponse {
 	/**

@@ -29,7 +29,7 @@ const EXPERT = clusterRepresentation('expert', true, { A: [AUTHOR, BOOK], B: [RE
 const CR1 = clusterRepresentation('cr1', false, { A: [AUTHOR], C: [BOOK, READER, SHELF] });
 const CR2 = clusterRepresentation('cr2', false, { A: [AUTHOR, BOOK, READER, SHELF] });
 
-// Shapes from comparisonTool/dto/DefaultComparisonToolResponse and domain/{MoJoFM,Purity}.java
+// Shapes from severalDecompositions/comparisonTool/DefaultComparisonToolResponse and severalDecompositions/{MoJoFM,Purity}.java
 const COMPARISON = {
     clusterRepresentation1: EXPERT,
     clusterRepresentation2: CR1,

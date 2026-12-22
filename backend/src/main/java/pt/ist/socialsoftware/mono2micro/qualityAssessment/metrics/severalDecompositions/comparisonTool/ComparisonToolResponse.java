@@ -1,11 +1,11 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.dto;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.comparisonTool;
 
-import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.Analysis;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDto;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.Analysis;
 
 public abstract class ComparisonToolResponse {
 	protected ClusterRepresentationDto clusterRepresentation1;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics;
+package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition;
 
 /**
  * The shared base of the Single Decomposition metric calculators: each names its metric with {@link #getType()}, the key its value is kept under.
