@@ -104,8 +104,9 @@ public abstract class SimilarityDto {
 		return Collections.emptyList();
 	}
 
-	protected static List<String> typesOf(List<AggregationCriterion> weightsList) {
-		return weightsList == null ? Collections.emptyList() : weightsList.stream().map(AggregationCriterion::getType).collect(Collectors.toList());
+	protected static List<String> typesOf(List<AggregationCriterion> aggregationCriteria) {
+		return aggregationCriteria == null ? Collections.emptyList()
+				: aggregationCriteria.stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	/** What a generated name starts with: the kind. */

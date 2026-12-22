@@ -1,7 +1,7 @@
 import Weights from "./Weights";
 
-const STRUCTURE_WEIGHTS = 'STRUCTURE_WEIGHTS';
-export {STRUCTURE_WEIGHTS};
+const STRUCTURE_CRITERION = 'STRUCTURE_CRITERION';
+export {STRUCTURE_CRITERION};
 
 export default class StructureWeights extends Weights {
     oneToOneWeight?: number;
@@ -11,7 +11,7 @@ export default class StructureWeights extends Weights {
     public constructor(weights: any) {
         super(weights);
         this.numberOfWeights = 3;
-        this.type = STRUCTURE_WEIGHTS;
+        this.type = STRUCTURE_CRITERION;
         this.weightsLabel = {
             oneToOneWeight: "One to One Weight",
             oneToManyWeight: "One to Many Weight",

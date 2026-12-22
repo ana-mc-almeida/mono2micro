@@ -44,7 +44,7 @@ public class AccessesAndRepositoryKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<AggregationCriterion> defaultWeights() {
+	public List<AggregationCriterion> defaultCriteria() {
 		return Arrays.asList(new AccessesCriterion(17, 17, 17, 17), new RepositoryCriterion(16, 16));
 	}
 

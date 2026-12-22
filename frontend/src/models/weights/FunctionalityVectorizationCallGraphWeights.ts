@@ -1,7 +1,7 @@
 import Weights from "./Weights";
 
-const FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS = 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS';
-export {FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS};
+const FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION = 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION';
+export {FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION};
 
 export default class FunctionalityVectorizationCallGraphWeights extends Weights {
     controllersWeight?: number;
@@ -12,7 +12,7 @@ export default class FunctionalityVectorizationCallGraphWeights extends Weights 
     public constructor(weights: any) {
         super(weights);
         this.numberOfWeights = 4;
-        this.type = FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS;
+        this.type = FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION;
         this.weightsLabel = {
             controllersWeight: "Controllers Weight",
             servicesWeight: "Services Weight",

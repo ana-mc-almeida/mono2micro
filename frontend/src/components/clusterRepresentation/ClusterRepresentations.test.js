@@ -18,8 +18,8 @@ const SIMILARITY = {
     name: 'sim1',
     linkageType: 'average',
     settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
-    weightsList: [
-        { type: 'ACCESSES_WEIGHTS', accessMetricWeight: 25, writeMetricWeight: 25, readMetricWeight: 25, sequenceMetricWeight: 25 },
+    aggregationCriteria: [
+        { type: 'ACCESSES_CRITERION', accessMetricWeight: 25, writeMetricWeight: 25, readMetricWeight: 25, sequenceMetricWeight: 25 },
     ],
 };
 

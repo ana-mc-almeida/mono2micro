@@ -12,13 +12,13 @@ export {SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES};
 
 export default class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses extends Similarity {
     linkageType: string;
-    weightsList: Weights[];
+    aggregationCriteria: Weights[];
 
     constructor(similarity: any) {
         super(similarity);
         // Initializes default values if no previous value is provided
         this.linkageType =          similarity.linkageType             ||     "average";
-        this.weightsList =          WeightsFactory.getWeightsList(similarity.weightsList);
+        this.aggregationCriteria =          WeightsFactory.getWeightsList(similarity.aggregationCriteria);
     }
 
     printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element {
@@ -31,8 +31,8 @@ export default class SimilarityScipyFunctionalityVectorizationBySequenceOfAccess
                 <Card.Title>{this.name}</Card.Title>
                 <Card.Text>
                     Linkage Type: {this.linkageType} < br />
-                    {this.weightsList.flatMap((weights: any) =>
-                        Object.entries(weights.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + weights[key] + "%"} <br/></span>)
+                    {this.aggregationCriteria.flatMap((criterion: any) =>
+                        Object.entries(criterion.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + criterion[key] + "%"} <br/></span>)
                     )}
                 </Card.Text>
                 <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/clusterRepresentation`}

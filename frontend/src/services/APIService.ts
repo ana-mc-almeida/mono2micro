@@ -242,7 +242,7 @@ export class APIService {
     // What the Similarity form needs to render a kind, which the backend's kind declares (D-029).
     getSimilarityKind(kindName: string): Promise<SimilarityKindDescription> {
         return this.axios.get("/similarityKinds/" + encodeURIComponent(kindName)).then(
-            response => ({...response.data, defaultWeights: WeightsFactory.getWeightsList(response.data.defaultWeights)}));
+            response => ({...response.data, defaultCriteria: WeightsFactory.getWeightsList(response.data.defaultCriteria)}));
     }
 
     // The names of the Similarity kinds the software system offers, from their derivation record (D-013).

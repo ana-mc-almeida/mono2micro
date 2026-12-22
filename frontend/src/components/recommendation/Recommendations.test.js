@@ -22,8 +22,8 @@ const OFFERED_KINDS = {
     ],
 };
 
-const ACCESSES_WEIGHTS = {
-    type: 'ACCESSES_WEIGHTS',
+const ACCESSES_CRITERION = {
+    type: 'ACCESSES_CRITERION',
     numberOfWeights: 4,
     weightsLabel: {
         accessMetricWeight: 'Access Weight', writeMetricWeight: 'Write Weight',
@@ -31,8 +31,8 @@ const ACCESSES_WEIGHTS = {
     },
 };
 
-const REPOSITORY_WEIGHTS = {
-    type: 'REPOSITORY_WEIGHTS',
+const REPOSITORY_CRITERION = {
+    type: 'REPOSITORY_CRITERION',
     numberOfWeights: 2,
     weightsLabel: { authorMetricWeight: 'Author Weight', commitMetricWeight: 'Commit Weight' },
 };
@@ -41,9 +41,9 @@ const KIND_DESCRIPTION = {
     name: KIND,
     similarityType: 'SIMILARITY_SCIPY_ACCESSES_REPOSITORY',
     settings: [],
-    defaultWeights: [
-        { type: 'ACCESSES_WEIGHTS', accessMetricWeight: 17, writeMetricWeight: 17, readMetricWeight: 17, sequenceMetricWeight: 17 },
-        { type: 'REPOSITORY_WEIGHTS', authorMetricWeight: 16, commitMetricWeight: 16 },
+    defaultCriteria: [
+        { type: 'ACCESSES_CRITERION', accessMetricWeight: 17, writeMetricWeight: 17, readMetricWeight: 17, sequenceMetricWeight: 17 },
+        { type: 'REPOSITORY_CRITERION', authorMetricWeight: 16, commitMetricWeight: 16 },
     ],
 };
 
@@ -225,7 +225,7 @@ describe('the recommendation screen', () => {
     // The note from ticket 23: a kind without weights must still enable the
     // button once its description loads, so "no weights" is not "not loaded".
     it('keeps Recommend Decompositions disabled until the kind loads, even for a kind without weights', async () => {
-        const description = held({ name: 'Class Vectorization', similarityType: 'SIMILARITY_SCIPY_CLASS_VECTORIZATION', settings: [], defaultWeights: [] });
+        const description = held({ name: 'Class Vectorization', similarityType: 'SIMILARITY_SCIPY_CLASS_VECTORIZATION', settings: [], defaultCriteria: [] });
         backend.on('GET /similarityKinds/Class%20Vectorization', description.route);
         backend.on(PROFILES_OFFERED, offered(false));
         const { user } = await open();
@@ -305,9 +305,9 @@ describe('the recommendation screen', () => {
             type: 'RECOMMEND_MATRIX_SCIPY',
             softwareSystemId: 'sys1',
             kindName: KIND,
-            weightsList: [
-                { ...ACCESSES_WEIGHTS, accessMetricWeight: 17, writeMetricWeight: 17, readMetricWeight: 17, sequenceMetricWeight: 17 },
-                { ...REPOSITORY_WEIGHTS, authorMetricWeight: 16, commitMetricWeight: 16 },
+            aggregationCriteria: [
+                { ...ACCESSES_CRITERION, accessMetricWeight: 17, writeMetricWeight: 17, readMetricWeight: 17, sequenceMetricWeight: 17 },
+                { ...REPOSITORY_CRITERION, authorMetricWeight: 16, commitMetricWeight: 16 },
             ],
             profileId: null,
             linkageType: 'average',
@@ -339,14 +339,14 @@ describe('the recommendation screen', () => {
     // named by its kind (upstream had one type per strategy type).
     it('requests a recommendation of a kind without weights by its name, with no weights', async () => {
         backend.on('GET /similarityKinds/Class%20Vectorization',
-            { name: 'Class Vectorization', similarityType: 'SIMILARITY_SCIPY_CLASS_VECTORIZATION', settings: [], defaultWeights: [] });
+            { name: 'Class Vectorization', similarityType: 'SIMILARITY_SCIPY_CLASS_VECTORIZATION', settings: [], defaultCriteria: [] });
         backend.on(PROFILES_OFFERED, offered(false));
         const { user } = await openWithKind('Class Vectorization');
 
         await requestRecommendation(user);
 
         expect(backend.bodyOf('PUT /recommendation/createRecommendation')).toEqual(expect.objectContaining({
-            type: 'RECOMMEND_MATRIX_SCIPY', kindName: 'Class Vectorization', weightsList: [], profileId: null,
+            type: 'RECOMMEND_MATRIX_SCIPY', kindName: 'Class Vectorization', aggregationCriteria: [], profileId: null,
         }));
     });
 

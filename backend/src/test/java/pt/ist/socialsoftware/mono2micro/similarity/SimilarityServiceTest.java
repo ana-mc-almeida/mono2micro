@@ -103,18 +103,18 @@ public class SimilarityServiceTest {
 	public void weightsTheKindIsNotComputedWithAreRefused() {
 		SimilarityScipyAccessesAndRepositoryDto request = new SimilarityScipyAccessesAndRepositoryDto();
 		request.setKindName(AccessesKind.ACCESSES);
-		request.setWeightsList(Collections.singletonList(new RepositoryCriterion()));
+		request.setAggregationCriteria(Collections.singletonList(new RepositoryCriterion()));
 
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request))
 				.isInstanceOf(IllegalArgumentException.class)
-				.hasMessage("The Accesses kind is computed with the weights [ACCESSES_WEIGHTS], not [REPOSITORY_WEIGHTS].");
+				.hasMessage("The Accesses kind is computed with the criteria [ACCESSES_CRITERION], not [REPOSITORY_CRITERION].");
 	}
 
 	@Test
 	public void theWeightsOfAnotherKindOfTheSameTypeAreRefused() {
 		SimilarityScipyAccessesAndRepositoryDto request = new SimilarityScipyAccessesAndRepositoryDto();
 		request.setKindName(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY);
-		request.setWeightsList(Collections.singletonList(new AccessesCriterion()));
+		request.setAggregationCriteria(Collections.singletonList(new AccessesCriterion()));
 
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request)).isInstanceOf(IllegalArgumentException.class);
 	}
@@ -124,7 +124,7 @@ public class SimilarityServiceTest {
 	public void aSettingTheKindDoesNotDeclareIsRefused() {
 		SimilarityScipyStructureDto request = new SimilarityScipyStructureDto();
 		request.setKindName(StructureKind.STRUCTURE);
-		request.setWeightsList(Collections.singletonList(new StructureCriterion()));
+		request.setAggregationCriteria(Collections.singletonList(new StructureCriterion()));
 		request.setSettings(Collections.singletonMap(SimilaritySetting.MAX_DEPTH, 3));
 
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request))
@@ -191,7 +191,7 @@ public class SimilarityServiceTest {
 		SimilarityScipyAccessesAndRepositoryDto request = new SimilarityScipyAccessesAndRepositoryDto();
 		request.setKindName(AccessesKind.ACCESSES);
 		request.setLinkageType("average");
-		request.setWeightsList(Collections.singletonList(new AccessesCriterion(25, 25, 25, 25)));
+		request.setAggregationCriteria(Collections.singletonList(new AccessesCriterion(25, 25, 25, 25)));
 		return request;
 	}
 }

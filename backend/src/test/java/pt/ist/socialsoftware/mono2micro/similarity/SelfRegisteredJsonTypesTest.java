@@ -30,8 +30,8 @@ class SelfRegisteredJsonTypesTest {
 	void everyCriterionIsReadByItsName() throws Exception {
 		Map<String, AggregationCriterion> criteria = SelfRegistration.prototypes(AggregationCriterion.class);
 
-		assertThat(criteria).containsOnlyKeys("ACCESSES_WEIGHTS", "REPOSITORY_WEIGHTS", "STRUCTURE_WEIGHTS",
-				"FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS", "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS");
+		assertThat(criteria).containsOnlyKeys("ACCESSES_CRITERION", "REPOSITORY_CRITERION", "STRUCTURE_CRITERION",
+				"FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION", "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION");
 		for (String name : criteria.keySet())
 			assertThat(mapper.readValue("{\"type\": \"" + name + "\"}", AggregationCriterion.class).getType()).isEqualTo(name);
 	}

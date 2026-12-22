@@ -13,9 +13,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-@JsonTypeName(FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS)
+@JsonTypeName(FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION)
 public class FunctionalityVectorizationSequenceOfAccessesCriterion extends AggregationCriterion {
-	public static final String FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS = "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS";
+	public static final String FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION = "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION";
 	private float readMetricWeight;
 	private float writeMetricWeight;
 
@@ -28,7 +28,7 @@ public class FunctionalityVectorizationSequenceOfAccessesCriterion extends Aggre
 
 	@Override
 	public String getType() {
-		return FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS;
+		return FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION;
 	}
 
 	@Override

@@ -37,13 +37,13 @@ public abstract class SimilarityKind implements VariableFeature {
 	 * The aggregation criteria a Similarity of this kind is computed with, in order, at the weights its form starts from; built afresh on each
 	 * call, since a form edits them (D-029). Empty for a kind computed without criteria.
 	 */
-	public abstract List<AggregationCriterion> defaultWeights();
+	public abstract List<AggregationCriterion> defaultCriteria();
 
 	/**
-	 * The types of the {@link #defaultWeights()}: the kind fixes its criteria (D-013), so a request for it must send exactly these, in order.
+	 * The types of the {@link #defaultCriteria()}: the kind fixes its criteria (D-013), so a request for it must send exactly these, in order.
 	 */
 	public List<String> criteriaTypes() {
-		return defaultWeights().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
+		return defaultCriteria().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	/** The settings a request for this kind takes besides its linkage type, its profile and its weights, in the order its form shows them. */
@@ -77,7 +77,7 @@ public abstract class SimilarityKind implements VariableFeature {
 	 */
 	public void requireCriteria(List<String> requestedCriteriaTypes) {
 		if (!criteriaTypes().equals(requestedCriteriaTypes))
-			throw new IllegalArgumentException("The " + SelfRegistration.nameOf(this) + " kind is computed with the weights " + criteriaTypes()
+			throw new IllegalArgumentException("The " + SelfRegistration.nameOf(this) + " kind is computed with the criteria " + criteriaTypes()
 					+ ", not " + requestedCriteriaTypes + ".");
 	}
 

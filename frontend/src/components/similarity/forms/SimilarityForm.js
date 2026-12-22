@@ -24,26 +24,26 @@ export const SimilarityForm = ({softwareSystemId, kindName, status, onSubmit}) =
     const [traceType, setTraceType] = useState(TraceType.ALL);
     const [linkageType, setLinkageType] = useState("average");
     const [depth, setDepth] = useState(-1);
-    const [weightsList, setWeightsList] = useState([]);
+    const [aggregationCriteria, setAggregationCriteria] = useState([]);
     const [weightSum, setWeightSum] = useState(0);
 
     useEffect(() => {
         new APIService().getSimilarityKind(kindName)
             .then(description => {
                 setKind(description);
-                setWeightsList(description.defaultWeights);
+                setAggregationCriteria(description.defaultCriteria);
             })
             .catch(() => setKindNotLoaded(true));
     }, [kindName]);
 
     useEffect(() => {
         let sum = 0;
-        weightsList.forEach(weight => Object.keys(weight.weightsLabel).forEach(key => sum += weight[key]));
+        aggregationCriteria.forEach(criterion => Object.keys(criterion.weightsLabel).forEach(key => sum += criterion[key]));
         setWeightSum(sum);
-    }, [weightsList]);
+    }, [aggregationCriteria]);
 
     const takes = setting => kind !== undefined && kind.settings.includes(setting);
-    const hasWeights = weightsList.length > 0;
+    const hasWeights = aggregationCriteria.length > 0;
 
     function handleSubmit(event) {
         event.preventDefault();
@@ -58,15 +58,15 @@ export const SimilarityForm = ({softwareSystemId, kindName, status, onSubmit}) =
                 ...(takes(SimilaritySetting.TRACE_TYPE) && {[SimilaritySetting.TRACE_TYPE]: traceType}),
                 ...(takes(SimilaritySetting.MAX_DEPTH) && {[SimilaritySetting.MAX_DEPTH]: depth}),
             },
-            ...(hasWeights && {weightsList}),
+            ...(hasWeights && {aggregationCriteria}),
         });
     }
 
     // A new Weights for the one that holds weightName, so the state is replaced rather than edited.
     function changeMetricWeight(event, weightName) {
-        setWeightsList(prev => prev.map(weight => weight[weightName] || weight[weightName] === 0 ?
-            WeightsFactory.getWeights({...weight, [weightName]: event.target.value === 0 ? -1 : Number(event.target.value)}) :
-            weight));
+        setAggregationCriteria(prev => prev.map(criterion => criterion[weightName] || criterion[weightName] === 0 ?
+            WeightsFactory.getWeights({...criterion, [weightName]: event.target.value === 0 ? -1 : Number(event.target.value)}) :
+            criterion));
     }
 
     const complete = kind !== undefined
@@ -145,7 +145,7 @@ export const SimilarityForm = ({softwareSystemId, kindName, status, onSubmit}) =
                     </Col>
                 </Form.Group>
             }
-            {weightsList.flatMap(weight => Object.entries(weight.weightsLabel).map(([key, value]) =>
+            {aggregationCriteria.flatMap(criterion => Object.entries(criterion.weightsLabel).map(([key, value]) =>
                 <Form.Group as={Row} key={key} controlId={key} className="align-items-center mb-3">
                     <Form.Label column sm={2}>
                         {value} (%)
@@ -154,7 +154,7 @@ export const SimilarityForm = ({softwareSystemId, kindName, status, onSubmit}) =
                         <FormControl
                             type="number"
                             placeholder="0-100"
-                            value={weight[key] === -1 ? '' : weight[key]}
+                            value={criterion[key] === -1 ? '' : criterion[key]}
                             onChange={event => changeMetricWeight(event, key)}/>
                     </Col>
                 </Form.Group>)

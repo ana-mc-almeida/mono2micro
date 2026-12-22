@@ -39,7 +39,7 @@ public class FunctionalityVectorizationCallGraphKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<AggregationCriterion> defaultWeights() {
+	public List<AggregationCriterion> defaultCriteria() {
 		return Collections.singletonList(new FunctionalityVectorizationCallGraphCriterion(25, 25, 25, 25));
 	}
 

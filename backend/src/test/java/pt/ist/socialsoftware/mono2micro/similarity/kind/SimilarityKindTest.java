@@ -60,40 +60,40 @@ class SimilarityKindTest {
 
 	static Stream<Arguments> weightsPerKind() {
 		return Stream.of(
-				Arguments.of(AccessesKind.ACCESSES, Arrays.asList("ACCESSES_WEIGHTS")),
-				Arguments.of(RepositoryKind.REPOSITORY, Arrays.asList("REPOSITORY_WEIGHTS")),
-				Arguments.of(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY, Arrays.asList("ACCESSES_WEIGHTS", "REPOSITORY_WEIGHTS")),
-				Arguments.of(StructureKind.STRUCTURE, Arrays.asList("STRUCTURE_WEIGHTS")),
+				Arguments.of(AccessesKind.ACCESSES, Arrays.asList("ACCESSES_CRITERION")),
+				Arguments.of(RepositoryKind.REPOSITORY, Arrays.asList("REPOSITORY_CRITERION")),
+				Arguments.of(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY, Arrays.asList("ACCESSES_CRITERION", "REPOSITORY_CRITERION")),
+				Arguments.of(StructureKind.STRUCTURE, Arrays.asList("STRUCTURE_CRITERION")),
 				Arguments.of(ClassVectorizationKind.CLASS_VECTORIZATION, Collections.emptyList()),
 				Arguments.of(EntityVectorizationKind.ENTITY_VECTORIZATION, Collections.emptyList()),
 				Arguments.of(FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH,
-						Arrays.asList("FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS")),
+						Arrays.asList("FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION")),
 				Arguments.of(FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES,
-						Arrays.asList("FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS")));
+						Arrays.asList("FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION")));
 	}
 
 	/** The default weights each kind's form starts from: the values upstream's form starts from (upstream {@code WeightsFactory.ts}). */
 	@ParameterizedTest(name = "{0}")
-	@MethodSource("defaultWeightsPerKind")
-	void eachKindStartsFromItsDefaultWeights(String kind, List<String> defaultWeights) {
-		assertThat(SimilarityKind.getByName(kind).defaultWeights().stream()
+	@MethodSource("defaultCriteriaPerKind")
+	void eachKindStartsFromItsDefaultWeights(String kind, List<String> defaultCriteria) {
+		assertThat(SimilarityKind.getByName(kind).defaultCriteria().stream()
 				.map(criterion -> criterion.getType() + Arrays.toString(criterion.getWeights())).collect(Collectors.toList()))
-				.containsExactlyElementsOf(defaultWeights);
+				.containsExactlyElementsOf(defaultCriteria);
 	}
 
-	static Stream<Arguments> defaultWeightsPerKind() {
+	static Stream<Arguments> defaultCriteriaPerKind() {
 		return Stream.of(
-				Arguments.of(AccessesKind.ACCESSES, Arrays.asList("ACCESSES_WEIGHTS[25.0, 25.0, 25.0, 25.0]")),
-				Arguments.of(RepositoryKind.REPOSITORY, Arrays.asList("REPOSITORY_WEIGHTS[50.0, 50.0]")),
+				Arguments.of(AccessesKind.ACCESSES, Arrays.asList("ACCESSES_CRITERION[25.0, 25.0, 25.0, 25.0]")),
+				Arguments.of(RepositoryKind.REPOSITORY, Arrays.asList("REPOSITORY_CRITERION[50.0, 50.0]")),
 				Arguments.of(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY,
-						Arrays.asList("ACCESSES_WEIGHTS[17.0, 17.0, 17.0, 17.0]", "REPOSITORY_WEIGHTS[16.0, 16.0]")),
-				Arguments.of(StructureKind.STRUCTURE, Arrays.asList("STRUCTURE_WEIGHTS[33.0, 33.0, 34.0]")),
+						Arrays.asList("ACCESSES_CRITERION[17.0, 17.0, 17.0, 17.0]", "REPOSITORY_CRITERION[16.0, 16.0]")),
+				Arguments.of(StructureKind.STRUCTURE, Arrays.asList("STRUCTURE_CRITERION[33.0, 33.0, 34.0]")),
 				Arguments.of(ClassVectorizationKind.CLASS_VECTORIZATION, Collections.emptyList()),
 				Arguments.of(EntityVectorizationKind.ENTITY_VECTORIZATION, Collections.emptyList()),
 				Arguments.of(FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH,
-						Arrays.asList("FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS[25.0, 25.0, 25.0, 25.0]")),
+						Arrays.asList("FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION[25.0, 25.0, 25.0, 25.0]")),
 				Arguments.of(FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES,
-						Arrays.asList("FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS[50.0, 50.0]")));
+						Arrays.asList("FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION[50.0, 50.0]")));
 	}
 
 	/** The settings each kind's form shows besides the linkage type, the profile and the weights: the ones upstream's form for the kind shows. */
@@ -120,7 +120,7 @@ class SimilarityKindTest {
 	@Test
 	void theDefaultWeightsAreNotShared() {
 		SimilarityKind kind = SimilarityKind.getByName(AccessesKind.ACCESSES);
-		assertThat(kind.defaultWeights().get(0)).isNotSameAs(kind.defaultWeights().get(0));
+		assertThat(kind.defaultCriteria().get(0)).isNotSameAs(kind.defaultCriteria().get(0));
 	}
 
 	@Test
@@ -142,8 +142,8 @@ class SimilarityKindTest {
 	@Test
 	void noKindCombinesStructureWithOtherCriteria() {
 		for (SimilarityKind kind : SelfRegistration.prototypes(SimilarityKind.class).values())
-			if (kind.criteriaTypes().contains(StructureCriterion.STRUCTURE_WEIGHTS))
-				assertThat(kind.criteriaTypes()).as(SelfRegistration.nameOf(kind)).containsExactly(StructureCriterion.STRUCTURE_WEIGHTS);
+			if (kind.criteriaTypes().contains(StructureCriterion.STRUCTURE_CRITERION))
+				assertThat(kind.criteriaTypes()).as(SelfRegistration.nameOf(kind)).containsExactly(StructureCriterion.STRUCTURE_CRITERION);
 	}
 
 	@Test

@@ -17,7 +17,7 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 	private String linkageType;
 	private Constants.TraceType traceType;
 	private int tracesMaxLimit;
-	private List<AggregationCriterion> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 
 	public RecommendMatrixSciPyDto() {}
 
@@ -32,12 +32,13 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 		this.tracesMaxLimit = recommendation.getTracesMaxLimit();
 		this.setCompleted(recommendation.isCompleted());
 		this.traceType = recommendation.getTraceType();
-		this.weightsList = recommendation.getWeightsList();
+		this.aggregationCriteria = recommendation.getAggregationCriteria();
 	}
 
 	@Override
 	public List<String> criteriaTypes() {
-		return weightsList == null ? Collections.emptyList() : weightsList.stream().map(AggregationCriterion::getType).collect(Collectors.toList());
+		return aggregationCriteria == null ? Collections.emptyList()
+				: aggregationCriteria.stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	public String getLinkageType() {
@@ -64,11 +65,11 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 		this.tracesMaxLimit = tracesMaxLimit;
 	}
 
-	public List<AggregationCriterion> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<AggregationCriterion> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 }

@@ -39,7 +39,7 @@ public class FunctionalityVectorizationSequenceOfAccessesKind extends Similarity
 	}
 
 	@Override
-	public List<AggregationCriterion> defaultWeights() {
+	public List<AggregationCriterion> defaultCriteria() {
 		return Collections.singletonList(new FunctionalityVectorizationSequenceOfAccessesCriterion(50, 50));
 	}
 

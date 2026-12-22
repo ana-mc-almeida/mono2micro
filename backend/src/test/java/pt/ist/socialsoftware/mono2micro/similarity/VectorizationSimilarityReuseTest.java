@@ -141,7 +141,7 @@ class VectorizationSimilarityReuseTest {
 				FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH);
 		dto.setLinkageType(linkageType);
 		dto.setSettings(Collections.singletonMap(SimilaritySetting.MAX_DEPTH, depth));
-		dto.setWeightsList(Collections.singletonList(
+		dto.setAggregationCriteria(Collections.singletonList(
 				new FunctionalityVectorizationCallGraphCriterion(controllersWeight, 25, 25, 75 - controllersWeight)));
 		return dto;
 	}
@@ -150,7 +150,8 @@ class VectorizationSimilarityReuseTest {
 		SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto dto = sourced(new SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto(),
 				FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES);
 		dto.setLinkageType(linkageType);
-		dto.setWeightsList(Collections.singletonList(new FunctionalityVectorizationSequenceOfAccessesCriterion(readMetricWeight, 100 - readMetricWeight)));
+		dto.setAggregationCriteria(
+				Collections.singletonList(new FunctionalityVectorizationSequenceOfAccessesCriterion(readMetricWeight, 100 - readMetricWeight)));
 		return dto;
 	}
 

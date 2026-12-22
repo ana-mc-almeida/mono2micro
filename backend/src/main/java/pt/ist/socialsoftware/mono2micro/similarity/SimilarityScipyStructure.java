@@ -26,7 +26,7 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 	public SimilarityScipyStructure() {}
 
 	public SimilarityScipyStructure(String kindName, List<Representation> representations, String name, SimilarityScipyStructureDto dto) {
-		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getWeightsList());
+		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getAggregationCriteria());
 	}
 
 	@Override
@@ -49,18 +49,18 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 				Objects.equals(similarityDto.getProfileId(), getProfileId()) &&
 				sameSettings(similarityDto) &&
 				similarityDto.getLinkageType().equals(this.linkageType) &&
-				equalCriteria(similarityDto.getWeightsList());
+				equalCriteria(similarityDto.getAggregationCriteria());
 	}
 
 	private AggregationCriterion getCriterionByType(String type) {
-		return getWeightsList().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
+		return getAggregationCriteria().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
 	}
 
 	private float[] getWeightsAsArray() {
 		float[] allWeightsAsArray = new float[getTotalNumberOfWeights()];
 		int i = 0;
 
-		for (AggregationCriterion criterion : getWeightsList()) {
+		for (AggregationCriterion criterion : getAggregationCriteria()) {
 			float[] weightsAsArray = criterion.getWeights();
 			for (float weight : weightsAsArray)
 				allWeightsAsArray[i++] = weight;
@@ -74,7 +74,7 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), getTotalNumberOfWeights());
 
 		int fillFromIndex = 0;
-		for (AggregationCriterion criterion : getWeightsList()) {
+		for (AggregationCriterion criterion : getAggregationCriteria()) {
 			criterion.fillMatrix(gridFsService, similarity, rawMatrix, elements, fillFromIndex);
 			fillFromIndex += criterion.getNumberOfWeights();
 		}
@@ -138,7 +138,7 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), totalNumberOfWeights);
 
 		int fillFromIndex = 0;
-		for (AggregationCriterion criterion : getWeightsList()) {
+		for (AggregationCriterion criterion : getAggregationCriteria()) {
 			criterion.fillMatrix(gridFsService, recommendation, rawMatrix, elements, fillFromIndex);
 			fillFromIndex += criterion.getNumberOfWeights();
 		}

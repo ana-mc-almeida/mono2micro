@@ -13,13 +13,13 @@ export {SIMILARITY_SCIPY_STRUCTURE};
 export default class SimilarityScipyStructure extends Similarity {
     profileId: string | null;
     profileName: string | null;
-    weightsList: Weights[];
+    aggregationCriteria: Weights[];
 
     constructor(similarity: any) {
         super(similarity);
         this.profileId =            similarity.profileId               ||     null;
         this.profileName =          similarity.profileName             ||     null;
-        this.weightsList = WeightsFactory.getWeightsList(similarity.weightsList);
+        this.aggregationCriteria = WeightsFactory.getWeightsList(similarity.aggregationCriteria);
     }
 
     printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element {
@@ -31,8 +31,8 @@ export default class SimilarityScipyStructure extends Similarity {
             <Card.Body>
                 <Card.Title>{this.name}</Card.Title>
                 <Card.Text>
-                    {this.weightsList.flatMap((weights: any) =>
-                        Object.entries(weights.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + weights[key] + "%"} <br/></span>)
+                    {this.aggregationCriteria.flatMap((criterion: any) =>
+                        Object.entries(criterion.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + criterion[key] + "%"} <br/></span>)
                     )}
                 </Card.Text>
                 <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/clusterRepresentation`}

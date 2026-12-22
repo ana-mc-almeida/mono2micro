@@ -14,14 +14,14 @@ export {SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH};
 export default class SimilarityScipyFunctionalityVectorizationByCallGraph extends Similarity {
     linkageType: string;
     depth: number;
-    weightsList: Weights[];
+    aggregationCriteria: Weights[];
 
     constructor(similarity: any) {
         super(similarity);
         // Initializes default values if no previous value is provided
         this.linkageType =          similarity.linkageType             ||     "average";
         this.depth =                similarity.settings?.[SimilaritySetting.MAX_DEPTH] ||  2;
-        this.weightsList =          WeightsFactory.getWeightsList(similarity.weightsList);
+        this.aggregationCriteria =          WeightsFactory.getWeightsList(similarity.aggregationCriteria);
     }
 
     printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element {
@@ -35,8 +35,8 @@ export default class SimilarityScipyFunctionalityVectorizationByCallGraph extend
                 <Card.Text>
                     Linkage Type: {this.linkageType} < br />
                     Depth: {this.depth} < br />
-                    {this.weightsList.flatMap((weights: any) =>
-                        Object.entries(weights.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + weights[key] + "%"} <br/></span>)
+                    {this.aggregationCriteria.flatMap((criterion: any) =>
+                        Object.entries(criterion.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + criterion[key] + "%"} <br/></span>)
                     )}
                 </Card.Text>
                 <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/clusterRepresentation`}

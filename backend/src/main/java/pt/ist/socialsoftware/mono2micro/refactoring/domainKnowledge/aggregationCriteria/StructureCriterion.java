@@ -23,9 +23,9 @@ import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
 
-@JsonTypeName(StructureCriterion.STRUCTURE_WEIGHTS)
+@JsonTypeName(StructureCriterion.STRUCTURE_CRITERION)
 public class StructureCriterion extends AggregationCriterion {
-	public static final String STRUCTURE_WEIGHTS = "STRUCTURE_WEIGHTS";
+	public static final String STRUCTURE_CRITERION = "STRUCTURE_CRITERION";
 	private float oneToOneWeight;
 	private float oneToManyWeight;
 	private float heritageWeight;
@@ -40,7 +40,7 @@ public class StructureCriterion extends AggregationCriterion {
 
 	@Override
 	public String getType() {
-		return STRUCTURE_WEIGHTS;
+		return STRUCTURE_CRITERION;
 	}
 
 	@Override

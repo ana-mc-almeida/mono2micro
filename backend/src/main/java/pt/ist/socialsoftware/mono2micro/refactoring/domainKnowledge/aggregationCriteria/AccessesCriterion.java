@@ -24,9 +24,9 @@ import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 
-@JsonTypeName(AccessesCriterion.ACCESSES_WEIGHTS)
+@JsonTypeName(AccessesCriterion.ACCESSES_CRITERION)
 public class AccessesCriterion extends AggregationCriterion {
-	public static final String ACCESSES_WEIGHTS = "ACCESSES_WEIGHTS";
+	public static final String ACCESSES_CRITERION = "ACCESSES_CRITERION";
 	private float accessMetricWeight;
 	private float writeMetricWeight;
 	private float readMetricWeight;
@@ -43,7 +43,7 @@ public class AccessesCriterion extends AggregationCriterion {
 
 	@Override
 	public String getType() {
-		return ACCESSES_WEIGHTS;
+		return ACCESSES_CRITERION;
 	}
 
 	@Override

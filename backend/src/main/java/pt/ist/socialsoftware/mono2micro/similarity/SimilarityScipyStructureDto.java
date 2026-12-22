@@ -12,14 +12,14 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind.SIM
 
 @JsonTypeName(SIMILARITY_SCIPY_STRUCTURE)
 public class SimilarityScipyStructureDto extends SimilarityDto {
-	private List<AggregationCriterion> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 	private String linkageType;
 
 	public SimilarityScipyStructureDto() { this.type = SIMILARITY_SCIPY_STRUCTURE; }
 
 	public SimilarityScipyStructureDto(SimilarityScipyStructure similarity) {
 		super(similarity);
-		this.weightsList = similarity.getWeightsList();
+		this.aggregationCriteria = similarity.getAggregationCriteria();
 		this.linkageType = similarity.getLinkageType();
 	}
 
@@ -32,7 +32,7 @@ public class SimilarityScipyStructureDto extends SimilarityDto {
 		if (this.name == null) {
 			this.name = namePrefix() + " "
 					+ "params" + "(" + profileLabel() + "," + this.linkageType + "," + setting(SimilaritySetting.TRACE_TYPE) + ") "
-					+ this.weightsList.stream()
+					+ this.aggregationCriteria.stream()
 							.map(criterion -> criterion.getName())
 							.collect(Collectors.joining(", "));
 		}
@@ -42,15 +42,15 @@ public class SimilarityScipyStructureDto extends SimilarityDto {
 
 	@Override
 	public List<String> criteriaTypes() {
-		return typesOf(weightsList);
+		return typesOf(aggregationCriteria);
 	}
 
-	public List<AggregationCriterion> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<AggregationCriterion> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 
 	public String getLinkageType() {

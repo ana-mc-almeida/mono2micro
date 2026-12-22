@@ -88,7 +88,7 @@ class RecommendationE2ETest {
 		request.put("type", "RECOMMEND_MATRIX_SCIPY");
 		request.put("softwareSystemId", softwareSystem);
 		request.put("kindName", KIND);
-		request.put("weightsList", new ObjectMapper().convertValue(pipeline.getSimilarityKind(KIND).path("defaultWeights"), List.class));
+		request.put("aggregationCriteria", new ObjectMapper().convertValue(pipeline.getSimilarityKind(KIND).path("defaultCriteria"), List.class));
 		request.put("profileId", null);
 		request.put("linkageType", "average");
 		request.put("tracesMaxLimit", 0);

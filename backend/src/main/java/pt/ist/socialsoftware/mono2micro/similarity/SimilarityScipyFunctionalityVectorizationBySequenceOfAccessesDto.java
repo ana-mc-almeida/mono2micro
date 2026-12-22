@@ -13,14 +13,14 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVect
 public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto extends SimilarityDto {
 	private String linkageType;
 
-	private List<AggregationCriterion> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 
 	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto() { this.type = SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES; }
 
 	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto(SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses similarity) {
 		super(similarity);
 		this.linkageType = similarity.getLinkageType();
-		this.weightsList = similarity.getWeightsList();
+		this.aggregationCriteria = similarity.getAggregationCriteria();
 	}
 
 	@Override
@@ -32,7 +32,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto ex
 		if (this.name == null) {
 			this.name = namePrefix() + " "
 					+ "params" + "(" + this.linkageType + ") "
-					+ this.weightsList.stream()
+					+ this.aggregationCriteria.stream()
 							.map(criterion -> criterion.getName())
 							.collect(Collectors.joining(", "));
 		}
@@ -50,15 +50,15 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto ex
 
 	@Override
 	public List<String> criteriaTypes() {
-		return typesOf(weightsList);
+		return typesOf(aggregationCriteria);
 	}
 
-	public List<AggregationCriterion> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<AggregationCriterion> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 
 }

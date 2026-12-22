@@ -25,7 +25,7 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVect
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
-import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION;
 
 public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses extends SimilarityScipy {
 	private static final int INTERVAL = 100;
@@ -35,7 +35,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 
 	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses(String kindName, List<Representation> representations, String name,
 			SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto dto) {
-		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getWeightsList());
+		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getAggregationCriteria());
 	}
 
 	@Override
@@ -56,7 +56,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		SimilarityScipyAccessesAndRepositoryDto similarityDto = (SimilarityScipyAccessesAndRepositoryDto) dto;
 		return sameSource(similarityDto) &&
 				similarityDto.getLinkageType().equals(this.linkageType) &&
-				equalCriteria(similarityDto.getWeightsList());
+				equalCriteria(similarityDto.getAggregationCriteria());
 	}
 
 	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
@@ -88,7 +88,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		List<String> featuresNames = new ArrayList<>();
 
 		FunctionalityVectorizationSequenceOfAccessesCriterion criterion = (FunctionalityVectorizationSequenceOfAccessesCriterion) getCriterionByType(
-				FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS);
+				FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION);
 
 		Iterator<String> keys = functionalityTraces.keys();
 
@@ -243,7 +243,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 	}
 
 	private AggregationCriterion getCriterionByType(String type) {
-		return getWeightsList().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
+		return getAggregationCriteria().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
 	}
 
 	private Map<String, Short> getEntitiesNamesToIds(SoftwareSystem softwareSystem) throws IOException {
@@ -343,7 +343,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 			weightsAsFloats[i] = weights[i];
 
 		FunctionalityVectorizationSequenceOfAccessesCriterion criterion = (FunctionalityVectorizationSequenceOfAccessesCriterion) getCriterionByType(
-				FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS);
+				FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION);
 
 		criterion.setReadMetricWeight(weightsAsFloats[0]);
 		criterion.setWriteMetricWeight(weightsAsFloats[1]);

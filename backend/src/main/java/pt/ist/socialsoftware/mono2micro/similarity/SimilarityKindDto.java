@@ -15,13 +15,13 @@ public class SimilarityKindDto {
 	private final String name;
 	private final String similarityType;
 	private final List<SimilaritySetting> settings;
-	private final List<AggregationCriterion> defaultWeights;
+	private final List<AggregationCriterion> defaultCriteria;
 
 	public SimilarityKindDto(SimilarityKind kind) {
 		this.name = SelfRegistration.nameOf(kind);
 		this.similarityType = kind.similarityType();
 		this.settings = kind.settings();
-		this.defaultWeights = kind.defaultWeights();
+		this.defaultCriteria = kind.defaultCriteria();
 	}
 
 	public String getName() {
@@ -36,7 +36,7 @@ public class SimilarityKindDto {
 		return settings;
 	}
 
-	public List<AggregationCriterion> getDefaultWeights() {
-		return defaultWeights;
+	public List<AggregationCriterion> getDefaultCriteria() {
+		return defaultCriteria;
 	}
 }

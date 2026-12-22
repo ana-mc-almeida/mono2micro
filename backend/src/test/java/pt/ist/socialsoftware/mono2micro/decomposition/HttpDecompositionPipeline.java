@@ -127,8 +127,8 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 		// Class and Entity Vectorization take no weights: their DTOs have no such field, and
 		// sending one would be silently dropped rather than rejected.
-		if (!similarityCase.weights().isEmpty())
-			body.put("weightsList", similarityCase.weights());
+		if (!similarityCase.aggregationCriteria().isEmpty())
+			body.put("aggregationCriteria", similarityCase.aggregationCriteria());
 		return body;
 	}
 

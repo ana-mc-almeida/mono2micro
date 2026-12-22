@@ -37,21 +37,21 @@ const KINDS = [
 // Ticket 23: the backend's kind declares what its form shows (SimilarityKindDto, the
 // kinds under similarity/kind/): the request type, the settings, the default weights.
 const TRACES = ['TRACES_MAX_LIMIT', 'TRACE_TYPE'];
-const ACCESSES_WEIGHTS = (w, x, r, s) =>
-    ({ type: 'ACCESSES_WEIGHTS', accessMetricWeight: w, writeMetricWeight: x, readMetricWeight: r, sequenceMetricWeight: s });
-const REPOSITORY_WEIGHTS = (a, c) => ({ type: 'REPOSITORY_WEIGHTS', authorMetricWeight: a, commitMetricWeight: c });
+const ACCESSES_CRITERION = (w, x, r, s) =>
+    ({ type: 'ACCESSES_CRITERION', accessMetricWeight: w, writeMetricWeight: x, readMetricWeight: r, sequenceMetricWeight: s });
+const REPOSITORY_CRITERION = (a, c) => ({ type: 'REPOSITORY_CRITERION', authorMetricWeight: a, commitMetricWeight: c });
 const KIND_DESCRIPTIONS = {
-    'Accesses': ['SIMILARITY_SCIPY_ACCESSES_REPOSITORY', TRACES, [ACCESSES_WEIGHTS(25, 25, 25, 25)]],
-    'Repository': ['SIMILARITY_SCIPY_ACCESSES_REPOSITORY', TRACES, [REPOSITORY_WEIGHTS(50, 50)]],
-    'Accesses and Repository': ['SIMILARITY_SCIPY_ACCESSES_REPOSITORY', TRACES, [ACCESSES_WEIGHTS(17, 17, 17, 17), REPOSITORY_WEIGHTS(16, 16)]],
+    'Accesses': ['SIMILARITY_SCIPY_ACCESSES_REPOSITORY', TRACES, [ACCESSES_CRITERION(25, 25, 25, 25)]],
+    'Repository': ['SIMILARITY_SCIPY_ACCESSES_REPOSITORY', TRACES, [REPOSITORY_CRITERION(50, 50)]],
+    'Accesses and Repository': ['SIMILARITY_SCIPY_ACCESSES_REPOSITORY', TRACES, [ACCESSES_CRITERION(17, 17, 17, 17), REPOSITORY_CRITERION(16, 16)]],
     'Structure': ['SIMILARITY_SCIPY_STRUCTURE', ['TRACE_TYPE'],
-        [{ type: 'STRUCTURE_WEIGHTS', oneToOneWeight: 33, oneToManyWeight: 33, heritageWeight: 34 }]],
+        [{ type: 'STRUCTURE_CRITERION', oneToOneWeight: 33, oneToManyWeight: 33, heritageWeight: 34 }]],
     'Class Vectorization': ['SIMILARITY_SCIPY_CLASS_VECTORIZATION', [], []],
     'Entity Vectorization': ['SIMILARITY_SCIPY_ENTITY_VECTORIZATION', [], []],
     'Functionality Vectorization Call Graph': ['SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH', ['MAX_DEPTH'],
-        [{ type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS', controllersWeight: 25, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 25 }]],
+        [{ type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION', controllersWeight: 25, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 25 }]],
     'Functionality Vectorization Sequence Accesses': ['SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES', [],
-        [{ type: 'FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS', readMetricWeight: 50, writeMetricWeight: 50 }]],
+        [{ type: 'FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION', readMetricWeight: 50, writeMetricWeight: 50 }]],
 };
 
 // The kinds that take a profile (their scopedRepresentationType), and so the profile
@@ -93,7 +93,7 @@ function routes(kind) {
         'GET /softwareSystems/sys1/profiles': PROFILES,
         ...(kind && {
             [KIND_URL(kind)]: {
-                name: kind, similarityType: KIND_DESCRIPTIONS[kind][0], settings: KIND_DESCRIPTIONS[kind][1], defaultWeights: KIND_DESCRIPTIONS[kind][2],
+                name: kind, similarityType: KIND_DESCRIPTIONS[kind][0], settings: KIND_DESCRIPTIONS[kind][1], defaultCriteria: KIND_DESCRIPTIONS[kind][2],
             },
         }),
         [CREATE]: reply(201),
@@ -150,7 +150,7 @@ function expectCardFrame(card, id) {
 
 // Types a weight the way a browser delivers it. U5, moved by ticket 23 into
 // SimilarityForm: changeMetricWeight reads `event.target.value` inside a
-// setWeightsList updater, which React may run lazily; under act() (so with
+// setAggregationCriteria updater, which React may run lazily; under act() (so with
 // userEvent or fireEvent) it runs after React has restored the controlled input,
 // reads the old value, and the edit is lost. A browser flushes the update before
 // that restore, so the event is dispatched natively here, outside act, and act
@@ -394,8 +394,8 @@ describe('the Similarity form for the Accesses kind', () => {
         expect(backend.bodyOf(CREATE)).toEqual({
             kindName: 'Accesses',
             type: 'SIMILARITY_SCIPY_ACCESSES_REPOSITORY',
-            weightsList: [{
-                type: 'ACCESSES_WEIGHTS', numberOfWeights: 4,
+            aggregationCriteria: [{
+                type: 'ACCESSES_CRITERION', numberOfWeights: 4,
                 weightsLabel: { accessMetricWeight: 'Access Weight', writeMetricWeight: 'Write Weight', readMetricWeight: 'Read Weight', sequenceMetricWeight: 'Sequence Weight' },
                 accessMetricWeight: 25, writeMetricWeight: 25, readMetricWeight: 25, sequenceMetricWeight: 25,
             }],
@@ -435,7 +435,7 @@ describe('the Similarity form for the Accesses kind', () => {
             linkageType: 'complete',
             settings: { TRACES_MAX_LIMIT: 5, TRACE_TYPE: 'WITH_MORE_DIFFERENT_ACCESSES' },
         }));
-        expect(backend.bodyOf(CREATE).weightsList[0]).toEqual(expect.objectContaining({
+        expect(backend.bodyOf(CREATE).aggregationCriteria[0]).toEqual(expect.objectContaining({
             accessMetricWeight: 40, writeMetricWeight: 10, readMetricWeight: 25, sequenceMetricWeight: 25,
         }));
     });
@@ -481,11 +481,11 @@ describe('the Similarity form for the Accesses kind', () => {
         backend.on(SIMILARITIES_URL, [
             similarity('SIMILARITY_SCIPY_ACCESSES_REPOSITORY', 'sim1', {
                 profileId: null, profileName: null, linkageType: 'average', settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
-                weightsList: [ACCESSES_WEIGHTS(25, 25, 25, 25)],
+                aggregationCriteria: [ACCESSES_CRITERION(25, 25, 25, 25)],
             }),
             similarity('SIMILARITY_SCIPY_ACCESSES_REPOSITORY', 'sim2', {
                 profileId: 'p1', profileName: 'Login', linkageType: 'average', settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
-                weightsList: [ACCESSES_WEIGHTS(25, 25, 25, 25)],
+                aggregationCriteria: [ACCESSES_CRITERION(25, 25, 25, 25)],
             }),
         ]);
         renderAt(AT);
@@ -538,8 +538,8 @@ describe('the Similarity form for the Repository kind', () => {
         expect(backend.bodyOf(CREATE)).toEqual({
             kindName: 'Repository',
             type: 'SIMILARITY_SCIPY_ACCESSES_REPOSITORY',
-            weightsList: [{
-                type: 'REPOSITORY_WEIGHTS', numberOfWeights: 2,
+            aggregationCriteria: [{
+                type: 'REPOSITORY_CRITERION', numberOfWeights: 2,
                 weightsLabel: { authorMetricWeight: 'Author Weight', commitMetricWeight: 'Commit Weight' },
                 authorMetricWeight: 50, commitMetricWeight: 50,
             }],
@@ -582,14 +582,14 @@ describe('the Similarity form for the Accesses and Repository kind', () => {
         await user.click(screen.getByRole('button', { name: GENERATE }));
 
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
-        expect(backend.bodyOf(CREATE).weightsList).toEqual([
+        expect(backend.bodyOf(CREATE).aggregationCriteria).toEqual([
             {
-                type: 'ACCESSES_WEIGHTS', numberOfWeights: 4,
+                type: 'ACCESSES_CRITERION', numberOfWeights: 4,
                 weightsLabel: { accessMetricWeight: 'Access Weight', writeMetricWeight: 'Write Weight', readMetricWeight: 'Read Weight', sequenceMetricWeight: 'Sequence Weight' },
                 accessMetricWeight: 17, writeMetricWeight: 17, readMetricWeight: 17, sequenceMetricWeight: 17,
             },
             {
-                type: 'REPOSITORY_WEIGHTS', numberOfWeights: 2,
+                type: 'REPOSITORY_CRITERION', numberOfWeights: 2,
                 weightsLabel: { authorMetricWeight: 'Author Weight', commitMetricWeight: 'Commit Weight' },
                 authorMetricWeight: 26, commitMetricWeight: 6,
             },
@@ -600,7 +600,7 @@ describe('the Similarity form for the Accesses and Repository kind', () => {
         backend.on(SIMILARITIES_URL, [similarity('SIMILARITY_SCIPY_ACCESSES_REPOSITORY', 'sim1', {
             kindName: 'Accesses and Repository', profileId: 'p2', profileName: 'Big Functionalities',
             linkageType: 'complete', settings: { TRACES_MAX_LIMIT: 10, TRACE_TYPE: 'LONGEST' },
-            weightsList: [ACCESSES_WEIGHTS(17, 17, 17, 17), REPOSITORY_WEIGHTS(16, 16)],
+            aggregationCriteria: [ACCESSES_CRITERION(17, 17, 17, 17), REPOSITORY_CRITERION(16, 16)],
         })]);
         renderAt(AT);
 
@@ -666,8 +666,8 @@ describe('the Similarity form for the Structure kind', () => {
         expect(backend.bodyOf(CREATE)).toEqual({
             kindName: 'Structure',
             type: 'SIMILARITY_SCIPY_STRUCTURE',
-            weightsList: [{
-                type: 'STRUCTURE_WEIGHTS', numberOfWeights: 3,
+            aggregationCriteria: [{
+                type: 'STRUCTURE_CRITERION', numberOfWeights: 3,
                 weightsLabel: { oneToOneWeight: 'One to One Weight', oneToManyWeight: 'One to Many Weight', heritageWeight: 'Inheritance Weight' },
                 oneToOneWeight: 33, oneToManyWeight: 33, heritageWeight: 34,
             }],
@@ -693,7 +693,7 @@ describe('the Similarity form for the Structure kind', () => {
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
         const body = backend.bodyOf(CREATE);
         expect(body).toEqual(expect.objectContaining({ profileId: 'p2', linkageType: 'single', settings: { TRACE_TYPE: 'LONGEST' } }));
-        expect(body.weightsList[0]).toEqual(expect.objectContaining({ oneToOneWeight: 50, oneToManyWeight: 33, heritageWeight: 17 }));
+        expect(body.aggregationCriteria[0]).toEqual(expect.objectContaining({ oneToOneWeight: 50, oneToManyWeight: 33, heritageWeight: 17 }));
     });
 
     it('shows each Similarity as a card with only its weights', async () => {
@@ -701,7 +701,7 @@ describe('the Similarity form for the Structure kind', () => {
         // neither the profile, the linkage type nor the type of traces it was made with.
         backend.on(SIMILARITIES_URL, [similarity('SIMILARITY_SCIPY_STRUCTURE', 'sim1', {
             kindName: 'Structure', profileId: 'p1', profileName: 'Login', linkageType: 'average', settings: { TRACE_TYPE: 'ALL' },
-            weightsList: [{ type: 'STRUCTURE_WEIGHTS', oneToOneWeight: 33, oneToManyWeight: 33, heritageWeight: 34 }],
+            aggregationCriteria: [{ type: 'STRUCTURE_CRITERION', oneToOneWeight: 33, oneToManyWeight: 33, heritageWeight: 34 }],
         })]);
         renderAt(AT);
 
@@ -818,8 +818,8 @@ describe('the Similarity form for the Functionality Vectorization Call Graph kin
             profileId: null,
             linkageType: 'average',
             settings: { MAX_DEPTH: 3 },
-            weightsList: [{
-                type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS', numberOfWeights: 4,
+            aggregationCriteria: [{
+                type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION', numberOfWeights: 4,
                 weightsLabel: { controllersWeight: 'Controllers Weight', servicesWeight: 'Services Weight', intermediateMethodsWeight: 'Intermediate Methods Weight', entitiesWeight: 'Entities Weight' },
                 controllersWeight: 25, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 25,
             }],
@@ -838,7 +838,7 @@ describe('the Similarity form for the Functionality Vectorization Call Graph kin
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
         const body = backend.bodyOf(CREATE);
         expect(body).toEqual(expect.objectContaining({ linkageType: 'single', settings: { MAX_DEPTH: 2 } }));
-        expect(body.weightsList[0]).toEqual(expect.objectContaining({
+        expect(body.aggregationCriteria[0]).toEqual(expect.objectContaining({
             controllersWeight: 40, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 10,
         }));
     });
@@ -846,7 +846,7 @@ describe('the Similarity form for the Functionality Vectorization Call Graph kin
     it('shows each Similarity as a card with linkage type, depth and weights', async () => {
         backend.on(SIMILARITIES_URL, [similarity('SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH', 'sim1', {
             kindName: KIND, linkageType: 'average', settings: { MAX_DEPTH: 3 },
-            weightsList: [{ type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS', controllersWeight: 25, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 25 }],
+            aggregationCriteria: [{ type: 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION', controllersWeight: 25, servicesWeight: 25, intermediateMethodsWeight: 25, entitiesWeight: 25 }],
         })]);
         renderAt(AT);
 
@@ -905,8 +905,8 @@ describe('the Similarity form for the Functionality Vectorization Sequence Acces
             profileId: null,
             linkageType: 'average',
             settings: {},
-            weightsList: [{
-                type: 'FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS', numberOfWeights: 2,
+            aggregationCriteria: [{
+                type: 'FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION', numberOfWeights: 2,
                 weightsLabel: { readMetricWeight: 'Read Weight', writeMetricWeight: 'Write Weight' },
                 readMetricWeight: 50, writeMetricWeight: 50,
             }],
@@ -924,13 +924,13 @@ describe('the Similarity form for the Functionality Vectorization Sequence Acces
         await waitFor(() => expect(backend.sent()).toContain(CREATE));
         const body = backend.bodyOf(CREATE);
         expect(body.linkageType).toBe('complete');
-        expect(body.weightsList[0]).toEqual(expect.objectContaining({ readMetricWeight: 80, writeMetricWeight: 20 }));
+        expect(body.aggregationCriteria[0]).toEqual(expect.objectContaining({ readMetricWeight: 80, writeMetricWeight: 20 }));
     });
 
     it('shows each Similarity as a card with linkage type and weights', async () => {
         backend.on(SIMILARITIES_URL, [similarity('SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES', 'sim1', {
             kindName: KIND, linkageType: 'single',
-            weightsList: [{ type: 'FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS', readMetricWeight: 60, writeMetricWeight: 40 }],
+            aggregationCriteria: [{ type: 'FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION', readMetricWeight: 60, writeMetricWeight: 40 }],
         })]);
         renderAt(AT);
 

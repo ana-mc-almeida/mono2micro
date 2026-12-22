@@ -10,9 +10,9 @@ import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 import java.io.IOException;
 import java.util.*;
 
-@JsonTypeName(FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS)
+@JsonTypeName(FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION)
 public class FunctionalityVectorizationCallGraphCriterion extends AggregationCriterion {
-	public static final String FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS = "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS";
+	public static final String FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION = "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION";
 	private float controllersWeight;
 	private float servicesWeight;
 	private float intermediateMethodsWeight;
@@ -29,7 +29,7 @@ public class FunctionalityVectorizationCallGraphCriterion extends AggregationCri
 
 	@Override
 	public String getType() {
-		return FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS;
+		return FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION;
 	}
 
 	@Override

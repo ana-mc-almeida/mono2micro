@@ -65,7 +65,7 @@ class CandidateRequestTest {
 
 		assertThat(request.getLinkageType()).isEqualTo("average");
 		assertThat(request.getSettings()).containsOnly(entry(SimilaritySetting.TRACES_MAX_LIMIT, 7), entry(SimilaritySetting.TRACE_TYPE, "LONGEST"));
-		assertThat(request.getWeightsList()).isEqualTo(weights);
+		assertThat(request.getAggregationCriteria()).isEqualTo(weights);
 	}
 
 	/** The recommendation's form asks for both trace settings whatever the kind, and a request with one its kind does not declare is refused (D-054). */

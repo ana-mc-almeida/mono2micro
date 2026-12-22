@@ -38,7 +38,7 @@ public class EntityVectorizationKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<AggregationCriterion> defaultWeights() {
+	public List<AggregationCriterion> defaultCriteria() {
 		return Collections.emptyList();
 	}
 

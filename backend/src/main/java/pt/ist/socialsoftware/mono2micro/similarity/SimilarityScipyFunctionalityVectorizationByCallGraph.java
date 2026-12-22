@@ -19,7 +19,7 @@ import java.util.*;
 import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
-import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION;
 
 public class SimilarityScipyFunctionalityVectorizationByCallGraph extends SimilarityScipy {
 	private static final Integer MIN_DEPTH = 1;
@@ -30,7 +30,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 
 	public SimilarityScipyFunctionalityVectorizationByCallGraph(String kindName, List<Representation> representations, String name,
 			SimilarityScipyFunctionalityVectorizationByCallGraphDto dto) {
-		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getWeightsList());
+		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), dto.getAggregationCriteria());
 	}
 
 	@Override
@@ -51,7 +51,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 		SimilarityScipyAccessesAndRepositoryDto similarityDto = (SimilarityScipyAccessesAndRepositoryDto) dto;
 		return sameSource(similarityDto) &&
 				similarityDto.getLinkageType().equals(this.linkageType) &&
-				equalCriteria(similarityDto.getWeightsList());
+				equalCriteria(similarityDto.getAggregationCriteria());
 	}
 
 	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
@@ -127,7 +127,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 		String methodType = method.getString("type");
 
 		FunctionalityVectorizationCallGraphCriterion criterion = (FunctionalityVectorizationCallGraphCriterion) getCriterionByType(
-				FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS);
+				FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION);
 
 		if (methodType.equals("Controller")) {
 			count = criterion.getControllersWeight();
@@ -222,7 +222,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 	}
 
 	private AggregationCriterion getCriterionByType(String type) {
-		return getWeightsList().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
+		return getAggregationCriteria().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
 	}
 
 	@Override
@@ -285,7 +285,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 			weightsAsFloats[i] = weights[i];
 
 		FunctionalityVectorizationCallGraphCriterion criterion = (FunctionalityVectorizationCallGraphCriterion) getCriterionByType(
-				FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS);
+				FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION);
 
 		criterion.setControllersWeight(weightsAsFloats[0]);
 		criterion.setServicesWeight(weightsAsFloats[1]);

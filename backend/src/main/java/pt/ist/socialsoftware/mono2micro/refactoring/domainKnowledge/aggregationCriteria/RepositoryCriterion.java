@@ -14,9 +14,9 @@ import java.util.*;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation.AUTHOR;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation.COMMIT;
 
-@JsonTypeName(RepositoryCriterion.REPOSITORY_WEIGHTS)
+@JsonTypeName(RepositoryCriterion.REPOSITORY_CRITERION)
 public class RepositoryCriterion extends AggregationCriterion {
-	public static final String REPOSITORY_WEIGHTS = "REPOSITORY_WEIGHTS";
+	public static final String REPOSITORY_CRITERION = "REPOSITORY_CRITERION";
 	private float authorMetricWeight;
 	private float commitMetricWeight;
 
@@ -29,7 +29,7 @@ public class RepositoryCriterion extends AggregationCriterion {
 
 	@Override
 	public String getType() {
-		return REPOSITORY_WEIGHTS;
+		return REPOSITORY_CRITERION;
 	}
 
 	@Override

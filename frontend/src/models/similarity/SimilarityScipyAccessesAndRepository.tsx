@@ -18,7 +18,7 @@ export default class SimilarityScipyAccessesAndRepository extends Similarity {
     linkageType: string;
     tracesMaxLimit: number;
     traceType: TraceType;
-    weightsList: Weights[];
+    aggregationCriteria: Weights[];
 
     constructor(similarity: any) {
         super(similarity);
@@ -28,7 +28,7 @@ export default class SimilarityScipyAccessesAndRepository extends Similarity {
         this.linkageType =          similarity.linkageType             ||     "average";
         this.tracesMaxLimit =       similarity.settings?.[SimilaritySetting.TRACES_MAX_LIMIT]  ||     0;
         this.traceType =            similarity.settings?.[SimilaritySetting.TRACE_TYPE]        ||     TraceType.ALL;
-        this.weightsList =          WeightsFactory.getWeightsList(similarity.weightsList);
+        this.aggregationCriteria =          WeightsFactory.getWeightsList(similarity.aggregationCriteria);
     }
 
     printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element {
@@ -44,8 +44,8 @@ export default class SimilarityScipyAccessesAndRepository extends Similarity {
                     AmountOfTraces: {this.tracesMaxLimit} <br />
                     Type of traces: {this.traceType} <br />
                     Linkage Type: {this.linkageType} < br />
-                    {this.weightsList.flatMap((weights: any) =>
-                        Object.entries(weights.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + weights[key] + "%"} <br/></span>)
+                    {this.aggregationCriteria.flatMap((criterion: any) =>
+                        Object.entries(criterion.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + criterion[key] + "%"} <br/></span>)
                     )}
                 </Card.Text>
                 <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/clusterRepresentation`}

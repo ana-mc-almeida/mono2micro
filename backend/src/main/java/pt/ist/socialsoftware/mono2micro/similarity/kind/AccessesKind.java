@@ -29,7 +29,7 @@ public class AccessesKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<AggregationCriterion> defaultWeights() {
+	public List<AggregationCriterion> defaultCriteria() {
 		return Collections.singletonList(new AccessesCriterion(25, 25, 25, 25));
 	}
 

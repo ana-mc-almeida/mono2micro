@@ -40,7 +40,7 @@ public class RepositoryKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<AggregationCriterion> defaultWeights() {
+	public List<AggregationCriterion> defaultCriteria() {
 		return Collections.singletonList(new RepositoryCriterion(50, 50));
 	}
 

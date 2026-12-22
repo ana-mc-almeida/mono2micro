@@ -1,7 +1,7 @@
 import Weights from "./Weights";
 
-const ACCESSES_WEIGHTS = 'ACCESSES_WEIGHTS';
-export {ACCESSES_WEIGHTS};
+const ACCESSES_CRITERION = 'ACCESSES_CRITERION';
+export {ACCESSES_CRITERION};
 
 export default class AccessesWeights extends Weights {
     accessMetricWeight?: number;
@@ -12,7 +12,7 @@ export default class AccessesWeights extends Weights {
     public constructor(weights: any) {
         super(weights);
         this.numberOfWeights = 4;
-        this.type = ACCESSES_WEIGHTS;
+        this.type = ACCESSES_CRITERION;
         this.weightsLabel = {
             accessMetricWeight: "Access Weight",
             writeMetricWeight: "Write Weight",

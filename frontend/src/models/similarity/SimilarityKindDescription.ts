@@ -14,5 +14,5 @@ export interface SimilarityKindDescription {
     name: string;
     similarityType: string;
     settings: SimilaritySetting[];
-    defaultWeights: Weights[];
+    defaultCriteria: Weights[];
 }

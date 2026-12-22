@@ -28,7 +28,7 @@ import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.I
 public abstract class SimilarityScipy extends Similarity {
 	// Used in Clustering Algorithm
 	String linkageType;
-	private List<AggregationCriterion> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 	// Dendrogram created in the Python services
 	Dendrogram dendrogram;
 
@@ -40,11 +40,11 @@ public abstract class SimilarityScipy extends Similarity {
 			String name,
 			Map<SimilaritySetting, Object> settings,
 			String linkageType,
-			List<AggregationCriterion> weightsList
+			List<AggregationCriterion> aggregationCriteria
 	) {
 		super(kindName, representations, name, settings);
 		this.linkageType = linkageType;
-		this.weightsList = weightsList;
+		this.aggregationCriteria = aggregationCriteria;
 	}
 
 	/** The ID-to-entity map, when the caller already read it: a recommendation's candidates share one. Never stored. */
@@ -130,17 +130,17 @@ public abstract class SimilarityScipy extends Similarity {
 		gridFsService.deleteFile(dendrogram.getCopheneticDistanceName());
 	}
 
-	public List<AggregationCriterion> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<AggregationCriterion> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 
-	protected boolean equalCriteria(List<AggregationCriterion> weightsList) {
-		for (int i = 0; i < weightsList.size(); i++) {
-			if (!weightsList.get(i).equals(getWeightsList().get(i))) {
+	protected boolean equalCriteria(List<AggregationCriterion> aggregationCriteria) {
+		for (int i = 0; i < aggregationCriteria.size(); i++) {
+			if (!aggregationCriteria.get(i).equals(getAggregationCriteria().get(i))) {
 				return false;
 			}
 		}
@@ -149,7 +149,8 @@ public abstract class SimilarityScipy extends Similarity {
 	}
 
 	protected int getTotalNumberOfWeights() {
-		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(), Integer::sum);
+		return getAggregationCriteria().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
+				Integer::sum);
 	}
 
 	public String getLinkageType() {

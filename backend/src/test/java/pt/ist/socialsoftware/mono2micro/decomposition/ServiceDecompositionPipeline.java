@@ -133,14 +133,14 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 			SimilarityScipyAccessesAndRepositoryDto dto = new SimilarityScipyAccessesAndRepositoryDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		case SimilarityCase.SIMILARITY_STRUCTURE: {
 			SimilarityScipyStructureDto dto = new SimilarityScipyStructureDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		case SimilarityCase.SIMILARITY_CLASS_VECTORIZATION: {
@@ -159,14 +159,14 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 			SimilarityScipyFunctionalityVectorizationByCallGraphDto dto = new SimilarityScipyFunctionalityVectorizationByCallGraphDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		case SimilarityCase.SIMILARITY_FV_SEQUENCE_ACCESSES: {
 			SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto dto = new SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		default:
@@ -182,39 +182,39 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	 * rebuilt as the concrete {@code AggregationCriterion} subclasses, keyed by the same {@code type}
 	 * literal that names each one for the self-registration scan.
 	 */
-	private List<AggregationCriterion> weightsList(SimilarityCase similarityCase) {
-		List<AggregationCriterion> weightsList = new ArrayList<>();
+	private List<AggregationCriterion> aggregationCriteria(SimilarityCase similarityCase) {
+		List<AggregationCriterion> aggregationCriteria = new ArrayList<>();
 
-		for (Map<String, Object> weights : similarityCase.weights()) {
+		for (Map<String, Object> weights : similarityCase.aggregationCriteria()) {
 			String type = (String) weights.get("type");
 			switch (type) {
-			case "ACCESSES_WEIGHTS":
-				weightsList.add(new AccessesCriterion(
+			case "ACCESSES_CRITERION":
+				aggregationCriteria.add(new AccessesCriterion(
 						number(weights, "accessMetricWeight"),
 						number(weights, "writeMetricWeight"),
 						number(weights, "readMetricWeight"),
 						number(weights, "sequenceMetricWeight")));
 				break;
-			case "REPOSITORY_WEIGHTS":
-				weightsList.add(new RepositoryCriterion(
+			case "REPOSITORY_CRITERION":
+				aggregationCriteria.add(new RepositoryCriterion(
 						number(weights, "authorMetricWeight"),
 						number(weights, "commitMetricWeight")));
 				break;
-			case "STRUCTURE_WEIGHTS":
-				weightsList.add(new StructureCriterion(
+			case "STRUCTURE_CRITERION":
+				aggregationCriteria.add(new StructureCriterion(
 						number(weights, "oneToOneWeight"),
 						number(weights, "oneToManyWeight"),
 						number(weights, "heritageWeight")));
 				break;
-			case "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS":
-				weightsList.add(new FunctionalityVectorizationCallGraphCriterion(
+			case "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION":
+				aggregationCriteria.add(new FunctionalityVectorizationCallGraphCriterion(
 						number(weights, "controllersWeight"),
 						number(weights, "servicesWeight"),
 						number(weights, "intermediateMethodsWeight"),
 						number(weights, "entitiesWeight")));
 				break;
-			case "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS":
-				weightsList.add(new FunctionalityVectorizationSequenceOfAccessesCriterion(
+			case "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION":
+				aggregationCriteria.add(new FunctionalityVectorizationSequenceOfAccessesCriterion(
 						number(weights, "readMetricWeight"),
 						number(weights, "writeMetricWeight")));
 				break;
@@ -222,7 +222,7 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 				throw new AssertionError("No weights mapping for " + type);
 			}
 		}
-		return weightsList;
+		return aggregationCriteria;
 	}
 
 	private float number(Map<String, Object> weights, String key) {

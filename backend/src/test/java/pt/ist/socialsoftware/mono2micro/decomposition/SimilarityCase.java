@@ -21,7 +21,7 @@ import java.util.Map;
  * <ul>
  * <li>Similarity kind {@code "Functionality Vectorization Sequence Accesses"}
  * <li>similarity type {@code "..._FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES"}
- * <li>weights type {@code "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS"} — no {@code SEQUENCE}
+ * <li>weights type {@code "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION"} — no {@code SEQUENCE}
  * </ul>
  *
  * <p>Getting one wrong fails at runtime rather than compile time, which is the fan-out that
@@ -58,7 +58,7 @@ final class SimilarityCase {
 	private final Map<String, String> representations;
 
 	private final String similarityType;
-	private final List<Map<String, Object>> weights;
+	private final List<Map<String, Object>> aggregationCriteria;
 
 	/** The settings the request sends, which are those the kind declares, keyed by name. */
 	private final Map<String, Object> settings;
@@ -71,7 +71,7 @@ final class SimilarityCase {
 			String kindName,
 			Map<String, String> representations,
 			String similarityType,
-			List<Map<String, Object>> weights,
+			List<Map<String, Object>> aggregationCriteria,
 			Map<String, Object> settings,
 			String profileId
 	) {
@@ -79,7 +79,7 @@ final class SimilarityCase {
 		this.kindName = kindName;
 		this.representations = representations;
 		this.similarityType = similarityType;
-		this.weights = weights;
+		this.aggregationCriteria = aggregationCriteria;
 		this.settings = settings;
 		this.profileId = profileId;
 	}
@@ -167,7 +167,7 @@ final class SimilarityCase {
 
 	static SimilarityCase functionalityVectorizationCallGraph() {
 		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS");
+		weights.put("type", "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION");
 		weights.put("controllersWeight", 25);
 		weights.put("servicesWeight", 25);
 		weights.put("intermediateMethodsWeight", 25);
@@ -190,7 +190,7 @@ final class SimilarityCase {
 
 	static SimilarityCase functionalityVectorizationSequenceOfAccesses() {
 		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS");
+		weights.put("type", "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION");
 		weights.put("readMetricWeight", 50);
 		weights.put("writeMetricWeight", 50);
 
@@ -212,7 +212,7 @@ final class SimilarityCase {
 		files.put(STRUCTURE, RepresentationFiles.STRUCTURE_SUFFIX);
 
 		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "STRUCTURE_WEIGHTS");
+		weights.put("type", "STRUCTURE_CRITERION");
 		weights.put("oneToOneWeight", 33);
 		weights.put("oneToManyWeight", 33);
 		weights.put("heritageWeight", 34);   // 34 so the three total 100
@@ -243,7 +243,7 @@ final class SimilarityCase {
 
 	private static Map<String, Object> accessesWeights(int access, int write, int read, int sequence) {
 		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "ACCESSES_WEIGHTS");
+		weights.put("type", "ACCESSES_CRITERION");
 		weights.put("accessMetricWeight", access);
 		weights.put("writeMetricWeight", write);
 		weights.put("readMetricWeight", read);
@@ -253,7 +253,7 @@ final class SimilarityCase {
 
 	private static Map<String, Object> repositoryWeights(int author, int commit) {
 		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "REPOSITORY_WEIGHTS");
+		weights.put("type", "REPOSITORY_CRITERION");
 		weights.put("authorMetricWeight", author);
 		weights.put("commitMetricWeight", commit);
 		return weights;
@@ -291,8 +291,8 @@ final class SimilarityCase {
 		return similarityType;
 	}
 
-	List<Map<String, Object>> weights() {
-		return weights;
+	List<Map<String, Object>> aggregationCriteria() {
+		return aggregationCriteria;
 	}
 
 	Map<String, Object> settings() {
@@ -305,7 +305,7 @@ final class SimilarityCase {
 
 	/** The same case, with its Similarity scoped by the given profile (D-017). Without it, the Similarity has none. */
 	SimilarityCase withProfile(String profileId) {
-		return new SimilarityCase(label, kindName, representations, similarityType, weights, settings, profileId);
+		return new SimilarityCase(label, kindName, representations, similarityType, aggregationCriteria, settings, profileId);
 	}
 
 	@Override

@@ -14,14 +14,14 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVect
 public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends SimilarityDto {
 	private String linkageType;
 
-	private List<AggregationCriterion> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 
 	public SimilarityScipyFunctionalityVectorizationByCallGraphDto() { this.type = SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH; }
 
 	public SimilarityScipyFunctionalityVectorizationByCallGraphDto(SimilarityScipyFunctionalityVectorizationByCallGraph similarity) {
 		super(similarity);
 		this.linkageType = similarity.getLinkageType();
-		this.weightsList = similarity.getWeightsList();
+		this.aggregationCriteria = similarity.getAggregationCriteria();
 	}
 
 	@Override
@@ -33,7 +33,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends Sim
 		if (this.name == null) {
 			this.name = namePrefix() + " "
 					+ "params" + "(" + this.linkageType + "," + setting(SimilaritySetting.MAX_DEPTH) + ") "
-					+ this.weightsList.stream()
+					+ this.aggregationCriteria.stream()
 							.map(criterion -> criterion.getName())
 							.collect(Collectors.joining(", "));
 		}
@@ -51,15 +51,15 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends Sim
 
 	@Override
 	public List<String> criteriaTypes() {
-		return typesOf(weightsList);
+		return typesOf(aggregationCriteria);
 	}
 
-	public List<AggregationCriterion> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<AggregationCriterion> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 
 }

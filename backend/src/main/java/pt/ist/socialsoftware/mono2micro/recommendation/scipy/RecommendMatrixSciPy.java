@@ -53,7 +53,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	private int tracesMaxLimit;
 	private Constants.TraceType traceType;
 	private String linkageType;
-	private List<AggregationCriterion> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 	private Set<String> similarityMatricesNames;
 
 	public RecommendMatrixSciPy() {}
@@ -63,7 +63,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		this.traceType = dto.getTraceType();
 		this.linkageType = dto.getLinkageType();
 		this.setCompleted(dto.isCompleted());
-		this.weightsList = dto.getWeightsList();
+		this.aggregationCriteria = dto.getAggregationCriteria();
 		this.similarityMatricesNames = new HashSet<>();
 	}
 
@@ -107,17 +107,17 @@ public class RecommendMatrixSciPy extends Recommendation {
 		this.similarityMatricesNames = similarityMatricesNames;
 	}
 
-	public List<AggregationCriterion> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<AggregationCriterion> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 
 	public List<String> getWeightsNames() {
 		List<String> weightsNames = new ArrayList<>();
-		for (AggregationCriterion criterion : getWeightsList())
+		for (AggregationCriterion criterion : getAggregationCriteria())
 			weightsNames.addAll(criterion.getWeightsNames());
 		return weightsNames;
 	}
@@ -151,11 +151,12 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	private int getTotalNumberOfWeights() {
-		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(), Integer::sum);
+		return getAggregationCriteria().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
+				Integer::sum);
 	}
 
 	private List<String> getAllCriteriaTypes() {
-		return getWeightsList().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
+		return getAggregationCriteria().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	public Map<Short, String> getIDToEntityName(GridFsService gridFsService) throws IOException {
@@ -172,7 +173,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 			try {
 				GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 				// One Similarity of this recommendation's own settings computes every candidate's matrix, named after this recommendation
-				SimilarityScipy matrices = (SimilarityScipy) candidateRequest(getWeightsList()).newSimilarity(getRepresentations());
+				SimilarityScipy matrices = (SimilarityScipy) candidateRequest(getAggregationCriteria()).newSimilarity(getRepresentations());
 				matrices.setId(getId());
 				matrices.setProfile(getProfile());
 				setSimilarityMatricesNames(matrices.generateMultipleMatrices(gridFsService, this, fillElements(gridFsService), getTotalNumberOfWeights()));
@@ -340,18 +341,18 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	/**
-	 * The request for a Similarity of this recommendation's kind, representations, profile and settings, weighed by {@code weightsList}. It is the
+	 * The request for a Similarity of this recommendation's kind, representations, profile and settings, weighed by {@code aggregationCriteria}. It is the
 	 * JSON the frontend would send, read through the self-registered request types, so the type that computes the kind picks the request's class
 	 * and this recommendation names none.
 	 */
-	SimilarityDto candidateRequest(List<AggregationCriterion> weightsList) {
+	SimilarityDto candidateRequest(List<AggregationCriterion> aggregationCriteria) {
 		ObjectNode request = JSON.createObjectNode();
 		request.put("type", SimilarityKind.getByName(getKindName()).similarityType());
 		request.put("kindName", getKindName());
 		request.put("profileId", getProfileId());
 		request.put("linkageType", linkageType);
 		request.set("settings", JSON.valueToTree(candidateSettings()));
-		request.set("weightsList", JSON.valueToTree(weightsList));
+		request.set("aggregationCriteria", JSON.valueToTree(aggregationCriteria));
 		try {
 			SimilarityDto candidate = JSON.treeToValue(request, SimilarityDto.class);
 			candidate.setSoftwareSystemId(getSoftwareSystem().getId());

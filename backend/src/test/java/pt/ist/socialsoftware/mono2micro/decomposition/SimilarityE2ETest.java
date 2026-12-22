@@ -126,13 +126,13 @@ class SimilarityE2ETest {
 		JsonNode kind = pipeline.getSimilarityKind("Accesses and Repository");
 
 		assertThat(kind.path("name").asText()).isEqualTo("Accesses and Repository");
-		JsonNode weights = kind.path("defaultWeights");
+		JsonNode weights = kind.path("defaultCriteria");
 		assertThat(weights).hasSize(2);
-		assertThat(weights.get(0).path("type").asText()).isEqualTo("ACCESSES_WEIGHTS");
+		assertThat(weights.get(0).path("type").asText()).isEqualTo("ACCESSES_CRITERION");
 		assertThat(weights.get(0).path("accessMetricWeight").asDouble()).isEqualTo(17);
-		assertThat(weights.get(1).path("type").asText()).isEqualTo("REPOSITORY_WEIGHTS");
+		assertThat(weights.get(1).path("type").asText()).isEqualTo("REPOSITORY_CRITERION");
 		assertThat(weights.get(1).path("commitMetricWeight").asDouble()).isEqualTo(16);
-		assertThat(pipeline.getSimilarityKind("Class Vectorization").path("defaultWeights")).isEmpty();
+		assertThat(pipeline.getSimilarityKind("Class Vectorization").path("defaultCriteria")).isEmpty();
 		assertThat(pipeline.requestSimilarityKind("Accesses and Structure")).isEqualTo(HttpStatus.NOT_FOUND);
 	}
 

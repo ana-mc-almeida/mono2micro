@@ -1,7 +1,7 @@
 import Weights from "./Weights";
 
-const REPOSITORY_WEIGHTS = 'REPOSITORY_WEIGHTS';
-export {REPOSITORY_WEIGHTS};
+const REPOSITORY_CRITERION = 'REPOSITORY_CRITERION';
+export {REPOSITORY_CRITERION};
 
 export default class RepositoryWeights extends Weights {
     authorMetricWeight?: number;
@@ -9,7 +9,7 @@ export default class RepositoryWeights extends Weights {
 
     public constructor(weights: any) {
         super(weights);
-        this.type = REPOSITORY_WEIGHTS;
+        this.type = REPOSITORY_CRITERION;
         this.numberOfWeights = 2;
         this.weightsLabel = {
             authorMetricWeight: "Author Weight",

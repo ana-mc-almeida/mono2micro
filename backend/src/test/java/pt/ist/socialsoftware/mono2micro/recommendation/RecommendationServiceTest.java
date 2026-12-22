@@ -43,11 +43,11 @@ class RecommendationServiceTest {
 	@Test
 	void weightsTheKindIsNotComputedWithAreRefused() {
 		RecommendMatrixSciPyDto request = request("Accesses");
-		request.setWeightsList(Collections.singletonList(new RepositoryCriterion()));
+		request.setAggregationCriteria(Collections.singletonList(new RepositoryCriterion()));
 
 		assertThatThrownBy(() -> recommendationService.createRecommendation(request))
 				.isInstanceOf(IllegalArgumentException.class)
-				.hasMessage("The Accesses kind is computed with the weights [ACCESSES_WEIGHTS], not [REPOSITORY_WEIGHTS].");
+				.hasMessage("The Accesses kind is computed with the criteria [ACCESSES_CRITERION], not [REPOSITORY_CRITERION].");
 		verifyZeroInteractions(recommendationRepository);
 	}
 
@@ -66,7 +66,7 @@ class RecommendationServiceTest {
 	@Test
 	void aKindTheSoftwareSystemDoesNotOfferIsRefused() {
 		RecommendMatrixSciPyDto request = request("Accesses");
-		request.setWeightsList(Collections.singletonList(new AccessesCriterion()));
+		request.setAggregationCriteria(Collections.singletonList(new AccessesCriterion()));
 		when(similarityService.resolveRepresentations(any(SimilarityKind.class), eq(SYSTEM)))
 				.thenThrow(new UnavailableFeatureException("Accesses", Collections.singletonList("requires an Accesses representation")));
 

@@ -43,7 +43,7 @@ public class StructureKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<AggregationCriterion> defaultWeights() {
+	public List<AggregationCriterion> defaultCriteria() {
 		return Collections.singletonList(new StructureCriterion(33, 33, 34));
 	}
 

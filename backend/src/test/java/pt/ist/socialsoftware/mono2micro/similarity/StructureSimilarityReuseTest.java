@@ -46,7 +46,7 @@ class StructureSimilarityReuseTest {
 		request.setRepresentationIds(representations.stream().map(Representation::getId).collect(Collectors.toList()));
 		request.setLinkageType("average");
 		request.setSettings(Collections.singletonMap(SimilaritySetting.TRACE_TYPE, traceType));
-		request.setWeightsList(Collections.singletonList(new StructureCriterion(33, 33, 34)));
+		request.setAggregationCriteria(Collections.singletonList(new StructureCriterion(33, 33, 34)));
 		return request;
 	}
 
