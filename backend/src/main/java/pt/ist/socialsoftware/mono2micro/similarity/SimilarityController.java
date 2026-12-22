@@ -7,12 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDtoFactory;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 
 import java.util.List;
@@ -26,9 +22,6 @@ public class SimilarityController {
 
 	@Autowired
 	SimilarityService similarityService;
-
-	@Autowired
-	EditingChainService editingChainService;
 
 	/** Every Similarity kind, offered or withheld, with what each failed: the derivation record (D-013). */
 	@GetMapping(value = "/softwareSystems/{softwareSystemId}/similarities/available")
@@ -111,68 +104,6 @@ public class SimilarityController {
 					similarityService.getSimilarityById(similarityId).toDto(),
 					HttpStatus.OK
 			);
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	/**
-	 * The cluster representations measured with the Similarity, those its operations produced and those imported with it (D-015): one card per
-	 * editing chain, its current position under its root's id.
-	 */
-	@GetMapping(value = "/similarities/{similarityId}/clusterRepresentations")
-	public ResponseEntity<List<ClusterRepresentationDto>> getClusterRepresentations(
-			@PathVariable String similarityId
-	) {
-		logger.debug("getClusterRepresentations");
-
-		try {
-			return new ResponseEntity<>(
-					editingChainService.chainCards(similarityService.getClusterRepresentations(similarityId)),
-					HttpStatus.OK
-			);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
-	@GetMapping(value = "/similarities/{similarityId}/operations/available")
-	public ResponseEntity<DerivationRecord> getAvailableOperations(
-			@PathVariable String similarityId
-	) {
-		logger.debug("getAvailableOperations");
-
-		try {
-			return new ResponseEntity<>(editingChainService.getAvailableAlgorithmOperations(similarityId), HttpStatus.OK);
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	/**
-	 * Runs an algorithm operation on the Similarity and returns its output. The body's {@code type} picks the operation, found by self-registration,
-	 * so a new algorithm needs no endpoint of its own. An operation the Similarity does not offer is rejected with 422 before anything is computed
-	 * (D-003, D-013).
-	 */
-	@PostMapping(value = "/similarities/{similarityId}/operations")
-	public ResponseEntity<ClusterRepresentationDto> runOperation(
-			@PathVariable String similarityId,
-			@RequestBody AlgorithmOperation operation
-	) {
-		logger.debug("runOperation");
-
-		try {
-			return new ResponseEntity<>(
-					ClusterRepresentationDtoFactory.getClusterRepresentationDto(editingChainService.runAlgorithmOperation(similarityId, operation)),
-					HttpStatus.CREATED);
-		} catch (UnavailableFeatureException e) {
-			logger.debug(e.getMessage());
-			return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

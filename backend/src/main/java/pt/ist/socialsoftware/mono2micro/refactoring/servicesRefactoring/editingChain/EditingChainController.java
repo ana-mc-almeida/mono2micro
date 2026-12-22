@@ -14,19 +14,24 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDtoFactory;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
+import java.util.List;
 import java.util.Map;
 
 /**
- * The editing chain's endpoints: manual operations, undo and redo, the snapshot, and deleting a chain. A chain is addressed by the id of any of
- * its positions, its root's as the card's {@code chainId} holds it; edit, undo and redo answer with the new current position, whose id the view reads with.
+ * The editing chain's endpoints: the cards that show each chain, the algorithm operations that start one, manual operations, undo and redo, the
+ * snapshot, and deleting a chain. A chain is addressed by the id of any of its positions, its root's as the card's {@code chainId} holds it; edit,
+ * undo and redo answer with the new current position, whose id the view reads with.
  *
- * <p>They live here, not beside the cluster representation's other endpoints, because {@code representation/} never imports the operations
- * (D-016).
+ * <p>They live here, not beside the cluster representation's, the Similarity's and the software system's other endpoints, because what they answer
+ * is about chains, and because {@code representation/} never imports the operations (D-016).
  */
 @RestController
 @RequestMapping(value = "/mono2micro")
@@ -37,6 +42,50 @@ public class EditingChainController {
 	@Autowired
 	EditingChainService editingChainService;
 
+	@Autowired
+	SimilarityService similarityService;
+
+	@Autowired
+	SoftwareSystemService softwareSystemService;
+
+	/**
+	 * The cluster representations measured with the Similarity, those its operations produced and those imported with it (D-015): one card per
+	 * editing chain, its current position under its root's id.
+	 */
+	@GetMapping(value = "/similarities/{similarityId}/clusterRepresentations")
+	public ResponseEntity<List<ClusterRepresentationDto>> getClusterRepresentations(
+			@PathVariable String similarityId
+	) {
+		logger.debug("getClusterRepresentations");
+
+		try {
+			return new ResponseEntity<>(
+					editingChainService.chainCards(similarityService.getClusterRepresentations(similarityId)),
+					HttpStatus.OK
+			);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	/** The software system's cluster representations, whatever Similarity measured them: one card per editing chain, as for a Similarity. */
+	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getSoftwareSystemClusterRepresentations")
+	public ResponseEntity<List<ClusterRepresentationDto>> getSoftwareSystemClusterRepresentations(
+			@PathVariable String softwareSystemId
+	) {
+		logger.debug("getSoftwareSystemClusterRepresentations");
+
+		try {
+			return new ResponseEntity<>(editingChainService.chainCards(softwareSystemService.getClusterRepresentations(softwareSystemId)), HttpStatus.OK);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
 	/** Every manual operation, offered or withheld for the representation as input: the derivation record (D-013). */
 	@GetMapping(value = "/representations/{representationId}/operations/available")
 	public ResponseEntity<DerivationRecord> getAvailableManualOperations(
@@ -46,6 +95,46 @@ public class EditingChainController {
 
 		try {
 			return new ResponseEntity<>(editingChainService.getAvailableManualOperations(representationId), HttpStatus.OK);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
+	@GetMapping(value = "/similarities/{similarityId}/operations/available")
+	public ResponseEntity<DerivationRecord> getAvailableOperations(
+			@PathVariable String similarityId
+	) {
+		logger.debug("getAvailableOperations");
+
+		try {
+			return new ResponseEntity<>(editingChainService.getAvailableAlgorithmOperations(similarityId), HttpStatus.OK);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	/**
+	 * Runs an algorithm operation on the Similarity and returns its output. The body's {@code type} picks the operation, found by self-registration,
+	 * so a new algorithm needs no endpoint of its own. An operation the Similarity does not offer is rejected with 422 before anything is computed
+	 * (D-003, D-013).
+	 */
+	@PostMapping(value = "/similarities/{similarityId}/operations")
+	public ResponseEntity<ClusterRepresentationDto> runOperation(
+			@PathVariable String similarityId,
+			@RequestBody AlgorithmOperation operation
+	) {
+		logger.debug("runOperation");
+
+		try {
+			return new ResponseEntity<>(
+					ClusterRepresentationDtoFactory.getClusterRepresentationDto(editingChainService.runAlgorithmOperation(similarityId, operation)),
+					HttpStatus.CREATED);
+		} catch (UnavailableFeatureException e) {
+			logger.debug(e.getMessage());
+			return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

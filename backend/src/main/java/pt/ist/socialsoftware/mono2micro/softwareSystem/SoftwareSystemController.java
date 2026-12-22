@@ -6,9 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationDto;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.List;
@@ -22,9 +20,6 @@ public class SoftwareSystemController {
 
 	@Autowired
 	SoftwareSystemService softwareSystemService;
-
-	@Autowired
-	EditingChainService editingChainService;
 
 	@GetMapping(value = "/softwareSystems")
 	public ResponseEntity<List<SoftwareSystemDto>> getSoftwareSystems() {
@@ -72,21 +67,6 @@ public class SoftwareSystemController {
 					softwareSystemService.getRepresentationTypes(softwareSystemId),
 					HttpStatus.OK
 			);
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	@GetMapping(value = "/softwareSystems/{softwareSystemId}/getSoftwareSystemClusterRepresentations")
-	public ResponseEntity<List<ClusterRepresentationDto>> getSoftwareSystemClusterRepresentations(
-			@PathVariable String softwareSystemId
-	) {
-		logger.debug("getSoftwareSystemClusterRepresentations");
-
-		try {
-			return new ResponseEntity<>(editingChainService.chainCards(softwareSystemService.getClusterRepresentations(softwareSystemId)), HttpStatus.OK);
-
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
