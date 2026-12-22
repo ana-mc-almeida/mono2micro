@@ -138,6 +138,20 @@ public abstract class SimilarityScipy extends Similarity {
 		this.weightsList = weightsList;
 	}
 
+	protected boolean equalCriteria(List<Weights> weightsList) {
+		for (int i = 0; i < weightsList.size(); i++) {
+			if (!weightsList.get(i).equals(getWeightsList().get(i))) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	protected int getTotalNumberOfWeights() {
+		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, weights) -> totalNumberOfWeights + weights.getNumberOfWeights(), Integer::sum);
+	}
+
 	public String getLinkageType() {
 		return linkageType;
 	}

@@ -52,17 +52,7 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 		SimilarityScipyAccessesAndRepositoryDto similarityDto = (SimilarityScipyAccessesAndRepositoryDto) dto;
 		return sameSource(similarityDto) &&
 				similarityDto.getLinkageType().equals(this.linkageType) &&
-				equalWeights(similarityDto.getWeightsList());
-	}
-
-	private boolean equalWeights(List<Weights> weightsList) {
-		for (int i = 0; i < weightsList.size(); i++) {
-			if (!weightsList.get(i).equals(getWeightsList().get(i))) {
-				return false;
-			}
-		}
-
-		return true;
+				equalCriteria(similarityDto.getWeightsList());
 	}
 
 	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {

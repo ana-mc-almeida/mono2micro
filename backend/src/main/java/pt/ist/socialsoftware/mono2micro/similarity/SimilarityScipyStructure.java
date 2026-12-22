@@ -49,21 +49,7 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 				Objects.equals(similarityDto.getProfileId(), getProfileId()) &&
 				sameSettings(similarityDto) &&
 				similarityDto.getLinkageType().equals(this.linkageType) &&
-				equalWeights(similarityDto.getWeightsList());
-	}
-
-	private boolean equalWeights(List<Weights> weightsList) {
-		for (int i = 0; i < weightsList.size(); i++) {
-			if (!weightsList.get(i).equals(getWeightsList().get(i))) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	private int getTotalNumberOfWeights() {
-		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, weights) -> totalNumberOfWeights + weights.getNumberOfWeights(), Integer::sum);
+				equalCriteria(similarityDto.getWeightsList());
 	}
 
 	private Weights getWeightsByType(String type) {
