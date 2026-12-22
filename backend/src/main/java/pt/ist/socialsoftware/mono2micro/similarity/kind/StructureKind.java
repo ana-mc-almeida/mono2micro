@@ -15,8 +15,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructure.SIMILARITY_SCIPY_STRUCTURE;
-
 /**
  * Declares Entity-to-ID, which {@code SimilarityScipyStructure.fillElements} reads, although upstream's
  * requirement map left it out (D-019).
@@ -24,6 +22,8 @@ import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructu
 @JsonTypeName(StructureKind.STRUCTURE)
 public class StructureKind extends SimilarityKind {
 	public static final String STRUCTURE = "Structure";
+	/** The type of the Similarity that computes this kind, which that class and its request take from here (D-054). */
+	public static final String SIMILARITY_SCIPY_STRUCTURE = "SIMILARITY_SCIPY_STRUCTURE";
 
 	@Override
 	public List<Requirement> requirements() {

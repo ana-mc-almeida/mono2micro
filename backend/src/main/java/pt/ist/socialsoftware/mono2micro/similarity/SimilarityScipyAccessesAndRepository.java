@@ -16,10 +16,10 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.*;
 
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 
 public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
-	public static final String SIMILARITY_SCIPY_ACCESSES_REPOSITORY = "SIMILARITY_SCIPY_ACCESSES_REPOSITORY";
 	private static final int INTERVAL = 100;
 	private static final int STEP = 10;
 

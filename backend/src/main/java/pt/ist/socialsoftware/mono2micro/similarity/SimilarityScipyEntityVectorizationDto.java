@@ -4,7 +4,7 @@ import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import java.util.List;
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyEntityVectorization.SIMILARITY_SCIPY_ENTITY_VECTORIZATION;
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.EntityVectorizationKind.SIMILARITY_SCIPY_ENTITY_VECTORIZATION;
 
 @JsonTypeName(SIMILARITY_SCIPY_ENTITY_VECTORIZATION)
 public class SimilarityScipyEntityVectorizationDto extends SimilarityDto {

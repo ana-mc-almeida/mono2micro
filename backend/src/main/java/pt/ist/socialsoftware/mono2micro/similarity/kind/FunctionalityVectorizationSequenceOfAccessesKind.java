@@ -14,11 +14,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
-
 @JsonTypeName(FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES)
 public class FunctionalityVectorizationSequenceOfAccessesKind extends SimilarityKind {
 	public static final String FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES = "Functionality Vectorization Sequence Accesses";
+	/** The type of the Similarity that computes this kind, which that class and its request take from here (D-054). */
+	public static final String SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES = "SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES";
 
 	@Override
 	public List<Requirement> requirements() {

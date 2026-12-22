@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepository.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
 
 @JsonTypeName(RepositoryKind.REPOSITORY)
 public class RepositoryKind extends SimilarityKind {

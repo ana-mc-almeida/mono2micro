@@ -13,11 +13,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyClassVectorization.SIMILARITY_SCIPY_CLASS_VECTORIZATION;
-
 @JsonTypeName(ClassVectorizationKind.CLASS_VECTORIZATION)
 public class ClassVectorizationKind extends SimilarityKind {
 	public static final String CLASS_VECTORIZATION = "Class Vectorization";
+	/** The type of the Similarity that computes this kind, which that class and its request take from here (D-054). */
+	public static final String SIMILARITY_SCIPY_CLASS_VECTORIZATION = "SIMILARITY_SCIPY_CLASS_VECTORIZATION";
 
 	@Override
 	public List<Requirement> requirements() {

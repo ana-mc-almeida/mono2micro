@@ -8,7 +8,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weig
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructure.SIMILARITY_SCIPY_STRUCTURE;
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind.SIMILARITY_SCIPY_STRUCTURE;
 
 @JsonTypeName(SIMILARITY_SCIPY_STRUCTURE)
 public class SimilarityScipyStructureDto extends SimilarityDto {

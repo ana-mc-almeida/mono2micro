@@ -8,7 +8,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weig
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationByCallGraph.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
 
 @JsonTypeName(SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH)
 public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends SimilarityDto {

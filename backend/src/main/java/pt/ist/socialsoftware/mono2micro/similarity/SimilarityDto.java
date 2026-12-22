@@ -22,9 +22,9 @@ import java.util.stream.Collectors;
 public abstract class SimilarityDto {
 	String id;
 	String softwareSystemId;
-	String name;
+	protected String name;
 	/** The type of the Similarity class that computes it, which picks this DTO's subclass. */
-	String type;
+	protected String type;
 	/** The name of its Similarity kind, which fixes its criteria and the representations it reads. */
 	String kindName;
 	/** The ids of the representations it reads. Set by the backend, so a request never chooses them. */

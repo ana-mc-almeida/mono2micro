@@ -16,8 +16,6 @@ import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weig
 import java.util.Arrays;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepository.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
-
 /**
  * The access and repository criteria together, a kind of its own beside Repository alone (D-026). It needs
  * what {@link RepositoryKind} needs, and its Similarity weighs both.
@@ -25,6 +23,8 @@ import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccesse
 @JsonTypeName(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY)
 public class AccessesAndRepositoryKind extends SimilarityKind {
 	public static final String ACCESSES_AND_REPOSITORY = "Accesses and Repository";
+	/** The type of the Similarity that computes this kind, Accesses and Repository, which that class and its request take from here (D-054). */
+	public static final String SIMILARITY_SCIPY_ACCESSES_REPOSITORY = "SIMILARITY_SCIPY_ACCESSES_REPOSITORY";
 
 	@Override
 	public List<Requirement> requirements() {

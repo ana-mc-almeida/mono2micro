@@ -13,10 +13,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructure;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 /**
@@ -70,7 +70,7 @@ class RecommendationCharacterizationTest {
 		SimilarityDto candidate = recommendation.getSimilarityInformationDto(Collections.emptyList());
 
 		assertThat(candidate.getType()).isEqualTo(SimilarityKind.getByName(kindName).similarityType())
-				.isIn(SimilarityScipyStructure.SIMILARITY_SCIPY_STRUCTURE, SimilarityScipyAccessesAndRepository.SIMILARITY_SCIPY_ACCESSES_REPOSITORY);
+				.isIn(StructureKind.SIMILARITY_SCIPY_STRUCTURE, AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY);
 		assertThat(candidate.getKindName()).isEqualTo(kindName);
 		assertThat(candidate.getRepresentationIds()).isEqualTo(recommendation.getRepresentationIds());
 	}

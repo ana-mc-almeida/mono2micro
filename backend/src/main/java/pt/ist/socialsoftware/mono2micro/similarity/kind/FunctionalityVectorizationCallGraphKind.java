@@ -14,11 +14,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationByCallGraph.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
-
 @JsonTypeName(FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH)
 public class FunctionalityVectorizationCallGraphKind extends SimilarityKind {
 	public static final String FUNCTIONALITY_VECTORIZATION_CALLGRAPH = "Functionality Vectorization Call Graph";
+	/** The type of the Similarity that computes this kind, which that class and its request take from here (D-054). */
+	public static final String SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH = "SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH";
 
 	@Override
 	public List<Requirement> requirements() {
