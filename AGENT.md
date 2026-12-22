@@ -129,8 +129,8 @@ make build
   - **Stack tests** — `Mono2microApplicationTests` (context-load smoke test),
     `DecompositionE2ETest`, which drives the real pipeline for every case x Similarity kind
     combination and pins the clusters each produces, `PipelineCharacterizationE2ETest`,
-    which pins manual editing, undo/redo, metrics, MoJo/Purity, expert import and the
-    Context Mapper export over REST, `EditingChainE2ETest`, which pins what the editing
+    which pins manual editing, undo/redo, metrics, edge weights, MoJo/Purity, expert import
+    and the Context Mapper export over REST, `EditingChainE2ETest`, which pins what the editing
     chain adds over REST against Mongo: the card keeps the root's id as `chainId`, a snapshot
     is a chain of its own, the graph layout is kept per representation, and only a root can be
     deleted, with its whole chain, `ExternalImportE2ETest`, which pins the import entry's

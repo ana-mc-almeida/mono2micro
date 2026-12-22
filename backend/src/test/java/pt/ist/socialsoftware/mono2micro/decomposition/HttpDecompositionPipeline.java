@@ -674,6 +674,11 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		return rest.exchange(base + path, HttpMethod.DELETE, null, String.class, id);
 	}
 
+	/** The graph view's edges for one of the cluster representation's information blocks, each with its distance. */
+	JsonNode getEdgeWeights(String clusterRepresentationId, String informationBlock) {
+		return getJson("/clusterRepresentation/{id}/{block}/getEdgeWeights", clusterRepresentationId, informationBlock);
+	}
+
 	private JsonNode getJson(String path, Object... uriVariables) {
 		ResponseEntity<JsonNode> response = rest.getForEntity(base + path, JsonNode.class, uriVariables);
 		require(response, HttpStatus.OK, "GET " + path);

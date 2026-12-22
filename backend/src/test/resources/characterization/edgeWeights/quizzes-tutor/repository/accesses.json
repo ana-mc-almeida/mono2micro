@@ -1,0 +1,371 @@
+[ {
+  "dist" : 0.8129619971680726,
+  "e1ID" : 1,
+  "e2ID" : 2,
+  "functionalities" : [ "StatsController.getStats", "QuestionController.uploadImage", "QuizController.exportQuiz", "QuestionController.updateQuestionTopics", "TopicController.createTopic", "QuestionController.removeQuestion", "QuestionController.createQuestion", "StatementController.getNewQuiz", "ImportExportController.importAll", "TopicController.removeTopic", "ImportExportController.exportAll", "QuestionController.exportQuestions" ]
+}, {
+  "dist" : 0.9348404789123856,
+  "e1ID" : 1,
+  "e2ID" : 3,
+  "functionalities" : [ "QuestionController.createQuestion", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 1,
+  "e2ID" : 4,
+  "functionalities" : [ "StatsController.getStats", "QuizController.exportQuiz", "QuestionController.removeQuestion", "QuestionController.createQuestion", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 1,
+  "e2ID" : 5,
+  "functionalities" : [ "StatsController.getStats", "QuizController.exportQuiz", "QuestionController.createQuestion", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.9348404789123856,
+  "e1ID" : 1,
+  "e2ID" : 6,
+  "functionalities" : [ "QuestionController.uploadImage", "QuestionController.createQuestion", "ImportExportController.importAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 1,
+  "e2ID" : 7,
+  "functionalities" : [ "StatsController.getStats", "QuizController.exportQuiz", "AdministrationController.removeCourseExecution", "QuestionController.removeQuestion", "QuestionController.createQuestion", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.8129619971680726,
+  "e1ID" : 1,
+  "e2ID" : 8,
+  "functionalities" : [ "QuestionController.updateQuestionTopics", "TopicController.createTopic", "QuestionController.removeQuestion", "QuestionController.createQuestion", "StatementController.getNewQuiz", "ImportExportController.importAll", "TopicController.removeTopic", "ImportExportController.exportAll", "TopicController.getCourseTopics" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 1,
+  "e2ID" : 9,
+  "functionalities" : [ "AdministrationController.removeCourseExecution", "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 1,
+  "e2ID" : 10,
+  "functionalities" : [ "StatsController.getStats", "QuizController.exportQuiz", "AdministrationController.removeCourseExecution", "CourseController.getCourseExecutions", "StatementController.getNewQuiz", "ImportExportController.importAll", "CourseController.createCourseExecution", "ImportExportController.exportAll", "AuthController.fenixAuth", "AdministrationController.createCourseExecution" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 1,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz", "TopicController.removeTopic" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 1,
+  "e2ID" : 12,
+  "functionalities" : [ "StatsController.getStats", "QuizController.exportQuiz", "AdministrationController.removeCourseExecution", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll", "AuthController.fenixAuth" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 1,
+  "e2ID" : 13,
+  "functionalities" : [ "StatsController.getStats", "QuizController.exportQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.9348404789123856,
+  "e1ID" : 2,
+  "e2ID" : 3,
+  "functionalities" : [ "StatementController.submitAnswer", "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "QuizController.getQuizAnswers", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 2,
+  "e2ID" : 4,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "QuestionController.updateQuestion", "QuizController.exportQuiz", "QuizController.findNonGeneratedQuizzes", "QuestionController.removeQuestion", "QuestionController.createQuestion", "QuizController.createQuiz", "QuizController.getQuizAnswers", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 2,
+  "e2ID" : 5,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "QuestionController.updateQuestion", "QuizController.exportQuiz", "QuestionController.createQuestion", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.9348404789123856,
+  "e1ID" : 2,
+  "e2ID" : 6,
+  "functionalities" : [ "QuestionController.uploadImage", "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "ImportExportController.importAll", "QuizController.updateQuiz" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 2,
+  "e2ID" : 7,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "QuestionController.updateQuestion", "QuizController.exportQuiz", "QuizController.findNonGeneratedQuizzes", "QuestionController.removeQuestion", "QuestionController.createQuestion", "QuizController.createQuiz", "QuizController.getQuizAnswers", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.6411944346955647,
+  "e1ID" : 2,
+  "e2ID" : 8,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuestionController.updateQuestionTopics", "QuizController.findNonGeneratedQuizzes", "TopicController.createTopic", "QuestionController.removeQuestion", "QuestionController.createQuestion", "QuizController.createQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "TopicController.removeTopic", "QuizController.updateQuiz", "ImportExportController.exportAll", "AssessmentController.createAssessment", "AssessmentController.updateAssessment", "TopicController.updateTopic" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 2,
+  "e2ID" : 9,
+  "functionalities" : [ "StatementController.getNewQuiz", "AssessmentController.createAssessment", "AssessmentController.updateAssessment" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 2,
+  "e2ID" : 10,
+  "functionalities" : [ "StatsController.getStats", "QuizController.exportQuiz", "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll", "AssessmentController.createAssessment" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 2,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz", "TopicController.removeTopic", "AssessmentController.createAssessment", "AssessmentController.updateAssessment" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 2,
+  "e2ID" : 12,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "QuizController.exportQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 2,
+  "e2ID" : 13,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "QuizController.exportQuiz", "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "QuizController.getQuizAnswers", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 3,
+  "e2ID" : 4,
+  "functionalities" : [ "StatementController.submitAnswer", "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "QuizController.getQuizAnswers", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 3,
+  "e2ID" : 5,
+  "functionalities" : [ "StatementController.submitAnswer", "QuestionController.updateQuestion", "QuestionController.createQuestion", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.7247425948400957,
+  "e1ID" : 3,
+  "e2ID" : 6,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "ImportExportController.importAll", "QuizController.updateQuiz" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 3,
+  "e2ID" : 7,
+  "functionalities" : [ "StatementController.submitAnswer", "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "QuizController.getQuizAnswers", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.9348404789123856,
+  "e1ID" : 3,
+  "e2ID" : 8,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 3,
+  "e2ID" : 10,
+  "functionalities" : [ "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 3,
+  "e2ID" : 12,
+  "functionalities" : [ "StatementController.submitAnswer", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 3,
+  "e2ID" : 13,
+  "functionalities" : [ "StatementController.submitAnswer", "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "QuizController.getQuizAnswers", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.6523926712100605,
+  "e1ID" : 4,
+  "e2ID" : 5,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuestionController.updateQuestion", "QuizController.exportQuiz", "QuestionController.createQuestion", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 4,
+  "e2ID" : 6,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "ImportExportController.importAll", "QuizController.updateQuiz" ]
+}, {
+  "dist" : 0.4403552847475773,
+  "e1ID" : 4,
+  "e2ID" : 7,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuestionController.updateQuestion", "QuizController.exportQuiz", "QuizController.findNonGeneratedQuizzes", "QuestionController.removeQuestion", "QuestionController.createQuestion", "QuizController.deleteQuiz", "QuizController.createQuiz", "StatementController.getQuizByQRCode", "QuizController.getQuizAnswers", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 4,
+  "e2ID" : 8,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.removeQuestion", "QuestionController.createQuestion", "QuizController.createQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 4,
+  "e2ID" : 9,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 4,
+  "e2ID" : 10,
+  "functionalities" : [ "StatsController.getStats", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "QuizController.findNonGeneratedQuizzes", "QuizController.deleteQuiz", "QuizController.createQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 4,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 4,
+  "e2ID" : 12,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.6523926712100605,
+  "e1ID" : 4,
+  "e2ID" : 13,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "QuizController.findNonGeneratedQuizzes", "QuizController.deleteQuiz", "QuizController.createQuiz", "StatementController.getQuizByQRCode", "QuizController.getQuizAnswers", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 5,
+  "e2ID" : 6,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuestionController.createQuestion", "ImportExportController.importAll" ]
+}, {
+  "dist" : 0.6523926712100605,
+  "e1ID" : 5,
+  "e2ID" : 7,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuestionController.updateQuestion", "QuizController.exportQuiz", "QuestionController.createQuestion", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "StatementController.concludeQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 5,
+  "e2ID" : 8,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuestionController.createQuestion", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 5,
+  "e2ID" : 9,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 5,
+  "e2ID" : 10,
+  "functionalities" : [ "StatsController.getStats", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 5,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 5,
+  "e2ID" : 12,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "StatementController.concludeQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.5276729165053269,
+  "e1ID" : 5,
+  "e2ID" : 13,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "StatementController.concludeQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 6,
+  "e2ID" : 7,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "ImportExportController.importAll", "QuizController.updateQuiz" ]
+}, {
+  "dist" : 0.9348404789123856,
+  "e1ID" : 6,
+  "e2ID" : 8,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.createQuestion", "QuizController.createQuiz", "ImportExportController.importAll", "QuizController.updateQuiz" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 6,
+  "e2ID" : 10,
+  "functionalities" : [ "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "ImportExportController.importAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 6,
+  "e2ID" : 12,
+  "functionalities" : [ "ImportExportController.importAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 6,
+  "e2ID" : 13,
+  "functionalities" : [ "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "ImportExportController.importAll", "QuizController.updateQuiz" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 7,
+  "e2ID" : 8,
+  "functionalities" : [ "QuestionController.updateQuestion", "QuizController.findNonGeneratedQuizzes", "QuestionController.removeQuestion", "QuestionController.createQuestion", "QuizController.createQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 7,
+  "e2ID" : 9,
+  "functionalities" : [ "AdministrationController.removeCourseExecution", "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 7,
+  "e2ID" : 10,
+  "functionalities" : [ "StatsController.getStats", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getSolvedQuizzes", "AdministrationController.removeCourseExecution", "QuizController.findNonGeneratedQuizzes", "StatementController.startQuiz", "QuizController.deleteQuiz", "QuizController.createQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 7,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 7,
+  "e2ID" : 12,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getSolvedQuizzes", "AdministrationController.removeCourseExecution", "StatementController.startQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "StatementController.concludeQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 0.6523926712100605,
+  "e1ID" : 7,
+  "e2ID" : 13,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getSolvedQuizzes", "QuizController.findNonGeneratedQuizzes", "StatementController.startQuiz", "QuizController.deleteQuiz", "QuizController.createQuiz", "StatementController.getQuizByQRCode", "QuizController.getQuizAnswers", "StatementController.getNewQuiz", "ImportExportController.importAll", "StatementController.concludeQuiz", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 8,
+  "e2ID" : 9,
+  "functionalities" : [ "StatementController.getNewQuiz", "AssessmentController.createAssessment", "AssessmentController.updateAssessment" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 8,
+  "e2ID" : 10,
+  "functionalities" : [ "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll", "AssessmentController.createAssessment" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 8,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz", "TopicController.removeTopic", "AssessmentController.createAssessment", "AssessmentController.updateAssessment" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 8,
+  "e2ID" : 12,
+  "functionalities" : [ "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.0605187466140829,
+  "e1ID" : 8,
+  "e2ID" : 13,
+  "functionalities" : [ "QuizController.findNonGeneratedQuizzes", "QuizController.createQuiz", "StatementController.getNewQuiz", "ImportExportController.importAll", "QuizController.updateQuiz", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 9,
+  "e2ID" : 10,
+  "functionalities" : [ "AdministrationController.removeCourseExecution", "StatementController.getNewQuiz", "AssessmentController.getExecutionCourseAssessments", "AssessmentController.getAvailableAssessments", "AssessmentController.createAssessment" ]
+}, {
+  "dist" : 0.7481073449433464,
+  "e1ID" : 9,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz", "AssessmentController.removeAssessment", "AssessmentController.createAssessment", "AssessmentController.updateAssessment" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 9,
+  "e2ID" : 12,
+  "functionalities" : [ "AdministrationController.removeCourseExecution", "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 9,
+  "e2ID" : 13,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 10,
+  "e2ID" : 11,
+  "functionalities" : [ "StatementController.getNewQuiz", "AssessmentController.createAssessment" ]
+}, {
+  "dist" : 0.6878857612296485,
+  "e1ID" : 10,
+  "e2ID" : 12,
+  "functionalities" : [ "StatsController.getStats", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getSolvedQuizzes", "AdministrationController.removeCourseExecution", "StatementController.startQuiz", "AdministrationController.getCourseExecutions", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "AuthController.demoTeacherAuth", "CourseController.getCourseStudents", "AuthController.demoAdminAuth", "ImportExportController.exportAll", "AuthController.demoStudentAuth", "AuthController.fenixAuth" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 10,
+  "e2ID" : 13,
+  "functionalities" : [ "StatsController.getStats", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getSolvedQuizzes", "QuizController.findNonGeneratedQuizzes", "StatementController.startQuiz", "QuizController.deleteQuiz", "QuizController.createQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "ImportExportController.exportAll" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 11,
+  "e2ID" : 12,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 1.317839634673148,
+  "e1ID" : 11,
+  "e2ID" : 13,
+  "functionalities" : [ "StatementController.getNewQuiz" ]
+}, {
+  "dist" : 0.9232239056811453,
+  "e1ID" : 12,
+  "e2ID" : 13,
+  "functionalities" : [ "StatsController.getStats", "StatementController.submitAnswer", "StatementController.getAvailableQuizzes", "QuizController.exportQuiz", "StatementController.getSolvedQuizzes", "StatementController.startQuiz", "StatementController.getQuizByQRCode", "StatementController.getNewQuiz", "ImportExportController.importAll", "StatementController.concludeQuiz", "ImportExportController.exportAll" ]
+} ]

@@ -1,0 +1,385 @@
+[ {
+  "appearences" : [ ],
+  "dist" : 1.0163809804568216,
+  "e1ID" : 1,
+  "e2ID" : 7,
+  "superclass" : [ 1 ]
+}, {
+  "appearences" : [ ],
+  "dist" : 1.1786849224255318,
+  "e1ID" : 1,
+  "e2ID" : 12,
+  "superclass" : [ 1 ]
+}, {
+  "appearences" : [ ],
+  "dist" : 1.1381089369333541,
+  "e1ID" : 1,
+  "e2ID" : 25,
+  "superclass" : [ 1 ]
+}, {
+  "appearences" : [ 1, 30 ],
+  "dist" : 1.604653336324429,
+  "e1ID" : 1,
+  "e2ID" : 30,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 2, 18 ],
+  "dist" : 1.3577303489896644,
+  "e1ID" : 2,
+  "e2ID" : 18,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 2, 43 ],
+  "dist" : 1.0438020366286935,
+  "e1ID" : 2,
+  "e2ID" : 43,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 3.412889815084536,
+  "e1ID" : 3,
+  "e2ID" : 6,
+  "superclass" : [ 6 ]
+}, {
+  "appearences" : [ ],
+  "dist" : 3.412889815084536,
+  "e1ID" : 4,
+  "e2ID" : 6,
+  "superclass" : [ 6 ]
+}, {
+  "appearences" : [ ],
+  "dist" : 3.412889815084536,
+  "e1ID" : 5,
+  "e2ID" : 6,
+  "superclass" : [ 6 ]
+}, {
+  "appearences" : [ 6, 45 ],
+  "dist" : 1.8337401748213549,
+  "e1ID" : 6,
+  "e2ID" : 45,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 7, 9 ],
+  "dist" : 1.604653336324429,
+  "e1ID" : 7,
+  "e2ID" : 9,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 5.276157748527341,
+  "e1ID" : 8,
+  "e2ID" : 31,
+  "superclass" : [ 31 ]
+}, {
+  "appearences" : [ 9, 11 ],
+  "dist" : 1.0438020366286935,
+  "e1ID" : 9,
+  "e2ID" : 11,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 10, 11 ],
+  "dist" : 1.6023729874155157,
+  "e1ID" : 10,
+  "e2ID" : 11,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 1.1381089369333541,
+  "e1ID" : 10,
+  "e2ID" : 32,
+  "superclass" : [ 32 ]
+}, {
+  "appearences" : [ 12, 14 ],
+  "dist" : 1.604653336324429,
+  "e1ID" : 12,
+  "e2ID" : 14,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 5.276157748527341,
+  "e1ID" : 13,
+  "e2ID" : 31,
+  "superclass" : [ 31 ]
+}, {
+  "appearences" : [ 14, 16 ],
+  "dist" : 1.0438020366286935,
+  "e1ID" : 14,
+  "e2ID" : 16,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 15, 16 ],
+  "dist" : 1.6023729874155157,
+  "e1ID" : 15,
+  "e2ID" : 16,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 1.1786849224255318,
+  "e1ID" : 15,
+  "e2ID" : 32,
+  "superclass" : [ 32 ]
+}, {
+  "appearences" : [ 17, 18 ],
+  "dist" : 1.321182450948434,
+  "e1ID" : 17,
+  "e2ID" : 18,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 17, 29 ],
+  "dist" : 1.2435256845341582,
+  "e1ID" : 17,
+  "e2ID" : 29,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 17, 42 ],
+  "dist" : 1.1842574437666233,
+  "e1ID" : 17,
+  "e2ID" : 42,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 18 ],
+  "dist" : 1.3577303489896644,
+  "e1ID" : 18,
+  "e2ID" : 19,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 18, 21 ],
+  "dist" : 1.263245779644403,
+  "e1ID" : 18,
+  "e2ID" : 21,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 18, 22 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 18,
+  "e2ID" : 22,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 18, 33 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 18,
+  "e2ID" : 33,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 18, 34 ],
+  "dist" : 1.3272662464493858,
+  "e1ID" : 18,
+  "e2ID" : 34,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 18 ],
+  "dist" : 1.321182450948434,
+  "e1ID" : 18,
+  "e2ID" : 44,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 18, 45 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 18,
+  "e2ID" : 45,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 19, 23 ],
+  "dist" : 1.1702194288908767,
+  "e1ID" : 19,
+  "e2ID" : 23,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 19, 40 ],
+  "dist" : 1.3577303489896644,
+  "e1ID" : 19,
+  "e2ID" : 40,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 19, 46 ],
+  "dist" : 1.2369380796477527,
+  "e1ID" : 19,
+  "e2ID" : 46,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 3.373922372283259,
+  "e1ID" : 20,
+  "e2ID" : 45,
+  "superclass" : [ 45 ]
+}, {
+  "appearences" : [ 29 ],
+  "dist" : 1.321182450948434,
+  "e1ID" : 21,
+  "e2ID" : 29,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 22, 29 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 22,
+  "e2ID" : 29,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 22, 30 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 22,
+  "e2ID" : 30,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 22, 38 ],
+  "dist" : 1.2097682996093662,
+  "e1ID" : 22,
+  "e2ID" : 38,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 22, 40 ],
+  "dist" : 1.311441790553443,
+  "e1ID" : 22,
+  "e2ID" : 40,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 30 ],
+  "dist" : 1.3577303489896644,
+  "e1ID" : 23,
+  "e2ID" : 30,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 24, 29 ],
+  "dist" : 1.3577303489896644,
+  "e1ID" : 24,
+  "e2ID" : 29,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 25, 28 ],
+  "dist" : 1.604653336324429,
+  "e1ID" : 25,
+  "e2ID" : 28,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 5.276157748527341,
+  "e1ID" : 26,
+  "e2ID" : 31,
+  "superclass" : [ 31 ]
+}, {
+  "appearences" : [ 27, 28 ],
+  "dist" : 1.6023729874155157,
+  "e1ID" : 27,
+  "e2ID" : 28,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 1.0163809804568216,
+  "e1ID" : 27,
+  "e2ID" : 32,
+  "superclass" : [ 32 ]
+}, {
+  "appearences" : [ 29, 32 ],
+  "dist" : 1.6023729874155157,
+  "e1ID" : 29,
+  "e2ID" : 32,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 29 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 29,
+  "e2ID" : 33,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 29, 37 ],
+  "dist" : 1.3272662464493858,
+  "e1ID" : 29,
+  "e2ID" : 37,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 29, 42 ],
+  "dist" : 1.2435256845341582,
+  "e1ID" : 29,
+  "e2ID" : 42,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 30, 35 ],
+  "dist" : 1.2526144271645017,
+  "e1ID" : 30,
+  "e2ID" : 35,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 30, 37 ],
+  "dist" : 1.1918958408261409,
+  "e1ID" : 30,
+  "e2ID" : 37,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 33, 39 ],
+  "dist" : 1.1702194288908767,
+  "e1ID" : 33,
+  "e2ID" : 39,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 33, 40 ],
+  "dist" : 1.282045726271103,
+  "e1ID" : 33,
+  "e2ID" : 40,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 34, 35 ],
+  "dist" : 1.1918958408261409,
+  "e1ID" : 34,
+  "e2ID" : 35,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 34, 37 ],
+  "dist" : 1.2526144271645017,
+  "e1ID" : 34,
+  "e2ID" : 37,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 34, 44 ],
+  "dist" : 1.3272662464493858,
+  "e1ID" : 34,
+  "e2ID" : 44,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 35, 40 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 35,
+  "e2ID" : 40,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 38, 45 ],
+  "dist" : 1.311441790553443,
+  "e1ID" : 38,
+  "e2ID" : 45,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 39, 45 ],
+  "dist" : 1.282045726271103,
+  "e1ID" : 39,
+  "e2ID" : 45,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 40, 40, 44 ],
+  "dist" : 1.33569316749136,
+  "e1ID" : 40,
+  "e2ID" : 44,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ ],
+  "dist" : 1.1628275099153986,
+  "e1ID" : 40,
+  "e2ID" : 45,
+  "superclass" : [ 45 ]
+}, {
+  "appearences" : [ ],
+  "dist" : 3.373922372283259,
+  "e1ID" : 41,
+  "e2ID" : 45,
+  "superclass" : [ 45 ]
+}, {
+  "appearences" : [ 42, 43 ],
+  "dist" : 1.3577303489896644,
+  "e1ID" : 42,
+  "e2ID" : 43,
+  "superclass" : [ ]
+}, {
+  "appearences" : [ 42, 44 ],
+  "dist" : 1.31149246580756,
+  "e1ID" : 42,
+  "e2ID" : 44,
+  "superclass" : [ ]
+} ]
