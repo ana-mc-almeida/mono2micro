@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -99,13 +99,13 @@ public abstract class SimilarityDto {
 		return setting.valueIn(settings);
 	}
 
-	/** The types of the weights the request sends, in order, which must be the ones its kind is computed with (D-013). */
-	public List<String> weightsTypes() {
+	/** The types of the aggregation criteria the request sends, in order, which must be the ones its kind is computed with (D-013). */
+	public List<String> criteriaTypes() {
 		return Collections.emptyList();
 	}
 
-	protected static List<String> typesOf(List<Weights> weightsList) {
-		return weightsList == null ? Collections.emptyList() : weightsList.stream().map(Weights::getType).collect(Collectors.toList());
+	protected static List<String> typesOf(List<AggregationCriterion> weightsList) {
+		return weightsList == null ? Collections.emptyList() : weightsList.stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	/** What a generated name starts with: the kind. */

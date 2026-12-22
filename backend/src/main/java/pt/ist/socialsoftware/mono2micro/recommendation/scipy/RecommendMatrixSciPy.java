@@ -21,7 +21,7 @@ import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEnti
 import pt.ist.socialsoftware.mono2micro.similarity.*;
 import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
@@ -53,7 +53,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	private int tracesMaxLimit;
 	private Constants.TraceType traceType;
 	private String linkageType;
-	private List<Weights> weightsList;
+	private List<AggregationCriterion> weightsList;
 	private Set<String> similarityMatricesNames;
 
 	public RecommendMatrixSciPy() {}
@@ -107,18 +107,18 @@ public class RecommendMatrixSciPy extends Recommendation {
 		this.similarityMatricesNames = similarityMatricesNames;
 	}
 
-	public List<Weights> getWeightsList() {
+	public List<AggregationCriterion> getWeightsList() {
 		return weightsList;
 	}
 
-	public void setWeightsList(List<Weights> weightsList) {
+	public void setWeightsList(List<AggregationCriterion> weightsList) {
 		this.weightsList = weightsList;
 	}
 
 	public List<String> getWeightsNames() {
 		List<String> weightsNames = new ArrayList<>();
-		for (Weights weights : getWeightsList())
-			weightsNames.addAll(weights.getWeightsNames());
+		for (AggregationCriterion criterion : getWeightsList())
+			weightsNames.addAll(criterion.getWeightsNames());
 		return weightsNames;
 	}
 
@@ -151,11 +151,11 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	private int getTotalNumberOfWeights() {
-		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, weights) -> totalNumberOfWeights + weights.getNumberOfWeights(), Integer::sum);
+		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(), Integer::sum);
 	}
 
-	private List<String> getAllWeightsTypes() {
-		return getWeightsList().stream().map(Weights::getType).collect(Collectors.toList());
+	private List<String> getAllCriteriaTypes() {
+		return getWeightsList().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	public Map<Short, String> getIDToEntityName(GridFsService gridFsService) throws IOException {
@@ -231,7 +231,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	 */
 	private JSONObject measureCandidate(String similarityMatrixName, int numberOfClusters, Map<Short, String> idToEntity) throws Exception {
 		String[] weights = (similarityMatrixName + "," + numberOfClusters).split(",");
-		SimilarityScipy similarity = (SimilarityScipy) candidateRequest(weightsOf(weights)).newSimilarity(getRepresentations());
+		SimilarityScipy similarity = (SimilarityScipy) candidateRequest(criteriaOf(weights)).newSimilarity(getRepresentations());
 		similarity.setId(similarityMatrixName);
 		similarity.setProfile(getProfile());
 		similarity.useIDToEntityName(idToEntity);
@@ -290,7 +290,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 
 			System.out.println("Creating cluster representation with name: " + name);
 
-			SimilarityDto similarityInformation = getSimilarityInformationDto(weightsOf(properties));
+			SimilarityDto similarityInformation = getSimilarityInformationDto(criteriaOf(properties));
 
 			// Find or create the candidate's Similarity
 			SimilarityScipy similarity = (SimilarityScipy) similarities.stream()
@@ -312,31 +312,31 @@ public class RecommendMatrixSciPy extends Recommendation {
 		}
 	}
 
-	/** The weights a candidate's name gives after its matrix's prefix, in this recommendation's weights order. */
-	private List<Weights> weightsOf(String[] properties) {
-		List<Weights> localWeightsList = new ArrayList<>();
+	/** This recommendation's criteria, in its order, with the weights a candidate's name gives after its matrix's prefix. */
+	private List<AggregationCriterion> criteriaOf(String[] properties) {
+		List<AggregationCriterion> localCriteria = new ArrayList<>();
 		int i = 1;
-		for (String type : getAllWeightsTypes()) {
-			Weights weights = SelfRegistration.newMember(Weights.class, type);
-			float[] w = new float[weights.getNumberOfWeights()];
+		for (String type : getAllCriteriaTypes()) {
+			AggregationCriterion criterion = SelfRegistration.newMember(AggregationCriterion.class, type);
+			float[] w = new float[criterion.getNumberOfWeights()];
 			for (int j = 0; j < w.length; j++)
 				w[j] = Float.parseFloat(properties[i++]);
-			weights.setWeightsFromArray(w);
-			localWeightsList.add(weights);
+			criterion.setWeightsFromArray(w);
+			localCriteria.add(criterion);
 		}
-		return localWeightsList;
+		return localCriteria;
 	}
 
 	/**
-	 * The request for the Similarity a saved candidate with {@code localWeightsList} is found or created with.
+	 * The request for the Similarity a saved candidate with {@code localCriteria} is found or created with.
 	 *
 	 * @throws UnsupportedOperationException
 	 * for a kind whose candidates cannot be saved: a known defect inherited from upstream (Gap 9, D-027), fixed in Phase 2
 	 */
-	public SimilarityDto getSimilarityInformationDto(List<Weights> localWeightsList) {
+	public SimilarityDto getSimilarityInformationDto(List<AggregationCriterion> localCriteria) {
 		if (!SimilarityKind.getByName(getKindName()).savesRecommendationCandidates())
 			throw new UnsupportedOperationException("A " + getKindName() + " recommendation's candidates cannot be saved (Gap 9, D-027).");
-		return candidateRequest(localWeightsList);
+		return candidateRequest(localCriteria);
 	}
 
 	/**
@@ -344,7 +344,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	 * JSON the frontend would send, read through the self-registered request types, so the type that computes the kind picks the request's class
 	 * and this recommendation names none.
 	 */
-	SimilarityDto candidateRequest(List<Weights> weightsList) {
+	SimilarityDto candidateRequest(List<AggregationCriterion> weightsList) {
 		ObjectNode request = JSON.createObjectNode();
 		request.put("type", SimilarityKind.getByName(getKindName()).similarityType());
 		request.put("kindName", getKindName());

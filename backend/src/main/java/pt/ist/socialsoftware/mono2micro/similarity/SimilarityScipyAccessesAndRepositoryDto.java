@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.similarity;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -12,7 +12,7 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndReposi
 
 @JsonTypeName(SIMILARITY_SCIPY_ACCESSES_REPOSITORY)
 public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {
-	private List<Weights> weightsList;
+	private List<AggregationCriterion> weightsList;
 	private String linkageType;
 
 	public SimilarityScipyAccessesAndRepositoryDto() { this.type = SIMILARITY_SCIPY_ACCESSES_REPOSITORY; }
@@ -34,7 +34,7 @@ public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {
 					+ "params" + "(" + this.linkageType + "," + profileLabel() + "," + setting(SimilaritySetting.TRACES_MAX_LIMIT) + ","
 					+ setting(SimilaritySetting.TRACE_TYPE) + ") "
 					+ this.weightsList.stream()
-							.map(weights -> weights.getName())
+							.map(criterion -> criterion.getName())
 							.collect(Collectors.joining(", "));
 		}
 
@@ -42,15 +42,15 @@ public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {
 	}
 
 	@Override
-	public List<String> weightsTypes() {
+	public List<String> criteriaTypes() {
 		return typesOf(weightsList);
 	}
 
-	public List<Weights> getWeightsList() {
+	public List<AggregationCriterion> getWeightsList() {
 		return weightsList;
 	}
 
-	public void setWeightsList(List<Weights> weightsList) {
+	public void setWeightsList(List<AggregationCriterion> weightsList) {
 		this.weightsList = weightsList;
 	}
 

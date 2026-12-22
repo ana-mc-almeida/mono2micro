@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.apache.commons.io.IOUtils;
@@ -24,17 +24,17 @@ import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 
-@JsonTypeName(AccessesWeights.ACCESSES_WEIGHTS)
-public class AccessesWeights extends Weights {
+@JsonTypeName(AccessesCriterion.ACCESSES_WEIGHTS)
+public class AccessesCriterion extends AggregationCriterion {
 	public static final String ACCESSES_WEIGHTS = "ACCESSES_WEIGHTS";
 	private float accessMetricWeight;
 	private float writeMetricWeight;
 	private float readMetricWeight;
 	private float sequenceMetricWeight;
 
-	public AccessesWeights() {}
+	public AccessesCriterion() {}
 
-	public AccessesWeights(float accessMetricWeight, float writeMetricWeight, float readMetricWeight, float sequenceMetricWeight) {
+	public AccessesCriterion(float accessMetricWeight, float writeMetricWeight, float readMetricWeight, float sequenceMetricWeight) {
 		this.accessMetricWeight = accessMetricWeight;
 		this.writeMetricWeight = writeMetricWeight;
 		this.readMetricWeight = readMetricWeight;
@@ -121,13 +121,13 @@ public class AccessesWeights extends Weights {
 
 	@Override
 	public boolean equals(Object object) {
-		if (!(object instanceof AccessesWeights))
+		if (!(object instanceof AccessesCriterion))
 			return false;
-		AccessesWeights accessesWeights = (AccessesWeights) object;
-		return this.accessMetricWeight == accessesWeights.getAccessMetricWeight() &&
-				this.writeMetricWeight == accessesWeights.getWriteMetricWeight() &&
-				this.readMetricWeight == accessesWeights.getReadMetricWeight() &&
-				this.sequenceMetricWeight == accessesWeights.getSequenceMetricWeight();
+		AccessesCriterion criterion = (AccessesCriterion) object;
+		return this.accessMetricWeight == criterion.getAccessMetricWeight() &&
+				this.writeMetricWeight == criterion.getWriteMetricWeight() &&
+				this.readMetricWeight == criterion.getReadMetricWeight() &&
+				this.sequenceMetricWeight == criterion.getSequenceMetricWeight();
 	}
 
 	@Override

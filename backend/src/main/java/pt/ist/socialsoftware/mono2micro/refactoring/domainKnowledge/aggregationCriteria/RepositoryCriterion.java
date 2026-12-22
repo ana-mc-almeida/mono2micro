@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -14,15 +14,15 @@ import java.util.*;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation.AUTHOR;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation.COMMIT;
 
-@JsonTypeName(RepositoryWeights.REPOSITORY_WEIGHTS)
-public class RepositoryWeights extends Weights {
+@JsonTypeName(RepositoryCriterion.REPOSITORY_WEIGHTS)
+public class RepositoryCriterion extends AggregationCriterion {
 	public static final String REPOSITORY_WEIGHTS = "REPOSITORY_WEIGHTS";
 	private float authorMetricWeight;
 	private float commitMetricWeight;
 
-	public RepositoryWeights() {}
+	public RepositoryCriterion() {}
 
-	public RepositoryWeights(float authorMetricWeight, float commitMetricWeight) {
+	public RepositoryCriterion(float authorMetricWeight, float commitMetricWeight) {
 		this.authorMetricWeight = authorMetricWeight;
 		this.commitMetricWeight = commitMetricWeight;
 	}
@@ -82,11 +82,11 @@ public class RepositoryWeights extends Weights {
 
 	@Override
 	public boolean equals(Object object) {
-		if (!(object instanceof RepositoryWeights))
+		if (!(object instanceof RepositoryCriterion))
 			return false;
-		RepositoryWeights repositoryWeights = (RepositoryWeights) object;
-		return this.authorMetricWeight == repositoryWeights.getAuthorMetricWeight() &&
-				this.commitMetricWeight == repositoryWeights.getCommitMetricWeight();
+		RepositoryCriterion criterion = (RepositoryCriterion) object;
+		return this.authorMetricWeight == criterion.getAuthorMetricWeight() &&
+				this.commitMetricWeight == criterion.getCommitMetricWeight();
 	}
 
 	@Override

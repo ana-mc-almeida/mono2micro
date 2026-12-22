@@ -8,8 +8,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationByCallGraph;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepositoryDto;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
@@ -59,7 +59,7 @@ class CandidateRequestTest {
 		recommendation.setLinkageType("average");
 		recommendation.setTraceType(Constants.TraceType.LONGEST);
 		recommendation.setTracesMaxLimit(7);
-		List<Weights> weights = Collections.singletonList(new AccessesWeights(10, 20, 30, 40));
+		List<AggregationCriterion> weights = Collections.singletonList(new AccessesCriterion(10, 20, 30, 40));
 
 		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation.candidateRequest(weights);
 

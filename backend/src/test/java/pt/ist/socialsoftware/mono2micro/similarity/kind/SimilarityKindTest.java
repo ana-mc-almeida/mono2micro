@@ -18,8 +18,8 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.rep
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepositoryInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.StructureInformation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.StructureWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.StructureCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
@@ -55,7 +55,7 @@ class SimilarityKindTest {
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("weightsPerKind")
 	void eachKindIsComputedWithTheWeightsItsFormSends(String kind, List<String> weights) {
-		assertThat(SimilarityKind.getByName(kind).weightsTypes()).containsExactlyElementsOf(weights);
+		assertThat(SimilarityKind.getByName(kind).criteriaTypes()).containsExactlyElementsOf(weights);
 	}
 
 	static Stream<Arguments> weightsPerKind() {
@@ -77,7 +77,7 @@ class SimilarityKindTest {
 	@MethodSource("defaultWeightsPerKind")
 	void eachKindStartsFromItsDefaultWeights(String kind, List<String> defaultWeights) {
 		assertThat(SimilarityKind.getByName(kind).defaultWeights().stream()
-				.map(weights -> weights.getType() + Arrays.toString(weights.getWeights())).collect(Collectors.toList()))
+				.map(criterion -> criterion.getType() + Arrays.toString(criterion.getWeights())).collect(Collectors.toList()))
 				.containsExactlyElementsOf(defaultWeights);
 	}
 
@@ -126,7 +126,7 @@ class SimilarityKindTest {
 	@Test
 	void everyKindNamesAWeightsTypeThatExists() {
 		for (SimilarityKind kind : SelfRegistration.prototypes(SimilarityKind.class).values())
-			assertThat(SelfRegistration.prototypes(Weights.class)).containsKeys(kind.weightsTypes().toArray(new String[0]));
+			assertThat(SelfRegistration.prototypes(AggregationCriterion.class)).containsKeys(kind.criteriaTypes().toArray(new String[0]));
 	}
 
 	@Test
@@ -142,8 +142,8 @@ class SimilarityKindTest {
 	@Test
 	void noKindCombinesStructureWithOtherCriteria() {
 		for (SimilarityKind kind : SelfRegistration.prototypes(SimilarityKind.class).values())
-			if (kind.weightsTypes().contains(StructureWeights.STRUCTURE_WEIGHTS))
-				assertThat(kind.weightsTypes()).as(SelfRegistration.nameOf(kind)).containsExactly(StructureWeights.STRUCTURE_WEIGHTS);
+			if (kind.criteriaTypes().contains(StructureCriterion.STRUCTURE_WEIGHTS))
+				assertThat(kind.criteriaTypes()).as(SelfRegistration.nameOf(kind)).containsExactly(StructureCriterion.STRUCTURE_WEIGHTS);
 	}
 
 	@Test

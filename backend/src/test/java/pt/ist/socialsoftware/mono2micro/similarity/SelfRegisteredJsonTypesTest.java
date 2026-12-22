@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 /**
- * {@code Weights} and {@code SimilarityDto} find their subtypes by the self-registration scan instead of an {@code @JsonSubTypes} list
+ * {@code AggregationCriterion} and {@code SimilarityDto} find their subtypes by the self-registration scan instead of an {@code @JsonSubTypes} list
  * (D-019 point 8): a request body names its type, and the scan finds the class.
  */
 class SelfRegisteredJsonTypesTest {
@@ -27,13 +27,13 @@ class SelfRegisteredJsonTypesTest {
 	}
 
 	@Test
-	void everyWeightsIsReadByItsName() throws Exception {
-		Map<String, Weights> weights = SelfRegistration.prototypes(Weights.class);
+	void everyCriterionIsReadByItsName() throws Exception {
+		Map<String, AggregationCriterion> criteria = SelfRegistration.prototypes(AggregationCriterion.class);
 
-		assertThat(weights).containsOnlyKeys("ACCESSES_WEIGHTS", "REPOSITORY_WEIGHTS", "STRUCTURE_WEIGHTS",
+		assertThat(criteria).containsOnlyKeys("ACCESSES_WEIGHTS", "REPOSITORY_WEIGHTS", "STRUCTURE_WEIGHTS",
 				"FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS", "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS");
-		for (String name : weights.keySet())
-			assertThat(mapper.readValue("{\"type\": \"" + name + "\"}", Weights.class).getType()).isEqualTo(name);
+		for (String name : criteria.keySet())
+			assertThat(mapper.readValue("{\"type\": \"" + name + "\"}", AggregationCriterion.class).getType()).isEqualTo(name);
 	}
 
 	@Test

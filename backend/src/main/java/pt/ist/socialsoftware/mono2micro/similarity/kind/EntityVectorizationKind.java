@@ -7,7 +7,7 @@ import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -38,7 +38,7 @@ public class EntityVectorizationKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<Weights> defaultWeights() {
+	public List<AggregationCriterion> defaultWeights() {
 		return Collections.emptyList();
 	}
 

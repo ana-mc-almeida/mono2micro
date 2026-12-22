@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.AccessesInformation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -29,8 +29,8 @@ public class AccessesKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<Weights> defaultWeights() {
-		return Collections.singletonList(new AccessesWeights(25, 25, 25, 25));
+	public List<AggregationCriterion> defaultWeights() {
+		return Collections.singletonList(new AccessesCriterion(25, 25, 25, 25));
 	}
 
 	@Override

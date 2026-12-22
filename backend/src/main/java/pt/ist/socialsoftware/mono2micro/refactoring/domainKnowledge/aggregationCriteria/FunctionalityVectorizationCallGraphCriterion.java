@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.apache.commons.lang3.NotImplementedException;
@@ -10,17 +10,17 @@ import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 import java.io.IOException;
 import java.util.*;
 
-@JsonTypeName(FunctionalityVectorizationCallGraphWeights.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS)
-public class FunctionalityVectorizationCallGraphWeights extends Weights {
+@JsonTypeName(FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS)
+public class FunctionalityVectorizationCallGraphCriterion extends AggregationCriterion {
 	public static final String FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS = "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS";
 	private float controllersWeight;
 	private float servicesWeight;
 	private float intermediateMethodsWeight;
 	private float entitiesWeight;
 
-	public FunctionalityVectorizationCallGraphWeights() {}
+	public FunctionalityVectorizationCallGraphCriterion() {}
 
-	public FunctionalityVectorizationCallGraphWeights(float controllersWeight, float servicesWeight, float intermediateMethodsWeight, float entitiesWeight) {
+	public FunctionalityVectorizationCallGraphCriterion(float controllersWeight, float servicesWeight, float intermediateMethodsWeight, float entitiesWeight) {
 		this.controllersWeight = controllersWeight;
 		this.servicesWeight = servicesWeight;
 		this.intermediateMethodsWeight = intermediateMethodsWeight;
@@ -107,13 +107,13 @@ public class FunctionalityVectorizationCallGraphWeights extends Weights {
 
 	@Override
 	public boolean equals(Object object) {
-		if (!(object instanceof FunctionalityVectorizationCallGraphWeights))
+		if (!(object instanceof FunctionalityVectorizationCallGraphCriterion))
 			return false;
-		FunctionalityVectorizationCallGraphWeights callGraphWeights = (FunctionalityVectorizationCallGraphWeights) object;
-		return this.controllersWeight == callGraphWeights.getControllersWeight() &&
-				this.servicesWeight == callGraphWeights.getServicesWeight() &&
-				this.intermediateMethodsWeight == callGraphWeights.getIntermediateMethodsWeight() &&
-				this.entitiesWeight == callGraphWeights.getEntitiesWeight();
+		FunctionalityVectorizationCallGraphCriterion criterion = (FunctionalityVectorizationCallGraphCriterion) object;
+		return this.controllersWeight == criterion.getControllersWeight() &&
+				this.servicesWeight == criterion.getServicesWeight() &&
+				this.intermediateMethodsWeight == criterion.getIntermediateMethodsWeight() &&
+				this.entitiesWeight == criterion.getEntitiesWeight();
 	}
 
 	@Override

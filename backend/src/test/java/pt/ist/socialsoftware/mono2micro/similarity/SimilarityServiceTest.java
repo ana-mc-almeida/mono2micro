@@ -20,9 +20,9 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKin
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.RepositoryKind;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.StructureWeights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.RepositoryCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.StructureCriterion;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
@@ -103,7 +103,7 @@ public class SimilarityServiceTest {
 	public void weightsTheKindIsNotComputedWithAreRefused() {
 		SimilarityScipyAccessesAndRepositoryDto request = new SimilarityScipyAccessesAndRepositoryDto();
 		request.setKindName(AccessesKind.ACCESSES);
-		request.setWeightsList(Collections.singletonList(new RepositoryWeights()));
+		request.setWeightsList(Collections.singletonList(new RepositoryCriterion()));
 
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request))
 				.isInstanceOf(IllegalArgumentException.class)
@@ -114,7 +114,7 @@ public class SimilarityServiceTest {
 	public void theWeightsOfAnotherKindOfTheSameTypeAreRefused() {
 		SimilarityScipyAccessesAndRepositoryDto request = new SimilarityScipyAccessesAndRepositoryDto();
 		request.setKindName(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY);
-		request.setWeightsList(Collections.singletonList(new AccessesWeights()));
+		request.setWeightsList(Collections.singletonList(new AccessesCriterion()));
 
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request)).isInstanceOf(IllegalArgumentException.class);
 	}
@@ -124,7 +124,7 @@ public class SimilarityServiceTest {
 	public void aSettingTheKindDoesNotDeclareIsRefused() {
 		SimilarityScipyStructureDto request = new SimilarityScipyStructureDto();
 		request.setKindName(StructureKind.STRUCTURE);
-		request.setWeightsList(Collections.singletonList(new StructureWeights()));
+		request.setWeightsList(Collections.singletonList(new StructureCriterion()));
 		request.setSettings(Collections.singletonMap(SimilaritySetting.MAX_DEPTH, 3));
 
 		assertThatThrownBy(() -> similarityService.createSimilarity(SYSTEM, request))
@@ -191,7 +191,7 @@ public class SimilarityServiceTest {
 		SimilarityScipyAccessesAndRepositoryDto request = new SimilarityScipyAccessesAndRepositoryDto();
 		request.setKindName(AccessesKind.ACCESSES);
 		request.setLinkageType("average");
-		request.setWeightsList(Collections.singletonList(new AccessesWeights(25, 25, 25, 25)));
+		request.setWeightsList(Collections.singletonList(new AccessesCriterion(25, 25, 25, 25)));
 		return request;
 	}
 }

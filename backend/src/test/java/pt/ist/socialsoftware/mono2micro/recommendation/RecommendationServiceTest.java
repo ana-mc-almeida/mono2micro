@@ -16,8 +16,8 @@ import org.mockito.MockitoAnnotations;
 
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
 import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPyDto;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.RepositoryCriterion;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
 
@@ -43,7 +43,7 @@ class RecommendationServiceTest {
 	@Test
 	void weightsTheKindIsNotComputedWithAreRefused() {
 		RecommendMatrixSciPyDto request = request("Accesses");
-		request.setWeightsList(Collections.singletonList(new RepositoryWeights()));
+		request.setWeightsList(Collections.singletonList(new RepositoryCriterion()));
 
 		assertThatThrownBy(() -> recommendationService.createRecommendation(request))
 				.isInstanceOf(IllegalArgumentException.class)
@@ -66,7 +66,7 @@ class RecommendationServiceTest {
 	@Test
 	void aKindTheSoftwareSystemDoesNotOfferIsRefused() {
 		RecommendMatrixSciPyDto request = request("Accesses");
-		request.setWeightsList(Collections.singletonList(new AccessesWeights()));
+		request.setWeightsList(Collections.singletonList(new AccessesCriterion()));
 		when(similarityService.resolveRepresentations(any(SimilarityKind.class), eq(SYSTEM)))
 				.thenThrow(new UnavailableFeatureException("Accesses", Collections.singletonList("requires an Accesses representation")));
 

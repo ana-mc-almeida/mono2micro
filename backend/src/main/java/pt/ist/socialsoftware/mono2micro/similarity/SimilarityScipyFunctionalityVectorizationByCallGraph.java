@@ -8,8 +8,8 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
@@ -19,7 +19,7 @@ import java.util.*;
 import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
-import static pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS;
 
 public class SimilarityScipyFunctionalityVectorizationByCallGraph extends SimilarityScipy {
 	private static final Integer MIN_DEPTH = 1;
@@ -126,17 +126,17 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 		JSONArray methodCalls = method.optJSONArray("methodCalls");
 		String methodType = method.getString("type");
 
-		FunctionalityVectorizationCallGraphWeights weights = (FunctionalityVectorizationCallGraphWeights) getWeightsByType(
+		FunctionalityVectorizationCallGraphCriterion criterion = (FunctionalityVectorizationCallGraphCriterion) getCriterionByType(
 				FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS);
 
 		if (methodType.equals("Controller")) {
-			count = weights.getControllersWeight();
+			count = criterion.getControllersWeight();
 		} else if (classType.equals("Service") || methodType.equals("Service")) {
-			count = weights.getServicesWeight();
+			count = criterion.getServicesWeight();
 		} else if (classType.equals("Entity")) {
-			count = weights.getEntitiesWeight();
+			count = criterion.getEntitiesWeight();
 		} else {
-			count = weights.getIntermediateMethodsWeight();
+			count = criterion.getIntermediateMethodsWeight();
 		}
 
 		for (int idx = 0; idx < 384; idx++) {
@@ -221,8 +221,8 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 		}
 	}
 
-	private Weights getWeightsByType(String type) {
-		return getWeightsList().stream().filter(weight -> weight.getType().equals(type)).findFirst().orElse(null);
+	private AggregationCriterion getCriterionByType(String type) {
+		return getWeightsList().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
 	}
 
 	@Override
@@ -284,13 +284,13 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 		for (int i = 0; i < weights.length; i++)
 			weightsAsFloats[i] = weights[i];
 
-		FunctionalityVectorizationCallGraphWeights fvcgWeights = (FunctionalityVectorizationCallGraphWeights) getWeightsByType(
+		FunctionalityVectorizationCallGraphCriterion criterion = (FunctionalityVectorizationCallGraphCriterion) getCriterionByType(
 				FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS);
 
-		fvcgWeights.setControllersWeight(weightsAsFloats[0]);
-		fvcgWeights.setServicesWeight(weightsAsFloats[1]);
-		fvcgWeights.setEntitiesWeight(weightsAsFloats[2]);
-		fvcgWeights.setIntermediateMethodsWeight(weightsAsFloats[3]);
+		criterion.setControllersWeight(weightsAsFloats[0]);
+		criterion.setServicesWeight(weightsAsFloats[1]);
+		criterion.setEntitiesWeight(weightsAsFloats[2]);
+		criterion.setIntermediateMethodsWeight(weightsAsFloats[3]);
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		this.computeMethodCallsFeaturesVectors(matrix, codeEmbeddings);

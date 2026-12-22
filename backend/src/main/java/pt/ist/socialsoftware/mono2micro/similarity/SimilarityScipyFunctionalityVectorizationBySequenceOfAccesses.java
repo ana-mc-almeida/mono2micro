@@ -12,8 +12,8 @@ import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationSequenceOfAccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
@@ -25,7 +25,7 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVect
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
-import static pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationSequenceOfAccessesWeights.FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS;
 
 public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses extends SimilarityScipy {
 	private static final int INTERVAL = 100;
@@ -87,7 +87,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		List<List<Double>> functionalityVectors = new ArrayList<>();
 		List<String> featuresNames = new ArrayList<>();
 
-		FunctionalityVectorizationSequenceOfAccessesWeights weights = (FunctionalityVectorizationSequenceOfAccessesWeights) getWeightsByType(
+		FunctionalityVectorizationSequenceOfAccessesCriterion criterion = (FunctionalityVectorizationSequenceOfAccessesCriterion) getCriterionByType(
 				FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS);
 
 		Iterator<String> keys = functionalityTraces.keys();
@@ -113,9 +113,9 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 					float weight = 0;
 
 					if (accessType.equals("R")) {
-						weight = weights.getReadMetricWeight();
+						weight = criterion.getReadMetricWeight();
 					} else {
-						weight = weights.getWriteMetricWeight();
+						weight = criterion.getWriteMetricWeight();
 					}
 					for (HashMap entity : entitiesVectors) {
 						short translationID = (short) entity.get("translationID");
@@ -242,8 +242,8 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		}
 	}
 
-	private Weights getWeightsByType(String type) {
-		return getWeightsList().stream().filter(weight -> weight.getType().equals(type)).findFirst().orElse(null);
+	private AggregationCriterion getCriterionByType(String type) {
+		return getWeightsList().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
 	}
 
 	private Map<String, Short> getEntitiesNamesToIds(SoftwareSystem softwareSystem) throws IOException {
@@ -342,11 +342,11 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		for (int i = 0; i < weights.length; i++)
 			weightsAsFloats[i] = weights[i];
 
-		FunctionalityVectorizationSequenceOfAccessesWeights fvsaWeights = (FunctionalityVectorizationSequenceOfAccessesWeights) getWeightsByType(
+		FunctionalityVectorizationSequenceOfAccessesCriterion criterion = (FunctionalityVectorizationSequenceOfAccessesCriterion) getCriterionByType(
 				FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS);
 
-		fvsaWeights.setReadMetricWeight(weightsAsFloats[0]);
-		fvsaWeights.setWriteMetricWeight(weightsAsFloats[1]);
+		criterion.setReadMetricWeight(weightsAsFloats[0]);
+		criterion.setWriteMetricWeight(weightsAsFloats[1]);
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		List<HashMap> entitiesVectors = this.computeEntitiesVectors(codeEmbeddings, entityToId);

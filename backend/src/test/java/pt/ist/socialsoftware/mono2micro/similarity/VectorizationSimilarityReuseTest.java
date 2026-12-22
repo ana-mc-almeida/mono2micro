@@ -8,8 +8,8 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddings
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationSequenceOfAccessesWeights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.EntityVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind;
@@ -142,7 +142,7 @@ class VectorizationSimilarityReuseTest {
 		dto.setLinkageType(linkageType);
 		dto.setSettings(Collections.singletonMap(SimilaritySetting.MAX_DEPTH, depth));
 		dto.setWeightsList(Collections.singletonList(
-				new FunctionalityVectorizationCallGraphWeights(controllersWeight, 25, 25, 75 - controllersWeight)));
+				new FunctionalityVectorizationCallGraphCriterion(controllersWeight, 25, 25, 75 - controllersWeight)));
 		return dto;
 	}
 
@@ -150,7 +150,7 @@ class VectorizationSimilarityReuseTest {
 		SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto dto = sourced(new SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto(),
 				FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES);
 		dto.setLinkageType(linkageType);
-		dto.setWeightsList(Collections.singletonList(new FunctionalityVectorizationSequenceOfAccessesWeights(readMetricWeight, 100 - readMetricWeight)));
+		dto.setWeightsList(Collections.singletonList(new FunctionalityVectorizationSequenceOfAccessesCriterion(readMetricWeight, 100 - readMetricWeight)));
 		return dto;
 	}
 

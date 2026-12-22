@@ -16,12 +16,12 @@ import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityV
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructureDto;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationSequenceOfAccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.StructureWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.RepositoryCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.StructureCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -179,42 +179,42 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	 * Turns the case's weight maps into domain objects.
 	 *
 	 * <p>The maps are the wire shape {@link HttpDecompositionPipeline} posts; here they are
-	 * rebuilt as the concrete {@code Weights} subclasses, keyed by the same {@code type}
+	 * rebuilt as the concrete {@code AggregationCriterion} subclasses, keyed by the same {@code type}
 	 * literal that names each one for the self-registration scan.
 	 */
-	private List<Weights> weightsList(SimilarityCase similarityCase) {
-		List<Weights> weightsList = new ArrayList<>();
+	private List<AggregationCriterion> weightsList(SimilarityCase similarityCase) {
+		List<AggregationCriterion> weightsList = new ArrayList<>();
 
 		for (Map<String, Object> weights : similarityCase.weights()) {
 			String type = (String) weights.get("type");
 			switch (type) {
 			case "ACCESSES_WEIGHTS":
-				weightsList.add(new AccessesWeights(
+				weightsList.add(new AccessesCriterion(
 						number(weights, "accessMetricWeight"),
 						number(weights, "writeMetricWeight"),
 						number(weights, "readMetricWeight"),
 						number(weights, "sequenceMetricWeight")));
 				break;
 			case "REPOSITORY_WEIGHTS":
-				weightsList.add(new RepositoryWeights(
+				weightsList.add(new RepositoryCriterion(
 						number(weights, "authorMetricWeight"),
 						number(weights, "commitMetricWeight")));
 				break;
 			case "STRUCTURE_WEIGHTS":
-				weightsList.add(new StructureWeights(
+				weightsList.add(new StructureCriterion(
 						number(weights, "oneToOneWeight"),
 						number(weights, "oneToManyWeight"),
 						number(weights, "heritageWeight")));
 				break;
 			case "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS":
-				weightsList.add(new FunctionalityVectorizationCallGraphWeights(
+				weightsList.add(new FunctionalityVectorizationCallGraphCriterion(
 						number(weights, "controllersWeight"),
 						number(weights, "servicesWeight"),
 						number(weights, "intermediateMethodsWeight"),
 						number(weights, "entitiesWeight")));
 				break;
 			case "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS":
-				weightsList.add(new FunctionalityVectorizationSequenceOfAccessesWeights(
+				weightsList.add(new FunctionalityVectorizationSequenceOfAccessesCriterion(
 						number(weights, "readMetricWeight"),
 						number(weights, "writeMetricWeight")));
 				break;

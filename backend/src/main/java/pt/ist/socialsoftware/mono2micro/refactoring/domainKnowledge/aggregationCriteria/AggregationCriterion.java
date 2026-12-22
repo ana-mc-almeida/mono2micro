@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
@@ -10,7 +10,7 @@ import java.util.Set;
 
 /** Its subclasses are JSON subtypes by their {@code @JsonTypeName}, found by the self-registration scan (D-019 point 8). */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
-public abstract class Weights {
+public abstract class AggregationCriterion {
 	public abstract String getType();
 
 	public abstract int getNumberOfWeights();

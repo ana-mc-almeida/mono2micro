@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.apache.commons.io.IOUtils;
@@ -23,16 +23,16 @@ import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
 
-@JsonTypeName(StructureWeights.STRUCTURE_WEIGHTS)
-public class StructureWeights extends Weights {
+@JsonTypeName(StructureCriterion.STRUCTURE_WEIGHTS)
+public class StructureCriterion extends AggregationCriterion {
 	public static final String STRUCTURE_WEIGHTS = "STRUCTURE_WEIGHTS";
 	private float oneToOneWeight;
 	private float oneToManyWeight;
 	private float heritageWeight;
 
-	public StructureWeights() {}
+	public StructureCriterion() {}
 
-	public StructureWeights(float oneToOneWeight, float oneToManyWeight, float heritageWeight) {
+	public StructureCriterion(float oneToOneWeight, float oneToManyWeight, float heritageWeight) {
 		this.oneToOneWeight = oneToOneWeight;
 		this.oneToManyWeight = oneToManyWeight;
 		this.heritageWeight = heritageWeight;
@@ -102,12 +102,12 @@ public class StructureWeights extends Weights {
 
 	@Override
 	public boolean equals(Object object) {
-		if (!(object instanceof StructureWeights))
+		if (!(object instanceof StructureCriterion))
 			return false;
-		StructureWeights structureWeights = (StructureWeights) object;
-		return this.oneToOneWeight == structureWeights.getOneToOneWeight() &&
-				this.oneToManyWeight == structureWeights.getOneToManyWeight() &&
-				this.heritageWeight == structureWeights.getHeritageWeight();
+		StructureCriterion criterion = (StructureCriterion) object;
+		return this.oneToOneWeight == criterion.getOneToOneWeight() &&
+				this.oneToManyWeight == criterion.getOneToManyWeight() &&
+				this.heritageWeight == criterion.getHeritageWeight();
 	}
 
 	@Override

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.apache.commons.lang3.NotImplementedException;
@@ -13,15 +13,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-@JsonTypeName(FunctionalityVectorizationSequenceOfAccessesWeights.FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS)
-public class FunctionalityVectorizationSequenceOfAccessesWeights extends Weights {
+@JsonTypeName(FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS)
+public class FunctionalityVectorizationSequenceOfAccessesCriterion extends AggregationCriterion {
 	public static final String FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS = "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS";
 	private float readMetricWeight;
 	private float writeMetricWeight;
 
-	public FunctionalityVectorizationSequenceOfAccessesWeights() {}
+	public FunctionalityVectorizationSequenceOfAccessesCriterion() {}
 
-	public FunctionalityVectorizationSequenceOfAccessesWeights(float readMetricWeight, float writeMetricWeight) {
+	public FunctionalityVectorizationSequenceOfAccessesCriterion(float readMetricWeight, float writeMetricWeight) {
 		this.readMetricWeight = readMetricWeight;
 		this.writeMetricWeight = writeMetricWeight;
 	}
@@ -82,11 +82,11 @@ public class FunctionalityVectorizationSequenceOfAccessesWeights extends Weights
 
 	@Override
 	public boolean equals(Object object) {
-		if (!(object instanceof FunctionalityVectorizationSequenceOfAccessesWeights))
+		if (!(object instanceof FunctionalityVectorizationSequenceOfAccessesCriterion))
 			return false;
-		FunctionalityVectorizationSequenceOfAccessesWeights callGraphWeights = (FunctionalityVectorizationSequenceOfAccessesWeights) object;
-		return this.readMetricWeight == callGraphWeights.getReadMetricWeight() &&
-				this.writeMetricWeight == callGraphWeights.getWriteMetricWeight();
+		FunctionalityVectorizationSequenceOfAccessesCriterion criterion = (FunctionalityVectorizationSequenceOfAccessesCriterion) object;
+		return this.readMetricWeight == criterion.getReadMetricWeight() &&
+				this.writeMetricWeight == criterion.getWriteMetricWeight();
 	}
 
 	@Override

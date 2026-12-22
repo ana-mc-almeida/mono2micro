@@ -15,7 +15,7 @@ import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityTo
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.IOException;
@@ -28,7 +28,7 @@ import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.I
 public abstract class SimilarityScipy extends Similarity {
 	// Used in Clustering Algorithm
 	String linkageType;
-	private List<Weights> weightsList;
+	private List<AggregationCriterion> weightsList;
 	// Dendrogram created in the Python services
 	Dendrogram dendrogram;
 
@@ -40,7 +40,7 @@ public abstract class SimilarityScipy extends Similarity {
 			String name,
 			Map<SimilaritySetting, Object> settings,
 			String linkageType,
-			List<Weights> weightsList
+			List<AggregationCriterion> weightsList
 	) {
 		super(kindName, representations, name, settings);
 		this.linkageType = linkageType;
@@ -130,15 +130,15 @@ public abstract class SimilarityScipy extends Similarity {
 		gridFsService.deleteFile(dendrogram.getCopheneticDistanceName());
 	}
 
-	public List<Weights> getWeightsList() {
+	public List<AggregationCriterion> getWeightsList() {
 		return weightsList;
 	}
 
-	public void setWeightsList(List<Weights> weightsList) {
+	public void setWeightsList(List<AggregationCriterion> weightsList) {
 		this.weightsList = weightsList;
 	}
 
-	protected boolean equalCriteria(List<Weights> weightsList) {
+	protected boolean equalCriteria(List<AggregationCriterion> weightsList) {
 		for (int i = 0; i < weightsList.size(); i++) {
 			if (!weightsList.get(i).equals(getWeightsList().get(i))) {
 				return false;
@@ -149,7 +149,7 @@ public abstract class SimilarityScipy extends Similarity {
 	}
 
 	protected int getTotalNumberOfWeights() {
-		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, weights) -> totalNumberOfWeights + weights.getNumberOfWeights(), Integer::sum);
+		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(), Integer::sum);
 	}
 
 	public String getLinkageType() {

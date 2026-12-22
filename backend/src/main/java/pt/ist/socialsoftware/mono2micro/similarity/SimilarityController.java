@@ -71,7 +71,7 @@ public class SimilarityController {
 
 	/**
 	 * Rejects a kind the software system's representations do not offer with 422, before anything is computed (D-003, D-013), and an unknown
-	 * kind, or a type or weights its kind is not computed with, with 400.
+	 * kind, or a type, criteria or settings its kind is not computed with, with 400.
 	 */
 	@PostMapping(value = "/softwareSystems/{softwareSystemId}/similarities/create")
 	public ResponseEntity<SimilarityDto> createSimilarity(

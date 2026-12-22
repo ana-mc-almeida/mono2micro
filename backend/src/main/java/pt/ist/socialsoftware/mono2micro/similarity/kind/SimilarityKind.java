@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.similarity.kind;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 import java.util.Collections;
@@ -34,16 +34,16 @@ public abstract class SimilarityKind implements VariableFeature {
 	public abstract List<RepresentationInformation> informationBlocks();
 
 	/**
-	 * The weights a Similarity of this kind is computed with, in order, at the values its form starts from; built afresh on each call, since
-	 * a form edits them (D-029). Empty for a kind computed without weights.
+	 * The aggregation criteria a Similarity of this kind is computed with, in order, at the weights its form starts from; built afresh on each
+	 * call, since a form edits them (D-029). Empty for a kind computed without criteria.
 	 */
-	public abstract List<Weights> defaultWeights();
+	public abstract List<AggregationCriterion> defaultWeights();
 
 	/**
 	 * The types of the {@link #defaultWeights()}: the kind fixes its criteria (D-013), so a request for it must send exactly these, in order.
 	 */
-	public List<String> weightsTypes() {
-		return defaultWeights().stream().map(Weights::getType).collect(Collectors.toList());
+	public List<String> criteriaTypes() {
+		return defaultWeights().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	/** The settings a request for this kind takes besides its linkage type, its profile and its weights, in the order its form shows them. */
@@ -69,16 +69,16 @@ public abstract class SimilarityKind implements VariableFeature {
 	}
 
 	/**
-	 * Refuses a request that sends other weights than this kind is computed with (D-013): with them it would compute another kind under this
+	 * Refuses a request that sends other criteria than this kind is computed with (D-013): with them it would compute another kind under this
 	 * one's name.
 	 *
 	 * @throws IllegalArgumentException
-	 * if {@code requestedWeightsTypes} are not this kind's {@link #weightsTypes()}, in order
+	 * if {@code requestedCriteriaTypes} are not this kind's {@link #criteriaTypes()}, in order
 	 */
-	public void requireWeights(List<String> requestedWeightsTypes) {
-		if (!weightsTypes().equals(requestedWeightsTypes))
-			throw new IllegalArgumentException("The " + SelfRegistration.nameOf(this) + " kind is computed with the weights " + weightsTypes()
-					+ ", not " + requestedWeightsTypes + ".");
+	public void requireCriteria(List<String> requestedCriteriaTypes) {
+		if (!criteriaTypes().equals(requestedCriteriaTypes))
+			throw new IllegalArgumentException("The " + SelfRegistration.nameOf(this) + " kind is computed with the weights " + criteriaTypes()
+					+ ", not " + requestedCriteriaTypes + ".");
 	}
 
 	/**

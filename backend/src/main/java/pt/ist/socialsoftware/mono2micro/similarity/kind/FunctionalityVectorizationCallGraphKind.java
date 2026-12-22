@@ -3,8 +3,8 @@ package pt.ist.socialsoftware.mono2micro.similarity.kind;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.AccessesInformation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
@@ -39,8 +39,8 @@ public class FunctionalityVectorizationCallGraphKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<Weights> defaultWeights() {
-		return Collections.singletonList(new FunctionalityVectorizationCallGraphWeights(25, 25, 25, 25));
+	public List<AggregationCriterion> defaultWeights() {
+		return Collections.singletonList(new FunctionalityVectorizationCallGraphCriterion(25, 25, 25, 25));
 	}
 
 	@Override

@@ -5,8 +5,8 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepres
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.AccessesInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepositoryInformation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.RepositoryCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
@@ -40,8 +40,8 @@ public class RepositoryKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<Weights> defaultWeights() {
-		return Collections.singletonList(new RepositoryWeights(50, 50));
+	public List<AggregationCriterion> defaultWeights() {
+		return Collections.singletonList(new RepositoryCriterion(50, 50));
 	}
 
 	@Override

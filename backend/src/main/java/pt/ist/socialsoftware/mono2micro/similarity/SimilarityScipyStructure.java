@@ -9,7 +9,7 @@ import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
@@ -52,16 +52,16 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 				equalCriteria(similarityDto.getWeightsList());
 	}
 
-	private Weights getWeightsByType(String type) {
-		return getWeightsList().stream().filter(weight -> weight.getType().equals(type)).findFirst().orElse(null);
+	private AggregationCriterion getCriterionByType(String type) {
+		return getWeightsList().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
 	}
 
 	private float[] getWeightsAsArray() {
 		float[] allWeightsAsArray = new float[getTotalNumberOfWeights()];
 		int i = 0;
 
-		for (Weights weights : getWeightsList()) {
-			float[] weightsAsArray = weights.getWeights();
+		for (AggregationCriterion criterion : getWeightsList()) {
+			float[] weightsAsArray = criterion.getWeights();
 			for (float weight : weightsAsArray)
 				allWeightsAsArray[i++] = weight;
 		}
@@ -74,9 +74,9 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), getTotalNumberOfWeights());
 
 		int fillFromIndex = 0;
-		for (Weights weights : getWeightsList()) {
-			weights.fillMatrix(gridFsService, similarity, rawMatrix, elements, fillFromIndex);
-			fillFromIndex += weights.getNumberOfWeights();
+		for (AggregationCriterion criterion : getWeightsList()) {
+			criterion.fillMatrix(gridFsService, similarity, rawMatrix, elements, fillFromIndex);
+			fillFromIndex += criterion.getNumberOfWeights();
 		}
 
 		JSONObject matrixJSON = getSimilarityMatrixAsJSON(elements, rawMatrix, getWeightsAsArray());
@@ -138,9 +138,9 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), totalNumberOfWeights);
 
 		int fillFromIndex = 0;
-		for (Weights weights : getWeightsList()) {
-			weights.fillMatrix(gridFsService, recommendation, rawMatrix, elements, fillFromIndex);
-			fillFromIndex += weights.getNumberOfWeights();
+		for (AggregationCriterion criterion : getWeightsList()) {
+			criterion.fillMatrix(gridFsService, recommendation, rawMatrix, elements, fillFromIndex);
+			fillFromIndex += criterion.getNumberOfWeights();
 		}
 
 		int[] weights = new int[totalNumberOfWeights];

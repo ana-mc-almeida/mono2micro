@@ -6,7 +6,7 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepres
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.StructureWeights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.StructureCriterion;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants.TraceType;
 
@@ -46,7 +46,7 @@ class StructureSimilarityReuseTest {
 		request.setRepresentationIds(representations.stream().map(Representation::getId).collect(Collectors.toList()));
 		request.setLinkageType("average");
 		request.setSettings(Collections.singletonMap(SimilaritySetting.TRACE_TYPE, traceType));
-		request.setWeightsList(Collections.singletonList(new StructureWeights(33, 33, 34)));
+		request.setWeightsList(Collections.singletonList(new StructureCriterion(33, 33, 34)));
 		return request;
 	}
 

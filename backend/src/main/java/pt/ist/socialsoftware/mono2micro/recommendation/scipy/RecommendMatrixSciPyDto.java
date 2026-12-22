@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.recommendation.scipy;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationDto;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.util.Collections;
@@ -17,7 +17,7 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 	private String linkageType;
 	private Constants.TraceType traceType;
 	private int tracesMaxLimit;
-	private List<Weights> weightsList;
+	private List<AggregationCriterion> weightsList;
 
 	public RecommendMatrixSciPyDto() {}
 
@@ -36,8 +36,8 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 	}
 
 	@Override
-	public List<String> weightsTypes() {
-		return weightsList == null ? Collections.emptyList() : weightsList.stream().map(Weights::getType).collect(Collectors.toList());
+	public List<String> criteriaTypes() {
+		return weightsList == null ? Collections.emptyList() : weightsList.stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	public String getLinkageType() {
@@ -64,11 +64,11 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 		this.tracesMaxLimit = tracesMaxLimit;
 	}
 
-	public List<Weights> getWeightsList() {
+	public List<AggregationCriterion> getWeightsList() {
 		return weightsList;
 	}
 
-	public void setWeightsList(List<Weights> weightsList) {
+	public void setWeightsList(List<AggregationCriterion> weightsList) {
 		this.weightsList = weightsList;
 	}
 }

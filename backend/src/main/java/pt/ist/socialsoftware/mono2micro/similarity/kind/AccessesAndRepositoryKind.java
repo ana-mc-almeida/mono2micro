@@ -9,9 +9,9 @@ import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.RepositoryCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.Arrays;
 import java.util.List;
@@ -44,8 +44,8 @@ public class AccessesAndRepositoryKind extends SimilarityKind {
 	}
 
 	@Override
-	public List<Weights> defaultWeights() {
-		return Arrays.asList(new AccessesWeights(17, 17, 17, 17), new RepositoryWeights(16, 16));
+	public List<AggregationCriterion> defaultWeights() {
+		return Arrays.asList(new AccessesCriterion(17, 17, 17, 17), new RepositoryCriterion(16, 16));
 	}
 
 	@Override

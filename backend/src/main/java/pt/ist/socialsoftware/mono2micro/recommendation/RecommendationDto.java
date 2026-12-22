@@ -46,7 +46,7 @@ public abstract class RecommendationDto {
 	}
 
 	/** The types of the weights the request explores, in order, which must be the ones its kind is computed with (D-013). */
-	public List<String> weightsTypes() {
+	public List<String> criteriaTypes() {
 		return Collections.emptyList();
 	}
 

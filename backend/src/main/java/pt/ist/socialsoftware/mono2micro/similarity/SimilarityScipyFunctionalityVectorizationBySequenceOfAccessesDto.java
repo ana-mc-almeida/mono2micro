@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.similarity;
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,7 +13,7 @@ import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVect
 public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto extends SimilarityDto {
 	private String linkageType;
 
-	private List<Weights> weightsList;
+	private List<AggregationCriterion> weightsList;
 
 	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto() { this.type = SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES; }
 
@@ -33,7 +33,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto ex
 			this.name = namePrefix() + " "
 					+ "params" + "(" + this.linkageType + ") "
 					+ this.weightsList.stream()
-							.map(weights -> weights.getName())
+							.map(criterion -> criterion.getName())
 							.collect(Collectors.joining(", "));
 		}
 
@@ -49,15 +49,15 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto ex
 	}
 
 	@Override
-	public List<String> weightsTypes() {
+	public List<String> criteriaTypes() {
 		return typesOf(weightsList);
 	}
 
-	public List<Weights> getWeightsList() {
+	public List<AggregationCriterion> getWeightsList() {
 		return weightsList;
 	}
 
-	public void setWeightsList(List<Weights> weightsList) {
+	public void setWeightsList(List<AggregationCriterion> weightsList) {
 		this.weightsList = weightsList;
 	}
 
