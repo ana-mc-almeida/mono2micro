@@ -1,8 +1,8 @@
-package pt.ist.socialsoftware.mono2micro.representation.repository;
+package pt.ist.socialsoftware.mono2micro.representation;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 
 import java.util.List;
 import java.util.Optional;

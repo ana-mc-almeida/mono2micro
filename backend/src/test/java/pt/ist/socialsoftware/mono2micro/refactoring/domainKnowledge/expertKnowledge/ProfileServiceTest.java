@@ -7,9 +7,9 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.repository.RecommendationRepository;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CodeEmbeddingsRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.repository.SimilarityRepository;
 
 import javax.management.openmbean.KeyAlreadyExistsException;

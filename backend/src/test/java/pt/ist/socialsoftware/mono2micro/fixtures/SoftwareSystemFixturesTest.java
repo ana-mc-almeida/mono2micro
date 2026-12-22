@@ -2,8 +2,8 @@ package pt.ist.socialsoftware.mono2micro.fixtures;
 
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups;
 
@@ -13,17 +13,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation.AUTHOR;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CodeEmbeddingsRepresentation.CODE_EMBEDDINGS;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation.COMMIT;
+import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
+import static pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation.AUTHOR;
+import static pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation.CODE_EMBEDDINGS;
+import static pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation.COMMIT;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.ACCESSES_BASED;
 import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.CODE_EMBEDDINGS_BASED;
 import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.REPOSITORY_BASED;
 import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.STRUCTURE_BASED;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation.STRUCTURE;
+import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
 
 /**
  * Pins down what the fixtures promise, so a later change to the representation groups that

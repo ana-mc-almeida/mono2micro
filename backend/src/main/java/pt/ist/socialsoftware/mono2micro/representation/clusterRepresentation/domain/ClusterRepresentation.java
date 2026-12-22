@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.do
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 
 import java.util.*;

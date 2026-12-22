@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.service;
+package pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,16 +10,16 @@ import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
 import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ProfileRepository;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

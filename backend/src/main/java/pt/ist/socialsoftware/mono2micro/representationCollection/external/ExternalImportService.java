@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.representationCollection.external;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 import java.util.HashMap;
 import java.util.List;

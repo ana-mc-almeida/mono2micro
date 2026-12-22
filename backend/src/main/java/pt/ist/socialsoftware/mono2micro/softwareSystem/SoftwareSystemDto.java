@@ -1,10 +1,10 @@
 package pt.ist.socialsoftware.mono2micro.softwareSystem;
 
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
-
 import java.util.List;
 import java.util.stream.Collectors;
+
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationDto;
 
 public class SoftwareSystemDto {
 	private String id;

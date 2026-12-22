@@ -4,14 +4,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationDto;
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationService;
 import pt.ist.socialsoftware.mono2micro.recommendation.domain.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.List;

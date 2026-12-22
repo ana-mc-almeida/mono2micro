@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.domain;
+package pt.ist.socialsoftware.mono2micro.representation;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.bson.types.ObjectId;
@@ -7,7 +7,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 import java.util.*;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.dto;
+package pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -6,8 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 /** Every response that carries a monolith representation sends this one DTO (ticket 38). */

@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.similarity.repository;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 
 import java.util.Collection;

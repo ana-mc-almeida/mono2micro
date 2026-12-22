@@ -12,18 +12,18 @@ import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.dendrogram.Dendrogram;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation.AUTHOR;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation.COMMIT;
+import static pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation.AUTHOR;
+import static pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation.COMMIT;
 
 public class RepositoryInformation extends RepresentationInformation {
 	private Map<Short, ArrayList<String>> authors = new HashMap<>();

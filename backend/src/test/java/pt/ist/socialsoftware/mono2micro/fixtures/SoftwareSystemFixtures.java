@@ -1,16 +1,16 @@
 package pt.ist.socialsoftware.mono2micro.fixtures;
 
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.AuthorRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CodeEmbeddingsRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.CommitRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
-import pt.ist.socialsoftware.mono2micro.representation.analytical.domain.StructureRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 import java.util.ArrayList;
 import java.util.Arrays;

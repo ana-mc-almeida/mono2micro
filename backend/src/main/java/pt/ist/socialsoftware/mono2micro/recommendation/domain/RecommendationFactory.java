@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.recommendation.domain;
 
 import pt.ist.socialsoftware.mono2micro.recommendation.dto.*;
-import pt.ist.socialsoftware.mono2micro.representation.domain.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.util.List;
 import java.util.Set;

@@ -1,6 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.dto;
-
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
+package pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation;
 
 /** A monolith representation as every response sends it; a cluster representation has its own DTOs (ticket 38). */
 public class MonolithRepresentationDto {

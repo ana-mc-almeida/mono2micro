@@ -1,7 +1,8 @@
-package pt.ist.socialsoftware.mono2micro.representation.analytical.domain;
+package pt.ist.socialsoftware.mono2micro.representation.analytical;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
+
+import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 
 import org.json.JSONException;
 import org.json.JSONObject;

@@ -31,7 +31,7 @@ import java.util.Map;
  */
 final class SimilarityCase {
 
-	// Representation type strings (<pkg>/representation/domain/*.java). Two of these do not
+	// Representation type strings (<pkg>/representation/analytical/ and entityDictionary/). Two of these do not
 	// resemble the class that defines them: AuthorRepresentation is "Changes Authorship" and
 	// CommitRepresentation is "File Changes".
 	private static final String ID_TO_ENTITY = "IDToEntity";
