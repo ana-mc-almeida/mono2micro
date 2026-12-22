@@ -47,6 +47,7 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 		SimilarityScipyStructureDto similarityDto = (SimilarityScipyStructureDto) dto;
 		return sameSource(similarityDto) &&
 				Objects.equals(similarityDto.getProfileId(), getProfileId()) &&
+				sameSettings(similarityDto) &&
 				similarityDto.getLinkageType().equals(this.linkageType) &&
 				equalWeights(similarityDto.getWeightsList());
 	}
