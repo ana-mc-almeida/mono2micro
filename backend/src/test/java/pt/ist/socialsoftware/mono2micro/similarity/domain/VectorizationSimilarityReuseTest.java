@@ -20,7 +20,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.EntityVectorizationKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 import java.util.Arrays;
 import java.util.Collections;

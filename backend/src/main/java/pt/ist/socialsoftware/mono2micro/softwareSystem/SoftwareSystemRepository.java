@@ -1,8 +1,7 @@
-package pt.ist.socialsoftware.mono2micro.softwareSystem.repository;
+package pt.ist.socialsoftware.mono2micro.softwareSystem;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 
 import java.util.List;
 

@@ -14,7 +14,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityScipyAccessesAn
 import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 

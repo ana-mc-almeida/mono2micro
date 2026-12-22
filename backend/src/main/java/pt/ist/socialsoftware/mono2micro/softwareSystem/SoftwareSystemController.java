@@ -6,8 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.dto.SoftwareSystemDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.softwareSystem.domain;
+package pt.ist.socialsoftware.mono2micro.softwareSystem;
 
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;

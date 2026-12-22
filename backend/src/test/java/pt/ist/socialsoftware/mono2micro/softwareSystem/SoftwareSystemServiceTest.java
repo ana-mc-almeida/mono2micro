@@ -16,7 +16,6 @@ import pt.ist.socialsoftware.mono2micro.representation.repository.Representation
 import pt.ist.socialsoftware.mono2micro.representation.service.MonolithRepresentationService;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.repository.SoftwareSystemRepository;
 
 import java.util.Collections;
 

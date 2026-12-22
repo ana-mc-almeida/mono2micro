@@ -8,8 +8,6 @@ import pt.ist.socialsoftware.mono2micro.recommendation.domain.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationService;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.repository.SoftwareSystemRepository;
 import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.repository.RepresentationRepository;

@@ -1,6 +1,5 @@
-package pt.ist.socialsoftware.mono2micro.softwareSystem.dto;
+package pt.ist.socialsoftware.mono2micro.softwareSystem;
 
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.representation.domain.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.dto.MonolithRepresentationDto;
 

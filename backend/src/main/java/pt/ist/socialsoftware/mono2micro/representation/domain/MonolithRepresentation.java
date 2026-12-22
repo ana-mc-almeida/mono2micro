@@ -1,6 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.representation.domain;
 
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 /**
  * A representation of the monolith: the model's Monolith Type, as a cluster representation is its Microservices Type (D-042). Its kinds are the

@@ -18,7 +18,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyAccesse
 import pt.ist.socialsoftware.mono2micro.similarity.domain.SimilarityScipyStructure;
 import pt.ist.socialsoftware.mono2micro.similarity.dto.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.domain.SoftwareSystem;
+import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 /**
  * What saving a recommendation's candidates does today, for the kinds the tool offers but cannot save.
