@@ -2,7 +2,6 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.re
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.io.IOUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -14,12 +13,9 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
-import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation.AUTHOR;
@@ -169,9 +165,7 @@ public class RepositoryInformation extends RepresentationInformation {
 
 	@Override
 	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		Dendrogram dendrogram = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getDendrogram();
-		JSONArray copheneticDistances = new JSONArray(IOUtils.toString(gridFsService.getFile(dendrogram.getCopheneticDistanceName()), StandardCharsets.UTF_8));
+		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements();
 
 		ArrayList<Short> entities = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
@@ -197,7 +191,7 @@ public class RepositoryInformation extends RepresentationInformation {
 					edgeJSON.put("e1ID", e2ID);
 					edgeJSON.put("e1ID", e2ID);
 				}
-				edgeJSON.put("dist", copheneticDistances.getDouble(k));
+				edgeJSON.put("dist", distances.get(k));
 
 				// Since the frontend counts the length of the array, numbers are added to count as independent commits
 				JSONArray commitJSON = new JSONArray();

@@ -2,7 +2,6 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.re
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.io.IOUtils;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.DirectedAcyclicGraph;
 import org.json.JSONArray;
@@ -25,8 +24,6 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Tra
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
-import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 
@@ -216,14 +213,12 @@ public class StructureInformation extends RepresentationInformation {
 	@Override
 	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
 
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		Dendrogram dendrogram = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getDendrogram();
-		JSONArray copheneticDistances = new JSONArray(IOUtils.toString(gridFsService.getFile(dendrogram.getCopheneticDistanceName()), StandardCharsets.UTF_8));
+		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements();
 
 		ArrayList<Short> entitiesShorts = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
 		JSONArray edgesJSON = new JSONArray();
-		Map<Short, String> id2entity = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getIDToEntityName();
+		Map<Short, String> id2entity = clusterRepresentation.getSimilarity().getIDToEntityName();
 		ArrayList<String> entitiesStrings = new ArrayList<>();
 		for (short id : entitiesShorts) {
 			entitiesStrings.add(id2entity.get(id));
@@ -253,7 +248,7 @@ public class StructureInformation extends RepresentationInformation {
 					edgeJSON.put("e1ID", e2short);
 					edgeJSON.put("e1ID", e2short);
 				}
-				edgeJSON.put("dist", copheneticDistances.getDouble(k));
+				edgeJSON.put("dist", distances.get(k));
 
 				// Addding the entity e1 contained within e2 and e2 contained in e1
 				JSONArray entitiesJson = new JSONArray();

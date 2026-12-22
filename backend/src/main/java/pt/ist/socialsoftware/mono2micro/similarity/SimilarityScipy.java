@@ -116,6 +116,13 @@ public abstract class SimilarityScipy extends Similarity {
 		this.dendrogram = new Dendrogram(getId(), getId(), getLinkageType());
 	}
 
+	/** The dendrogram's cophenetic distances, which SciPy computed. */
+	@Override
+	public List<Double> getDistancesBetweenElements() throws IOException {
+		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
+		return new ObjectMapper().readValue(gridFsService.getFileAsString(dendrogram.getCopheneticDistanceName()), new TypeReference<List<Double>>() {});
+	}
+
 	@Override
 	public void removeProperties() {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);

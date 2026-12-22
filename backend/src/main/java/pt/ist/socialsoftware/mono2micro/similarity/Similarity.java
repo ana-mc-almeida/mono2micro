@@ -12,6 +12,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
+import java.io.IOException;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -131,7 +132,13 @@ public abstract class Similarity {
 	/** The description of this Similarity, by the request type of its own type. */
 	public abstract SimilarityDto toDto();
 
-	public abstract Map<Short, String> getIDToEntityName() throws Exception;
+	public abstract Map<Short, String> getIDToEntityName() throws IOException;
+
+	/**
+	 * The distance between each two of the elements it compares, as the algorithm left them: one per pair, in the elements' order, so first those
+	 * between the first element and each later one, then the second's (D-054).
+	 */
+	public abstract List<Double> getDistancesBetweenElements() throws IOException;
 
 	public abstract void generate() throws Exception;
 
