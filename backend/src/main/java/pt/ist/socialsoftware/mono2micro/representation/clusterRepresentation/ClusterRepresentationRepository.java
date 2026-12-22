@@ -1,7 +1,6 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 
 import java.util.List;
 import java.util.Set;

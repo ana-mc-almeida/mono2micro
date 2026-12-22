@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;

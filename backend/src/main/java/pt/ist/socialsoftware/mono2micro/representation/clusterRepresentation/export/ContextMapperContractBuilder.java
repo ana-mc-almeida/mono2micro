@@ -3,8 +3,8 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ex
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Cluster;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 
 import java.util.Collection;

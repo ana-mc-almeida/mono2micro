@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 
 import java.util.HashMap;
 import java.util.HashSet;

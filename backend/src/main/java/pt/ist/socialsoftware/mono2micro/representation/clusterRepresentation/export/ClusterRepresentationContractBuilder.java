@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ex
 import org.apache.commons.io.IOUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 
 import java.io.IOException;
 import java.io.InputStream;

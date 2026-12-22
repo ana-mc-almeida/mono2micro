@@ -1,10 +1,10 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 

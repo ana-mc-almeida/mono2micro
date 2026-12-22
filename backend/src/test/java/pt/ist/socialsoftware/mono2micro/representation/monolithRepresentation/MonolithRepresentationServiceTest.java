@@ -12,7 +12,7 @@ import pt.ist.socialsoftware.mono2micro.recommendation.service.RecommendationSer
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ProfileRepository;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.service.SimilarityService;
 

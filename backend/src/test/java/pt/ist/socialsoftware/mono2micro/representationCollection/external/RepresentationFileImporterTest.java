@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemRepository;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 

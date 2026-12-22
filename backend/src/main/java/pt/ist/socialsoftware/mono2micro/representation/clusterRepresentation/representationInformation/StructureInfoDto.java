@@ -1,7 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto;
-
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.StructureInformation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation;
 
 import java.util.ArrayList;
 import java.util.Map;

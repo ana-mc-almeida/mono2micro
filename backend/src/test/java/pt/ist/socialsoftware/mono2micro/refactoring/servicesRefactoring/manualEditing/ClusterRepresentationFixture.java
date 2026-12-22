@@ -1,8 +1,8 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionCluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionCluster;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 

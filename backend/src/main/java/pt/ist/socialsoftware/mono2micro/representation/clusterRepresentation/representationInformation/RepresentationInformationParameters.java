@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation;
 
 public enum RepresentationInformationParameters {
 	PROFILE_PARAMETER("PROFILE_PARAMETER"),

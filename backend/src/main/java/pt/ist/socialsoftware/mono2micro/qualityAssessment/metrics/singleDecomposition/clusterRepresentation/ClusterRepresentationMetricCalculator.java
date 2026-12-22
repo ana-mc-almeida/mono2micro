@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompo
 
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.MetricCalculator;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 
 public abstract class ClusterRepresentationMetricCalculator extends MetricCalculator {
 	/**

@@ -1,9 +1,9 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation;
 
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.Cluster;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepositoryInformation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Cluster;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepositoryInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 
 import java.math.BigDecimal;

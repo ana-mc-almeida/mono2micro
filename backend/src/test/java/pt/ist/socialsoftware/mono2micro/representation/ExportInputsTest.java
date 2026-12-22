@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.representation;
 
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.domain.Similarity;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 

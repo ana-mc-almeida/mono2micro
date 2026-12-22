@@ -1,7 +1,7 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 
 import java.util.List;
 import java.util.Set;

@@ -1,7 +1,6 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto.RepresentationInfoDtoFactory;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInfoDtoFactory;
 
 public class PartitionsClusterRepresentationDto extends ClusterRepresentationDto {
 	private boolean expert;

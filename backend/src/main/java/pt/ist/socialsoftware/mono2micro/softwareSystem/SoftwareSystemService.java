@@ -2,8 +2,8 @@ package pt.ist.socialsoftware.mono2micro.softwareSystem;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.ClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.repository.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationService;

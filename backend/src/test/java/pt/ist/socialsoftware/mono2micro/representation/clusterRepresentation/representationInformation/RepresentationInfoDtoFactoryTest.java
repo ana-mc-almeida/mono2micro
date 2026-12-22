@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,16 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.AccessesInformation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepositoryInformation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.RepresentationInformation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.representationInformation.StructureInformation;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto.AccessesInfoDto;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto.RepositoryInfoDto;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto.RepresentationInfoDto;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto.RepresentationInfoDtoFactory;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto.StructureInfoDto;
 
 /** An information block's DTO is picked by the block's class, and carries the block's name on the API (D-050). */
 class RepresentationInfoDtoFactoryTest {

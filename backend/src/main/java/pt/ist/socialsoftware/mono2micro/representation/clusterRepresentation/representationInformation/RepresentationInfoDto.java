@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.representationInfoDto;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation;
 
 public abstract class RepresentationInfoDto {
 	protected String type;

@@ -1,7 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.dto;
 
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.severalDecompositions.Analysis;
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto.ClusterRepresentationDto;
+import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDto;
 
 import java.util.ArrayList;
 import java.util.List;

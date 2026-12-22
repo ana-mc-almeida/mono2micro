@@ -1,8 +1,6 @@
-package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.dto;
+package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 
-import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.domain.PartitionsClusterRepresentation.PARTITIONS_CLUSTER_REPRESENTATION;
+import static pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation.PARTITIONS_CLUSTER_REPRESENTATION;
 
 public class ClusterRepresentationDtoFactory {
 	public static ClusterRepresentationDto getClusterRepresentationDto(ClusterRepresentation clusterRepresentation) {
