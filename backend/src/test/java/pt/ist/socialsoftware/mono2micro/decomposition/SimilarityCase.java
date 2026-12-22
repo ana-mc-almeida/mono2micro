@@ -130,7 +130,7 @@ final class SimilarityCase {
 		files.put(COMMIT, RepresentationFiles.COMMIT_SUFFIX);
 
 		// Split 17/17/17/17 + 16/16 so the six weights still total 100, as the frontend does
-		// for this combination (WeightsFactory.ts:38-42).
+		// for this combination (upstream's WeightsFactory.ts).
 		return new SimilarityCase(
 				"repository",
 				"Accesses and Repository",

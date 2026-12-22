@@ -1,14 +1,14 @@
-import Weights from "./Weights";
+import AggregationCriterion from "./AggregationCriterion";
 
 const FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION = 'FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION';
 export {FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION};
 
-export default class FunctionalityVectorizationAccessesWeights extends Weights {
+export default class FunctionalityVectorizationAccessesCriterion extends AggregationCriterion {
     readMetricWeight?: number;
     writeMetricWeight?: number;
 
-    public constructor(weights: any) {
-        super(weights);
+    public constructor(criterion: any) {
+        super(criterion);
         this.numberOfWeights = 2;
         this.type = FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION;
         this.weightsLabel = {
@@ -16,7 +16,7 @@ export default class FunctionalityVectorizationAccessesWeights extends Weights {
             writeMetricWeight: "Write Weight"
         }
 
-        this.readMetricWeight = weights.readMetricWeight;
-        this.writeMetricWeight = weights.writeMetricWeight;
+        this.readMetricWeight = criterion.readMetricWeight;
+        this.writeMetricWeight = criterion.writeMetricWeight;
     }
 }

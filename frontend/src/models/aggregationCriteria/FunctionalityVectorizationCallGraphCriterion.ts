@@ -1,16 +1,16 @@
-import Weights from "./Weights";
+import AggregationCriterion from "./AggregationCriterion";
 
 const FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION = 'FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION';
 export {FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION};
 
-export default class FunctionalityVectorizationCallGraphWeights extends Weights {
+export default class FunctionalityVectorizationCallGraphCriterion extends AggregationCriterion {
     controllersWeight?: number;
     servicesWeight?: number;
     intermediateMethodsWeight?: number;
     entitiesWeight?: number;
 
-    public constructor(weights: any) {
-        super(weights);
+    public constructor(criterion: any) {
+        super(criterion);
         this.numberOfWeights = 4;
         this.type = FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION;
         this.weightsLabel = {
@@ -20,9 +20,9 @@ export default class FunctionalityVectorizationCallGraphWeights extends Weights 
             entitiesWeight: "Entities Weight"
         }
 
-        this.controllersWeight = weights.controllersWeight;
-        this.servicesWeight = weights.servicesWeight;
-        this.intermediateMethodsWeight = weights.intermediateMethodsWeight;
-        this.entitiesWeight = weights.entitiesWeight;
+        this.controllersWeight = criterion.controllersWeight;
+        this.servicesWeight = criterion.servicesWeight;
+        this.intermediateMethodsWeight = criterion.intermediateMethodsWeight;
+        this.entitiesWeight = criterion.entitiesWeight;
     }
 }

@@ -1,16 +1,16 @@
-import Weights from "./Weights";
+import AggregationCriterion from "./AggregationCriterion";
 
 const ACCESSES_CRITERION = 'ACCESSES_CRITERION';
 export {ACCESSES_CRITERION};
 
-export default class AccessesWeights extends Weights {
+export default class AccessesCriterion extends AggregationCriterion {
     accessMetricWeight?: number;
     writeMetricWeight?: number;
     readMetricWeight?: number;
     sequenceMetricWeight?: number;
 
-    public constructor(weights: any) {
-        super(weights);
+    public constructor(criterion: any) {
+        super(criterion);
         this.numberOfWeights = 4;
         this.type = ACCESSES_CRITERION;
         this.weightsLabel = {
@@ -20,9 +20,9 @@ export default class AccessesWeights extends Weights {
             sequenceMetricWeight: "Sequence Weight"
         }
 
-        this.accessMetricWeight = weights.accessMetricWeight;
-        this.writeMetricWeight = weights.writeMetricWeight;
-        this.readMetricWeight = weights.readMetricWeight;
-        this.sequenceMetricWeight = weights.sequenceMetricWeight;
+        this.accessMetricWeight = criterion.accessMetricWeight;
+        this.writeMetricWeight = criterion.writeMetricWeight;
+        this.readMetricWeight = criterion.readMetricWeight;
+        this.sequenceMetricWeight = criterion.sequenceMetricWeight;
     }
 }

@@ -51,7 +51,7 @@ class SimilarityKindTest {
 						Arrays.asList(AccessesInformation.class)));
 	}
 
-	/** The weights each kind's form sends today ({@code WeightsFactory.ts}); the two kinds without a weights type send none. */
+	/** The weights each kind's form sends, as in upstream (upstream {@code WeightsFactory.ts}); the two kinds without a weights type send none. */
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("weightsPerKind")
 	void eachKindIsComputedWithTheWeightsItsFormSends(String kind, List<String> weights) {

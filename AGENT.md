@@ -528,7 +528,7 @@ family, say) needs one place, two with new weight dimensions:
    frontend's one `SimilarityForm` renders it from `GET /similarityKinds/{name}`, all with no edit
 2. If new weight dimensions: `<pkg>/refactoring/domainKnowledge/aggregationCriteria/XxxCriterion.java` — `@JsonTypeName`; the scan makes
    it a JSON subtype and `SelfRegistration.newMember` builds it by name; and its frontend twin under
-   `models/weights/`
+   `models/aggregationCriteria/`
 
 A kind with a new computation also needs its type string in these registries:
 

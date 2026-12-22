@@ -4,8 +4,8 @@ import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
 import {URL} from "../../constants/constants"
 import React from "react";
-import {WeightsFactory} from "../weights/WeightsFactory";
-import Weights from "../weights/Weights";
+import {AggregationCriterionFactory} from "../aggregationCriteria/AggregationCriterionFactory";
+import AggregationCriterion from "../aggregationCriteria/AggregationCriterion";
 import {similarityBase} from "../../services/similarityRoutes";
 import {SimilaritySetting} from "./SimilarityKindDescription";
 
@@ -18,7 +18,7 @@ export default class SimilarityScipyAccessesAndRepository extends Similarity {
     linkageType: string;
     tracesMaxLimit: number;
     traceType: TraceType;
-    aggregationCriteria: Weights[];
+    aggregationCriteria: AggregationCriterion[];
 
     constructor(similarity: any) {
         super(similarity);
@@ -28,7 +28,7 @@ export default class SimilarityScipyAccessesAndRepository extends Similarity {
         this.linkageType =          similarity.linkageType             ||     "average";
         this.tracesMaxLimit =       similarity.settings?.[SimilaritySetting.TRACES_MAX_LIMIT]  ||     0;
         this.traceType =            similarity.settings?.[SimilaritySetting.TRACE_TYPE]        ||     TraceType.ALL;
-        this.aggregationCriteria =          WeightsFactory.getWeightsList(similarity.aggregationCriteria);
+        this.aggregationCriteria =          AggregationCriterionFactory.getAggregationCriteria(similarity.aggregationCriteria);
     }
 
     printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element {

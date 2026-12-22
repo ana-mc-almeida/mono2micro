@@ -1,12 +1,12 @@
-import Weights from "./Weights";
+import AggregationCriterion from "./AggregationCriterion";
 
 const ENTITY_VECTORIZATION_CRITERION = 'ENTITY_VECTORIZATION_CRITERION';
 export {ENTITY_VECTORIZATION_CRITERION};
 
-export default class EntityVectorizationWeights extends Weights {
+export default class EntityVectorizationCriterion extends AggregationCriterion {
 
-    public constructor(weights: any) {
-        super(weights);
+    public constructor(criterion: any) {
+        super(criterion);
         this.numberOfWeights = 0;
         this.type = ENTITY_VECTORIZATION_CRITERION;
         this.weightsLabel = {}

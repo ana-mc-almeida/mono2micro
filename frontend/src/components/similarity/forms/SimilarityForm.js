@@ -9,7 +9,7 @@ import {TraceType} from "../../../type-declarations/types";
 import {SimilaritySetting} from "../../../models/similarity/SimilarityKindDescription";
 import {KIND_NOT_LOADED, UPLOADING} from "./similarityCreationStatus";
 import {APIService} from "../../../services/APIService";
-import {WeightsFactory} from "../../../models/weights/WeightsFactory";
+import {AggregationCriterionFactory} from "../../../models/aggregationCriteria/AggregationCriterionFactory";
 
 /**
  * The form of any Similarity kind (D-029). It shows what the backend's kind declares: the settings it takes and the weights it starts from,
@@ -62,10 +62,10 @@ export const SimilarityForm = ({softwareSystemId, kindName, status, onSubmit}) =
         });
     }
 
-    // A new Weights for the one that holds weightName, so the state is replaced rather than edited.
+    // A new criterion for the one that holds weightName, so the state is replaced rather than edited.
     function changeMetricWeight(event, weightName) {
         setAggregationCriteria(prev => prev.map(criterion => criterion[weightName] || criterion[weightName] === 0 ?
-            WeightsFactory.getWeights({...criterion, [weightName]: event.target.value === 0 ? -1 : Number(event.target.value)}) :
+            AggregationCriterionFactory.getAggregationCriterion({...criterion, [weightName]: event.target.value === 0 ? -1 : Number(event.target.value)}) :
             criterion));
     }
 

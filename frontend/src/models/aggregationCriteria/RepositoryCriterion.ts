@@ -1,14 +1,14 @@
-import Weights from "./Weights";
+import AggregationCriterion from "./AggregationCriterion";
 
 const REPOSITORY_CRITERION = 'REPOSITORY_CRITERION';
 export {REPOSITORY_CRITERION};
 
-export default class RepositoryWeights extends Weights {
+export default class RepositoryCriterion extends AggregationCriterion {
     authorMetricWeight?: number;
     commitMetricWeight?: number;
 
-    public constructor(weights: any) {
-        super(weights);
+    public constructor(criterion: any) {
+        super(criterion);
         this.type = REPOSITORY_CRITERION;
         this.numberOfWeights = 2;
         this.weightsLabel = {
@@ -16,7 +16,7 @@ export default class RepositoryWeights extends Weights {
             commitMetricWeight: "Commit Weight"
         }
 
-        this.authorMetricWeight = weights.authorMetricWeight;
-        this.commitMetricWeight = weights.commitMetricWeight;
+        this.authorMetricWeight = criterion.authorMetricWeight;
+        this.commitMetricWeight = criterion.commitMetricWeight;
     }
 }

@@ -3,8 +3,8 @@ import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
 import {URL} from "../../constants/constants"
 import React from "react";
-import {WeightsFactory} from "../weights/WeightsFactory";
-import Weights from "../weights/Weights";
+import {AggregationCriterionFactory} from "../aggregationCriteria/AggregationCriterionFactory";
+import AggregationCriterion from "../aggregationCriteria/AggregationCriterion";
 import {similarityBase} from "../../services/similarityRoutes";
 import {SimilaritySetting} from "./SimilarityKindDescription";
 
@@ -14,14 +14,14 @@ export {SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH};
 export default class SimilarityScipyFunctionalityVectorizationByCallGraph extends Similarity {
     linkageType: string;
     depth: number;
-    aggregationCriteria: Weights[];
+    aggregationCriteria: AggregationCriterion[];
 
     constructor(similarity: any) {
         super(similarity);
         // Initializes default values if no previous value is provided
         this.linkageType =          similarity.linkageType             ||     "average";
         this.depth =                similarity.settings?.[SimilaritySetting.MAX_DEPTH] ||  2;
-        this.aggregationCriteria =          WeightsFactory.getWeightsList(similarity.aggregationCriteria);
+        this.aggregationCriteria =          AggregationCriterionFactory.getAggregationCriteria(similarity.aggregationCriteria);
     }
 
     printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element {
