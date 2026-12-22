@@ -4,7 +4,7 @@ import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationService;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ProfileRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.ProfileRepository;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;

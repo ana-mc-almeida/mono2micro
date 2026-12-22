@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.apache.commons.io.IOUtils;
 import org.json.JSONException;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.AccessDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.TraceDto;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;

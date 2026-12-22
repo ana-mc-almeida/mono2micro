@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile;
 
 import java.util.List;
 

@@ -1,6 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge;
 
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamily;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 
 /**
  * The model's Expert knowledge (D-017). Its features are the kinds of {@link ExpertKnowledge}; today only {@link Profile}, so the boot check

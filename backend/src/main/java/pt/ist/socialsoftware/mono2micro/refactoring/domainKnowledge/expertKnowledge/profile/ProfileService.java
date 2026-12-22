@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile;
 
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -2,7 +2,7 @@ package pt.ist.socialsoftware.mono2micro.recommendation;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.Profile;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 
 import java.util.Collections;
 import java.util.List;

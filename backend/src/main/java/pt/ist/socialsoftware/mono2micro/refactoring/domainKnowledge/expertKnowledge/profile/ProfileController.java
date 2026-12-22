@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

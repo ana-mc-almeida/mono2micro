@@ -1,9 +1,10 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile;
 
 import java.util.List;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ExpertKnowledge;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.bson.types.ObjectId;
