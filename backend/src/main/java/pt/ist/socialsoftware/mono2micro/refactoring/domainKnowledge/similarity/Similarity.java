@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
@@ -140,7 +141,7 @@ public abstract class Similarity {
 	 */
 	public abstract List<Double> getDistancesBetweenElements() throws IOException;
 
-	public abstract void generate() throws Exception;
+	public abstract void generate(ScriptsService scriptsService) throws Exception;
 
 	public abstract void removeProperties();
 

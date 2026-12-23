@@ -1,8 +1,10 @@
 package pt.ist.socialsoftware.mono2micro.decomposition;
 
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.io.support.ResourcePropertySource;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URI;
@@ -37,12 +39,22 @@ final class Stack {
 		assumeReachable(mongo.getHost(), mongo.getPort() == -1 ? 27017 : mongo.getPort(), "MongoDB (" + mongo + ")",
 				"docker compose up -d mongo scripts");
 
-		// Read from the same static field the production code uses, so the check cannot
-		// disagree with where the clustering call will actually go.
-		URI scripts = URI.create(Constants.SCRIPTS_ADDRESS);
+		String scriptsAddress = scriptsAddress();
+		URI scripts = URI.create(scriptsAddress);
 		int scriptsPort = scripts.getPort() == -1 ? 5002 : scripts.getPort();
-		assumeReachable(scripts.getHost(), scriptsPort, "The scripts service (" + Constants.SCRIPTS_ADDRESS + ")",
+		assumeReachable(scripts.getHost(), scriptsPort, "The scripts service (" + scriptsAddress + ")",
 				"docker compose up -d mongo scripts");
+	}
+
+	/** The property {@code ScriptsService} is given, so the check cannot disagree with where the clustering call will actually go. */
+	private static String scriptsAddress() {
+		StandardEnvironment environment = new StandardEnvironment();
+		try {
+			environment.getPropertySources().addLast(new ResourcePropertySource("classpath:specific.properties"));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		return environment.getRequiredProperty("scripts.address");
 	}
 
 	/**

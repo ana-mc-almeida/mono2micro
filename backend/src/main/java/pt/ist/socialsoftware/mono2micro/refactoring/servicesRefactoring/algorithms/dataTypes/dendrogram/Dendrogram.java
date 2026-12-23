@@ -1,19 +1,19 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.dataTypes.dendrogram;
 
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import org.json.JSONObject;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.reactive.function.client.WebClient;
-
-import static pt.ist.socialsoftware.mono2micro.utils.Constants.SCRIPTS_ADDRESS;
 
 public class Dendrogram {
+	/** As {@code scripts/scipyAlgorithm/scipyController.py} routes it. */
+	static final String CREATE_PATH = "/scipy/{similarityName}/{similarityMatrixName}/{linkageType}/createDendrogram";
+
 	private String dendrogramName;
 	private String copheneticDistanceName;
 
 	public Dendrogram() {}
 
-	public Dendrogram(String similarityName, String similarityMatrixName, String linkageType) {
-		generateDendrogram(similarityName, similarityMatrixName, linkageType);
+	public Dendrogram(String similarityName, String similarityMatrixName, String linkageType, ScriptsService scriptsService) {
+		generateDendrogram(similarityName, similarityMatrixName, linkageType, scriptsService);
 	}
 
 	public String getDendrogramName() {
@@ -32,16 +32,8 @@ public class Dendrogram {
 		this.copheneticDistanceName = copheneticDistanceName;
 	}
 
-	public void generateDendrogram(String similarityName, String similarityMatrixName, String linkageType) {
-		String response = WebClient.create(SCRIPTS_ADDRESS)
-				.get()
-				.uri("/scipy/{similarityName}/{similarityMatrixName}/{linkageType}/createDendrogram", similarityName, similarityMatrixName, linkageType)
-				.retrieve()
-				.onStatus(HttpStatus::isError, clientResponse -> {
-					throw new RuntimeException("Error Code:" + clientResponse.statusCode());
-				})
-				.bodyToMono(String.class)
-				.block();
+	public void generateDendrogram(String similarityName, String similarityMatrixName, String linkageType, ScriptsService scriptsService) {
+		String response = scriptsService.get(CREATE_PATH, similarityName, similarityMatrixName, linkageType);
 		try {
 			JSONObject jsonObject = new JSONObject(response);
 			setDendrogramName(jsonObject.getString("dendrogramName"));

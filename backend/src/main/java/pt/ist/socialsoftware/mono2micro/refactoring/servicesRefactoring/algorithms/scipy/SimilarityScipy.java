@@ -17,6 +17,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorith
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 
 import java.io.IOException;
@@ -108,13 +109,13 @@ public abstract class SimilarityScipy extends Similarity {
 	}
 
 	@Override
-	public void generate() throws Exception {
+	public void generate(ScriptsService scriptsService) throws Exception {
 		// 1 - Generate Matrix
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		generate(gridFsService, this);
 
 		// 2 - Generate Dendrogram
-		this.dendrogram = new Dendrogram(getId(), getId(), getLinkageType());
+		this.dendrogram = new Dendrogram(getId(), getId(), getLinkageType(), scriptsService);
 	}
 
 	/** The dendrogram's cophenetic distances, which SciPy computed. */

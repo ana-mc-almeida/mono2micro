@@ -3,6 +3,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editing
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException;
@@ -241,7 +242,7 @@ public class EditingChainServiceTest {
 			}
 
 			@Override
-			public ClusterRepresentation apply(Similarity input) {
+			public ClusterRepresentation apply(Similarity input, ScriptsService scriptsService) {
 				throw new AssertionError("ran an operation the Similarity does not offer");
 			}
 		};
@@ -251,7 +252,7 @@ public class EditingChainServiceTest {
 	private static SciPyOperation cutWithoutPython() {
 		return new SciPyOperation("N", 3) {
 			@Override
-			public ClusterRepresentation apply(Similarity input) {
+			public ClusterRepresentation apply(Similarity input, ScriptsService scriptsService) {
 				ClusterRepresentation output = new PartitionsClusterRepresentation(input);
 				output.setName(input.getName() + " N3");
 				return output;

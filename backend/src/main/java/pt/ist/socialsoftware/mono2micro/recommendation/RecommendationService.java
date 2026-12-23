@@ -9,6 +9,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingC
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +17,9 @@ import java.util.List;
 
 @Service
 public class RecommendationService {
+	@Autowired
+	ScriptsService scriptsService;
+
 	@Autowired
 	RecommendationRepository recommendationRepository;
 
@@ -55,7 +59,7 @@ public class RecommendationService {
 		recommendation.setProfile(profileService.getScopingProfile(recommendationDto.getProfileId(), softwareSystemId, kind));
 		recommendationRepository.save(recommendation);
 
-		recommendation.generateRecommendation(recommendationRepository);
+		recommendation.generateRecommendation(recommendationRepository, scriptsService);
 		return RecommendationDtoFactory.getRecommendationDto(recommendation);
 	}
 
@@ -66,8 +70,13 @@ public class RecommendationService {
 	public void createClusterRepresentations(String recommendationId, List<String> clusterRepresentationNames) throws Exception {
 		Recommendation recommendation = getRecommendationById(recommendationId);
 		recommendation.createClusterRepresentations(
-				similarityService.getSimilaritiesOfKind(recommendation.getSoftwareSystem().getId(), recommendation.getKindName()), clusterRepresentationNames,
-				editingChainService);
+				similarityService.getSimilaritiesOfKind(
+						recommendation.getSoftwareSystem().getId(),
+						recommendation.getKindName()
+				),
+				clusterRepresentationNames,
+				editingChainService, scriptsService
+		);
 	}
 
 	public List<Recommendation> getRecommendations(String softwareSystemId) {

@@ -166,8 +166,8 @@ jobs:
           distribution: temurin
           cache: maven
 
-      # Gitignored, and read at static-init time by Constants -> PropertiesManager,
-      # so without it the Spring context fails to load for every test.
+      # Gitignored, and read by Mono2microApplication when the Spring context starts,
+      # so without it the context fails to load.
       - name: Create specific.properties
         if: matrix.component == 'backend'
         run: cp backend/src/main/resources/specific.properties.example backend/src/main/resources/specific.properties
@@ -313,7 +313,7 @@ jobs:
       - name: Start mongo, scripts and functionality_refactor
         run: docker compose up -d --build mongo scripts functionality_refactor
 
-      # The tests open a raw socket to MongoDB, Constants.SCRIPTS_ADDRESS and the
+      # The tests open a raw socket to MongoDB, the scripts service and the
       # refactoring tool. Locally they skip when one is down; REQUIRE_STACK=true below
       # makes them fail here instead. The scripts container imports TensorFlow at boot,
       # so it is slow to become ready -- poll instead of sleeping.
@@ -450,8 +450,7 @@ jobs:
           distribution: temurin
           cache: maven
 
-      # Gitignored and read at static-init time; without it Maven cannot even get
-      # as far as resolving the profile.
+      # Gitignored, and part of the backend's resources.
       - name: Create specific.properties
         run: cp backend/src/main/resources/specific.properties.example backend/src/main/resources/specific.properties
 
