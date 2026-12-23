@@ -23,6 +23,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.S
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.ArrayList;
@@ -74,6 +75,9 @@ public class EditingChainService {
 
 	@Autowired
 	AvailabilityContexts availabilityContexts;
+
+	@Autowired
+	FunctionalityService functionalityService;
 
 	@Autowired
 	GridFsService gridFsService;
@@ -140,7 +144,7 @@ public class EditingChainService {
 		ClusterRepresentation input = clusterRepresentationRepository.getById(edits.currentPosition(representationId));
 		AvailabilityCheck.requireAvailable(operation, availabilityContexts.contextOf(input.getSoftwareSystem().getId(), input));
 		MetricsRecord inputMetrics = metricsRecordService.recordOf(input.getId());
-		ClusterRepresentation output = operation.apply(input);
+		ClusterRepresentation output = operation.apply(input, gridFsService, functionalityService);
 		MetricsRecord outputMetrics = inputMetrics.copyFor(output);
 
 		edits.undoneFrom(input.getId()).ifPresent(undone -> deleteBranch(undone, edits));
@@ -206,7 +210,7 @@ public class EditingChainService {
 		ClusterRepresentation original = currentPosition(representationId);
 		MetricsRecord originalMetrics = metricsRecordService.upToDateMetricsOf(original);
 		SnapshotOperation operation = new SnapshotOperation();
-		ClusterRepresentation copy = operation.apply(original);
+		ClusterRepresentation copy = operation.apply(original, functionalityService);
 		copy.setName(uniqueName(copy.getName(), clusterRepresentationRepository.findNamesBySimilarityId(original.getSimilarity().getId())));
 
 		clusterRepresentationRepository.save(copy);

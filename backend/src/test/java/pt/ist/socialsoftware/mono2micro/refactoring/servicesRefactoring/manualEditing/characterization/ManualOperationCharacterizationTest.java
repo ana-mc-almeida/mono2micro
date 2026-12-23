@@ -1,11 +1,9 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.characterization;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Functionality;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRedesign;
@@ -54,7 +52,7 @@ import static org.mockito.Mockito.when;
  * sees. The cluster and position assertions are ticket 03's, unchanged.
  *
  * <p>Every test starts from the same cluster representation, the chain's root, with the real {@code AccessesInformation} attached (its hooks run
- * offline through {@link StubContextManager} and {@link InMemoryFunctionalityService}):
+ * offline on {@link InMemoryFunctionalityService}):
  *
  * <pre>
  * C1 = {1, 2} C2 = {3, 4} C3 = {5}
@@ -111,7 +109,6 @@ class ManualOperationCharacterizationTest {
 	@BeforeEach
 	void setUp() throws IOException {
 		functionalityService = new InMemoryFunctionalityService();
-		StubContextManager.install(functionalityService, mock(GridFsService.class));
 
 		similarity = mock(Similarity.class);
 		when(similarity.getSoftwareSystem()).thenReturn(new SoftwareSystem("System"));
@@ -142,12 +139,7 @@ class ManualOperationCharacterizationTest {
 		for (String functionality : Arrays.asList("F12", "F1", "F3", "F23"))
 			rootMetrics.addFunctionalityMetric(functionality, FUNCTIONALITY_METRIC, (double) functionality.length());
 		rootFunctionalityIds = functionalityIds(root);
-		editing = new ManualEditing(root, rootMetrics);
-	}
-
-	@AfterEach
-	void tearDown() {
-		StubContextManager.uninstall();
+		editing = new ManualEditing(root, rootMetrics, functionalityService);
 	}
 
 	@Test

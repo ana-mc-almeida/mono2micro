@@ -4,6 +4,7 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompos
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.List;
 import java.util.Set;
@@ -13,7 +14,7 @@ public abstract class RepresentationInformation {
 
 	public abstract String getType();
 
-	public abstract void deleteProperties();
+	public abstract void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService);
 
 	public abstract void setup(
 			ClusterRepresentation clusterRepresentation,
@@ -27,15 +28,19 @@ public abstract class RepresentationInformation {
 			FunctionalityRepository functionalityRepository
 	) throws Exception;
 
-	public abstract void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) throws Exception;
+	public abstract void snapshot(
+			ClusterRepresentation snapshotClusterRepresentation,
+			ClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) throws Exception;
 
 	public abstract List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics();
 
 	public abstract List<String> getParameters();
 
-	public void renameClusterInFunctionalities(String clusterName, String newName) {}
+	public void renameClusterInFunctionalities(String clusterName, String newName, FunctionalityService functionalityService) {}
 
-	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements) {}
+	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements, FunctionalityService functionalityService) {}
 
 	public abstract String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws Exception;
 

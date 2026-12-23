@@ -52,7 +52,11 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
+	public void snapshot(
+			ClusterRepresentation snapshotClusterRepresentation,
+			ClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
 		StructureInformation structureInformation = clusterRepresentation.getRepresentationInformation(StructureInformation.class);
@@ -90,7 +94,7 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void deleteProperties() {}
+	public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {}
 
 	public Map<String, ArrayList<String>> getEntitiesContained() {
 		return entitiesContained;

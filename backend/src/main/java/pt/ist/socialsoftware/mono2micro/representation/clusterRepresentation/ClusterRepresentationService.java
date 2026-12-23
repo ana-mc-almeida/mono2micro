@@ -6,6 +6,7 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompos
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Map;
 
@@ -19,6 +20,9 @@ public class ClusterRepresentationService {
 
 	@Autowired
 	MetricsRecordService metricsRecordService;
+
+	@Autowired
+	FunctionalityService functionalityService;
 
 	@Autowired
 	FunctionalityRepository functionalityRepository;
@@ -48,7 +52,7 @@ public class ClusterRepresentationService {
 	 * through the REST API goes through the editing chain, which deletes the whole chain.
 	 */
 	public void deleteClusterRepresentation(ClusterRepresentation clusterRepresentation) {
-		clusterRepresentation.deleteProperties();
+		clusterRepresentation.deleteProperties(gridFsService, functionalityService);
 		metricsRecordService.deleteRecordOf(clusterRepresentation.getId());
 		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}

@@ -13,6 +13,7 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompos
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.io.IOException;
 import java.util.*;
@@ -37,7 +38,11 @@ public class RepositoryInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
+	public void snapshot(
+			ClusterRepresentation snapshotClusterRepresentation,
+			ClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
 		RepositoryInformation repositoryInformation = clusterRepresentation.getRepresentationInformation(RepositoryInformation.class);
@@ -73,7 +78,7 @@ public class RepositoryInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void deleteProperties() {}
+	public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {}
 
 	public Map<Short, ArrayList<String>> getAuthors() {
 		return authors;

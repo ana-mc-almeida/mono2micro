@@ -5,6 +5,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Par
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandler;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collection;
@@ -26,11 +27,17 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 	}
 
 	@Override
-	public void apply(FormClusterOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+	public void apply(
+			FormClusterOperation operation,
+			PartitionsClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) {
 		formCluster(operation, clusterRepresentation);
-		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				operation.getEntities().values().stream().flatMap(Collection::stream).collect(Collectors.toSet())
-		)
+		clusterRepresentation.getRepresentationInformations().forEach(
+				representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+						operation.getEntities().values().stream().flatMap(Collection::stream).collect(Collectors.toSet()),
+						functionalityService
+				)
 		);
 	}
 
@@ -39,8 +46,9 @@ public class FormClusterPartitionsHandler implements ManualOperationHandler<Form
 		List<Short> entitiesIDs = operation.getEntities().values().stream().flatMap(Collection::stream).collect(Collectors.toList());
 
 		if (clusterRepresentation.clusterNameExists(newCluster)) {
-			Cluster previousCluster = clusterRepresentation.getClusters().values().stream().filter(cluster -> cluster.getName().equals(newCluster)).findFirst()
-					.orElseThrow(() -> new KeyAlreadyExistsException("Cluster with name: " + newCluster + " already exists"));
+			Cluster previousCluster = clusterRepresentation.getClusters().values().stream().filter(
+					cluster -> cluster.getName().equals(newCluster)
+			).findFirst().orElseThrow(() -> new KeyAlreadyExistsException("Cluster with name: " + newCluster + " already exists"));
 			if (!entitiesIDs.containsAll(previousCluster.getElementsIDs()))
 				throw new KeyAlreadyExistsException("Cluster with name: " + newCluster + " already exists");
 		}

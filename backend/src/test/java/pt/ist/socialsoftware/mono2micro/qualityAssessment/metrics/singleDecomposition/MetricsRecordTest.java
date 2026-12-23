@@ -16,6 +16,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.rep
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -293,7 +294,7 @@ class MetricsRecordTest {
 		}
 
 		@Override
-		public void deleteProperties() {}
+		public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {}
 
 		@Override
 		public void setup(ClusterRepresentation clusterRepresentation, GridFsService gridFsService, FunctionalityRepository functionalityRepository) {}
@@ -304,7 +305,11 @@ class MetricsRecordTest {
 		}
 
 		@Override
-		public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {}
+		public void snapshot(
+				ClusterRepresentation snapshotClusterRepresentation,
+				ClusterRepresentation clusterRepresentation,
+				FunctionalityService functionalityService
+		) {}
 
 		@Override
 		public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {

@@ -23,7 +23,6 @@ manualEditing/                           shared helpers, public, and the family'
 └── characterization/                    the manual operations end to end, through the editing chain
     ├── ManualOperationCharacterizationTest
     ├── ManualEditing
-    ├── StubContextManager
     └── InMemoryFunctionalityService
 ```
 
@@ -52,7 +51,6 @@ no special access to its parent. So:
 | `characterization/ManualOperationCharacterizationTest` | test | each operation end to end, as the architect sees it: clusters, functionalities and redesigns, undo/redo, the chain's position. Each edit produces a new cluster representation and leaves its input unchanged, undo restores what the edit dropped (D-023: the twins ticket 12 enabled), a new edit deletes the undone branch, a snapshot is a chain of its own, and only a chain's root can be deleted |
 | `characterization/ManualEditing` | helper | issues edits, undo, redo, snapshots and deletes to `EditingChainService`, as the controller does, over in-memory repositories |
 | `characterization/InMemoryFunctionalityService` | helper | fake `FunctionalityService`; keeps redesigns in memory instead of GridFS |
-| `characterization/StubContextManager` | helper | fills `ContextManager`'s cache with a stub serving only that fake, and a `GridFsService` when given one |
 | `ClusterRepresentationFixture` | helper | builder DSL — makes a `PartitionsClusterRepresentation` as data |
 | `ClusterRepresentationSnapshot` | helper | reduces a cluster representation to comparable maps, for round-trips |
 | `ManualOperationFamilyTest` | test | the manual operations are one family (D-025): the scan claims all five for `ManualOperationFamily` |
@@ -69,10 +67,9 @@ cover. Read `ClusterRepresentationFixture` before writing any test here.
    `ManualOperationHandlersTest`, which needs only a cluster representation's class, not its clusters.
 3. Compare cluster representations with `ClusterRepresentationSnapshot`, not `assertEquals` — `Cluster`
    declares no `equals`, so direct comparison compares references and passes wrongly.
-4. Never let a test reach the real `ContextManager`. It caches a whole application context
-   in a static field, which leaks into every later test in the same JVM fork. A test that
-   needs `AccessesInformation`'s hooks installs `StubContextManager` in `@BeforeEach` and
-   uninstalls it in `@AfterEach`.
+4. A test that needs `AccessesInformation`'s hooks passes them an
+   `InMemoryFunctionalityService`. A handler test that attaches no information block passes a
+   mock, which nothing calls.
 5. A test of what an edit does as the architect sees it drives edits through
    `ManualEditing`, never through an operation class, so a change behind the endpoint
    leaves it unchanged, as tickets 05, 11 and 12 did.

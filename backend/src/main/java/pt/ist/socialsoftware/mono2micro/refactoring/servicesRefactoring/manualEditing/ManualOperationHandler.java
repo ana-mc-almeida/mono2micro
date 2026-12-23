@@ -1,6 +1,7 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 /**
  * The code that runs one manual operation on one cluster representation kind (D-014). A handler registers itself by being a concrete class with a no-arg
@@ -20,6 +21,9 @@ public interface ManualOperationHandler<O extends ManualOperation, CR extends Cl
 	/** The cluster representation kind it runs on, and every subclass of it that has no handler of its own. */
 	Class<CR> clusterRepresentationKind();
 
-	/** Applies {@code operation} to {@code clusterRepresentation} in place. The editing chain hands it a fresh copy of the operation's input. */
-	void apply(O operation, CR clusterRepresentation);
+	/**
+	 * Applies {@code operation} to {@code clusterRepresentation} in place. The editing chain hands it a fresh copy of the operation's input, and
+	 * {@code functionalityService} for the information blocks the edit reaches.
+	 */
+	void apply(O operation, CR clusterRepresentation, FunctionalityService functionalityService);
 }

@@ -13,11 +13,13 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEd
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.split.SplitOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.transfer.TransferOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Arrays;
 import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 /**
  * The request-shaped side of the operations: type strings, and the request a controller binds
@@ -54,7 +56,7 @@ class OperationDtoTest {
 		request.setNewClusterName("Renamed");
 
 		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1).build();
-		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation, mock(FunctionalityService.class));
 		assertThat(clusterRepresentation.getClusters()).containsOnlyKeys("Renamed");
 	}
 
@@ -67,7 +69,7 @@ class OperationDtoTest {
 		request.setEntities("1");
 
 		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1, 2).build();
-		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation, mock(FunctionalityService.class));
 		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs()).containsExactly((short) 1);
 	}
 
@@ -83,7 +85,7 @@ class OperationDtoTest {
 				.cluster("C1", 1)
 				.cluster("C2", 2)
 				.build();
-		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation, mock(FunctionalityService.class));
 		assertThat(clusterRepresentation.getCluster("C2").getElementsIDs())
 				.containsExactlyInAnyOrder((short) 1, (short) 2);
 	}
@@ -96,7 +98,7 @@ class OperationDtoTest {
 		request.setEntities(Collections.singletonMap("C1", Arrays.asList((short) 1)));
 
 		PartitionsClusterRepresentation clusterRepresentation = ClusterRepresentationFixture.with().cluster("C1", 1, 2).build();
-		ManualOperationHandlers.scanned().apply(request, clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(request, clusterRepresentation, mock(FunctionalityService.class));
 		assertThat(clusterRepresentation.getCluster("NC").getElementsIDs()).containsExactly((short) 1);
 	}
 

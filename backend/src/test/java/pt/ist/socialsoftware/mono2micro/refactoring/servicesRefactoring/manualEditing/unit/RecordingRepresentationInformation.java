@@ -5,6 +5,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,9 +23,8 @@ import java.util.TreeSet;
  * <b>empty non-abstract</b> methods on the base class
  * {@code RepresentationInformation}, and only {@code AccessesInformation} overrides
  * them — {@code RepositoryInformation} and {@code StructureInformation} inherit the no-ops. So
- * the call site can be exercised offline by a subclass that records its arguments, even though
- * {@code AccessesInformation}'s own implementation reaches for
- * {@code ContextManager.get().getBean(FunctionalityService.class)} and could not be.
+ * the call site can be exercised by a subclass that records its arguments. What
+ * {@code AccessesInformation} does with them is {@code ManualOperationCharacterizationTest}'s.
  *
  * <p>This is a <b>recorder, not a stand-in</b>: it captures what each operation reports
  * downstream and makes no attempt to reproduce {@code AccessesInformation}'s semantics of
@@ -41,13 +41,13 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	private final List<String> renames = new ArrayList<>();
 
 	@Override
-	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements) {
+	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements, FunctionalityService functionalityService) {
 		// Sorted and copied: the caller's set is built from live cluster state.
 		removedEntityIDs.add(new TreeSet<>(elements));
 	}
 
 	@Override
-	public void renameClusterInFunctionalities(String clusterName, String newName) {
+	public void renameClusterInFunctionalities(String clusterName, String newName, FunctionalityService functionalityService) {
 		renames.add(clusterName + " -> " + newName);
 	}
 
@@ -74,7 +74,7 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void deleteProperties() {
+	public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {
 	}
 
 	@Override
@@ -86,7 +86,11 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
+	public void snapshot(
+			ClusterRepresentation snapshotClusterRepresentation,
+			ClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) {
 	}
 
 	@Override

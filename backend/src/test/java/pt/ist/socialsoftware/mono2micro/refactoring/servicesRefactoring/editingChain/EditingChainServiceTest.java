@@ -212,7 +212,7 @@ public class EditingChainServiceTest {
 		assertThatThrownBy(() -> service.applyManualOperation("input", notOffered))
 				.isInstanceOf(UnavailableFeatureException.class)
 				.hasMessageContaining("requires a Structure representation");
-		verify(input, never()).copy();
+		verify(input, never()).copy(any());
 		verify(operationRepository, never()).save(any());
 	}
 

@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualE
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -48,8 +49,8 @@ public final class ManualOperationHandlers {
 	}
 
 	/** Runs {@code operation}'s handler for {@code clusterRepresentation}'s cluster representation kind. */
-	public void apply(ManualOperation operation, ClusterRepresentation clusterRepresentation) {
-		apply(handlerFor(operation.getClass(), clusterRepresentation.getClass()), operation, clusterRepresentation);
+	public void apply(ManualOperation operation, ClusterRepresentation clusterRepresentation, FunctionalityService functionalityService) {
+		apply(handlerFor(operation.getClass(), clusterRepresentation.getClass()), operation, clusterRepresentation, functionalityService);
 	}
 
 	/**
@@ -78,9 +79,17 @@ public final class ManualOperationHandlers {
 		return Optional.empty();
 	}
 
-	private static <O extends ManualOperation, CR extends ClusterRepresentation> void apply(ManualOperationHandler<O, CR> handler,
-			ManualOperation operation, ClusterRepresentation clusterRepresentation) {
-		handler.apply(handler.operation().cast(operation), handler.clusterRepresentationKind().cast(clusterRepresentation));
+	private static <O extends ManualOperation, CR extends ClusterRepresentation> void apply(
+			ManualOperationHandler<O, CR> handler,
+			ManualOperation operation,
+			ClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) {
+		handler.apply(
+				handler.operation().cast(operation),
+				handler.clusterRepresentationKind().cast(clusterRepresentation),
+				functionalityService
+		);
 	}
 
 	private static final class Key {

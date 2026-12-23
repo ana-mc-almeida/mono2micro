@@ -5,6 +5,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Par
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandler;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.HashSet;
@@ -25,11 +26,13 @@ public class MergePartitionsHandler implements ManualOperationHandler<MergeOpera
 	}
 
 	@Override
-	public void apply(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+	public void apply(MergeOperation operation, PartitionsClusterRepresentation clusterRepresentation, FunctionalityService functionalityService) {
 		merge(operation, clusterRepresentation);
-		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				clusterRepresentation.getCluster(operation.getNewName()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
-		)
+		clusterRepresentation.getRepresentationInformations().forEach(
+				representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+						clusterRepresentation.getCluster(operation.getNewName()).getElements().stream().map(Element::getId).collect(Collectors.toSet()),
+						functionalityService
+				)
 		);
 	}
 

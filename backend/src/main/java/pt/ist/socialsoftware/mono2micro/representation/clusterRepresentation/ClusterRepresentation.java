@@ -7,6 +7,7 @@ import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.*;
 
@@ -66,14 +67,14 @@ public abstract class ClusterRepresentation extends Representation {
 
 	public abstract void update(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception;
 
-	public abstract void deleteProperties();
+	public abstract void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService);
 
 	/**
 	 * A new cluster representation with a new id, its own copy of every cluster, and the same name and Similarity, but no graph layout.
 	 * Its information blocks are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are
 	 * saved.
 	 */
-	public abstract ClusterRepresentation copy() throws Exception;
+	public abstract ClusterRepresentation copy(FunctionalityService functionalityService) throws Exception;
 
 	@Override
 	public String getType() {

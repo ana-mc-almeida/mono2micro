@@ -9,6 +9,7 @@ import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.*;
 
@@ -23,7 +24,11 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 	}
 
-	public PartitionsClusterRepresentation(PartitionsClusterRepresentation clusterRepresentation, String snapshotName) throws Exception {
+	public PartitionsClusterRepresentation(
+			PartitionsClusterRepresentation clusterRepresentation,
+			String snapshotName,
+			FunctionalityService functionalityService
+	) throws Exception {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 		this.name = snapshotName;
 		setSimilarity(clusterRepresentation.getSimilarity());
@@ -32,7 +37,7 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 			addCluster(new PartitionCluster((PartitionCluster) cluster));
 		List<RepresentationInformation> representationInformations = clusterRepresentation.getSimilarity().informationBlocks();
 		for (RepresentationInformation representationInformation : representationInformations)
-			representationInformation.snapshot(this, clusterRepresentation);
+			representationInformation.snapshot(this, clusterRepresentation, functionalityService);
 	}
 
 	/**
@@ -71,12 +76,12 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	}
 
 	@Override
-	public void deleteProperties() {
-		representationInformations.forEach(RepresentationInformation::deleteProperties);
+	public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {
+		representationInformations.forEach(representationInformation -> representationInformation.deleteProperties(gridFsService, functionalityService));
 	}
 
 	@Override
-	public ClusterRepresentation copy() throws Exception {
-		return new PartitionsClusterRepresentation(this, name);
+	public ClusterRepresentation copy(FunctionalityService functionalityService) throws Exception {
+		return new PartitionsClusterRepresentation(this, name, functionalityService);
 	}
 }
