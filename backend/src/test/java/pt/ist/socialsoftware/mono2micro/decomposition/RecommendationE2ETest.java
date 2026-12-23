@@ -85,7 +85,7 @@ class RecommendationE2ETest {
 		assertThat(outputs.get(0).path("clusters").size()).isEqualTo(chosen.path("numberOfClusters").asInt());
 	}
 
-	/** A candidate is measured in memory (D-041), so the only trace a run leaves is its result and its matrices. */
+	/** A candidate is measured in memory (D-041), so a run stores only the recommendation, its result file and its matrices. */
 	@Test
 	@DisplayName("A recommendation saves no functionality, and no redesign file, of the candidates it measures")
 	void aRecommendationSavesNoFunctionality() throws InterruptedException {
