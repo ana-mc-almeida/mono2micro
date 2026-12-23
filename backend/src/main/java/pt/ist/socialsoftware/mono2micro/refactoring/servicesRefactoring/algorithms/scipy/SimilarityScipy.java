@@ -112,7 +112,7 @@ public abstract class SimilarityScipy extends Similarity {
 	public void generate(ScriptsService scriptsService) throws Exception {
 		// 1 - Generate Matrix
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		generate(gridFsService, this);
+		generate(gridFsService);
 
 		// 2 - Generate Dendrogram
 		this.dendrogram = new Dendrogram(getId(), getId(), getLinkageType(), scriptsService);
@@ -167,7 +167,7 @@ public abstract class SimilarityScipy extends Similarity {
 		this.dendrogram = dendrogram;
 	}
 
-	public abstract void generate(GridFsService gridFsService, Similarity similarity) throws Exception;
+	public abstract void generate(GridFsService gridFsService) throws Exception;
 
 	public abstract Set<String> generateMultipleMatrices(GridFsService gridFsService, Recommendation recommendation, Set<Short> elements,
 			int totalNumberOfWeights) throws Exception;

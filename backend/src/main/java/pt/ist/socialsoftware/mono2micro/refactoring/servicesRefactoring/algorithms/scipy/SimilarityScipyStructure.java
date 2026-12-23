@@ -11,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 
 import java.io.ByteArrayInputStream;
@@ -71,13 +70,13 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 	}
 
 	@Override
-	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
-		Set<Short> elements = fillElements(gridFsService, similarity);
+	public void generate(GridFsService gridFsService) throws Exception {
+		Set<Short> elements = fillElements(gridFsService);
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), getTotalNumberOfWeights());
 
 		int fillFromIndex = 0;
 		for (AggregationCriterion criterion : getAggregationCriteria()) {
-			criterion.fillMatrix(gridFsService, similarity, rawMatrix, elements, fillFromIndex);
+			criterion.fillMatrix(gridFsService, this, rawMatrix, elements, fillFromIndex);
 			fillFromIndex += criterion.getNumberOfWeights();
 		}
 
@@ -85,9 +84,9 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 		gridFsService.saveFile(new ByteArrayInputStream(matrixJSON.toString().getBytes()), getId());
 	}
 
-	public Set<Short> fillElements(GridFsService gridFsService, Similarity similarity) throws IOException {
+	public Set<Short> fillElements(GridFsService gridFsService) throws IOException {
 		EntityToIDRepresentation entityToIDRepresentation = (EntityToIDRepresentation) Representation.ofSoftwareSystem(
-				similarity.getSoftwareSystem(),
+				getSoftwareSystem(),
 				ENTITY_TO_ID);
 		Map<String, Short> entityToId = new ObjectMapper().readValue(
 				gridFsService.getFileAsString(entityToIDRepresentation.getId()),

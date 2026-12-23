@@ -1,26 +1,18 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
-import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.EntityVectorizationKind.SIMILARITY_SCIPY_ENTITY_VECTORIZATION;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 
 public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 	public SimilarityScipyEntityVectorization() {}
@@ -50,9 +42,9 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 				similarityDto.getLinkageType().equals(this.linkageType);
 	}
 
-	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(similarity.getSoftwareSystem());
-		Map<String, Short> entityToId = getEntitiesNamesToIds(similarity.getSoftwareSystem());
+	public void generate(GridFsService gridFsService) throws Exception {
+		JSONObject codeEmbeddings = getCodeEmbeddings(getSoftwareSystem());
+		Map<String, Short> entityToId = getEntityToId();
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		this.computeEntitiesVectors(matrix, codeEmbeddings, entityToId);
@@ -155,16 +147,6 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 		return null;
 	}
 
-	private Map<String, Short> getEntitiesNamesToIds(SoftwareSystem softwareSystem) throws IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-
-		EntityToIDRepresentation entityToId = (EntityToIDRepresentation) Representation.ofSoftwareSystem(softwareSystem, ENTITY_TO_ID);
-		return new ObjectMapper().readValue(
-				gridFsService.getFileAsString(entityToId.getId()),
-				new TypeReference<Map<String, Short>>() {}
-		);
-	}
-
 	@Override
 	public Set<String> generateMultipleMatrices(
 			GridFsService gridFsService,
@@ -173,7 +155,7 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 			int totalNumberOfWeights
 	) throws Exception {
 		JSONObject codeEmbeddings = getCodeEmbeddings(recommendation.getSoftwareSystem());
-		Map<String, Short> entityToId = getEntitiesNamesToIds(recommendation.getSoftwareSystem());
+		Map<String, Short> entityToId = getEntityToId();
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		this.computeEntitiesVectors(matrix, codeEmbeddings, entityToId);
