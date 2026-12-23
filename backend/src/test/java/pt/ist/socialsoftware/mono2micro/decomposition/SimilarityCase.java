@@ -42,8 +42,8 @@ final class SimilarityCase {
 	private static final String CODE_EMBEDDINGS = "Code Embeddings";
 	private static final String STRUCTURE = "Structure";
 
-	// Similarity type discriminators (SimilarityDto.java:14-21). Accesses and Repository share
-	// one implementation, SimilarityScipyAccessesAndRepository.
+	// Similarity type discriminators, as each kind's similarityType() returns them. Accesses and
+	// Repository share one implementation, SimilarityScipyAccessesAndRepository.
 	static final String SIMILARITY_ACCESSES_REPOSITORY = "SIMILARITY_SCIPY_ACCESSES_REPOSITORY";
 	static final String SIMILARITY_STRUCTURE = "SIMILARITY_SCIPY_STRUCTURE";
 	static final String SIMILARITY_CLASS_VECTORIZATION = "SIMILARITY_SCIPY_CLASS_VECTORIZATION";

@@ -18,7 +18,7 @@ backend/src/test/resources/characterization/
 
 `<kind-label>` is `SimilarityCase.label()`, where `repository` is the Accesses and Repository kind: `accesses`, `repository`, `class-vectorization`, `entity-vectorization`, `fv-callgraph`, `fv-sequence-accesses`, `structure`.
 
-Every algorithm run uses the cut `N = 3` (`HttpDecompositionPipeline.java:173`). The other Similarity parameters are in `SimilarityCase`.
+Every algorithm run uses the cut `N = 3` (`HttpDecompositionPipeline.createClusterRepresentation`). The other Similarity parameters are in `SimilarityCase`.
 
 ## What each file pins
 
@@ -53,11 +53,11 @@ The edit tests (merge, split, transfer, rename, form cluster, undo/redo) assert 
 
 Metrics are the exception. **The metric set depends on the kind**: each representation contributes its own cluster representation metrics (`RepresentationInformation.getClusterRepresentationMetrics()`). So `metrics/` also pins the two kinds that bring metrics of their own:
 
-| Kind                    | Case                      | Why it is pinned separately                                                 |
-| ----------------------- | ------------------------- | --------------------------------------------------------------------------- |
-| Accesses                | `quizzes-tutor`           | The base set: Cohesion, Complexity, Coupling, Performance                   |
-| Accesses and Repository | `quizzes-tutor`           | Adds `TSR` (`RepositoryInformation.java:65`)                                |
-| Structure               | `quizzes-tutor-structure` | Computes the base set through `StructureInformation`, a different code path |
+| Kind                    | Case                      | Why it is pinned separately                                                   |
+| ----------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| Accesses                | `quizzes-tutor`           | The base set: Cohesion, Complexity, Coupling, Performance                     |
+| Accesses and Repository | `quizzes-tutor`           | Adds `TSR` (`RepositoryInformation.getClusterRepresentationMetrics`)          |
+| Structure               | `quizzes-tutor-structure` | Computes the base set through `StructureInformation`, a different code path   |
 
 The code embeddings kinds use the Accesses metrics, so they need no file of their own.
 
