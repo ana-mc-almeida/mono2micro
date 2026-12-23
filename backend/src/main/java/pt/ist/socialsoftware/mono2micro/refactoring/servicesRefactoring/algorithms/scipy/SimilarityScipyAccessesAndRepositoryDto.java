@@ -2,15 +2,15 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorit
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
 
 @JsonTypeName(SIMILARITY_SCIPY_ACCESSES_REPOSITORY)
 public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {

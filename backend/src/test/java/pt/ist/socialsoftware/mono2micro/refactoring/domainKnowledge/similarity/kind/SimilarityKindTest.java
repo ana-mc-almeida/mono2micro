@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.kind;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -20,7 +20,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.rep
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.StructureInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.StructureCriterion;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
 /**

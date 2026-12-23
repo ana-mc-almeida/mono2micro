@@ -7,8 +7,8 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.ProfileService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

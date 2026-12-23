@@ -18,7 +18,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorith
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDto;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationDtoFactory;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
@@ -31,7 +31,7 @@ import java.util.Map;
  * undo and redo answer with the new current position, whose id the view reads with.
  *
  * <p>They live here, not beside the cluster representation's, the Similarity's and the software system's other endpoints, because what they answer
- * is about chains, and because {@code representation/} never imports the operations (D-016).
+ * is about chains, and because {@code representation/} (D-016) and {@code domainKnowledge/} (D-054) never import {@code servicesRefactoring/}.
  */
 @RestController
 @RequestMapping(value = "/mono2micro")

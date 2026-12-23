@@ -24,9 +24,9 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.AccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import java.util.Arrays;

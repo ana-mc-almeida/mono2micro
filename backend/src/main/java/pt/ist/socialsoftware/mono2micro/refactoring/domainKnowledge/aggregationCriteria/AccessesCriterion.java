@@ -11,7 +11,7 @@ import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPy;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.FunctionalityTracesIterator;
 import pt.ist.socialsoftware.mono2micro.utils.Pair;

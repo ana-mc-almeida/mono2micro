@@ -1,12 +1,12 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import java.util.List;
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.EntityVectorizationKind.SIMILARITY_SCIPY_ENTITY_VECTORIZATION;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.EntityVectorizationKind.SIMILARITY_SCIPY_ENTITY_VECTORIZATION;
 
 @JsonTypeName(SIMILARITY_SCIPY_ENTITY_VECTORIZATION)
 public class SimilarityScipyEntityVectorizationDto extends SimilarityDto {

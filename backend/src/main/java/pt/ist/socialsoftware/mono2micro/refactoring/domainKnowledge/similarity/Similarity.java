@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity;
 
 import org.bson.types.ObjectId;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
@@ -8,8 +8,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.io.IOException;

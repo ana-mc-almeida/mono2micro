@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.kind;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind;
 
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;

@@ -3,13 +3,13 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorit
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
 
 @JsonTypeName(SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES)
 public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto extends SimilarityDto {

@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregation
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 
 import java.util.List;
 import java.util.Set;

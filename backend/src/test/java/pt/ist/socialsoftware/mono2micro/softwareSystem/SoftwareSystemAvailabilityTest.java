@@ -9,9 +9,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.RepositoryKind;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.AccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.RepositoryKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
 
 import java.util.Collections;
 

@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
 
 import java.util.Map;
 

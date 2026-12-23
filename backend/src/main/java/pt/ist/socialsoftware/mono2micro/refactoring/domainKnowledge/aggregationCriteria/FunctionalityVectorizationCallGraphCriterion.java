@@ -5,7 +5,7 @@ import org.apache.commons.lang3.NotImplementedException;
 import org.json.JSONException;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 
 import java.io.IOException;
 import java.util.*;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.kind;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind;
 
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityCheck;
@@ -7,7 +7,7 @@ import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureId;
 
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 
 import java.util.Collections;
 

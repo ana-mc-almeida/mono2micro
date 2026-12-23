@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.kind;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import pt.ist.socialsoftware.mono2micro.utils.Constants.TraceType;

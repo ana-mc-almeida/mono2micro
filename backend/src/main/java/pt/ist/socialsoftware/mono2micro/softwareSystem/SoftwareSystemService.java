@@ -9,8 +9,8 @@ import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.Mo
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentationService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationService;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 
 import javax.management.openmbean.KeyAlreadyExistsException;

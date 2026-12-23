@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
