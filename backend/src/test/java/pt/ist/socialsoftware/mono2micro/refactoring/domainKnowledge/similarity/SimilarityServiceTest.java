@@ -137,6 +137,8 @@ public class SimilarityServiceTest {
 	/**
 	 * A request that leaves its settings out gets the kind's defaults, so it reuses the Similarity that was computed with them, not the one beside
 	 * it that differs in a setting. Nothing is computed.
+	 *
+	 * <p><b>A behavior change of the restructure (D-054).</b> Before, an Accesses request with no trace type was refused with a 400.
 	 */
 	@Test
 	public void aRequestWithoutSettingsReusesTheSimilarityWithTheDefaults() throws Exception {
