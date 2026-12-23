@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
@@ -102,26 +101,6 @@ public class RepositoryCriterion extends AggregationCriterion {
 				),
 				new ObjectMapper().readValue(
 						gridFsService.getFileAsString(similarity.getRepresentation(CommitRepresentation.class).getId()),
-						new TypeReference<Map<String, Map<String, Integer>>>() {}
-				)
-		);
-	}
-
-	@Override
-	public void fillMatrix(
-			Recommendation recommendation,
-			float[][][] rawMatrix,
-			Set<Short> elements,
-			int fillFromIndex,
-			GridFsService gridFsService
-	) throws IOException {
-		fillRawMatrix(rawMatrix, elements, fillFromIndex,
-				new ObjectMapper().readValue(
-						gridFsService.getFileAsString(recommendation.getRepresentation(AuthorRepresentation.class).getId()),
-						new TypeReference<Map<Short, ArrayList<String>>>() {}
-				),
-				new ObjectMapper().readValue(
-						gridFsService.getFileAsString(recommendation.getRepresentation(CommitRepresentation.class).getId()),
 						new TypeReference<Map<String, Map<String, Integer>>>() {}
 				)
 		);

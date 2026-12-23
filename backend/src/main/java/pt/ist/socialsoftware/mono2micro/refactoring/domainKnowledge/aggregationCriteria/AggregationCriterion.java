@@ -2,7 +2,6 @@ package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregation
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 
 import java.util.List;
@@ -25,14 +24,6 @@ public abstract class AggregationCriterion {
 
 	public abstract void fillMatrix(
 			Similarity similarity,
-			float[][][] rawMatrix,
-			Set<Short> elements,
-			int fillFromIndex,
-			GridFsService gridFsService
-	) throws Exception;
-
-	public abstract void fillMatrix(
-			Recommendation recommendation,
 			float[][][] rawMatrix,
 			Set<Short> elements,
 			int fillFromIndex,

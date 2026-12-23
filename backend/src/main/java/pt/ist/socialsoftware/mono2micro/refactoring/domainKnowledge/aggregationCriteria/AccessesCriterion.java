@@ -7,8 +7,6 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.AccessDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.TraceDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
-import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPy;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
@@ -126,58 +124,19 @@ public class AccessesCriterion extends AggregationCriterion {
 				this.sequenceMetricWeight == criterion.getSequenceMetricWeight();
 	}
 
+	/** Fills from the Accesses file, on the profile's functionalities; a null profile means all of them (D-017). */
 	@Override
 	public void fillMatrix(Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex, GridFsService gridFsService)
 			throws IOException, JSONException {
-		fillMatrixFromAccesses(
-				similarity.getRepresentation(AccessesRepresentation.class),
-				similarity.getProfile(),
-				rawMatrix,
-				fillFromIndex,
-				similarity.getTraceType(),
-				similarity.getTracesMaxLimit(),
-				gridFsService
-		);
-	}
-
-	@Override
-	public void fillMatrix(
-			Recommendation recommendation,
-			float[][][] rawMatrix,
-			Set<Short> elements,
-			int fillFromIndex,
-			GridFsService gridFsService
-	) throws IOException, JSONException {
-		RecommendMatrixSciPy r = (RecommendMatrixSciPy) recommendation;
-		fillMatrixFromAccesses(
-				recommendation.getRepresentation(AccessesRepresentation.class),
-				r.getProfile(),
-				rawMatrix,
-				fillFromIndex,
-				r.getTraceType(),
-				r.getTracesMaxLimit(),
-				gridFsService
-		);
-	}
-
-	/** Fills from the Accesses file, on the profile's functionalities; a null profile means all of them (D-017). */
-	private static void fillMatrixFromAccesses(
-			AccessesRepresentation accesses,
-			Profile profile,
-			float[][][] rawMatrix,
-			int fillFromIndex,
-			Constants.TraceType traceType,
-			int tracesMaxLimit,
-			GridFsService gridFsService
-	) throws IOException, JSONException {
+		AccessesRepresentation accesses = similarity.getRepresentation(AccessesRepresentation.class);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
 		fillRawMatrixFromAccesses(
 				rawMatrix,
 				fillFromIndex,
 				new ByteArrayInputStream(accessesFile),
-				Profile.unitsOf(profile, accesses, accessesFile),
-				traceType,
-				tracesMaxLimit
+				Profile.unitsOf(similarity.getProfile(), accesses, accessesFile),
+				similarity.getTraceType(),
+				similarity.getTracesMaxLimit()
 		);
 	}
 

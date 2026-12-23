@@ -7,7 +7,6 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.AccessDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FieldDto;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
@@ -106,6 +105,7 @@ public class StructureCriterion extends AggregationCriterion {
 				this.heritageWeight == criterion.getHeritageWeight();
 	}
 
+	/** Fills from the Structure file, on the profile's entities; a null profile means all of them (D-017). */
 	@Override
 	public void fillMatrix(
 			Similarity similarity,
@@ -114,46 +114,13 @@ public class StructureCriterion extends AggregationCriterion {
 			int fillFromIndex,
 			GridFsService gridFsService
 	) throws IOException, JSONException {
-		fillMatrixFromStructure(
-				similarity.getRepresentation(StructureRepresentation.class),
-				similarity.getProfile(),
-				rawMatrix,
-				fillFromIndex,
-				gridFsService
-		);
-	}
-
-	@Override
-	public void fillMatrix(
-			Recommendation recommendation,
-			float[][][] rawMatrix,
-			Set<Short> elements,
-			int fillFromIndex,
-			GridFsService gridFsService
-	) throws IOException, JSONException {
-		fillMatrixFromStructure(
-				recommendation.getRepresentation(StructureRepresentation.class),
-				recommendation.getProfile(),
-				rawMatrix,
-				fillFromIndex,
-				gridFsService
-		);
-	}
-
-	/** Fills from the Structure file, on the profile's entities; a null profile means all of them (D-017). */
-	private void fillMatrixFromStructure(
-			StructureRepresentation structure,
-			Profile profile,
-			float[][][] rawMatrix,
-			int fillFromIndex,
-			GridFsService gridFsService
-	) throws IOException, JSONException {
+		StructureRepresentation structure = similarity.getRepresentation(StructureRepresentation.class);
 		byte[] structureFile = IOUtils.toByteArray(gridFsService.getFile(structure.getId()));
 		fillRawMatrixFromStructures(
 				rawMatrix,
 				fillFromIndex,
 				new ByteArrayInputStream(structureFile),
-				Profile.unitsOf(profile, structure, structureFile),
+				Profile.unitsOf(similarity.getProfile(), structure, structureFile),
 				getWeights()
 		);
 	}

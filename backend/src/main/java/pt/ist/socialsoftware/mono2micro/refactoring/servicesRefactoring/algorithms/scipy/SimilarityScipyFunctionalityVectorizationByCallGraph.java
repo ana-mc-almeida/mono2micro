@@ -4,7 +4,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion;
@@ -224,14 +223,13 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 
 	@Override
 	public Set<String> generateMultipleMatrices(
-			Recommendation recommendation,
 			Set<Short> elements,
 			int totalNumberOfWeights,
 			GridFsService gridFsService
 	) throws Exception {
 		JSONObject codeEmbeddings = getCodeEmbeddings(gridFsService);
-		IDToEntityRepresentation idToEntity = recommendation.getRepresentation(IDToEntityRepresentation.class);
-		AccessesRepresentation accessesInfo = recommendation.getRepresentation(AccessesRepresentation.class);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
+		AccessesRepresentation accessesInfo = getRepresentation(AccessesRepresentation.class);
 
 		int[] weights = new int[totalNumberOfWeights];
 		weights[0] = INTERVAL;

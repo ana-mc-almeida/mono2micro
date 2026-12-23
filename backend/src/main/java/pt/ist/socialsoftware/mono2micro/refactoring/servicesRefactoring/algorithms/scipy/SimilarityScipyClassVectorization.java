@@ -4,7 +4,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
@@ -160,7 +159,6 @@ public class SimilarityScipyClassVectorization extends SimilarityScipy {
 
 	@Override
 	public Set<String> generateMultipleMatrices(
-			Recommendation recommendation,
 			Set<Short> elements,
 			int totalNumberOfWeights,
 			GridFsService gridFsService

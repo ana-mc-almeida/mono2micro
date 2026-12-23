@@ -175,7 +175,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 				SimilarityScipy matrices = (SimilarityScipy) candidateRequest(getAggregationCriteria()).newSimilarity(getRepresentations());
 				matrices.setId(getId());
 				matrices.setProfile(getProfile());
-				setSimilarityMatricesNames(matrices.generateMultipleMatrices(this, fillElements(gridFsService), getTotalNumberOfWeights(), gridFsService));
+				setSimilarityMatricesNames(matrices.generateMultipleMatrices(fillElements(gridFsService), getTotalNumberOfWeights(), gridFsService));
 				generateCandidates(gridFsService, functionalityRepository, scriptsService);
 
 				recommendationRepository.save(this);

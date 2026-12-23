@@ -7,7 +7,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.data.annotation.Transient;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
@@ -156,7 +155,6 @@ public abstract class SimilarityScipy extends Similarity {
 	public abstract void generate(GridFsService gridFsService) throws Exception;
 
 	public abstract Set<String> generateMultipleMatrices(
-			Recommendation recommendation,
 			Set<Short> elements,
 			int totalNumberOfWeights,
 			GridFsService gridFsService

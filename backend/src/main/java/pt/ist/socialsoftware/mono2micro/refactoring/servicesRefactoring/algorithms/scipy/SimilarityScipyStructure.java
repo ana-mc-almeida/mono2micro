@@ -4,7 +4,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
@@ -122,13 +121,13 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 	}
 
 	@Override
-	public Set<String> generateMultipleMatrices(Recommendation recommendation, Set<Short> elements, int totalNumberOfWeights, GridFsService gridFsService)
+	public Set<String> generateMultipleMatrices(Set<Short> elements, int totalNumberOfWeights, GridFsService gridFsService)
 			throws Exception {
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), totalNumberOfWeights);
 
 		int fillFromIndex = 0;
 		for (AggregationCriterion criterion : getAggregationCriteria()) {
-			criterion.fillMatrix(recommendation, rawMatrix, elements, fillFromIndex, gridFsService);
+			criterion.fillMatrix(this, rawMatrix, elements, fillFromIndex, gridFsService);
 			fillFromIndex += criterion.getNumberOfWeights();
 		}
 
