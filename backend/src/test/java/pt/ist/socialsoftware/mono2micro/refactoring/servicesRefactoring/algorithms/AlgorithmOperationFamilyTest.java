@@ -3,6 +3,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorit
 import org.junit.jupiter.api.Test;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureId;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SciPyOperation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

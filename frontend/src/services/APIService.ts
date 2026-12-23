@@ -23,7 +23,7 @@ import {RecommendationFactory} from "../models/recommendation/RecommendationFact
 import Recommendation from "../models/recommendation/Recommendation";
 import Representation from "../models/representation/Representation";
 import {availableNames, DerivationRecord} from "../models/feature/DerivationRecord";
-import {WeightsFactory} from "../models/weights/WeightsFactory";
+import {AggregationCriterionFactory} from "../models/aggregationCriteria/AggregationCriterionFactory";
 import {SimilarityKindDescription} from "../models/similarity/SimilarityKindDescription";
 
 export class APIService {
@@ -242,7 +242,7 @@ export class APIService {
     // What the Similarity form needs to render a kind, which the backend's kind declares (D-029).
     getSimilarityKind(kindName: string): Promise<SimilarityKindDescription> {
         return this.axios.get("/similarityKinds/" + encodeURIComponent(kindName)).then(
-            response => ({...response.data, defaultWeights: WeightsFactory.getWeightsList(response.data.defaultWeights)}));
+            response => ({...response.data, defaultCriteria: AggregationCriterionFactory.getAggregationCriteria(response.data.defaultCriteria)}));
     }
 
     // The names of the Similarity kinds the software system offers, from their derivation record (D-013).

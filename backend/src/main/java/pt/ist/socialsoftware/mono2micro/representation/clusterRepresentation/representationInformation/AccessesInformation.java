@@ -22,15 +22,13 @@ import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Loc
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.TraceDto;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
-import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.FunctionalityTracesIterator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
@@ -130,7 +128,7 @@ public class AccessesInformation extends RepresentationInformation {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		FunctionalityRepository functionalityRepository = ContextManager.get().getBean(FunctionalityRepository.class);
 
-		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
+		Similarity similarity = clusterRepresentation.getSimilarity();
 		AccessesRepresentation accesses = (AccessesRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(), ACCESSES);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
 		Set<String> profileFunctionalities = Profile.unitsOf(similarity.getProfile(), accesses, accessesFile);
@@ -202,9 +200,7 @@ public class AccessesInformation extends RepresentationInformation {
 
 	@Override
 	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		Dendrogram dendrogram = ((SimilarityScipy) clusterRepresentation.getSimilarity()).getDendrogram();
-		JSONArray copheneticDistances = new JSONArray(IOUtils.toString(gridFsService.getFile(dendrogram.getCopheneticDistanceName()), StandardCharsets.UTF_8));
+		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements();
 
 		ArrayList<Short> entities = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
@@ -223,7 +219,7 @@ public class AccessesInformation extends RepresentationInformation {
 					edgeJSON.put("e1ID", e2ID);
 					edgeJSON.put("e1ID", e2ID);
 				}
-				edgeJSON.put("dist", copheneticDistances.getDouble(k));
+				edgeJSON.put("dist", distances.get(k));
 				edgesJSON.put(edgeJSON);
 				k++;
 			}

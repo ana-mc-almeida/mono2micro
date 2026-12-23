@@ -6,14 +6,14 @@ import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import java.util.Collection;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityContext;
 import pt.ist.socialsoftware.mono2micro.feature.AvailabilityCheck;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationRepository;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 
 import javax.management.openmbean.KeyAlreadyExistsException;

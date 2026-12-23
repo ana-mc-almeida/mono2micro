@@ -122,12 +122,13 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 		body.put("type", similarityCase.similarityType());
 		body.put("kindName", kindName);
 		body.put("linkageType", "average");
-		body.putAll(similarityCase.extraSimilarityFields());
+		body.put("profileId", similarityCase.profileId());
+		body.put("settings", similarityCase.settings());
 
 		// Class and Entity Vectorization take no weights: their DTOs have no such field, and
 		// sending one would be silently dropped rather than rejected.
-		if (!similarityCase.weights().isEmpty())
-			body.put("weightsList", similarityCase.weights());
+		if (!similarityCase.aggregationCriteria().isEmpty())
+			body.put("aggregationCriteria", similarityCase.aggregationCriteria());
 		return body;
 	}
 
@@ -672,6 +673,11 @@ class HttpDecompositionPipeline implements DecompositionPipeline {
 
 	private ResponseEntity<String> delete(String path, String id) {
 		return rest.exchange(base + path, HttpMethod.DELETE, null, String.class, id);
+	}
+
+	/** The graph view's edges for one of the cluster representation's information blocks, each with its distance. */
+	JsonNode getEdgeWeights(String clusterRepresentationId, String informationBlock) {
+		return getJson("/clusterRepresentation/{id}/{block}/getEdgeWeights", clusterRepresentationId, informationBlock);
 	}
 
 	private JsonNode getJson(String path, Object... uriVariables) {

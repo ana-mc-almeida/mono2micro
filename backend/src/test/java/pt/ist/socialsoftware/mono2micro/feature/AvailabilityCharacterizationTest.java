@@ -11,8 +11,8 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.test.util.ReflectionTestUtils;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
-import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SciPyOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures;
 import pt.ist.socialsoftware.mono2micro.fixtures.SoftwareSystemFixtures.Fixture;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
@@ -24,11 +24,11 @@ import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEnti
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.RepositoryKind;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.RepositoryKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.StructureKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 
@@ -56,11 +56,11 @@ import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.E
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 import static pt.ist.socialsoftware.mono2micro.representationCollection.external.UploadGroups.STRUCTURE_BASED;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY;
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind.CLASS_VECTORIZATION;
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.EntityVectorizationKind.ENTITY_VECTORIZATION;
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.ClassVectorizationKind.CLASS_VECTORIZATION;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.EntityVectorizationKind.ENTITY_VECTORIZATION;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationCallGraphKind.FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
 
 /**
  * Pins today's availability answers, so that the shared availability check of D-013 and D-019

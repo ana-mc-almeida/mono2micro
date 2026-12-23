@@ -75,7 +75,7 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onClusterRepresent
     const [selectedClusterRepresentations, setSelectedClusterRepresentations] = useState(undefined);
     const [loading, setLoading] = useState(false);
     const [isSelected, setIsSelected] = useState("");
-    const [weightsList, setWeightsList] = useState([]);
+    const [aggregationCriteria, setAggregationCriteria] = useState([]);
     // A kind may have no weights, so an empty list does not tell whether they have arrived.
     const [weightsLoaded, setWeightsLoaded] = useState(false);
     const [recommendation, setRecommendation] = useState(undefined);
@@ -84,7 +84,7 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onClusterRepresent
     useEffect(() => {
         new APIService().getSimilarityKind(kind)
             .then(description => {
-                setWeightsList(description.defaultWeights);
+                setAggregationCriteria(description.defaultCriteria);
                 setWeightsLoaded(true);
             })
             .catch(() => setIsUploaded(KIND_NOT_LOADED));
@@ -127,7 +127,7 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onClusterRepresent
             type: RecommendationType.RECOMMEND_MATRIX_SCIPY,
             softwareSystemId,
             kindName: kind,
-            weightsList,
+            aggregationCriteria,
             profileId,
             linkageType,
             tracesMaxLimit,

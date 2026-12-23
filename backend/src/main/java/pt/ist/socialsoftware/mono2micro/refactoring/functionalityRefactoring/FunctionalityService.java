@@ -14,7 +14,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import javax.naming.NameAlreadyBoundException;
@@ -221,7 +221,7 @@ public class FunctionalityService {
 			Optional<String> newRedesignName
 	) throws Exception {
 		ClusterRepresentation clusterRepresentation = clusterRepresentationRepository.getById(clusterRepresentationId);
-		SimilarityScipy similarity = (SimilarityScipy) clusterRepresentation.getSimilarity();
+		Similarity similarity = clusterRepresentation.getSimilarity();
 		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
 		Functionality functionality = accessesInformation.getFunctionality(functionalityName);
 

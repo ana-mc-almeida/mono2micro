@@ -7,7 +7,7 @@ export default class RecommendMatrixSciPy extends Recommendation {
     linkageType: string[];
     traceType: TraceType[];
     tracesMaxLimit: number;
-    weightsList: any[];
+    aggregationCriteria: any[];
 
     constructor(recommendation: any) {
         super(recommendation);
@@ -16,6 +16,6 @@ export default class RecommendMatrixSciPy extends Recommendation {
         this.tracesMaxLimit =           recommendation.tracesMaxLimit       ||     0;
         this.traceType =                recommendation.traceType            ||     TraceType.ALL;
         this.linkageType =              recommendation.linkageType          ||     "average";
-        this.weightsList =              recommendation.weightsList;
+        this.aggregationCriteria =              recommendation.aggregationCriteria;
     }
 }

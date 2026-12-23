@@ -24,7 +24,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingC
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
 
 import java.util.ArrayList;
 import java.util.Arrays;

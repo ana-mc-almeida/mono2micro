@@ -28,7 +28,7 @@ import java.util.Map;
  * generates the names of the similarity and the cluster representation itself. Both implementations
  * therefore read the generated name back rather than reconstructing it: the formatting rules
  * live in separate classes ({@code SimilarityScipyAccessesAndRepositoryDto},
- * {@code AccessesWeights}) and duplicating them here would pin the test to internals it is
+ * {@code AccessesCriterion}) and duplicating them here would pin the test to internals it is
  * meant to be free of.
  *
  * <p>Reading the name back is not merely tidier — it is <em>required</em> for at least one

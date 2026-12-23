@@ -21,7 +21,7 @@ import java.util.Map;
  * <ul>
  * <li>Similarity kind {@code "Functionality Vectorization Sequence Accesses"}
  * <li>similarity type {@code "..._FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES"}
- * <li>weights type {@code "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS"} — no {@code SEQUENCE}
+ * <li>weights type {@code "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION"} — no {@code SEQUENCE}
  * </ul>
  *
  * <p>Getting one wrong fails at runtime rather than compile time, which is the fan-out that
@@ -42,8 +42,8 @@ final class SimilarityCase {
 	private static final String CODE_EMBEDDINGS = "Code Embeddings";
 	private static final String STRUCTURE = "Structure";
 
-	// Similarity type discriminators (SimilarityDto.java:14-21). Accesses and Repository share
-	// one implementation, SimilarityScipyAccessesAndRepository.
+	// Similarity type discriminators, as each kind's similarityType() returns them. Accesses and
+	// Repository share one implementation, SimilarityScipyAccessesAndRepository.
 	static final String SIMILARITY_ACCESSES_REPOSITORY = "SIMILARITY_SCIPY_ACCESSES_REPOSITORY";
 	static final String SIMILARITY_STRUCTURE = "SIMILARITY_SCIPY_STRUCTURE";
 	static final String SIMILARITY_CLASS_VECTORIZATION = "SIMILARITY_SCIPY_CLASS_VECTORIZATION";
@@ -58,25 +58,30 @@ final class SimilarityCase {
 	private final Map<String, String> representations;
 
 	private final String similarityType;
-	private final List<Map<String, Object>> weights;
+	private final List<Map<String, Object>> aggregationCriteria;
 
-	/** profileId / traceType / tracesMaxLimit / depth, only where the DTO has the field. */
-	private final Map<String, Object> extraSimilarityFields;
+	/** The settings the request sends, which are those the kind declares, keyed by name. */
+	private final Map<String, Object> settings;
+
+	/** The profile the request names, or null for none: then the Similarity is built on every unit (D-017). */
+	private final String profileId;
 
 	private SimilarityCase(
 			String label,
 			String kindName,
 			Map<String, String> representations,
 			String similarityType,
-			List<Map<String, Object>> weights,
-			Map<String, Object> extraSimilarityFields
+			List<Map<String, Object>> aggregationCriteria,
+			Map<String, Object> settings,
+			String profileId
 	) {
 		this.label = label;
 		this.kindName = kindName;
 		this.representations = representations;
 		this.similarityType = similarityType;
-		this.weights = weights;
-		this.extraSimilarityFields = extraSimilarityFields;
+		this.aggregationCriteria = aggregationCriteria;
+		this.settings = settings;
+		this.profileId = profileId;
 	}
 
 	/**
@@ -108,7 +113,8 @@ final class SimilarityCase {
 				files,
 				SIMILARITY_ACCESSES_REPOSITORY,
 				Collections.singletonList(accessesWeights(25, 25, 25, 25)),
-				accessesProfileFields());
+				accessesSettings(),
+				null);
 	}
 
 	/**
@@ -124,14 +130,15 @@ final class SimilarityCase {
 		files.put(COMMIT, RepresentationFiles.COMMIT_SUFFIX);
 
 		// Split 17/17/17/17 + 16/16 so the six weights still total 100, as the frontend does
-		// for this combination (WeightsFactory.ts:38-42).
+		// for this combination (upstream's WeightsFactory.ts).
 		return new SimilarityCase(
 				"repository",
 				"Accesses and Repository",
 				files,
 				SIMILARITY_ACCESSES_REPOSITORY,
 				Arrays.asList(accessesWeights(17, 17, 17, 17), repositoryWeights(16, 16)),
-				accessesProfileFields());
+				accessesSettings(),
+				null);
 	}
 
 	static SimilarityCase classVectorization() {
@@ -143,7 +150,8 @@ final class SimilarityCase {
 				codeEmbeddingsFiles(),
 				SIMILARITY_CLASS_VECTORIZATION,
 				Collections.emptyList(),
-				Collections.emptyMap());
+				Collections.emptyMap(),
+				null);
 	}
 
 	static SimilarityCase entityVectorization() {
@@ -153,44 +161,47 @@ final class SimilarityCase {
 				codeEmbeddingsFiles(),
 				SIMILARITY_ENTITY_VECTORIZATION,
 				Collections.emptyList(),
-				Collections.emptyMap());
+				Collections.emptyMap(),
+				null);
 	}
 
 	static SimilarityCase functionalityVectorizationCallGraph() {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS");
-		weights.put("controllersWeight", 25);
-		weights.put("servicesWeight", 25);
-		weights.put("intermediateMethodsWeight", 25);
-		weights.put("entitiesWeight", 25);
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION");
+		criterion.put("controllersWeight", 25);
+		criterion.put("servicesWeight", 25);
+		criterion.put("intermediateMethodsWeight", 25);
+		criterion.put("entitiesWeight", 25);
 
-		// depth must be > 0: the form refuses to submit otherwise, and the field's own default
-		// is 2 (SimilarityScipyFunctionalityVectorizationByCallGraph.java:35).
-		Map<String, Object> extra = new LinkedHashMap<>();
-		extra.put("depth", 2);
+		// The depth must be > 0: the form refuses to submit otherwise, and the setting's default
+		// is 2.
+		Map<String, Object> settings = new LinkedHashMap<>();
+		settings.put("MAX_DEPTH", 2);
 
 		return new SimilarityCase(
 				"fv-callgraph",
 				"Functionality Vectorization Call Graph",
 				codeEmbeddingsFiles(),
 				SIMILARITY_FV_CALLGRAPH,
-				Collections.singletonList(weights),
-				extra);
+				Collections.singletonList(criterion),
+				settings,
+				null);
 	}
 
 	static SimilarityCase functionalityVectorizationSequenceOfAccesses() {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS");
-		weights.put("readMetricWeight", 50);
-		weights.put("writeMetricWeight", 50);
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION");
+		criterion.put("readMetricWeight", 50);
+		criterion.put("writeMetricWeight", 50);
 
 		return new SimilarityCase(
 				"fv-sequence-accesses",
 				"Functionality Vectorization Sequence Accesses",
 				codeEmbeddingsFiles(),
 				SIMILARITY_FV_SEQUENCE_ACCESSES,
-				Collections.singletonList(weights),
-				Collections.emptyMap());
+				Collections.singletonList(criterion),
+				Collections.emptyMap(),
+				null);
 	}
 
 	static SimilarityCase structure() {
@@ -200,24 +211,25 @@ final class SimilarityCase {
 		files.put(ACCESSES, RepresentationFiles.ACCESSES_SUFFIX);
 		files.put(STRUCTURE, RepresentationFiles.STRUCTURE_SUFFIX);
 
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "STRUCTURE_WEIGHTS");
-		weights.put("oneToOneWeight", 33);
-		weights.put("oneToManyWeight", 33);
-		weights.put("heritageWeight", 34);   // 34 so the three total 100
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "STRUCTURE_CRITERION");
+		criterion.put("oneToOneWeight", 33);
+		criterion.put("oneToManyWeight", 33);
+		criterion.put("heritageWeight", 34);   // 34 so the three total 100
 
-		// SimilarityScipyStructureDto has traceType but, unlike the accesses DTO, no
-		// tracesMaxLimit. No profileId: the Similarity is built on every entity (D-017).
-		Map<String, Object> extra = new LinkedHashMap<>();
-		extra.put("traceType", "ALL");
+		// The Structure kind declares the trace type but, unlike the Accesses kinds, no limit
+		// on the traces. No profileId: the Similarity is built on every entity (D-017).
+		Map<String, Object> settings = new LinkedHashMap<>();
+		settings.put("TRACE_TYPE", "ALL");
 
 		return new SimilarityCase(
 				"structure",
 				"Structure",
 				files,
 				SIMILARITY_STRUCTURE,
-				Collections.singletonList(weights),
-				extra);
+				Collections.singletonList(criterion),
+				settings,
+				null);
 	}
 
 	private static Map<String, String> codeEmbeddingsFiles() {
@@ -230,32 +242,32 @@ final class SimilarityCase {
 	}
 
 	private static Map<String, Object> accessesWeights(int access, int write, int read, int sequence) {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "ACCESSES_WEIGHTS");
-		weights.put("accessMetricWeight", access);
-		weights.put("writeMetricWeight", write);
-		weights.put("readMetricWeight", read);
-		weights.put("sequenceMetricWeight", sequence);
-		return weights;
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "ACCESSES_CRITERION");
+		criterion.put("accessMetricWeight", access);
+		criterion.put("writeMetricWeight", write);
+		criterion.put("readMetricWeight", read);
+		criterion.put("sequenceMetricWeight", sequence);
+		return criterion;
 	}
 
 	private static Map<String, Object> repositoryWeights(int author, int commit) {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "REPOSITORY_WEIGHTS");
-		weights.put("authorMetricWeight", author);
-		weights.put("commitMetricWeight", commit);
-		return weights;
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "REPOSITORY_CRITERION");
+		criterion.put("authorMetricWeight", author);
+		criterion.put("commitMetricWeight", commit);
+		return criterion;
 	}
 
 	/**
 	 * No profileId: the Similarity is built on every functionality (D-017). This replaces {@code "profile": "Generic"},
 	 * which named the default profile {@code AccessesRepresentation.init} used to create.
 	 */
-	private static Map<String, Object> accessesProfileFields() {
-		Map<String, Object> extra = new LinkedHashMap<>();
-		extra.put("tracesMaxLimit", 0);
-		extra.put("traceType", "ALL");
-		return extra;
+	private static Map<String, Object> accessesSettings() {
+		Map<String, Object> settings = new LinkedHashMap<>();
+		settings.put("TRACES_MAX_LIMIT", 0);
+		settings.put("TRACE_TYPE", "ALL");
+		return settings;
 	}
 
 	/** Fixture suffixes this case needs present, for the up-front precondition check. */
@@ -279,19 +291,21 @@ final class SimilarityCase {
 		return similarityType;
 	}
 
-	List<Map<String, Object>> weights() {
-		return weights;
+	List<Map<String, Object>> aggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	Map<String, Object> extraSimilarityFields() {
-		return extraSimilarityFields;
+	Map<String, Object> settings() {
+		return settings;
+	}
+
+	String profileId() {
+		return profileId;
 	}
 
 	/** The same case, with its Similarity scoped by the given profile (D-017). Without it, the Similarity has none. */
 	SimilarityCase withProfile(String profileId) {
-		Map<String, Object> extra = new LinkedHashMap<>(extraSimilarityFields);
-		extra.put("profileId", profileId);
-		return new SimilarityCase(label, kindName, representations, similarityType, weights, extra);
+		return new SimilarityCase(label, kindName, representations, similarityType, aggregationCriteria, settings, profileId);
 	}
 
 	@Override

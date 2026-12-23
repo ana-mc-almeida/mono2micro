@@ -3,27 +3,28 @@ package pt.ist.socialsoftware.mono2micro.decomposition;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystemService;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportRequest;
 import pt.ist.socialsoftware.mono2micro.representationCollection.external.ExternalImportService;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepositoryDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyClassVectorizationDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyEntityVectorizationDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationByCallGraphDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyStructureDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationCallGraphWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.FunctionalityVectorizationSequenceOfAccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.RepositoryWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.StructureWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.utils.Constants;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyAccessesAndRepositoryDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyClassVectorizationDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyEntityVectorizationDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyFunctionalityVectorizationByCallGraphDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyStructureDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.RepositoryCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.StructureCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -112,32 +113,34 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	 * Builds the DTO subclass the variant requires.
 	 *
 	 * <p>A switch rather than a shared setter list because the six DTOs genuinely differ:
-	 * the class and entity vectorization DTOs carry <em>only</em> {@code linkageType}, the
-	 * structure DTO has no {@code tracesMaxLimit}, and the call-graph DTO adds {@code depth}.
+	 * the class and entity vectorization DTOs carry <em>only</em> {@code linkageType}, and the others
+	 * their weights too.
 	 * Constructing them directly is also why this implementation never exercises the
 	 * {@code @JsonSubTypes} dispatch that {@link HttpDecompositionPipeline} does.
 	 */
 	private SimilarityDto similarityDto(SimilarityCase similarityCase) {
-		Map<String, Object> extra = similarityCase.extraSimilarityFields();
+		SimilarityDto dto = similarityDtoOfItsType(similarityCase);
+		dto.setProfileId(similarityCase.profileId());
+		Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
+		similarityCase.settings().forEach((name, value) -> settings.put(SimilaritySetting.valueOf(name), value));
+		dto.setSettings(settings);
+		return dto;
+	}
 
+	private SimilarityDto similarityDtoOfItsType(SimilarityCase similarityCase) {
 		switch (similarityCase.similarityType()) {
 		case SimilarityCase.SIMILARITY_ACCESSES_REPOSITORY: {
 			SimilarityScipyAccessesAndRepositoryDto dto = new SimilarityScipyAccessesAndRepositoryDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setProfileId((String) extra.get("profileId"));
-			dto.setTracesMaxLimit((Integer) extra.get("tracesMaxLimit"));
-			dto.setTraceType(Constants.TraceType.valueOf((String) extra.get("traceType")));
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		case SimilarityCase.SIMILARITY_STRUCTURE: {
 			SimilarityScipyStructureDto dto = new SimilarityScipyStructureDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setProfileId((String) extra.get("profileId"));
-			dto.setTraceType(Constants.TraceType.valueOf((String) extra.get("traceType")));
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		case SimilarityCase.SIMILARITY_CLASS_VECTORIZATION: {
@@ -156,15 +159,14 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 			SimilarityScipyFunctionalityVectorizationByCallGraphDto dto = new SimilarityScipyFunctionalityVectorizationByCallGraphDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setDepth((Integer) extra.get("depth"));
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		case SimilarityCase.SIMILARITY_FV_SEQUENCE_ACCESSES: {
 			SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto dto = new SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto();
 			dto.setKindName(similarityCase.kindName());
 			dto.setLinkageType("average");
-			dto.setWeightsList(weightsList(similarityCase));
+			dto.setAggregationCriteria(aggregationCriteria(similarityCase));
 			return dto;
 		}
 		default:
@@ -177,54 +179,54 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	 * Turns the case's weight maps into domain objects.
 	 *
 	 * <p>The maps are the wire shape {@link HttpDecompositionPipeline} posts; here they are
-	 * rebuilt as the concrete {@code Weights} subclasses, keyed by the same {@code type}
-	 * literal that {@code WeightsFactory} dispatches on.
+	 * rebuilt as the concrete {@code AggregationCriterion} subclasses, keyed by the same {@code type}
+	 * literal that names each one for the self-registration scan.
 	 */
-	private List<Weights> weightsList(SimilarityCase similarityCase) {
-		List<Weights> weightsList = new ArrayList<>();
+	private List<AggregationCriterion> aggregationCriteria(SimilarityCase similarityCase) {
+		List<AggregationCriterion> aggregationCriteria = new ArrayList<>();
 
-		for (Map<String, Object> weights : similarityCase.weights()) {
-			String type = (String) weights.get("type");
+		for (Map<String, Object> criterion : similarityCase.aggregationCriteria()) {
+			String type = (String) criterion.get("type");
 			switch (type) {
-			case "ACCESSES_WEIGHTS":
-				weightsList.add(new AccessesWeights(
-						number(weights, "accessMetricWeight"),
-						number(weights, "writeMetricWeight"),
-						number(weights, "readMetricWeight"),
-						number(weights, "sequenceMetricWeight")));
+			case "ACCESSES_CRITERION":
+				aggregationCriteria.add(new AccessesCriterion(
+						number(criterion, "accessMetricWeight"),
+						number(criterion, "writeMetricWeight"),
+						number(criterion, "readMetricWeight"),
+						number(criterion, "sequenceMetricWeight")));
 				break;
-			case "REPOSITORY_WEIGHTS":
-				weightsList.add(new RepositoryWeights(
-						number(weights, "authorMetricWeight"),
-						number(weights, "commitMetricWeight")));
+			case "REPOSITORY_CRITERION":
+				aggregationCriteria.add(new RepositoryCriterion(
+						number(criterion, "authorMetricWeight"),
+						number(criterion, "commitMetricWeight")));
 				break;
-			case "STRUCTURE_WEIGHTS":
-				weightsList.add(new StructureWeights(
-						number(weights, "oneToOneWeight"),
-						number(weights, "oneToManyWeight"),
-						number(weights, "heritageWeight")));
+			case "STRUCTURE_CRITERION":
+				aggregationCriteria.add(new StructureCriterion(
+						number(criterion, "oneToOneWeight"),
+						number(criterion, "oneToManyWeight"),
+						number(criterion, "heritageWeight")));
 				break;
-			case "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_WEIGHTS":
-				weightsList.add(new FunctionalityVectorizationCallGraphWeights(
-						number(weights, "controllersWeight"),
-						number(weights, "servicesWeight"),
-						number(weights, "intermediateMethodsWeight"),
-						number(weights, "entitiesWeight")));
+			case "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION":
+				aggregationCriteria.add(new FunctionalityVectorizationCallGraphCriterion(
+						number(criterion, "controllersWeight"),
+						number(criterion, "servicesWeight"),
+						number(criterion, "intermediateMethodsWeight"),
+						number(criterion, "entitiesWeight")));
 				break;
-			case "FUNCTIONALITY_VECTORIZATION_ACCESSES_WEIGHTS":
-				weightsList.add(new FunctionalityVectorizationSequenceOfAccessesWeights(
-						number(weights, "readMetricWeight"),
-						number(weights, "writeMetricWeight")));
+			case "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION":
+				aggregationCriteria.add(new FunctionalityVectorizationSequenceOfAccessesCriterion(
+						number(criterion, "readMetricWeight"),
+						number(criterion, "writeMetricWeight")));
 				break;
 			default:
 				throw new AssertionError("No weights mapping for " + type);
 			}
 		}
-		return weightsList;
+		return aggregationCriteria;
 	}
 
-	private float number(Map<String, Object> weights, String key) {
-		return ((Number) weights.get(key)).floatValue();
+	private float number(Map<String, Object> criterion, String key) {
+		return ((Number) criterion.get(key)).floatValue();
 	}
 
 	@Override

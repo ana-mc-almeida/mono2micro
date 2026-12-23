@@ -7,14 +7,17 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyFunctionalityVectorizationByCallGraph;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.AccessesWeights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipyAccessesAndRepositoryDto;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.AccessesKind;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyFunctionalityVectorizationByCallGraph;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyAccessesAndRepositoryDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationCallGraphKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.ClassVectorizationKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.StructureKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
@@ -22,9 +25,11 @@ import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 /**
  * A recommendation builds the request for each candidate's Similarity itself, as the frontend builds a Similarity request (D-029 item 10): of the
@@ -54,14 +59,27 @@ class CandidateRequestTest {
 		recommendation.setLinkageType("average");
 		recommendation.setTraceType(Constants.TraceType.LONGEST);
 		recommendation.setTracesMaxLimit(7);
-		List<Weights> weights = Collections.singletonList(new AccessesWeights(10, 20, 30, 40));
+		List<AggregationCriterion> criteria = Collections.singletonList(new AccessesCriterion(10, 20, 30, 40));
 
-		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation.candidateRequest(weights);
+		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation.candidateRequest(criteria);
 
 		assertThat(request.getLinkageType()).isEqualTo("average");
-		assertThat(request.getTraceType()).isEqualTo(Constants.TraceType.LONGEST);
-		assertThat(request.getTracesMaxLimit()).isEqualTo(7);
-		assertThat(request.getWeightsList()).isEqualTo(weights);
+		assertThat(request.getSettings()).containsOnly(entry(SimilaritySetting.TRACES_MAX_LIMIT, 7), entry(SimilaritySetting.TRACE_TYPE, "LONGEST"));
+		assertThat(request.getAggregationCriteria()).isEqualTo(criteria);
+	}
+
+	/** The recommendation's form asks for both trace settings whatever the kind, and a request with one its kind does not declare is refused (D-054). */
+	@Test
+	void theRequestLeavesOutTheSettingsItsKindDoesNotDeclare() {
+		assertThat(settingsOfACandidate(StructureKind.STRUCTURE)).containsOnly(entry(SimilaritySetting.TRACE_TYPE, "LONGEST"));
+		assertThat(settingsOfACandidate(ClassVectorizationKind.CLASS_VECTORIZATION)).isEmpty();
+	}
+
+	private static Map<SimilaritySetting, Object> settingsOfACandidate(String kindName) {
+		RecommendMatrixSciPy recommendation = recommendation(kindName);
+		recommendation.setTraceType(Constants.TraceType.LONGEST);
+		recommendation.setTracesMaxLimit(7);
+		return recommendation.candidateRequest(Collections.emptyList()).getSettings();
 	}
 
 	/**
@@ -76,7 +94,7 @@ class CandidateRequestTest {
 		SimilarityScipyFunctionalityVectorizationByCallGraph candidate = (SimilarityScipyFunctionalityVectorizationByCallGraph) recommendation
 				.candidateRequest(Collections.emptyList()).newSimilarity(recommendation.getRepresentations());
 
-		assertThat(candidate.getDepth()).isEqualTo(2);
+		assertThat(candidate.getMaxDepth()).isEqualTo(2);
 	}
 
 	static Stream<String> kindNames() {

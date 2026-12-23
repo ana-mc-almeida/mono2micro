@@ -8,7 +8,10 @@ import { cardOf } from '../../testing/screenReaders';
 // are cluster representations, made by an algorithm operation the Similarity
 // offers (D-013), through its own endpoint. Ticket 29: the screen's route and
 // the backend paths say clusterRepresentation (upstream: decomposition), while
-// every label still says Decomposition (D-033).
+// every label still says Decomposition (D-033). Ticket 44: a Similarity carries its
+// settings in one `settings` object (upstream: a field each), and its criteria in
+// `aggregationCriteria`, each type ending in _CRITERION (upstream: weightsList and
+// _WEIGHTS) (D-054).
 const SOFTWARE_SYSTEM = { id: 'sys1', name: 'ldod', representations: [] };
 
 const SIMILARITY = {
@@ -17,10 +20,9 @@ const SIMILARITY = {
     type: 'SIMILARITY_SCIPY_ACCESSES_REPOSITORY',
     name: 'sim1',
     linkageType: 'average',
-    tracesMaxLimit: 0,
-    traceType: 'ALL',
-    weightsList: [
-        { type: 'ACCESSES_WEIGHTS', accessMetricWeight: 25, writeMetricWeight: 25, readMetricWeight: 25, sequenceMetricWeight: 25 },
+    settings: { TRACES_MAX_LIMIT: 0, TRACE_TYPE: 'ALL' },
+    aggregationCriteria: [
+        { type: 'ACCESSES_CRITERION', accessMetricWeight: 25, writeMetricWeight: 25, readMetricWeight: 25, sequenceMetricWeight: 25 },
     ],
 };
 

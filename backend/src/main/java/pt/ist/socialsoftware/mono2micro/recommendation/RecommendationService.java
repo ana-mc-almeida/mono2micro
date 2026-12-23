@@ -7,8 +7,8 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.ProfileService;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -35,14 +35,14 @@ public class RecommendationService {
 	 * Returns the new recommendation of the requested kind on the software system, or the existing one equal to the request.
 	 *
 	 * @throws IllegalArgumentException
-	 * if no kind has the requested name, or the request's weights are not the ones its kind is computed with
+	 * if no kind has the requested name, or the request's criteria are not the ones its kind is computed with
 	 * @throws pt.ist.socialsoftware.mono2micro.feature.UnavailableFeatureException
 	 * if the software system's representations do not offer the requested kind
 	 */
 	public RecommendationDto createRecommendation(RecommendationDto recommendationDto) {
 		String softwareSystemId = recommendationDto.getSoftwareSystemId();
 		SimilarityKind kind = SimilarityKind.getByName(recommendationDto.getKindName());
-		kind.requireWeights(recommendationDto.weightsTypes());
+		kind.requireCriteria(recommendationDto.criteriaTypes());
 		List<Representation> representations = similarityService.resolveRepresentations(kind, softwareSystemId);
 
 		List<Recommendation> softwareSystemRecommendations = recommendationRepository.findBySoftwareSystemId(softwareSystemId);

@@ -16,15 +16,17 @@ import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.*;
-import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.WeightsFactory;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipy;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.dataTypes.dendrogram.Dendrogram;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
+import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
@@ -42,7 +44,7 @@ import static pt.ist.socialsoftware.mono2micro.utils.Constants.SCRIPTS_ADDRESS;
 public class RecommendMatrixSciPy extends Recommendation {
 	private static final int MIN_CLUSTERS = 3, CLUSTER_STEP = 1;
 	/**
-	 * Reads a candidate's request as the controller reads the frontend's: with the self-registered subtypes, ignoring the settings a type lacks.
+	 * Reads a candidate's request as the controller reads the frontend's: with the self-registered subtypes, ignoring the fields a type lacks.
 	 * Its own mapper, because a domain object cannot be handed Spring's.
 	 */
 	private static final ObjectMapper JSON = new ObjectMapper()
@@ -52,7 +54,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	private int tracesMaxLimit;
 	private Constants.TraceType traceType;
 	private String linkageType;
-	private List<Weights> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 	private Set<String> similarityMatricesNames;
 
 	public RecommendMatrixSciPy() {}
@@ -62,7 +64,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		this.traceType = dto.getTraceType();
 		this.linkageType = dto.getLinkageType();
 		this.setCompleted(dto.isCompleted());
-		this.weightsList = dto.getWeightsList();
+		this.aggregationCriteria = dto.getAggregationCriteria();
 		this.similarityMatricesNames = new HashSet<>();
 	}
 
@@ -106,18 +108,18 @@ public class RecommendMatrixSciPy extends Recommendation {
 		this.similarityMatricesNames = similarityMatricesNames;
 	}
 
-	public List<Weights> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<Weights> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 
 	public List<String> getWeightsNames() {
 		List<String> weightsNames = new ArrayList<>();
-		for (Weights weights : getWeightsList())
-			weightsNames.addAll(weights.getWeightsNames());
+		for (AggregationCriterion criterion : getAggregationCriteria())
+			weightsNames.addAll(criterion.getWeightsNames());
 		return weightsNames;
 	}
 
@@ -150,11 +152,12 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	private int getTotalNumberOfWeights() {
-		return getWeightsList().stream().reduce(0, (totalNumberOfWeights, weights) -> totalNumberOfWeights + weights.getNumberOfWeights(), Integer::sum);
+		return getAggregationCriteria().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
+				Integer::sum);
 	}
 
-	private List<String> getAllWeightsTypes() {
-		return getWeightsList().stream().map(Weights::getType).collect(Collectors.toList());
+	private List<String> getAllCriteriaTypes() {
+		return getAggregationCriteria().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	public Map<Short, String> getIDToEntityName(GridFsService gridFsService) throws IOException {
@@ -171,7 +174,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 			try {
 				GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 				// One Similarity of this recommendation's own settings computes every candidate's matrix, named after this recommendation
-				SimilarityScipy matrices = (SimilarityScipy) candidateRequest(getWeightsList()).newSimilarity(getRepresentations());
+				SimilarityScipy matrices = (SimilarityScipy) candidateRequest(getAggregationCriteria()).newSimilarity(getRepresentations());
 				matrices.setId(getId());
 				matrices.setProfile(getProfile());
 				setSimilarityMatricesNames(matrices.generateMultipleMatrices(gridFsService, this, fillElements(gridFsService), getTotalNumberOfWeights()));
@@ -230,7 +233,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	 */
 	private JSONObject measureCandidate(String similarityMatrixName, int numberOfClusters, Map<Short, String> idToEntity) throws Exception {
 		String[] weights = (similarityMatrixName + "," + numberOfClusters).split(",");
-		SimilarityScipy similarity = (SimilarityScipy) candidateRequest(weightsOf(weights)).newSimilarity(getRepresentations());
+		SimilarityScipy similarity = (SimilarityScipy) candidateRequest(criteriaOf(weights)).newSimilarity(getRepresentations());
 		similarity.setId(similarityMatrixName);
 		similarity.setProfile(getProfile());
 		similarity.useIDToEntityName(idToEntity);
@@ -289,7 +292,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 
 			System.out.println("Creating cluster representation with name: " + name);
 
-			SimilarityDto similarityInformation = getSimilarityInformationDto(weightsOf(properties));
+			SimilarityDto similarityInformation = getSimilarityInformationDto(criteriaOf(properties));
 
 			// Find or create the candidate's Similarity
 			SimilarityScipy similarity = (SimilarityScipy) similarities.stream()
@@ -311,45 +314,46 @@ public class RecommendMatrixSciPy extends Recommendation {
 		}
 	}
 
-	/** The weights a candidate's name gives after its matrix's prefix, in this recommendation's weights order. */
-	private List<Weights> weightsOf(String[] properties) {
-		List<Weights> localWeightsList = WeightsFactory.getWeightsList(getAllWeightsTypes());
+	/** This recommendation's criteria, in its order, with the weights a candidate's name gives after its matrix's prefix. */
+	private List<AggregationCriterion> criteriaOf(String[] properties) {
+		List<AggregationCriterion> localCriteria = new ArrayList<>();
 		int i = 1;
-		for (Weights weights : localWeightsList) {
-			float[] w = new float[weights.getNumberOfWeights()];
+		for (String type : getAllCriteriaTypes()) {
+			AggregationCriterion criterion = SelfRegistration.newMember(AggregationCriterion.class, type);
+			float[] w = new float[criterion.getNumberOfWeights()];
 			for (int j = 0; j < w.length; j++)
 				w[j] = Float.parseFloat(properties[i++]);
-			weights.setWeightsFromArray(w);
+			criterion.setWeightsFromArray(w);
+			localCriteria.add(criterion);
 		}
-		return localWeightsList;
+		return localCriteria;
 	}
 
 	/**
-	 * The request for the Similarity a saved candidate with {@code localWeightsList} is found or created with.
+	 * The request for the Similarity a saved candidate with {@code localCriteria} is found or created with.
 	 *
 	 * @throws UnsupportedOperationException
 	 * for a kind whose candidates cannot be saved: a known defect inherited from upstream (Gap 9, D-027), fixed in Phase 2
 	 */
-	public SimilarityDto getSimilarityInformationDto(List<Weights> localWeightsList) {
+	public SimilarityDto getSimilarityInformationDto(List<AggregationCriterion> localCriteria) {
 		if (!SimilarityKind.getByName(getKindName()).savesRecommendationCandidates())
 			throw new UnsupportedOperationException("A " + getKindName() + " recommendation's candidates cannot be saved (Gap 9, D-027).");
-		return candidateRequest(localWeightsList);
+		return candidateRequest(localCriteria);
 	}
 
 	/**
-	 * The request for a Similarity of this recommendation's kind, representations, profile and settings, weighed by {@code weightsList}. It is the
+	 * The request for a Similarity of this recommendation's kind, representations, profile and settings, weighed by {@code aggregationCriteria}. It is the
 	 * JSON the frontend would send, read through the self-registered request types, so the type that computes the kind picks the request's class
 	 * and this recommendation names none.
 	 */
-	SimilarityDto candidateRequest(List<Weights> weightsList) {
+	SimilarityDto candidateRequest(List<AggregationCriterion> aggregationCriteria) {
 		ObjectNode request = JSON.createObjectNode();
 		request.put("type", SimilarityKind.getByName(getKindName()).similarityType());
 		request.put("kindName", getKindName());
 		request.put("profileId", getProfileId());
 		request.put("linkageType", linkageType);
-		request.put("traceType", traceType == null ? null : traceType.name());
-		request.put("tracesMaxLimit", tracesMaxLimit);
-		request.set("weightsList", JSON.valueToTree(weightsList));
+		request.set("settings", JSON.valueToTree(candidateSettings()));
+		request.set("aggregationCriteria", JSON.valueToTree(aggregationCriteria));
 		try {
 			SimilarityDto candidate = JSON.treeToValue(request, SimilarityDto.class);
 			candidate.setSoftwareSystemId(getSoftwareSystem().getId());
@@ -359,5 +363,18 @@ public class RecommendMatrixSciPy extends Recommendation {
 		} catch (JsonProcessingException e) {
 			throw new IllegalStateException("A " + getKindName() + " recommendation cannot describe its candidates' Similarity.", e);
 		}
+	}
+
+	/**
+	 * The settings a candidate's Similarity is requested with: the kind's, at this recommendation's values. Its form asks for both trace settings
+	 * whatever the kind, so those the kind does not declare are left out.
+	 */
+	private Map<SimilaritySetting, Object> candidateSettings() {
+		SimilarityKind kind = SimilarityKind.getByName(getKindName());
+		Map<SimilaritySetting, Object> settings = new EnumMap<>(SimilaritySetting.class);
+		settings.put(SimilaritySetting.TRACES_MAX_LIMIT, tracesMaxLimit);
+		settings.put(SimilaritySetting.TRACE_TYPE, traceType);
+		settings.keySet().retainAll(kind.settings());
+		return kind.settingsFor(SimilaritySetting.plainValues(settings));
 	}
 }

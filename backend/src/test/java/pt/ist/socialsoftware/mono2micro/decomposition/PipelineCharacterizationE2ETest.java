@@ -15,7 +15,7 @@ import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -298,6 +298,28 @@ class PipelineCharacterizationE2ETest {
 
 		Golden.assertMatches("metrics/" + STRUCTURE_CASE + "/structure/cluster-representation.json",
 				metricsOf(built.pipeline.getClusterRepresentation(built.clusterRepresentation)));
+	}
+
+	// The graph views' edges. Each information block that draws edges reads its distances from the Similarity (D-054).
+
+	@Test
+	@DisplayName("The Accesses and Repository blocks' edges, with their distances")
+	void edgeWeightsOfTheRepositoryRun() {
+		Built built = build(CASE, SimilarityCase.repository());
+
+		Golden.assertMatches("edgeWeights/" + CASE + "/repository/accesses.json",
+				built.pipeline.getEdgeWeights(built.clusterRepresentation, "Accesses Based"));
+		Golden.assertMatches("edgeWeights/" + CASE + "/repository/repository.json",
+				built.pipeline.getEdgeWeights(built.clusterRepresentation, "Repository Based"));
+	}
+
+	@Test
+	@DisplayName("The Structure block's edges, with their distances")
+	void edgeWeightsOfTheStructureRun() {
+		Built built = build(STRUCTURE_CASE, SimilarityCase.structure());
+
+		Golden.assertMatches("edgeWeights/" + STRUCTURE_CASE + "/structure/structure.json",
+				built.pipeline.getEdgeWeights(built.clusterRepresentation, "Structure Based"));
 	}
 
 	// Comparison.

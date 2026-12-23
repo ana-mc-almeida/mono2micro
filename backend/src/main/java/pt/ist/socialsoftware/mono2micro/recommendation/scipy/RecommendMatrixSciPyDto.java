@@ -3,7 +3,7 @@ package pt.ist.socialsoftware.mono2micro.recommendation.scipy;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationDto;
-import pt.ist.socialsoftware.mono2micro.similarity.similarityMatrix.weights.Weights;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.util.Collections;
@@ -17,7 +17,7 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 	private String linkageType;
 	private Constants.TraceType traceType;
 	private int tracesMaxLimit;
-	private List<Weights> weightsList;
+	private List<AggregationCriterion> aggregationCriteria;
 
 	public RecommendMatrixSciPyDto() {}
 
@@ -32,12 +32,13 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 		this.tracesMaxLimit = recommendation.getTracesMaxLimit();
 		this.setCompleted(recommendation.isCompleted());
 		this.traceType = recommendation.getTraceType();
-		this.weightsList = recommendation.getWeightsList();
+		this.aggregationCriteria = recommendation.getAggregationCriteria();
 	}
 
 	@Override
-	public List<String> weightsTypes() {
-		return weightsList == null ? Collections.emptyList() : weightsList.stream().map(Weights::getType).collect(Collectors.toList());
+	public List<String> criteriaTypes() {
+		return aggregationCriteria == null ? Collections.emptyList()
+				: aggregationCriteria.stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
 
 	public String getLinkageType() {
@@ -64,11 +65,11 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 		this.tracesMaxLimit = tracesMaxLimit;
 	}
 
-	public List<Weights> getWeightsList() {
-		return weightsList;
+	public List<AggregationCriterion> getAggregationCriteria() {
+		return aggregationCriteria;
 	}
 
-	public void setWeightsList(List<Weights> weightsList) {
-		this.weightsList = weightsList;
+	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
+		this.aggregationCriteria = aggregationCriteria;
 	}
 }

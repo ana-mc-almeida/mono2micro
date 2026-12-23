@@ -3,8 +3,8 @@ import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
 import {URL} from "../../constants/constants"
 import React from "react";
-import {WeightsFactory} from "../weights/WeightsFactory";
-import Weights from "../weights/Weights";
+import {AggregationCriterionFactory} from "../aggregationCriteria/AggregationCriterionFactory";
+import AggregationCriterion from "../aggregationCriteria/AggregationCriterion";
 import {similarityBase} from "../../services/similarityRoutes";
 
 const SIMILARITY_SCIPY_STRUCTURE = 'SIMILARITY_SCIPY_STRUCTURE';
@@ -13,13 +13,13 @@ export {SIMILARITY_SCIPY_STRUCTURE};
 export default class SimilarityScipyStructure extends Similarity {
     profileId: string | null;
     profileName: string | null;
-    weightsList: Weights[];
+    aggregationCriteria: AggregationCriterion[];
 
     constructor(similarity: any) {
         super(similarity);
         this.profileId =            similarity.profileId               ||     null;
         this.profileName =          similarity.profileName             ||     null;
-        this.weightsList = WeightsFactory.getWeightsList(similarity.weightsList);
+        this.aggregationCriteria = AggregationCriterionFactory.getAggregationCriteria(similarity.aggregationCriteria);
     }
 
     printCard(handleDeleteSimilarity: (similarity: Similarity) => void): JSX.Element {
@@ -31,8 +31,8 @@ export default class SimilarityScipyStructure extends Similarity {
             <Card.Body>
                 <Card.Title>{this.name}</Card.Title>
                 <Card.Text>
-                    {this.weightsList.flatMap((weights: any) =>
-                        Object.entries(weights.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + weights[key] + "%"} <br/></span>)
+                    {this.aggregationCriteria.flatMap((criterion: any) =>
+                        Object.entries(criterion.weightsLabel).map(([key, value]) => <span key={key}>{value + ": " + criterion[key] + "%"} <br/></span>)
                     )}
                 </Card.Text>
                 <Button href={`${similarityBase(this.softwareSystemId)}/${this.id}/clusterRepresentation`}

@@ -1,6 +1,6 @@
 # Characterization files — recorded REST answers
 
-These files hold what today's tool answers over the REST API: the clusters an algorithm run produces, the metrics, and the MoJo/Purity comparison. They are the **characterization the restructure must keep**. A later ticket that ports an endpoint changes how the JSON is fetched (in `HttpDecompositionPipeline`), never these files, so a mismatch after a port is a regression, not a reason to re-record.
+These files hold what today's tool answers over the REST API: the clusters an algorithm run produces, the metrics, the edge weights the graph views draw, and the MoJo/Purity comparison. They are the **characterization the restructure must keep**. A later ticket that ports an endpoint changes how the JSON is fetched (in `HttpDecompositionPipeline`), never these files, so a mismatch after a port is a regression, not a reason to re-record.
 
 They hold only what the API returns: paths, JSON and type strings, never a Java class name. Nothing here depends on the tool's domain classes, so the files survive an internal refactor of the backend.
 
@@ -12,12 +12,13 @@ They hold only what the API returns: paths, JSON and type strings, never a Java 
 backend/src/test/resources/characterization/
 ├── clusters/<case-name>/<kind-label>.json              written by DecompositionE2ETest
 ├── metrics/<case-name>/<kind-label>/<what>.json        written by PipelineCharacterizationE2ETest
+├── edgeWeights/<case-name>/<kind-label>/<block>.json   written by PipelineCharacterizationE2ETest
 └── comparison/<case-name>/<a>-vs-<b>.json              written by PipelineCharacterizationE2ETest
 ```
 
 `<kind-label>` is `SimilarityCase.label()`, where `repository` is the Accesses and Repository kind: `accesses`, `repository`, `class-vectorization`, `entity-vectorization`, `fv-callgraph`, `fv-sequence-accesses`, `structure`.
 
-Every algorithm run uses the cut `N = 3` (`HttpDecompositionPipeline.java:173`). The other Similarity parameters are in `SimilarityCase`.
+Every algorithm run uses the cut `N = 3` (`HttpDecompositionPipeline.createClusterRepresentation`). The other Similarity parameters are in `SimilarityCase`.
 
 ## What each file pins
 
@@ -31,6 +32,8 @@ Every algorithm run uses the cut `N = 3` (`HttpDecompositionPipeline.java:173`).
 | `metrics/quizzes-tutor/accesses/expert-cluster-representation.json` | The metrics of the imported expert clustering (no Silhouette Score, since no algorithm ran) | `expertImport` |
 | `metrics/quizzes-tutor/repository/cluster-representation.json` | Cluster representation and cluster metrics of the Accesses and Repository run, `TSR` included | `metricsOfTheRepositoryRun` |
 | `metrics/quizzes-tutor-structure/structure/cluster-representation.json` | Cluster representation and cluster metrics of the Structure run | `metricsOfTheStructureRun` |
+| `edgeWeights/quizzes-tutor/repository/{accesses,repository}.json` | The edge weights of the Accesses and Repository run, from each of its two information blocks | `edgeWeightsOfTheRepositoryRun` |
+| `edgeWeights/quizzes-tutor-structure/structure/structure.json` | The edge weights of the Structure run, from its Structure block | `edgeWeightsOfTheStructureRun` |
 | `comparison/quizzes-tutor/accesses-vs-expert.json` | MoJo and Purity, algorithm run vs. expert clustering, keyed by analysis `type` | `comparison` |
 <!-- prettier-ignore-end -->
 
@@ -50,11 +53,11 @@ The edit tests (merge, split, transfer, rename, form cluster, undo/redo) assert 
 
 Metrics are the exception. **The metric set depends on the kind**: each representation contributes its own cluster representation metrics (`RepresentationInformation.getClusterRepresentationMetrics()`). So `metrics/` also pins the two kinds that bring metrics of their own:
 
-| Kind                    | Case                      | Why it is pinned separately                                                 |
-| ----------------------- | ------------------------- | --------------------------------------------------------------------------- |
-| Accesses                | `quizzes-tutor`           | The base set: Cohesion, Complexity, Coupling, Performance                   |
-| Accesses and Repository | `quizzes-tutor`           | Adds `TSR` (`RepositoryInformation.java:65`)                                |
-| Structure               | `quizzes-tutor-structure` | Computes the base set through `StructureInformation`, a different code path |
+| Kind                    | Case                      | Why it is pinned separately                                                   |
+| ----------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| Accesses                | `quizzes-tutor`           | The base set: Cohesion, Complexity, Coupling, Performance                     |
+| Accesses and Repository | `quizzes-tutor`           | Adds `TSR` (`RepositoryInformation.getClusterRepresentationMetrics`)          |
+| Structure               | `quizzes-tutor-structure` | Computes the base set through `StructureInformation`, a different code path   |
 
 The code embeddings kinds use the Accesses metrics, so they need no file of their own.
 

@@ -1,4 +1,4 @@
-import Weights from "../weights/Weights";
+import AggregationCriterion from "../aggregationCriteria/AggregationCriterion";
 
 // A setting a Similarity request can take besides its linkage type, its profile and its weights, which every kind's form shows. The backend's
 // kind declares which ones it takes (SimilaritySetting.java).
@@ -14,5 +14,5 @@ export interface SimilarityKindDescription {
     name: string;
     similarityType: string;
     settings: SimilaritySetting[];
-    defaultWeights: Weights[];
+    defaultCriteria: AggregationCriterion[];
 }
