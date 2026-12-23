@@ -407,9 +407,11 @@ concrete types (`SoftwareSystem`, `Profile`) are lazy; references to abstract ty
 `Profile.representation`) stay
 eager, because a lazy proxy subclasses the declared type and cannot be downcast (D-024).
 A service that needs a software system's representation of some kind calls
-`RepresentationRepository.findBySoftwareSystemIdAndType`; domain code still calls
-`Representation.ofSoftwareSystem(softwareSystem, kind)`, which goes through
-`ContextManager` until ticket 18 removes it.
+`RepresentationRepository.findBySoftwareSystemIdAndType`. Domain code takes it from the
+Similarity or the recommendation it works for, which holds the ones its kind requires:
+`similarity.getRepresentation(AccessesRepresentation.class)`. It throws when the kind does not
+declare that requirement, so a kind must require every representation its criteria, its
+computation and its information blocks read.
 
 <!-- prettier-ignore-start -->
 | Concept | Location | Notes |

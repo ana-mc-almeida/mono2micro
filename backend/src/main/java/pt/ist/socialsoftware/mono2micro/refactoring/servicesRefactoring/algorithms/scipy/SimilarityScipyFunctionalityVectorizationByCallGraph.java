@@ -18,8 +18,6 @@ import java.io.ByteArrayInputStream;
 import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationCallGraphKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION;
 
 public class SimilarityScipyFunctionalityVectorizationByCallGraph extends SimilarityScipy {
@@ -56,15 +54,14 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 	}
 
 	public void generate(GridFsService gridFsService) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(getSoftwareSystem());
+		JSONObject codeEmbeddings = getCodeEmbeddings();
 		this.matchEntitiesTranslationIds(codeEmbeddings);
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		this.computeMethodCallsFeaturesVectors(matrix, codeEmbeddings);
 
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(),
-				ID_TO_ENTITY);
-		AccessesRepresentation accessesInfo = (AccessesRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(), ACCESSES);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
+		AccessesRepresentation accessesInfo = getRepresentation(AccessesRepresentation.class);
 		matrix.put("translationFileName", idToEntity.getId());
 		matrix.put("accessesFileName", accessesInfo.getId());
 
@@ -233,11 +230,9 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraph extends Simila
 			Set<Short> elements,
 			int totalNumberOfWeights
 	) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(recommendation.getSoftwareSystem());
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(),
-				ID_TO_ENTITY);
-		AccessesRepresentation accessesInfo = (AccessesRepresentation) Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(),
-				ACCESSES);
+		JSONObject codeEmbeddings = getCodeEmbeddings();
+		IDToEntityRepresentation idToEntity = recommendation.getRepresentation(IDToEntityRepresentation.class);
+		AccessesRepresentation accessesInfo = recommendation.getRepresentation(AccessesRepresentation.class);
 
 		int[] weights = new int[totalNumberOfWeights];
 		weights[0] = INTERVAL;

@@ -7,7 +7,6 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.AccessDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.TraceDto;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.scipy.RecommendMatrixSciPy;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
@@ -15,14 +14,11 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.S
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.FunctionalityTracesIterator;
 import pt.ist.socialsoftware.mono2micro.utils.Pair;
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 
 @JsonTypeName(AccessesCriterion.ACCESSES_CRITERION)
 public class AccessesCriterion extends AggregationCriterion {
@@ -133,22 +129,21 @@ public class AccessesCriterion extends AggregationCriterion {
 	@Override
 	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
 			throws IOException, JSONException {
-		fillMatrixFromAccesses(gridFsService, similarity.getSoftwareSystem(), similarity.getProfile(), rawMatrix, fillFromIndex, similarity.getTraceType(),
-				similarity.getTracesMaxLimit());
+		fillMatrixFromAccesses(gridFsService, similarity.getRepresentation(AccessesRepresentation.class), similarity.getProfile(), rawMatrix, fillFromIndex,
+				similarity.getTraceType(), similarity.getTracesMaxLimit());
 	}
 
 	@Override
 	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
 			throws IOException, JSONException {
 		RecommendMatrixSciPy r = (RecommendMatrixSciPy) recommendation;
-		fillMatrixFromAccesses(gridFsService, recommendation.getSoftwareSystem(), r.getProfile(), rawMatrix, fillFromIndex, r.getTraceType(),
-				r.getTracesMaxLimit());
+		fillMatrixFromAccesses(gridFsService, recommendation.getRepresentation(AccessesRepresentation.class), r.getProfile(), rawMatrix, fillFromIndex,
+				r.getTraceType(), r.getTracesMaxLimit());
 	}
 
 	/** Fills from the software system's Accesses file, on the profile's functionalities; a null profile means all of them (D-017). */
-	private static void fillMatrixFromAccesses(GridFsService gridFsService, SoftwareSystem softwareSystem, Profile profile, float[][][] rawMatrix,
+	private static void fillMatrixFromAccesses(GridFsService gridFsService, AccessesRepresentation accesses, Profile profile, float[][][] rawMatrix,
 			int fillFromIndex, Constants.TraceType traceType, int tracesMaxLimit) throws IOException, JSONException {
-		AccessesRepresentation accesses = (AccessesRepresentation) Representation.ofSoftwareSystem(softwareSystem, ACCESSES);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
 		fillRawMatrixFromAccesses(rawMatrix, fillFromIndex, new ByteArrayInputStream(accessesFile), Profile.unitsOf(profile, accesses, accessesFile),
 				traceType, tracesMaxLimit);

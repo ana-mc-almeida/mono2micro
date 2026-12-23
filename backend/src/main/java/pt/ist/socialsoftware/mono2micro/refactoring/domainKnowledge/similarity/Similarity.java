@@ -93,6 +93,16 @@ public abstract class Similarity {
 		return representations;
 	}
 
+	/**
+	 * The representation of the given kind among those it reads.
+	 *
+	 * @throws IllegalStateException
+	 * if its kind does not require one
+	 */
+	public <R extends Representation> R getRepresentation(Class<R> kind) {
+		return Representation.ofKind(kind, representations);
+	}
+
 	public List<String> getRepresentationIds() {
 		return representations == null ? null : representations.stream().map(Representation::getId).collect(Collectors.toList());
 	}

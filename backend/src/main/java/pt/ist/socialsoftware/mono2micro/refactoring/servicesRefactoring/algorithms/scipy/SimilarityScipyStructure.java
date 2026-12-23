@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.StructureKind.SIMILARITY_SCIPY_STRUCTURE;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 
 public class SimilarityScipyStructure extends SimilarityScipy {
 	private static final int INTERVAL = 100;
@@ -85,9 +84,7 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 	}
 
 	public Set<Short> fillElements(GridFsService gridFsService) throws IOException {
-		EntityToIDRepresentation entityToIDRepresentation = (EntityToIDRepresentation) Representation.ofSoftwareSystem(
-				getSoftwareSystem(),
-				ENTITY_TO_ID);
+		EntityToIDRepresentation entityToIDRepresentation = getRepresentation(EntityToIDRepresentation.class);
 		Map<String, Short> entityToId = new ObjectMapper().readValue(
 				gridFsService.getFileAsString(entityToIDRepresentation.getId()),
 				new TypeReference<Map<String, Short>>() {}

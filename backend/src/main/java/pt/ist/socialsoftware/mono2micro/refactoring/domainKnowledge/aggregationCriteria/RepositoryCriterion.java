@@ -6,13 +6,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
+import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
 
 import java.io.IOException;
 import java.util.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation.AUTHOR;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation.COMMIT;
 
 @JsonTypeName(RepositoryCriterion.REPOSITORY_CRITERION)
 public class RepositoryCriterion extends AggregationCriterion {
@@ -94,10 +92,10 @@ public class RepositoryCriterion extends AggregationCriterion {
 			throws IOException {
 		fillRawMatrix(rawMatrix, elements, fillFromIndex,
 				new ObjectMapper().readValue(
-						gridFsService.getFileAsString(Representation.ofSoftwareSystem(similarity.getSoftwareSystem(), AUTHOR).getId()),
+						gridFsService.getFileAsString(similarity.getRepresentation(AuthorRepresentation.class).getId()),
 						new TypeReference<Map<Short, ArrayList<String>>>() {}),
 				new ObjectMapper().readValue(
-						gridFsService.getFileAsString(Representation.ofSoftwareSystem(similarity.getSoftwareSystem(), COMMIT).getId()),
+						gridFsService.getFileAsString(similarity.getRepresentation(CommitRepresentation.class).getId()),
 						new TypeReference<Map<String, Map<String, Integer>>>() {}));
 	}
 
@@ -106,10 +104,10 @@ public class RepositoryCriterion extends AggregationCriterion {
 			throws IOException {
 		fillRawMatrix(rawMatrix, elements, fillFromIndex,
 				new ObjectMapper().readValue(
-						gridFsService.getFileAsString(Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(), AUTHOR).getId()),
+						gridFsService.getFileAsString(recommendation.getRepresentation(AuthorRepresentation.class).getId()),
 						new TypeReference<Map<Short, ArrayList<String>>>() {}),
 				new ObjectMapper().readValue(
-						gridFsService.getFileAsString(Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(), COMMIT).getId()),
+						gridFsService.getFileAsString(recommendation.getRepresentation(CommitRepresentation.class).getId()),
 						new TypeReference<Map<String, Map<String, Integer>>>() {}));
 	}
 

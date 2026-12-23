@@ -1,7 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -22,10 +21,6 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.S
 
 import java.io.IOException;
 import java.util.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation.CODE_EMBEDDINGS;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 
 public abstract class SimilarityScipy extends Similarity {
 	// Used in Clustering Algorithm
@@ -63,13 +58,13 @@ public abstract class SimilarityScipy extends Similarity {
 		if (idToEntityName != null)
 			return idToEntityName;
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(), ID_TO_ENTITY);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
 		return new ObjectMapper().readValue(gridFsService.getFileAsString(idToEntity.getId()), new TypeReference<Map<Short, String>>() {});
 	}
 
 	public Map<String, Short> getEntityToId() throws IOException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		EntityToIDRepresentation entityToId = (EntityToIDRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(), ENTITY_TO_ID);
+		EntityToIDRepresentation entityToId = getRepresentation(EntityToIDRepresentation.class);
 		return new ObjectMapper().readValue(gridFsService.getFileAsString(entityToId.getId()), new TypeReference<Map<String, Short>>() {});
 	}
 
@@ -95,11 +90,10 @@ public abstract class SimilarityScipy extends Similarity {
 		}
 	}
 
-	public JSONObject getCodeEmbeddings(SoftwareSystem softwareSystem) throws IOException, JSONException {
+	public JSONObject getCodeEmbeddings() throws IOException, JSONException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 
-		CodeEmbeddingsRepresentation codeEmbeddingsRepresentation = (CodeEmbeddingsRepresentation) Representation.ofSoftwareSystem(softwareSystem,
-				CODE_EMBEDDINGS);
+		CodeEmbeddingsRepresentation codeEmbeddingsRepresentation = getRepresentation(CodeEmbeddingsRepresentation.class);
 		JSONObject codeEmbeddings = new JSONObject(
 				gridFsService.getFileAsString(codeEmbeddingsRepresentation.getId())
 		);

@@ -69,6 +69,16 @@ public abstract class Recommendation {
 		return representations;
 	}
 
+	/**
+	 * The representation of the given kind among those its Similarities read.
+	 *
+	 * @throws IllegalStateException
+	 * if its Similarity kind does not require one
+	 */
+	public <R extends Representation> R getRepresentation(Class<R> kind) {
+		return Representation.ofKind(kind, representations);
+	}
+
 	public void setRepresentations(List<Representation> representations) {
 		this.representations = representations;
 	}

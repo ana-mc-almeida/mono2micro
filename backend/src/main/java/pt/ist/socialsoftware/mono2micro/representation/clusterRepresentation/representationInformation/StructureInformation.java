@@ -27,15 +27,12 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepre
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
 
 public class StructureInformation extends RepresentationInformation {
 	private Map<String, ArrayList<String>> entitiesContained = new HashMap<>();
@@ -114,10 +111,8 @@ public class StructureInformation extends RepresentationInformation {
 
 	private void setupEntities(ClusterRepresentation clusterRepresentation) throws IOException, JSONException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		StructureRepresentation structureRepresentation = (StructureRepresentation) Representation.ofSoftwareSystem(
-				clusterRepresentation.getSoftwareSystem(),
-				STRUCTURE);
-		String structureFile = gridFsService.getFileAsString(structureRepresentation.getId());
+		StructureRepresentation structure = clusterRepresentation.getSimilarity().getRepresentation(StructureRepresentation.class);
+		String structureFile = gridFsService.getFileAsString(structure.getId());
 		Map<String, Object> jsonData = new ObjectMapper().readValue(
 				structureFile,
 				new TypeReference<Map<String, Object>>() {}
@@ -126,9 +121,6 @@ public class StructureInformation extends RepresentationInformation {
 		Map<String, ArrayList<String>> entitiesContainedMap = mapEntitiesContained(jsonData);
 
 		/* Filter out all the primitive types */
-		StructureRepresentation structure = (StructureRepresentation) Representation.ofSoftwareSystem(
-				clusterRepresentation.getSimilarity().getSoftwareSystem(),
-				STRUCTURE);
 		Set<String> entities = Profile.unitsOf(clusterRepresentation.getSimilarity().getProfile(), structure, structureFile.getBytes(StandardCharsets.UTF_8));
 		filterEntities(entitiesContainedMap, entities);
 

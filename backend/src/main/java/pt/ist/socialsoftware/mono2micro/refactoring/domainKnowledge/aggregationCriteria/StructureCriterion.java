@@ -7,21 +7,17 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.AccessDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FieldDto;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 import pt.ist.socialsoftware.mono2micro.utils.Pair;
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
 
 @JsonTypeName(StructureCriterion.STRUCTURE_CRITERION)
 public class StructureCriterion extends AggregationCriterion {
@@ -113,19 +109,19 @@ public class StructureCriterion extends AggregationCriterion {
 	@Override
 	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
 			throws IOException, JSONException {
-		fillMatrixFromStructure(gridFsService, similarity.getSoftwareSystem(), similarity.getProfile(), rawMatrix, fillFromIndex);
+		fillMatrixFromStructure(gridFsService, similarity.getRepresentation(StructureRepresentation.class), similarity.getProfile(), rawMatrix, fillFromIndex);
 	}
 
 	@Override
 	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
 			throws IOException, JSONException {
-		fillMatrixFromStructure(gridFsService, recommendation.getSoftwareSystem(), recommendation.getProfile(), rawMatrix, fillFromIndex);
+		fillMatrixFromStructure(gridFsService, recommendation.getRepresentation(StructureRepresentation.class), recommendation.getProfile(), rawMatrix,
+				fillFromIndex);
 	}
 
 	/** Fills from the software system's Structure file, on the profile's entities; a null profile means all of them (D-017). */
-	private void fillMatrixFromStructure(GridFsService gridFsService, SoftwareSystem softwareSystem, Profile profile, float[][][] rawMatrix,
+	private void fillMatrixFromStructure(GridFsService gridFsService, StructureRepresentation structure, Profile profile, float[][][] rawMatrix,
 			int fillFromIndex) throws IOException, JSONException {
-		StructureRepresentation structure = (StructureRepresentation) Representation.ofSoftwareSystem(softwareSystem, STRUCTURE);
 		byte[] structureFile = IOUtils.toByteArray(gridFsService.getFile(structure.getId()));
 		fillRawMatrixFromStructures(rawMatrix, fillFromIndex, new ByteArrayInputStream(structureFile), Profile.unitsOf(profile, structure, structureFile),
 				getWeights());

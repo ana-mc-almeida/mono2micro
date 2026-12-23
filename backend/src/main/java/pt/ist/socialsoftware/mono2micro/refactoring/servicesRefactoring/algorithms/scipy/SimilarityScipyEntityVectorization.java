@@ -43,7 +43,7 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 	}
 
 	public void generate(GridFsService gridFsService) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(getSoftwareSystem());
+		JSONObject codeEmbeddings = getCodeEmbeddings();
 		Map<String, Short> entityToId = getEntityToId();
 
 		HashMap<String, Object> matrix = new HashMap<>();
@@ -154,7 +154,7 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 			Set<Short> elements,
 			int totalNumberOfWeights
 	) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(recommendation.getSoftwareSystem());
+		JSONObject codeEmbeddings = getCodeEmbeddings();
 		Map<String, Short> entityToId = getEntityToId();
 
 		HashMap<String, Object> matrix = new HashMap<>();

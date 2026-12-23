@@ -1,7 +1,6 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -22,8 +21,6 @@ import java.io.IOException;
 import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationSequenceOfAccessesKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION;
 
 public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses extends SimilarityScipy {
@@ -59,17 +56,16 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 	}
 
 	public void generate(GridFsService gridFsService) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(getSoftwareSystem());
-		JSONObject functionalityTraces = getFunctionalityTraces(getSoftwareSystem());
+		JSONObject codeEmbeddings = getCodeEmbeddings();
+		JSONObject functionalityTraces = getFunctionalityTraces();
 		Map<String, Short> entityToId = getEntityToId();
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		List<HashMap> entitiesVectors = this.computeEntitiesVectors(codeEmbeddings, entityToId);
 		this.computeSequenceOfAccessesFunctionalityVectors(matrix, functionalityTraces, entitiesVectors);
 
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(),
-				ID_TO_ENTITY);
-		AccessesRepresentation accessesInfo = (AccessesRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(), ACCESSES);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
+		AccessesRepresentation accessesInfo = getRepresentation(AccessesRepresentation.class);
 		matrix.put("translationFileName", idToEntity.getId());
 		matrix.put("accessesFileName", accessesInfo.getId());
 
@@ -246,20 +242,20 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 	}
 
 	// FIXME: Maybe delete this method, since it's dead code
-	private Map<String, Short> getTranslationIdToEntity(SoftwareSystem softwareSystem) throws IOException {
+	private Map<String, Short> getTranslationIdToEntity() throws IOException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(softwareSystem, ID_TO_ENTITY);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
 		return new ObjectMapper().readValue(
 				gridFsService.getFileAsString(idToEntity.getId()),
 				new TypeReference<Map<Short, String>>() {}
 		);
 	}
 
-	private JSONObject getFunctionalityTraces(SoftwareSystem softwareSystem) throws IOException, JSONException {
+	private JSONObject getFunctionalityTraces() throws IOException, JSONException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 
-		AccessesRepresentation accessesRepresentation = (AccessesRepresentation) Representation.ofSoftwareSystem(softwareSystem, ACCESSES);
+		AccessesRepresentation accessesRepresentation = getRepresentation(AccessesRepresentation.class);
 		return new JSONObject(
 				gridFsService.getFileAsString(accessesRepresentation.getId())
 		);
@@ -272,13 +268,11 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 			Set<Short> elements,
 			int totalNumberOfWeights
 	) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(recommendation.getSoftwareSystem());
-		JSONObject functionalityTraces = getFunctionalityTraces(recommendation.getSoftwareSystem());
+		JSONObject codeEmbeddings = getCodeEmbeddings();
+		JSONObject functionalityTraces = getFunctionalityTraces();
 		Map<String, Short> entityToId = getEntityToId();
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(),
-				ID_TO_ENTITY);
-		AccessesRepresentation accessesInfo = (AccessesRepresentation) Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(),
-				ACCESSES);
+		IDToEntityRepresentation idToEntity = recommendation.getRepresentation(IDToEntityRepresentation.class);
+		AccessesRepresentation accessesInfo = recommendation.getRepresentation(AccessesRepresentation.class);
 
 		int[] weights = new int[totalNumberOfWeights];
 		weights[0] = INTERVAL;

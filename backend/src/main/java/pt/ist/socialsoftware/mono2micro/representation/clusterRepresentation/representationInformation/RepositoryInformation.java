@@ -13,13 +13,9 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.IOException;
 import java.util.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation.AUTHOR;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation.COMMIT;
 
 public class RepositoryInformation extends RepresentationInformation {
 	private Map<Short, ArrayList<String>> authors = new HashMap<>();
@@ -120,10 +116,8 @@ public class RepositoryInformation extends RepresentationInformation {
 
 	private void setupAuthorsAndCommits(ClusterRepresentation clusterRepresentation) throws IOException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		AuthorRepresentation authorRepresentation = (AuthorRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(),
-				AUTHOR);
-		CommitRepresentation commitRepresentation = (CommitRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(),
-				COMMIT);
+		AuthorRepresentation authorRepresentation = clusterRepresentation.getSimilarity().getRepresentation(AuthorRepresentation.class);
+		CommitRepresentation commitRepresentation = clusterRepresentation.getSimilarity().getRepresentation(CommitRepresentation.class);
 		Map<Short, ArrayList<String>> localAuthors = new ObjectMapper().readValue(gridFsService.getFileAsString(authorRepresentation.getId()),
 				new TypeReference<Map<Short, ArrayList<String>>>() {});
 		Map<String, Map<String, Integer>> commits = new ObjectMapper().readValue(gridFsService.getFileAsString(commitRepresentation.getId()),

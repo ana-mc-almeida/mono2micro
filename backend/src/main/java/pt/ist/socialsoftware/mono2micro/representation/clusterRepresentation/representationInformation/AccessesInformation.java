@@ -25,14 +25,12 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepres
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.FunctionalityTracesIterator;
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 
 public class AccessesInformation extends RepresentationInformation {
 	@DBRef(lazy = true)
@@ -129,7 +127,7 @@ public class AccessesInformation extends RepresentationInformation {
 		FunctionalityRepository functionalityRepository = ContextManager.get().getBean(FunctionalityRepository.class);
 
 		Similarity similarity = clusterRepresentation.getSimilarity();
-		AccessesRepresentation accesses = (AccessesRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(), ACCESSES);
+		AccessesRepresentation accesses = similarity.getRepresentation(AccessesRepresentation.class);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
 		Set<String> profileFunctionalities = Profile.unitsOf(similarity.getProfile(), accesses, accessesFile);
 
