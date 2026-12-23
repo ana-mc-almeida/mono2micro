@@ -3,6 +3,8 @@ package pt.ist.socialsoftware.mono2micro.utils;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.junit.jupiter.api.Test;
 
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -109,6 +111,20 @@ public class SelfRegistrationTest {
 	public void theNamedScanFindsEveryConcreteClassThatDeclaresAName() {
 		assertThat(SelfRegistration.namedTypes()).contains(Apple.class, Pear.class, Lemon.class, FirstTwin.class, SecondTwin.class)
 				.doesNotContain(Fruit.class, Citrus.class, Forgotten.class);
+	}
+
+	/** In the packaged jar, a common-pool thread's context class loader does not see the application's classes. */
+	@Test
+	public void theScanDoesNotDependOnTheThreadsContextClassLoader() throws Exception {
+		Thread thread = Thread.currentThread();
+		ClassLoader original = thread.getContextClassLoader();
+		try (URLClassLoader seesNoApplicationClass = new URLClassLoader(new URL[0], null)) {
+			thread.setContextClassLoader(seesNoApplicationClass);
+
+			assertThat(SelfRegistration.types(Fruit.class)).containsExactly(Apple.class, Lemon.class, Pear.class);
+		} finally {
+			thread.setContextClassLoader(original);
+		}
 	}
 
 	@Test
