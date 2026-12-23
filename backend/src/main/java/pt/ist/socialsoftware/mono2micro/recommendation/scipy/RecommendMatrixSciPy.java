@@ -230,6 +230,8 @@ public class RecommendMatrixSciPy extends Recommendation {
 					if (recommendationJSON.length() % 20 == 0)
 						setRecommendationResult(recommendationJSON, gridFsService);
 				} catch (Exception e) {
+					// FIXME (Phase 2): a failed candidate is only printed, and the recommendation is still marked completed without it
+					// (../implementation/docs/open-questions.md, "A recommendation hides the candidates that failed")
 					e.printStackTrace();
 				}
 			}

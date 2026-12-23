@@ -18,6 +18,8 @@ import java.util.List;
 
 public class FunctionalityTracesIterator {
 	private int limit; // 0 means no limit aka all traces will be parsed
+	// FIXME (Phase 2): never reset between functionalities, so the limit counts the traces of all of them together
+	// (../implementation/docs/open-questions.md, "The traces limit counts across all functionalities")
 	private int tracesCounter; // #traces
 	private final JSONObject codebaseAsJSON;
 	private JSONObject requestedFunctionality;
