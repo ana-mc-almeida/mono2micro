@@ -25,7 +25,10 @@ import java.util.List;
 @JsonTypeName(AccessesAndRepositoryKind.ACCESSES_AND_REPOSITORY)
 public class AccessesAndRepositoryKind extends SimilarityKind {
 	public static final String ACCESSES_AND_REPOSITORY = "Accesses and Repository";
-	/** The type of the Similarity that computes this kind, Accesses and Repository, which that class and its request take from here (D-054). */
+	/**
+	 * The type of the Similarity that computes this kind, {@link AccessesKind}
+	 * and {@link RepositoryKind}, which that class and its request take from here (D-054).
+	 */
 	public static final String SIMILARITY_SCIPY_ACCESSES_REPOSITORY = "SIMILARITY_SCIPY_ACCESSES_REPOSITORY";
 
 	@Override

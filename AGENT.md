@@ -531,7 +531,9 @@ family, say) needs one place, two with new weight dimensions:
    it a JSON subtype and `SelfRegistration.newMember` builds it by name; and its frontend twin under
    `models/aggregationCriteria/`
 
-A kind with a new computation also needs its type string in these registries:
+A kind with a new computation also declares the type string of its `SimilarityScipy` class, a
+`SIMILARITY_SCIPY_XXX` constant on the kind that `similarityType()` returns, and needs it in these
+registries, where the class and its DTO take it from the kind:
 
 3. `<pkg>/refactoring/servicesRefactoring/algorithms/scipy/SimilarityScipyXxx.java` — subclass `SimilarityScipy`, with
    `toDto()` returning its DTO
