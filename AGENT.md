@@ -134,14 +134,22 @@ make build
     and the Context Mapper export over REST, `EditingChainE2ETest`, which pins what the editing
     chain adds over REST against Mongo: the card keeps the root's id as `chainId`, a snapshot
     is a chain of its own, the graph layout is kept per representation, and only a root can be
-    deleted, with its whole chain, `ExternalImportE2ETest`, which pins the import entry's
+    deleted, with its whole chain, `EditingChainLookupTimingE2ETest`, which times the chain's
+    lookups and runs only when asked (`backend/src/test/README.md`), `ExternalImportE2ETest`, which pins the import entry's
     refusals over REST: a re-sent kind, and an expert clustering measured with another
     software system's Similarity, `MonolithRepresentationE2ETest`, which pins the
     monolith representation's endpoints over REST: the ID-to-entity route, and the 400s for a
     cluster representation (D-048), `MetricsRecordE2ETest`, which pins when the metrics
-    records are computed and deleted over REST against Mongo (D-041), and
+    records are computed and deleted over REST against Mongo (D-041),
     `RecommendationE2ETest`, which pins how a chosen candidate is saved, and that a
-    recommendation saves none of its candidates' functionalities. **Needs the stack up** —
+    recommendation saves none of its candidates' functionalities, `SimilarityE2ETest`, which
+    pins the Similarity kinds a software system offers, the requests it refuses, and when two
+    requests share a Similarity, `AlgorithmOperationE2ETest`, which pins that a run is saved as
+    an operation and its output, and deleted with either its Similarity or its output,
+    `ProfileE2ETest`, which pins profiles over REST: a move offers a new version, and the units
+    no profile selects are listed as Unassigned (D-017), and
+    `ClusterRepresentationSaveCheckE2ETest`, which pins that Spring Data's save refuses a
+    cluster representation measured with another software system's Similarity (D-015). **Needs the stack up** —
     `docker compose up -d mongo scripts`, plus `functionality_refactor` for the export —
     and **skips**, naming the service, when one is unreachable (`decomposition/Stack`).
     The skip is per test, so surefire counts it. With `REQUIRE_STACK=true` it **fails**
