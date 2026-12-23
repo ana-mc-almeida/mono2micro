@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * the test instead. CI's e2e job sets it, so that a stack that never came up cannot turn the
  * job green with every test skipped.
  */
-final class Stack {
+public final class Stack {
 
 	private static final boolean REQUIRED = Boolean.parseBoolean(System.getenv("REQUIRE_STACK"));
 
@@ -33,17 +33,22 @@ final class Stack {
 
 	/** MongoDB and the scripts service, which every decomposition needs. */
 	static void assumeDecompositionStack() {
-		// Where spring.data.mongodb.uri points: MONGO_DB, else specific.properties' default.
-		// Only the first host of the URI is probed.
-		URI mongo = URI.create(System.getenv().getOrDefault("MONGO_DB", "mongodb://localhost:27017").split(",")[0]);
-		assumeReachable(mongo.getHost(), mongo.getPort() == -1 ? 27017 : mongo.getPort(), "MongoDB (" + mongo + ")",
-				"docker compose up -d mongo scripts");
+		assumeMongo();
 
 		String scriptsAddress = scriptsAddress();
 		URI scripts = URI.create(scriptsAddress);
 		int scriptsPort = scripts.getPort() == -1 ? 5002 : scripts.getPort();
 		assumeReachable(scripts.getHost(), scriptsPort, "The scripts service (" + scriptsAddress + ")",
 				"docker compose up -d mongo scripts");
+	}
+
+	/** MongoDB alone, for a test that only saves and reads. */
+	public static void assumeMongo() {
+		// Where spring.data.mongodb.uri points: MONGO_DB, else specific.properties' default.
+		// Only the first host of the URI is probed.
+		URI mongo = URI.create(System.getenv().getOrDefault("MONGO_DB", "mongodb://localhost:27017").split(",")[0]);
+		assumeReachable(mongo.getHost(), mongo.getPort() == -1 ? 27017 : mongo.getPort(), "MongoDB (" + mongo + ")",
+				"docker compose up -d mongo");
 	}
 
 	/** The property {@code ScriptsService} is given, so the check cannot disagree with where the clustering call will actually go. */

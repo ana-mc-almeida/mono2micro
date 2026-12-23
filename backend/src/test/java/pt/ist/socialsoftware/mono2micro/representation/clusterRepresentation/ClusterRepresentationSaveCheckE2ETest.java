@@ -1,10 +1,12 @@
 package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import pt.ist.socialsoftware.mono2micro.decomposition.Stack;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
@@ -25,6 +27,11 @@ class ClusterRepresentationSaveCheckE2ETest {
 
 	@Autowired
 	private ClusterRepresentationRepository clusterRepresentationRepository;
+
+	@BeforeEach
+	void requireMongo() {
+		Stack.assumeMongo();
+	}
 
 	@Test
 	@DisplayName("one measured with a Similarity of another software system is refused and not stored")
