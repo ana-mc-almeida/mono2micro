@@ -166,12 +166,12 @@ final class SimilarityCase {
 	}
 
 	static SimilarityCase functionalityVectorizationCallGraph() {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION");
-		weights.put("controllersWeight", 25);
-		weights.put("servicesWeight", 25);
-		weights.put("intermediateMethodsWeight", 25);
-		weights.put("entitiesWeight", 25);
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION");
+		criterion.put("controllersWeight", 25);
+		criterion.put("servicesWeight", 25);
+		criterion.put("intermediateMethodsWeight", 25);
+		criterion.put("entitiesWeight", 25);
 
 		// The depth must be > 0: the form refuses to submit otherwise, and the setting's default
 		// is 2.
@@ -183,23 +183,23 @@ final class SimilarityCase {
 				"Functionality Vectorization Call Graph",
 				codeEmbeddingsFiles(),
 				SIMILARITY_FV_CALLGRAPH,
-				Collections.singletonList(weights),
+				Collections.singletonList(criterion),
 				settings,
 				null);
 	}
 
 	static SimilarityCase functionalityVectorizationSequenceOfAccesses() {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION");
-		weights.put("readMetricWeight", 50);
-		weights.put("writeMetricWeight", 50);
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION");
+		criterion.put("readMetricWeight", 50);
+		criterion.put("writeMetricWeight", 50);
 
 		return new SimilarityCase(
 				"fv-sequence-accesses",
 				"Functionality Vectorization Sequence Accesses",
 				codeEmbeddingsFiles(),
 				SIMILARITY_FV_SEQUENCE_ACCESSES,
-				Collections.singletonList(weights),
+				Collections.singletonList(criterion),
 				Collections.emptyMap(),
 				null);
 	}
@@ -211,11 +211,11 @@ final class SimilarityCase {
 		files.put(ACCESSES, RepresentationFiles.ACCESSES_SUFFIX);
 		files.put(STRUCTURE, RepresentationFiles.STRUCTURE_SUFFIX);
 
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "STRUCTURE_CRITERION");
-		weights.put("oneToOneWeight", 33);
-		weights.put("oneToManyWeight", 33);
-		weights.put("heritageWeight", 34);   // 34 so the three total 100
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "STRUCTURE_CRITERION");
+		criterion.put("oneToOneWeight", 33);
+		criterion.put("oneToManyWeight", 33);
+		criterion.put("heritageWeight", 34);   // 34 so the three total 100
 
 		// The Structure kind declares the trace type but, unlike the Accesses kinds, no limit
 		// on the traces. No profileId: the Similarity is built on every entity (D-017).
@@ -227,7 +227,7 @@ final class SimilarityCase {
 				"Structure",
 				files,
 				SIMILARITY_STRUCTURE,
-				Collections.singletonList(weights),
+				Collections.singletonList(criterion),
 				settings,
 				null);
 	}
@@ -242,21 +242,21 @@ final class SimilarityCase {
 	}
 
 	private static Map<String, Object> accessesWeights(int access, int write, int read, int sequence) {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "ACCESSES_CRITERION");
-		weights.put("accessMetricWeight", access);
-		weights.put("writeMetricWeight", write);
-		weights.put("readMetricWeight", read);
-		weights.put("sequenceMetricWeight", sequence);
-		return weights;
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "ACCESSES_CRITERION");
+		criterion.put("accessMetricWeight", access);
+		criterion.put("writeMetricWeight", write);
+		criterion.put("readMetricWeight", read);
+		criterion.put("sequenceMetricWeight", sequence);
+		return criterion;
 	}
 
 	private static Map<String, Object> repositoryWeights(int author, int commit) {
-		Map<String, Object> weights = new LinkedHashMap<>();
-		weights.put("type", "REPOSITORY_CRITERION");
-		weights.put("authorMetricWeight", author);
-		weights.put("commitMetricWeight", commit);
-		return weights;
+		Map<String, Object> criterion = new LinkedHashMap<>();
+		criterion.put("type", "REPOSITORY_CRITERION");
+		criterion.put("authorMetricWeight", author);
+		criterion.put("commitMetricWeight", commit);
+		return criterion;
 	}
 
 	/**

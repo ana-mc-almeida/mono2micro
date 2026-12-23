@@ -59,13 +59,13 @@ class CandidateRequestTest {
 		recommendation.setLinkageType("average");
 		recommendation.setTraceType(Constants.TraceType.LONGEST);
 		recommendation.setTracesMaxLimit(7);
-		List<AggregationCriterion> weights = Collections.singletonList(new AccessesCriterion(10, 20, 30, 40));
+		List<AggregationCriterion> criteria = Collections.singletonList(new AccessesCriterion(10, 20, 30, 40));
 
-		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation.candidateRequest(weights);
+		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation.candidateRequest(criteria);
 
 		assertThat(request.getLinkageType()).isEqualTo("average");
 		assertThat(request.getSettings()).containsOnly(entry(SimilaritySetting.TRACES_MAX_LIMIT, 7), entry(SimilaritySetting.TRACE_TYPE, "LONGEST"));
-		assertThat(request.getAggregationCriteria()).isEqualTo(weights);
+		assertThat(request.getAggregationCriteria()).isEqualTo(criteria);
 	}
 
 	/** The recommendation's form asks for both trace settings whatever the kind, and a request with one its kind does not declare is refused (D-054). */

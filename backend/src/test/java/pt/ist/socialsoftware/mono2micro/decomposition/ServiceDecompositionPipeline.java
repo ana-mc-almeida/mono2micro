@@ -185,38 +185,38 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 	private List<AggregationCriterion> aggregationCriteria(SimilarityCase similarityCase) {
 		List<AggregationCriterion> aggregationCriteria = new ArrayList<>();
 
-		for (Map<String, Object> weights : similarityCase.aggregationCriteria()) {
-			String type = (String) weights.get("type");
+		for (Map<String, Object> criterion : similarityCase.aggregationCriteria()) {
+			String type = (String) criterion.get("type");
 			switch (type) {
 			case "ACCESSES_CRITERION":
 				aggregationCriteria.add(new AccessesCriterion(
-						number(weights, "accessMetricWeight"),
-						number(weights, "writeMetricWeight"),
-						number(weights, "readMetricWeight"),
-						number(weights, "sequenceMetricWeight")));
+						number(criterion, "accessMetricWeight"),
+						number(criterion, "writeMetricWeight"),
+						number(criterion, "readMetricWeight"),
+						number(criterion, "sequenceMetricWeight")));
 				break;
 			case "REPOSITORY_CRITERION":
 				aggregationCriteria.add(new RepositoryCriterion(
-						number(weights, "authorMetricWeight"),
-						number(weights, "commitMetricWeight")));
+						number(criterion, "authorMetricWeight"),
+						number(criterion, "commitMetricWeight")));
 				break;
 			case "STRUCTURE_CRITERION":
 				aggregationCriteria.add(new StructureCriterion(
-						number(weights, "oneToOneWeight"),
-						number(weights, "oneToManyWeight"),
-						number(weights, "heritageWeight")));
+						number(criterion, "oneToOneWeight"),
+						number(criterion, "oneToManyWeight"),
+						number(criterion, "heritageWeight")));
 				break;
 			case "FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION":
 				aggregationCriteria.add(new FunctionalityVectorizationCallGraphCriterion(
-						number(weights, "controllersWeight"),
-						number(weights, "servicesWeight"),
-						number(weights, "intermediateMethodsWeight"),
-						number(weights, "entitiesWeight")));
+						number(criterion, "controllersWeight"),
+						number(criterion, "servicesWeight"),
+						number(criterion, "intermediateMethodsWeight"),
+						number(criterion, "entitiesWeight")));
 				break;
 			case "FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION":
 				aggregationCriteria.add(new FunctionalityVectorizationSequenceOfAccessesCriterion(
-						number(weights, "readMetricWeight"),
-						number(weights, "writeMetricWeight")));
+						number(criterion, "readMetricWeight"),
+						number(criterion, "writeMetricWeight")));
 				break;
 			default:
 				throw new AssertionError("No weights mapping for " + type);
@@ -225,8 +225,8 @@ class ServiceDecompositionPipeline implements DecompositionPipeline {
 		return aggregationCriteria;
 	}
 
-	private float number(Map<String, Object> weights, String key) {
-		return ((Number) weights.get(key)).floatValue();
+	private float number(Map<String, Object> criterion, String key) {
+		return ((Number) criterion.get(key)).floatValue();
 	}
 
 	@Override
