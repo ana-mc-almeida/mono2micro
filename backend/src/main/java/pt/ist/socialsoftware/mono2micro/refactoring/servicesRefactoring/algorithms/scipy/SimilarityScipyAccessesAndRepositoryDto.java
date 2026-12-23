@@ -10,7 +10,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.S
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
 
 @JsonTypeName(SIMILARITY_SCIPY_ACCESSES_REPOSITORY)
 public class SimilarityScipyAccessesAndRepositoryDto extends SimilarityDto {

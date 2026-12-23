@@ -8,6 +8,14 @@ import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureId;
 
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesAndRepositoryKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.ClassVectorizationKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.EntityVectorizationKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationCallGraphKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationSequenceOfAccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.RepositoryKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.StructureKind;
 
 import java.util.Collections;
 

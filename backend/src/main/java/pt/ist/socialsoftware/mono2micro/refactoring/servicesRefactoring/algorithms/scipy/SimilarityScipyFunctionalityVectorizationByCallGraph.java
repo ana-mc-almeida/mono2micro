@@ -18,7 +18,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.S
 import java.io.ByteArrayInputStream;
 import java.util.*;
 
-import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.FunctionalityVectorizationCallGraphKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationCallGraphKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
 import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationCallGraphCriterion.FUNCTIONALITY_VECTORIZATION_CALLGRAPH_CRITERION;

@@ -14,14 +14,14 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.exp
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.ExpertKnowledge;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.AccessesAndRepositoryKind;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.AccessesKind;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.RepositoryKind;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.StructureKind;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.ClassVectorizationKind;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.EntityVectorizationKind;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.FunctionalityVectorizationCallGraphKind;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesAndRepositoryKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.RepositoryKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.StructureKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.ClassVectorizationKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.EntityVectorizationKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationCallGraphKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationSequenceOfAccessesKind;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
 

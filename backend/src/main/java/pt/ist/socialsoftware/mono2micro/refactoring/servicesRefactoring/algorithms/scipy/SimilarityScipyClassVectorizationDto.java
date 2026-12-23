@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import java.util.List;
 
-import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.ClassVectorizationKind.SIMILARITY_SCIPY_CLASS_VECTORIZATION;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.ClassVectorizationKind.SIMILARITY_SCIPY_CLASS_VECTORIZATION;
 
 @JsonTypeName(SIMILARITY_SCIPY_CLASS_VECTORIZATION)
 public class SimilarityScipyClassVectorizationDto extends SimilarityDto {

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
@@ -12,6 +12,8 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresen
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AccessesCriterion;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.RepositoryCriterion;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 
 import java.util.Arrays;
 import java.util.List;

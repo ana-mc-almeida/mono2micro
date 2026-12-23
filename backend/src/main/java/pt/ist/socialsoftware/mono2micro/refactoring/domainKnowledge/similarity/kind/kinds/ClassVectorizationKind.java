@@ -1,24 +1,24 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind;
+package pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.AccessesInformation;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.feature.Requirement;
 import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-@JsonTypeName(FunctionalityVectorizationSequenceOfAccessesKind.FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES)
-public class FunctionalityVectorizationSequenceOfAccessesKind extends SimilarityKind {
-	public static final String FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES = "Functionality Vectorization Sequence Accesses";
+@JsonTypeName(ClassVectorizationKind.CLASS_VECTORIZATION)
+public class ClassVectorizationKind extends SimilarityKind {
+	public static final String CLASS_VECTORIZATION = "Class Vectorization";
 	/** The type of the Similarity that computes this kind, which that class and its request take from here (D-054). */
-	public static final String SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES = "SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES";
+	public static final String SIMILARITY_SCIPY_CLASS_VECTORIZATION = "SIMILARITY_SCIPY_CLASS_VECTORIZATION";
 
 	@Override
 	public List<Requirement> requirements() {
@@ -30,7 +30,7 @@ public class FunctionalityVectorizationSequenceOfAccessesKind extends Similarity
 
 	@Override
 	public String similarityType() {
-		return SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
+		return SIMILARITY_SCIPY_CLASS_VECTORIZATION;
 	}
 
 	@Override
@@ -40,7 +40,7 @@ public class FunctionalityVectorizationSequenceOfAccessesKind extends Similarity
 
 	@Override
 	public List<AggregationCriterion> defaultCriteria() {
-		return Collections.singletonList(new FunctionalityVectorizationSequenceOfAccessesCriterion(50, 50));
+		return Collections.emptyList();
 	}
 
 	@Override

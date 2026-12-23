@@ -10,7 +10,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.S
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.StructureKind.SIMILARITY_SCIPY_STRUCTURE;
+import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.StructureKind.SIMILARITY_SCIPY_STRUCTURE;
 
 @JsonTypeName(SIMILARITY_SCIPY_STRUCTURE)
 public class SimilarityScipyStructureDto extends SimilarityDto {
