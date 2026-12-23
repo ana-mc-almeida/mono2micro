@@ -1,13 +1,10 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
-import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
@@ -83,12 +80,7 @@ public class SimilarityScipyStructure extends SimilarityScipy {
 	}
 
 	public Set<Short> fillElements(GridFsService gridFsService) throws IOException {
-		EntityToIDRepresentation entityToIDRepresentation = getRepresentation(EntityToIDRepresentation.class);
-		Map<String, Short> entityToId = new ObjectMapper().readValue(
-				gridFsService.getFileAsString(entityToIDRepresentation.getId()),
-				new TypeReference<Map<String, Short>>() {}
-		);
-		return new TreeSet<>(entityToId.values());
+		return new TreeSet<>(getEntityToId(gridFsService).values());
 	}
 
 	public float[][][] getEmptyRawMatrix(int numberOfEntities, int numberOfWeights) {
