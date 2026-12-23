@@ -256,6 +256,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		String[] weights = (similarityMatrixName + "," + numberOfClusters).split(",");
 		SimilarityScipy similarity = (SimilarityScipy) candidateRequest(criteriaOf(weights)).newSimilarity(getRepresentations());
 		similarity.setId(similarityMatrixName);
+		similarity.setName(null); // without a name, AccessesInformation saves none of the candidate's functionalities
 		similarity.setProfile(getProfile());
 		similarity.useIDToEntityName(idToEntity);
 

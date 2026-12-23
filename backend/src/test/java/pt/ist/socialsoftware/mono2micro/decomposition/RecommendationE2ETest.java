@@ -11,8 +11,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.Functionality;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SciPyOperation;
+import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -79,6 +83,30 @@ class RecommendationE2ETest {
 		assertThat(((SciPyOperation) operation).getCutType()).isEqualTo("N");
 		assertThat(((SciPyOperation) operation).getCutValue()).isEqualTo(chosen.path("numberOfClusters").asInt());
 		assertThat(outputs.get(0).path("clusters").size()).isEqualTo(chosen.path("numberOfClusters").asInt());
+	}
+
+	/** A candidate is measured in memory (D-041), so the only trace a run leaves is its result and its matrices. */
+	@Test
+	@DisplayName("A recommendation saves no functionality, and no redesign file, of the candidates it measures")
+	void aRecommendationSavesNoFunctionality() throws InterruptedException {
+		HttpDecompositionPipeline pipeline = pipeline();
+		String softwareSystem = system(pipeline);
+		long functionalitiesBefore = storedFunctionalities();
+		long redesignFilesBefore = storedRedesignFiles();
+
+		String recommendation = completed(pipeline, recommendationRequest(pipeline, softwareSystem)).path("id").asText();
+
+		assertThat(pipeline.getRecommendationResult(recommendation)).hasSize(11 * 3);
+		assertThat(storedFunctionalities()).isEqualTo(functionalitiesBefore);
+		assertThat(storedRedesignFiles()).isEqualTo(redesignFilesBefore);
+	}
+
+	private long storedFunctionalities() {
+		return mongoTemplate.count(new Query(), Functionality.class);
+	}
+
+	private long storedRedesignFiles() {
+		return mongoTemplate.count(Query.query(Criteria.where("filename").regex(Constants.DEFAULT_REDESIGN_NAME + "$")), "fs.files");
 	}
 
 	/** The request the recommendation screen sends for the kind: its default weights, average linkage, every trace. */
