@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 
 import java.util.Map;
 
@@ -20,6 +21,9 @@ public class ClusterRepresentationService {
 	MetricsRecordService metricsRecordService;
 
 	@Autowired
+	FunctionalityRepository functionalityRepository;
+
+	@Autowired
 	GridFsService gridFsService;
 
 	/**
@@ -28,7 +32,7 @@ public class ClusterRepresentationService {
 	 * computed metrics.
 	 */
 	public void setupClusterRepresentation(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) throws Exception {
-		clusterRepresentation.setup();
+		clusterRepresentation.setup(gridFsService, functionalityRepository);
 		metricsRecordService.measureNew(clusterRepresentation, measuredByTheRun);
 
 		clusterRepresentationRepository.save(clusterRepresentation);

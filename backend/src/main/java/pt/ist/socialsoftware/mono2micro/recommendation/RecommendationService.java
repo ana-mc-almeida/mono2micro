@@ -9,6 +9,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingC
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.io.IOException;
@@ -31,6 +32,9 @@ public class RecommendationService {
 
 	@Autowired
 	EditingChainService editingChainService;
+
+	@Autowired
+	FunctionalityRepository functionalityRepository;
 
 	@Autowired
 	ScriptsService scriptsService;
@@ -59,7 +63,7 @@ public class RecommendationService {
 		recommendation.setProfile(profileService.getScopingProfile(recommendationDto.getProfileId(), softwareSystemId, kind));
 		recommendationRepository.save(recommendation);
 
-		recommendation.generateRecommendation(gridFsService, recommendationRepository, scriptsService);
+		recommendation.generateRecommendation(gridFsService, recommendationRepository, functionalityRepository, scriptsService);
 		return RecommendationDtoFactory.getRecommendationDto(recommendation);
 	}
 
@@ -70,13 +74,8 @@ public class RecommendationService {
 	public void createClusterRepresentations(String recommendationId, List<String> clusterRepresentationNames) throws Exception {
 		Recommendation recommendation = getRecommendationById(recommendationId);
 		recommendation.createClusterRepresentations(
-				similarityService.getSimilaritiesOfKind(
-						recommendation.getSoftwareSystem().getId(),
-						recommendation.getKindName()
-				),
-				clusterRepresentationNames,
-				gridFsService, editingChainService, scriptsService
-		);
+				similarityService.getSimilaritiesOfKind(recommendation.getSoftwareSystem().getId(), recommendation.getKindName()), clusterRepresentationNames,
+				gridFsService, editingChainService, scriptsService);
 	}
 
 	public List<Recommendation> getRecommendations(String softwareSystemId) {

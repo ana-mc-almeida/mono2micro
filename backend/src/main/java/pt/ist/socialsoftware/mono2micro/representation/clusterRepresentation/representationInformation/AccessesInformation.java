@@ -39,10 +39,14 @@ public class AccessesInformation extends RepresentationInformation {
 	public AccessesInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation clusterRepresentation) throws Exception {
+	public void setup(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {
 		this.clusterRepresentationId = clusterRepresentation.getId();
 		clusterRepresentation.addRepresentationInformation(this);
-		setupFunctionalities(clusterRepresentation);
+		setupFunctionalities(clusterRepresentation, gridFsService, functionalityRepository);
 	}
 
 	@Override
@@ -59,8 +63,12 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation clusterRepresentation) throws Exception {
-		setupFunctionalities(clusterRepresentation);
+	public void update(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {
+		setupFunctionalities(clusterRepresentation, gridFsService, functionalityRepository);
 	}
 
 	@Override
@@ -122,10 +130,11 @@ public class AccessesInformation extends RepresentationInformation {
 	 * Creates, from the traces, each functionality of the Similarity's profile that it does not hold yet, with its default redesign, and saves it.
 	 * Each new one keeps its traces in memory, where its metrics record computes its metrics next (D-041): the traces are not stored.
 	 */
-	public void setupFunctionalities(ClusterRepresentation clusterRepresentation) throws Exception {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		FunctionalityRepository functionalityRepository = ContextManager.get().getBean(FunctionalityRepository.class);
-
+	public void setupFunctionalities(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {
 		Similarity similarity = clusterRepresentation.getSimilarity();
 		AccessesRepresentation accesses = similarity.getRepresentation(AccessesRepresentation.class);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));

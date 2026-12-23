@@ -11,6 +11,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingC
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.List;
@@ -125,6 +126,7 @@ public abstract class Recommendation {
 	public abstract void generateRecommendation(
 			GridFsService gridFsService,
 			RecommendationRepository recommendationRepository,
+			FunctionalityRepository functionalityRepository,
 			ScriptsService scriptsService
 	);
 

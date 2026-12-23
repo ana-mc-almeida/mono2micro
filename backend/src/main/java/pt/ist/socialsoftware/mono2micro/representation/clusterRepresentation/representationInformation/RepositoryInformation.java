@@ -8,11 +8,11 @@ import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.*;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AuthorRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CommitRepresentation;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 
 import java.io.IOException;
 import java.util.*;
@@ -26,10 +26,14 @@ public class RepositoryInformation extends RepresentationInformation {
 	public RepositoryInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation clusterRepresentation) throws IOException {
+	public void setup(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws IOException {
 		this.clusterRepresentationId = clusterRepresentation.getId();
 		clusterRepresentation.addRepresentationInformation(this);
-		setupAuthorsAndCommits(clusterRepresentation);
+		setupAuthorsAndCommits(clusterRepresentation, gridFsService);
 	}
 
 	@Override
@@ -49,7 +53,11 @@ public class RepositoryInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation clusterRepresentation) throws Exception {}
+	public void update(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {}
 
 	@Override
 	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
@@ -114,8 +122,7 @@ public class RepositoryInformation extends RepresentationInformation {
 		getTotalCommits().put(entityId, totalCommits);
 	}
 
-	private void setupAuthorsAndCommits(ClusterRepresentation clusterRepresentation) throws IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
+	private void setupAuthorsAndCommits(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws IOException {
 		AuthorRepresentation authorRepresentation = clusterRepresentation.getSimilarity().getRepresentation(AuthorRepresentation.class);
 		CommitRepresentation commitRepresentation = clusterRepresentation.getSimilarity().getRepresentation(CommitRepresentation.class);
 		Map<Short, ArrayList<String>> localAuthors = new ObjectMapper().readValue(gridFsService.getFileAsString(authorRepresentation.getId()),

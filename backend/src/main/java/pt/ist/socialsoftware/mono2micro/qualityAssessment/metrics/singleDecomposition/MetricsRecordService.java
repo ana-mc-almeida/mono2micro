@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Cluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +23,12 @@ public class MetricsRecordService {
 
 	@Autowired
 	ClusterRepresentationRepository clusterRepresentationRepository;
+
+	@Autowired
+	FunctionalityRepository functionalityRepository;
+
+	@Autowired
+	GridFsService gridFsService;
 
 	/**
 	 * Measures {@code clusterRepresentation}, which was just set up, whole, and saves its record. {@code measuredByTheRun} is what the run that
@@ -51,7 +59,7 @@ public class MetricsRecordService {
 	public MetricsRecord upToDateMetricsOf(ClusterRepresentation clusterRepresentation) throws Exception {
 		MetricsRecord record = recordOf(clusterRepresentation.getId());
 		if (record.isOutdated()) {
-			clusterRepresentation.update();
+			clusterRepresentation.update(gridFsService, functionalityRepository);
 			record.remeasure(clusterRepresentation);
 			clusterRepresentationRepository.save(clusterRepresentation);
 			metricsRecordRepository.save(record);

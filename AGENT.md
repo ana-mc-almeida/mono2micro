@@ -373,10 +373,10 @@ Large artifacts (similarity matrices, dendrogram PNGs, recommendation results) g
 **GridFS** via `<pkg>/fileManager/GridFsService.java`. The Python
 service is called through `<pkg>/scripts/ScriptsService.java`, which holds its address; the path is the caller's. Domain
 objects are not Spring beans: the service that calls one passes it the beans it uses as
-parameters, as in `similarity.generate(gridFsService, scriptsService)`, so a
+parameters, as in `clusterRepresentation.setup(gridFsService, functionalityRepository)`, so a
 signature shows what a method reads and writes, and a test can pass its own (`<pkg>/fixtures/InMemoryGridFsService`).
 The parameters go in one order: what the method works on, its settings, then the beans, `gridFsService` first among them.
-The information blocks still reach services through the static `<pkg>/fileManager/ContextManager.java`, until ticket 18 removes it.
+`AccessesInformation` still copies, edits and deletes its functionalities through the static `<pkg>/fileManager/ContextManager.java`, until ticket 18 removes it.
 
 ### Domain model
 

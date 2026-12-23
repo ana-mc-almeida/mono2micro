@@ -7,6 +7,8 @@ import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 
 import java.util.*;
 
@@ -56,16 +58,16 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	}
 
 	@Override
-	public void setup() throws Exception {
+	public void setup(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception {
 		List<RepresentationInformation> representationInformations = getSimilarity().informationBlocks();
 		for (RepresentationInformation representationInformation : representationInformations)
-			representationInformation.setup(this);
+			representationInformation.setup(this, gridFsService, functionalityRepository);
 	}
 
 	@Override
-	public void update() throws Exception {
+	public void update(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception {
 		for (RepresentationInformation representationInformation : representationInformations)
-			representationInformation.update(this);
+			representationInformation.update(this, gridFsService, functionalityRepository);
 	}
 
 	@Override

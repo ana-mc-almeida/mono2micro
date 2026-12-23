@@ -34,6 +34,7 @@ import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
@@ -164,6 +165,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	public void generateRecommendation(
 			GridFsService gridFsService,
 			RecommendationRepository recommendationRepository,
+			FunctionalityRepository functionalityRepository,
 			ScriptsService scriptsService
 	) {
 		// Executes the request in a fork to avoid blocking the user
@@ -174,7 +176,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 				matrices.setId(getId());
 				matrices.setProfile(getProfile());
 				setSimilarityMatricesNames(matrices.generateMultipleMatrices(this, fillElements(gridFsService), getTotalNumberOfWeights(), gridFsService));
-				generateCandidates(gridFsService, scriptsService);
+				generateCandidates(gridFsService, functionalityRepository, scriptsService);
 
 				recommendationRepository.save(this);
 				System.out.println("recommendation ended");
@@ -191,6 +193,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	 */
 	private void generateCandidates(
 			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository,
 			ScriptsService scriptsService
 	) throws Exception {
 		JSONArray recommendationJSON = new JSONArray();
@@ -216,6 +219,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 									numberOfClusters,
 									idToEntity,
 									gridFsService,
+									functionalityRepository,
 									scriptsService
 							)
 					);
@@ -244,6 +248,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 			int numberOfClusters,
 			Map<Short, String> idToEntity,
 			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository,
 			ScriptsService scriptsService
 	) throws Exception {
 		String[] weights = (similarityMatrixName + "," + numberOfClusters).split(",");
@@ -255,7 +260,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		SciPyOperation cut = new SciPyOperation("N", numberOfClusters);
 		ClusterRepresentation candidate = cut.apply(similarity, gridFsService, scriptsService);
 		candidate.setName(similarityMatrixName + "," + numberOfClusters);
-		candidate.setup();
+		candidate.setup(gridFsService, functionalityRepository);
 		MetricsRecord metricsRecord = MetricsRecord.measured(candidate, cut.measuredByTheRun());
 
 		JSONObject clusterRepresentationJSON = new JSONObject();

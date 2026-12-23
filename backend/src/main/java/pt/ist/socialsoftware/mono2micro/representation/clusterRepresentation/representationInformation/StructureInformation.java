@@ -12,7 +12,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
@@ -42,10 +41,14 @@ public class StructureInformation extends RepresentationInformation {
 	public StructureInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation clusterRepresentation) throws IOException, JSONException {
+	public void setup(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws IOException, JSONException {
 		this.clusterRepresentationId = clusterRepresentation.getId();
 		clusterRepresentation.addRepresentationInformation(this);
-		setupEntities(clusterRepresentation);
+		setupEntities(clusterRepresentation, gridFsService);
 	}
 
 	@Override
@@ -63,7 +66,11 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation clusterRepresentation) throws Exception {}
+	public void update(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {}
 
 	@Override
 	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
@@ -109,8 +116,7 @@ public class StructureInformation extends RepresentationInformation {
 		this.totalEntities = totalEntities;
 	}
 
-	private void setupEntities(ClusterRepresentation clusterRepresentation) throws IOException, JSONException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
+	private void setupEntities(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws IOException, JSONException {
 		StructureRepresentation structure = clusterRepresentation.getSimilarity().getRepresentation(StructureRepresentation.class);
 		String structureFile = gridFsService.getFileAsString(structure.getId());
 		Map<String, Object> jsonData = new ObjectMapper().readValue(

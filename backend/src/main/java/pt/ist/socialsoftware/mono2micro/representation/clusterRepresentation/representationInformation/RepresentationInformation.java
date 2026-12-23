@@ -3,6 +3,7 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.re
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 
 import java.util.List;
 import java.util.Set;
@@ -14,9 +15,17 @@ public abstract class RepresentationInformation {
 
 	public abstract void deleteProperties();
 
-	public abstract void setup(ClusterRepresentation clusterRepresentation) throws Exception;
+	public abstract void setup(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception;
 
-	public abstract void update(ClusterRepresentation clusterRepresentation) throws Exception;
+	public abstract void update(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception;
 
 	public abstract void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) throws Exception;
 

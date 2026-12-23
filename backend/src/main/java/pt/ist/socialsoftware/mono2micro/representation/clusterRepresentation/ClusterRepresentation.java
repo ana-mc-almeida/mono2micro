@@ -6,6 +6,7 @@ import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 
 import java.util.*;
 
@@ -61,9 +62,9 @@ public abstract class ClusterRepresentation extends Representation {
 		return Arrays.asList(this, similarity);
 	}
 
-	public abstract void setup() throws Exception;
+	public abstract void setup(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception;
 
-	public abstract void update() throws Exception;
+	public abstract void update(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception;
 
 	public abstract void deleteProperties();
 

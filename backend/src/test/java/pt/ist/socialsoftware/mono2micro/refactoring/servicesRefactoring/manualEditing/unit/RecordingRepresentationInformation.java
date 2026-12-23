@@ -4,6 +4,7 @@ import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecompos
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -77,11 +78,11 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void setup(ClusterRepresentation clusterRepresentation) {
+	public void setup(ClusterRepresentation clusterRepresentation, GridFsService gridFsService, FunctionalityRepository functionalityRepository) {
 	}
 
 	@Override
-	public void update(ClusterRepresentation clusterRepresentation) {
+	public void update(ClusterRepresentation clusterRepresentation, GridFsService gridFsService, FunctionalityRepository functionalityRepository) {
 	}
 
 	@Override
