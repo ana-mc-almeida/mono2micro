@@ -29,9 +29,7 @@ import static org.assertj.core.api.Assertions.within;
  * </ul>
  *
  * <p>The class needs no Spring context, no Mongo and no Docker: {@code analyse} reads nothing but
- * {@code getClusters()}, and unlike its sibling {@code MoJoFM} it never touches
- * {@code Constants}, whose static initializer builds an {@code ApplicationContext}. That is the
- * whole reason this test is cheap and {@code MoJoFM}'s is not.
+ * {@code getClusters()}.
  *
  * <p>Note {@code Purity}'s constructor <em>is</em> the computation — {@code analyse} returns
  * {@code void} and results come back through getters.
