@@ -120,9 +120,9 @@ make build
     `AvailabilityContextsTest`, the bean a software system's context is built by (D-052).
     `<pkg>/representation/monolithRepresentation/` also holds `MonolithRepresentationDtoTest`,
     which pins the JSON a monolith representation is sent as, whatever its kind (ticket 38).
-    `manualEditing/` stays offline because a hand-built
-    `PartitionsClusterRepresentation` has an empty `representationInformations` list.
-    `ManualOperationCharacterizationTest` does attach the real `AccessesInformation`, handed
+    `manualEditing/` stays offline because its cluster representations are built by hand and
+    its tests pass in the services an edit uses: the handler tests a mock, which nothing calls,
+    and `ManualOperationCharacterizationTest`, which attaches the real `AccessesInformation`,
     an in-memory `FunctionalityService`; its `ManualEditing`
     runs `EditingChainService` over in-memory repositories. See that package's `README.md`,
     plus `ClusterRepresentationFixture`, and **Gap 7** in
