@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

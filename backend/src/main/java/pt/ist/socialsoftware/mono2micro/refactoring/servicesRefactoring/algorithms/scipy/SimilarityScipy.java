@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
@@ -13,10 +13,11 @@ import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
-import pt.ist.socialsoftware.mono2micro.similarity.dendrogram.Dendrogram;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.dataTypes.dendrogram.Dendrogram;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
 
 import java.io.IOException;
 import java.util.*;

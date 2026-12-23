@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.json.JSONObject;
@@ -10,8 +10,8 @@ import pt.ist.socialsoftware.mono2micro.feature.Requires;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
-import pt.ist.socialsoftware.mono2micro.similarity.SimilarityScipy;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilarityKind;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
 
 import java.util.Collections;
 import java.util.List;

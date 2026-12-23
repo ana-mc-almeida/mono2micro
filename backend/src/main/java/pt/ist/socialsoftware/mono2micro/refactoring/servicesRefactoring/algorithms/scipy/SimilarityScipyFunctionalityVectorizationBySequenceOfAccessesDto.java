@@ -1,24 +1,25 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationCallGraphKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH;
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
 
-@JsonTypeName(SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH)
-public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends SimilarityDto {
+@JsonTypeName(SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES)
+public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto extends SimilarityDto {
 	private String linkageType;
 
 	private List<AggregationCriterion> aggregationCriteria;
 
-	public SimilarityScipyFunctionalityVectorizationByCallGraphDto() { this.type = SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_CALLGRAPH; }
+	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto() { this.type = SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES; }
 
-	public SimilarityScipyFunctionalityVectorizationByCallGraphDto(SimilarityScipyFunctionalityVectorizationByCallGraph similarity) {
+	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto(SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses similarity) {
 		super(similarity);
 		this.linkageType = similarity.getLinkageType();
 		this.aggregationCriteria = similarity.getAggregationCriteria();
@@ -26,13 +27,13 @@ public class SimilarityScipyFunctionalityVectorizationByCallGraphDto extends Sim
 
 	@Override
 	public Similarity newSimilarity(List<Representation> representations) {
-		return new SimilarityScipyFunctionalityVectorizationByCallGraph(getKindName(), representations, getName(), this);
+		return new SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses(getKindName(), representations, getName(), this);
 	}
 
 	public String getName() {
 		if (this.name == null) {
 			this.name = namePrefix() + " "
-					+ "params" + "(" + this.linkageType + "," + setting(SimilaritySetting.MAX_DEPTH) + ") "
+					+ "params" + "(" + this.linkageType + ") "
 					+ this.aggregationCriteria.stream()
 							.map(criterion -> criterion.getName())
 							.collect(Collectors.joining(", "));

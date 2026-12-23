@@ -1,51 +1,45 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind.SIMILARITY_SCIPY_STRUCTURE;
 
-@JsonTypeName(SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES)
-public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto extends SimilarityDto {
+@JsonTypeName(SIMILARITY_SCIPY_STRUCTURE)
+public class SimilarityScipyStructureDto extends SimilarityDto {
+	private List<AggregationCriterion> aggregationCriteria;
 	private String linkageType;
 
-	private List<AggregationCriterion> aggregationCriteria;
+	public SimilarityScipyStructureDto() { this.type = SIMILARITY_SCIPY_STRUCTURE; }
 
-	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto() { this.type = SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES; }
-
-	public SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto(SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses similarity) {
+	public SimilarityScipyStructureDto(SimilarityScipyStructure similarity) {
 		super(similarity);
-		this.linkageType = similarity.getLinkageType();
 		this.aggregationCriteria = similarity.getAggregationCriteria();
+		this.linkageType = similarity.getLinkageType();
 	}
 
 	@Override
 	public Similarity newSimilarity(List<Representation> representations) {
-		return new SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses(getKindName(), representations, getName(), this);
+		return new SimilarityScipyStructure(getKindName(), representations, getName(), this);
 	}
 
 	public String getName() {
 		if (this.name == null) {
 			this.name = namePrefix() + " "
-					+ "params" + "(" + this.linkageType + ") "
+					+ "params" + "(" + profileLabel() + "," + this.linkageType + "," + setting(SimilaritySetting.TRACE_TYPE) + ") "
 					+ this.aggregationCriteria.stream()
 							.map(criterion -> criterion.getName())
 							.collect(Collectors.joining(", "));
 		}
 
 		return this.name;
-	}
-
-	public String getLinkageType() {
-		return linkageType;
-	}
-
-	public void setLinkageType(String linkageType) {
-		this.linkageType = linkageType;
 	}
 
 	@Override
@@ -59,6 +53,14 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccessesDto ex
 
 	public void setAggregationCriteria(List<AggregationCriterion> aggregationCriteria) {
 		this.aggregationCriteria = aggregationCriteria;
+	}
+
+	public String getLinkageType() {
+		return linkageType;
+	}
+
+	public void setLinkageType(String linkageType) {
+		this.linkageType = linkageType;
 	}
 
 }

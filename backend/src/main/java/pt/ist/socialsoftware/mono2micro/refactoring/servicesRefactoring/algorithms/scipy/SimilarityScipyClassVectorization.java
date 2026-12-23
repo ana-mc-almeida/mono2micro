@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
@@ -12,30 +12,31 @@ import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.*;
 
-import static pt.ist.socialsoftware.mono2micro.similarity.kind.EntityVectorizationKind.SIMILARITY_SCIPY_ENTITY_VECTORIZATION;
+import static pt.ist.socialsoftware.mono2micro.similarity.kind.ClassVectorizationKind.SIMILARITY_SCIPY_CLASS_VECTORIZATION;
 import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
 
-public class SimilarityScipyEntityVectorization extends SimilarityScipy {
-	public SimilarityScipyEntityVectorization() {}
+public class SimilarityScipyClassVectorization extends SimilarityScipy {
+	public SimilarityScipyClassVectorization() {}
 
-	public SimilarityScipyEntityVectorization(String kindName, List<Representation> representations, String name, SimilarityScipyEntityVectorizationDto dto) {
+	public SimilarityScipyClassVectorization(String kindName, List<Representation> representations, String name, SimilarityScipyClassVectorizationDto dto) {
 		super(kindName, representations, name, dto.getSettings(), dto.getLinkageType(), new ArrayList<>());
-		this.name = this.getName() + " " + getType() + "()";
 	}
 
 	@Override
 	public SimilarityDto toDto() {
-		return new SimilarityScipyEntityVectorizationDto(this);
+		return new SimilarityScipyClassVectorizationDto(this);
 	}
 
 	@Override
 	public String getType() {
-		return SIMILARITY_SCIPY_ENTITY_VECTORIZATION;
+		return SIMILARITY_SCIPY_CLASS_VECTORIZATION;
 	}
 
 	@Override
@@ -51,19 +52,20 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
 		JSONObject codeEmbeddings = getCodeEmbeddings(similarity.getSoftwareSystem());
 		Map<String, Short> entityToId = getEntitiesNamesToIds(similarity.getSoftwareSystem());
+		this.matchEntitiesTranslationIds(similarity.getSoftwareSystem(), codeEmbeddings);
 
 		HashMap<String, Object> matrix = new HashMap<>();
-		this.computeEntitiesVectors(matrix, codeEmbeddings, entityToId);
+		this.computeClassesVectors(matrix, codeEmbeddings, entityToId);
 
 		JSONObject matrixJSON = new JSONObject(matrix);
 
 		gridFsService.saveFile(new ByteArrayInputStream(matrixJSON.toString().getBytes()), getId());
 	}
 
-	private void computeEntitiesVectors(HashMap<String, Object> matrix, JSONObject codeEmbeddings, Map<String, Short> entityToId) throws JSONException {
-		List<List<Double>> entitiesVectors = new ArrayList<>();
-		List<Short> entitiesIds = new ArrayList<>();
-		List<String> entitiesNames = new ArrayList<>();
+	private void computeClassesVectors(HashMap<String, Object> matrix, JSONObject codeEmbeddings, Map<String, Short> entityToId) throws JSONException {
+		List<List<Double>> classesVectors = new ArrayList<>();
+		List<String> classesNames = new ArrayList<>();
+		List<Integer> translationIds = new ArrayList<>();
 		JSONArray packages = codeEmbeddings.getJSONArray("packages");
 
 		for (int i = 0; i < packages.length(); i++) {
@@ -73,30 +75,41 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 			for (int j = 0; j < classes.length(); j++) {
 				JSONObject cls = classes.getJSONObject(j);
 				JSONArray methods = cls.optJSONArray("methods");
-				String classType = cls.getString("type");
 				String className = cls.getString("name");
 
-				if (classType.equals("Entity") && !className.endsWith("_Base")) {
+				if (!className.endsWith("_Base")) {
 
 					Acumulator acumulator = new Acumulator();
 					getAscendedClassesMethodsCodeVectors(packages, acumulator, cls.getString("superQualifiedName"));
 
 					for (int k = 0; k < methods.length(); k++) {
 						JSONObject method = methods.getJSONObject(k);
-						JSONArray code_vector = method.getJSONArray("codeVector");
-						acumulator.addVector(code_vector);
+						JSONArray codeVector = method.getJSONArray("codeVector");
+						acumulator.addVector(codeVector);
 					}
 
-					entitiesIds.add(entityToId.get(className));
-					entitiesNames.add(className);
-					entitiesVectors.add(acumulator.getMeanVector());
+					if (acumulator.getCount() > 0) {
+						HashMap<String, Object> classEmbeddings = new HashMap<>();
+						classEmbeddings.put("package", pack.getString("name"));
+						classEmbeddings.put("name", className);
+						classEmbeddings.put("type", cls.getString("type"));
+
+						if (cls.has("translationID")) {
+							translationIds.add(cls.getInt("translationID"));
+						} else {
+							translationIds.add(-1);
+						}
+						classesNames.add(className);
+						classesVectors.add(acumulator.getMeanVector());
+					}
 				}
 			}
 		}
-		matrix.put("elements", entitiesIds);
-		matrix.put("labels", entitiesNames);
-		matrix.put("matrix", entitiesVectors);
-		matrix.put("clusterPrimitiveType", "Entity");
+		matrix.put("elements", classesNames);
+		matrix.put("labels", classesNames);
+		matrix.put("translationIds", translationIds);
+		matrix.put("matrix", classesVectors);
+		matrix.put("clusterPrimitiveType", "Class");
 	}
 
 	private Acumulator getAscendedClassesMethodsCodeVectors(
@@ -153,6 +166,28 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 		return null;
 	}
 
+	public void matchEntitiesTranslationIds(SoftwareSystem softwareSystem, JSONObject codeEmbeddings)
+			throws JSONException, IOException {
+		Map<String, Short> translationEntityToId = getEntitiesNamesToIds(softwareSystem);
+		JSONArray packages = codeEmbeddings.getJSONArray("packages");
+
+		for (int i = 0; i < packages.length(); i++) {
+			JSONObject pack = packages.getJSONObject(i);
+			JSONArray classes = pack.optJSONArray("classes");
+
+			for (int j = 0; j < classes.length(); j++) {
+				JSONObject cls = classes.getJSONObject(j);
+				String className = cls.getString("name");
+
+				if (translationEntityToId.containsKey(className)) {
+					int entityId = translationEntityToId.get(className);
+					cls.put("type", "Entity");
+					cls.put("translationID", entityId);
+				}
+			}
+		}
+	}
+
 	private Map<String, Short> getEntitiesNamesToIds(SoftwareSystem softwareSystem) throws IOException {
 		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 
@@ -172,9 +207,10 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 	) throws Exception {
 		JSONObject codeEmbeddings = getCodeEmbeddings(recommendation.getSoftwareSystem());
 		Map<String, Short> entityToId = getEntitiesNamesToIds(recommendation.getSoftwareSystem());
+		this.matchEntitiesTranslationIds(recommendation.getSoftwareSystem(), codeEmbeddings);
 
 		HashMap<String, Object> matrix = new HashMap<>();
-		this.computeEntitiesVectors(matrix, codeEmbeddings, entityToId);
+		this.computeClassesVectors(matrix, codeEmbeddings, entityToId);
 
 		JSONObject matrixJSON = new JSONObject(matrix);
 
@@ -187,7 +223,7 @@ public class SimilarityScipyEntityVectorization extends SimilarityScipy {
 
 	@Override
 	public String toString() {
-		return "SimilarityScipyEntityVectorization";
+		return "SimilarityScipyClassVectorization";
 	}
 
 }

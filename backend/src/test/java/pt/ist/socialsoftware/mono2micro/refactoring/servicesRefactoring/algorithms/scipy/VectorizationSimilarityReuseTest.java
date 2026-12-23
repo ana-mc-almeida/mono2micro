@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +16,7 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizati
 import pt.ist.socialsoftware.mono2micro.similarity.kind.FunctionalityVectorizationSequenceOfAccessesKind;
 import pt.ist.socialsoftware.mono2micro.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 
 import java.util.Arrays;
 import java.util.Collections;

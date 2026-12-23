@@ -28,6 +28,8 @@ import pt.ist.socialsoftware.mono2micro.similarity.kind.StructureKind;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import pt.ist.socialsoftware.mono2micro.utils.Constants.TraceType;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyAccessesAndRepositoryDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyStructureDto;
 
 import java.util.Arrays;
 import java.util.Collections;

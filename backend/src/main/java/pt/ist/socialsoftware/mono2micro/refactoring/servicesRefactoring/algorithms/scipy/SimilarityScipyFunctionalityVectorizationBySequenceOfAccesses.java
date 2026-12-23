@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
@@ -16,6 +16,8 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationC
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
+import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.similarity.SimilarityDto;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

@@ -1,4 +1,4 @@
-package pt.ist.socialsoftware.mono2micro.similarity.dendrogram;
+package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.dataTypes.dendrogram;
 
 import org.json.JSONObject;
 import org.springframework.http.HttpStatus;

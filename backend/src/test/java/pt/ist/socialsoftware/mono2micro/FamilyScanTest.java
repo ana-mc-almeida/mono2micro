@@ -8,7 +8,7 @@ import pt.ist.socialsoftware.mono2micro.feature.DerivationRecord;
 import pt.ist.socialsoftware.mono2micro.feature.FeatureFamilies;
 import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
-import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.SciPyOperation;
+import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SciPyOperation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.export.ContextMapperExport;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.export.Export;
 import pt.ist.socialsoftware.mono2micro.similarity.Similarity;
