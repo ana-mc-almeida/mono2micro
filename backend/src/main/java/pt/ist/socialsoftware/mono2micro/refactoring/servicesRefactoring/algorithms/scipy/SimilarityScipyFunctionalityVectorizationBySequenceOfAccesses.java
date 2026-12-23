@@ -258,7 +258,6 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 	@Override
 	public Set<String> generateMultipleMatrices(
 			Set<Short> elements,
-			int totalNumberOfWeights,
 			GridFsService gridFsService
 	) throws Exception {
 		JSONObject codeEmbeddings = getCodeEmbeddings(gridFsService);
@@ -267,6 +266,7 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
 		AccessesRepresentation accessesInfo = getRepresentation(AccessesRepresentation.class);
 
+		int totalNumberOfWeights = getTotalNumberOfWeights();
 		int[] weights = new int[totalNumberOfWeights];
 		weights[0] = INTERVAL;
 		int[] remainders = new int[totalNumberOfWeights];

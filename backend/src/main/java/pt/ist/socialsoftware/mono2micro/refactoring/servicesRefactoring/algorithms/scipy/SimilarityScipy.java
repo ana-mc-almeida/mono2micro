@@ -136,8 +136,11 @@ public abstract class SimilarityScipy extends Similarity {
 	}
 
 	protected int getTotalNumberOfWeights() {
-		return getAggregationCriteria().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
-				Integer::sum);
+		return getAggregationCriteria().stream().reduce(
+				0,
+				(totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
+				Integer::sum
+		);
 	}
 
 	public String getLinkageType() {
@@ -156,7 +159,6 @@ public abstract class SimilarityScipy extends Similarity {
 
 	public abstract Set<String> generateMultipleMatrices(
 			Set<Short> elements,
-			int totalNumberOfWeights,
 			GridFsService gridFsService
 	) throws Exception;
 }

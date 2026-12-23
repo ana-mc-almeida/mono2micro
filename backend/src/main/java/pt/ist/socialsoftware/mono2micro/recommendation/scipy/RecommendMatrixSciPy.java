@@ -144,14 +144,6 @@ public class RecommendMatrixSciPy extends Recommendation {
 		return new TreeSet<>(getIDToEntityName(gridFsService).keySet());
 	}
 
-	private int getTotalNumberOfWeights() {
-		return getAggregationCriteria().stream().reduce(
-				0,
-				(totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
-				Integer::sum
-		);
-	}
-
 	private List<String> getAllCriteriaTypes() {
 		return getAggregationCriteria().stream().map(AggregationCriterion::getType).collect(Collectors.toList());
 	}
@@ -175,7 +167,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 				SimilarityScipy matrices = (SimilarityScipy) candidateRequest(getAggregationCriteria()).newSimilarity(getRepresentations());
 				matrices.setId(getId());
 				matrices.setProfile(getProfile());
-				setSimilarityMatricesNames(matrices.generateMultipleMatrices(fillElements(gridFsService), getTotalNumberOfWeights(), gridFsService));
+				setSimilarityMatricesNames(matrices.generateMultipleMatrices(fillElements(gridFsService), gridFsService));
 				generateCandidates(gridFsService, functionalityRepository, scriptsService);
 
 				recommendationRepository.save(this);

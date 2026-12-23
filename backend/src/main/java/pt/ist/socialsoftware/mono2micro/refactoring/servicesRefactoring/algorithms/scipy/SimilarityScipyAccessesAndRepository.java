@@ -126,8 +126,9 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 	}
 
 	@Override
-	public Set<String> generateMultipleMatrices(Set<Short> elements, int totalNumberOfWeights, GridFsService gridFsService)
+	public Set<String> generateMultipleMatrices(Set<Short> elements, GridFsService gridFsService)
 			throws Exception {
+		int totalNumberOfWeights = getTotalNumberOfWeights();
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), totalNumberOfWeights);
 
 		int fillFromIndex = 0;

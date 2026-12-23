@@ -160,7 +160,6 @@ public class SimilarityScipyClassVectorization extends SimilarityScipy {
 	@Override
 	public Set<String> generateMultipleMatrices(
 			Set<Short> elements,
-			int totalNumberOfWeights,
 			GridFsService gridFsService
 	) throws Exception {
 		JSONObject codeEmbeddings = getCodeEmbeddings(gridFsService);
