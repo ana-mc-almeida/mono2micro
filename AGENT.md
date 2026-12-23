@@ -138,8 +138,10 @@ make build
     refusals over REST: a re-sent kind, and an expert clustering measured with another
     software system's Similarity, `MonolithRepresentationE2ETest`, which pins the
     monolith representation's endpoints over REST: the ID-to-entity route, and the 400s for a
-    cluster representation (D-048), and `MetricsRecordE2ETest`, which pins when the metrics
-    records are computed and deleted over REST against Mongo (D-041). **Needs the stack up** —
+    cluster representation (D-048), `MetricsRecordE2ETest`, which pins when the metrics
+    records are computed and deleted over REST against Mongo (D-041), and
+    `RecommendationE2ETest`, which pins how a chosen candidate is saved, and that a
+    recommendation saves none of its candidates' functionalities. **Needs the stack up** —
     `docker compose up -d mongo scripts`, plus `functionality_refactor` for the export —
     and **skips**, naming the service, when one is unreachable (`decomposition/Stack`).
     The skip is per test, so surefire counts it. With `REQUIRE_STACK=true` it **fails**
