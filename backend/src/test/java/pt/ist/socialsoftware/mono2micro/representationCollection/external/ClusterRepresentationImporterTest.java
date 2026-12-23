@@ -64,7 +64,7 @@ class ClusterRepresentationImporterTest {
 	@Test
 	@DisplayName("The expert's clusters keep their names, and their entities are named by the software system's ID-to-entity file")
 	void theExpertsClustersAreBuiltWithTheEntitiesNames() throws Exception {
-		gridFsService.saveFile(system.representation(IDToEntityRepresentation.class).getId(), "{\"1\": \"Order\", \"2\": \"Customer\", \"3\": \"Product\"}");
+		gridFsService.addFile(system.representation(IDToEntityRepresentation.class).getId(), "{\"1\": \"Order\", \"2\": \"Customer\", \"3\": \"Product\"}");
 
 		importer.importFiles(new ExternalImportRequest(system.getId(), Collections.singletonList(ClusterRepresentationImporter.EXPERT_CLUSTERING),
 				Collections.singletonList("{\"clusters\": {\"Sales\": [1, 2], \"Catalog\": [3]}}".getBytes(StandardCharsets.UTF_8)), similarity.getId(),

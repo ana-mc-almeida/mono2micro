@@ -21,7 +21,7 @@ public class InMemoryGridFsService extends GridFsService {
 
 	private final Map<String, byte[]> files = new TreeMap<>();
 
-	public void saveFile(String fileName, String content) {
+	public void addFile(String fileName, String content) {
 		files.put(fileName, content.getBytes(StandardCharsets.UTF_8));
 	}
 

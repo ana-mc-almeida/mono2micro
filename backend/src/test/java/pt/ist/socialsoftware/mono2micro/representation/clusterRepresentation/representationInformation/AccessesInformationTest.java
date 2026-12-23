@@ -26,10 +26,10 @@ public class AccessesInformationTest {
 		functionality.addFunctionalityRedesign("Monolith Trace", "redesign-1");
 		functionality.addFunctionalityRedesign("Pivot", "redesign-2");
 		accesses.addFunctionality(functionality);
-		gridFsService.saveFile("redesign-1", "{}");
-		gridFsService.saveFile("redesign-2", "{}");
-		gridFsService.saveFile("deleted_refactorization", "{}");
-		gridFsService.saveFile("kept_refactorization", "{}");
+		gridFsService.addFile("redesign-1", "{}");
+		gridFsService.addFile("redesign-2", "{}");
+		gridFsService.addFile("deleted_refactorization", "{}");
+		gridFsService.addFile("kept_refactorization", "{}");
 
 		accesses.deleteProperties(gridFsService, functionalityService);
 
