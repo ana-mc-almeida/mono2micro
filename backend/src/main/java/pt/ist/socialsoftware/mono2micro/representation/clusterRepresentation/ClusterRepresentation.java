@@ -5,6 +5,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.rep
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 
 import java.util.*;
 
@@ -182,9 +183,9 @@ public abstract class ClusterRepresentation extends Representation {
 		return entityIDToClusterName;
 	}
 
-	public String getEdgeWeights(String representationInfo) throws Exception {
+	public String getEdgeWeights(String representationInfo, GridFsService gridFsService) throws Exception {
 		RepresentationInformation representationInformation = getRepresentationInformationByName(representationInfo);
-		return representationInformation.getEdgeWeights(this);
+		return representationInformation.getEdgeWeights(this, gridFsService);
 	}
 
 	public String getSearchItems(String representationInfo) throws Exception {

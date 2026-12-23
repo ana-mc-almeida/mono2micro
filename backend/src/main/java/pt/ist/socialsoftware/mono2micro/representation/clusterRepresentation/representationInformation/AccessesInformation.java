@@ -197,8 +197,8 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
-		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements();
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws JSONException, IOException {
+		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements(gridFsService);
 
 		ArrayList<Short> entities = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 

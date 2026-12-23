@@ -3,6 +3,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualE
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -98,7 +99,7 @@ class RecordingRepresentationInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) {
 		return "{}";
 	}
 

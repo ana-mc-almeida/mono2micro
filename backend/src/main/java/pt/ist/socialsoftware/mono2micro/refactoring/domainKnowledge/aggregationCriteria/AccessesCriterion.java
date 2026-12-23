@@ -127,26 +127,58 @@ public class AccessesCriterion extends AggregationCriterion {
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
+	public void fillMatrix(Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex, GridFsService gridFsService)
 			throws IOException, JSONException {
-		fillMatrixFromAccesses(gridFsService, similarity.getRepresentation(AccessesRepresentation.class), similarity.getProfile(), rawMatrix, fillFromIndex,
-				similarity.getTraceType(), similarity.getTracesMaxLimit());
+		fillMatrixFromAccesses(
+				similarity.getRepresentation(AccessesRepresentation.class),
+				similarity.getProfile(),
+				rawMatrix,
+				fillFromIndex,
+				similarity.getTraceType(),
+				similarity.getTracesMaxLimit(),
+				gridFsService
+		);
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException, JSONException {
+	public void fillMatrix(
+			Recommendation recommendation,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
 		RecommendMatrixSciPy r = (RecommendMatrixSciPy) recommendation;
-		fillMatrixFromAccesses(gridFsService, recommendation.getRepresentation(AccessesRepresentation.class), r.getProfile(), rawMatrix, fillFromIndex,
-				r.getTraceType(), r.getTracesMaxLimit());
+		fillMatrixFromAccesses(
+				recommendation.getRepresentation(AccessesRepresentation.class),
+				r.getProfile(),
+				rawMatrix,
+				fillFromIndex,
+				r.getTraceType(),
+				r.getTracesMaxLimit(),
+				gridFsService
+		);
 	}
 
-	/** Fills from the software system's Accesses file, on the profile's functionalities; a null profile means all of them (D-017). */
-	private static void fillMatrixFromAccesses(GridFsService gridFsService, AccessesRepresentation accesses, Profile profile, float[][][] rawMatrix,
-			int fillFromIndex, Constants.TraceType traceType, int tracesMaxLimit) throws IOException, JSONException {
+	/** Fills from the Accesses file, on the profile's functionalities; a null profile means all of them (D-017). */
+	private static void fillMatrixFromAccesses(
+			AccessesRepresentation accesses,
+			Profile profile,
+			float[][][] rawMatrix,
+			int fillFromIndex,
+			Constants.TraceType traceType,
+			int tracesMaxLimit,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
-		fillRawMatrixFromAccesses(rawMatrix, fillFromIndex, new ByteArrayInputStream(accessesFile), Profile.unitsOf(profile, accesses, accessesFile),
-				traceType, tracesMaxLimit);
+		fillRawMatrixFromAccesses(
+				rawMatrix,
+				fillFromIndex,
+				new ByteArrayInputStream(accessesFile),
+				Profile.unitsOf(profile, accesses, accessesFile),
+				traceType,
+				tracesMaxLimit
+		);
 	}
 
 	public static void fillRawMatrixFromAccesses(
@@ -160,9 +192,15 @@ public class AccessesCriterion extends AggregationCriterion {
 		Set<Short> entities = new TreeSet<>();
 		Map<String, Integer> e1e2PairCount = new HashMap<>();
 		Map<Short, List<Pair<String, Byte>>> entityFunctionalities = new HashMap<>(); // Map<entityID, List<Pair<functionalityName, accessMode>>>
-		fillDataStructures(entities, e1e2PairCount, entityFunctionalities, new FunctionalityTracesIterator(accessesFile, tracesMaxLimit),
-				profileFunctionalities, traceType);
-		fillRawMatrix(rawMatrix, entities, e1e2PairCount, entityFunctionalities, fillFromIndex);
+		fillDataStructures(
+				entities,
+				e1e2PairCount,
+				entityFunctionalities,
+				new FunctionalityTracesIterator(accessesFile, tracesMaxLimit),
+				profileFunctionalities,
+				traceType
+		);
+		fillRawMatrix(rawMatrix, entities, fillFromIndex, e1e2PairCount, entityFunctionalities);
 	}
 
 	public static void fillDataStructures(
@@ -264,9 +302,9 @@ public class AccessesCriterion extends AggregationCriterion {
 	public static void fillRawMatrix(
 			float[][][] rawMatrix,
 			Set<Short> entities,
+			int fillFromIndex,
 			Map<String, Integer> e1e2PairCount,
-			Map<Short, List<Pair<String, Byte>>> entityFunctionalities,
-			int fillFromIndex
+			Map<Short, List<Pair<String, Byte>>> entityFunctionalities
 	) {
 		int maxNumberOfPairs = getMaxNumberOfPairs(e1e2PairCount);
 

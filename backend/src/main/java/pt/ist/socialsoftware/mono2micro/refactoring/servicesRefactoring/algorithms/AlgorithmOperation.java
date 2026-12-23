@@ -7,6 +7,7 @@ import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.Collections;
@@ -39,7 +40,7 @@ public abstract class AlgorithmOperation extends Operation implements VariableFe
 	 *
 	 * <p>An algorithm that runs in the Python service reaches it through {@code scriptsService}; one that does not ignores it.
 	 */
-	public abstract ClusterRepresentation apply(Similarity input, ScriptsService scriptsService) throws Exception;
+	public abstract ClusterRepresentation apply(Similarity input, GridFsService gridFsService, ScriptsService scriptsService) throws Exception;
 
 	/**
 	 * What the last {@link #apply} measured of its output itself, by metric name, which the output's metrics record keeps beside the metrics Quality

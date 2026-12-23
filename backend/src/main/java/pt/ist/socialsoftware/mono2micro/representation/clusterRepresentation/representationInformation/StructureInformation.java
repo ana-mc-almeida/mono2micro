@@ -203,14 +203,14 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws JSONException, IOException {
 
-		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements();
+		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements(gridFsService);
 
 		ArrayList<Short> entitiesShorts = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
 		JSONArray edgesJSON = new JSONArray();
-		Map<Short, String> id2entity = clusterRepresentation.getSimilarity().getIDToEntityName();
+		Map<Short, String> id2entity = clusterRepresentation.getSimilarity().getIDToEntityName(gridFsService);
 		ArrayList<String> entitiesStrings = new ArrayList<>();
 		for (short id : entitiesShorts) {
 			entitiesStrings.add(id2entity.get(id));

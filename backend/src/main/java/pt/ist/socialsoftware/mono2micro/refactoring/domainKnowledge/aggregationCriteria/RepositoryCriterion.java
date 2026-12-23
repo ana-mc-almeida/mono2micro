@@ -88,27 +88,43 @@ public class RepositoryCriterion extends AggregationCriterion {
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException {
+	public void fillMatrix(
+			Similarity similarity,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException {
 		fillRawMatrix(rawMatrix, elements, fillFromIndex,
 				new ObjectMapper().readValue(
 						gridFsService.getFileAsString(similarity.getRepresentation(AuthorRepresentation.class).getId()),
-						new TypeReference<Map<Short, ArrayList<String>>>() {}),
+						new TypeReference<Map<Short, ArrayList<String>>>() {}
+				),
 				new ObjectMapper().readValue(
 						gridFsService.getFileAsString(similarity.getRepresentation(CommitRepresentation.class).getId()),
-						new TypeReference<Map<String, Map<String, Integer>>>() {}));
+						new TypeReference<Map<String, Map<String, Integer>>>() {}
+				)
+		);
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException {
+	public void fillMatrix(
+			Recommendation recommendation,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException {
 		fillRawMatrix(rawMatrix, elements, fillFromIndex,
 				new ObjectMapper().readValue(
 						gridFsService.getFileAsString(recommendation.getRepresentation(AuthorRepresentation.class).getId()),
-						new TypeReference<Map<Short, ArrayList<String>>>() {}),
+						new TypeReference<Map<Short, ArrayList<String>>>() {}
+				),
 				new ObjectMapper().readValue(
 						gridFsService.getFileAsString(recommendation.getRepresentation(CommitRepresentation.class).getId()),
-						new TypeReference<Map<String, Map<String, Integer>>>() {}));
+						new TypeReference<Map<String, Map<String, Integer>>>() {}
+				)
+		);
 	}
 
 	public void fillRawMatrix(

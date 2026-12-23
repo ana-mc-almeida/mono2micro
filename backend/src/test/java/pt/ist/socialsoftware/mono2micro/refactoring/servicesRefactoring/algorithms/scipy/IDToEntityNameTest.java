@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorit
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import pt.ist.socialsoftware.mono2micro.fixtures.InMemoryGridFsService;
 
 import java.util.Collections;
 import java.util.Map;
@@ -11,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * A recommendation reads the ID-to-entity map once and hands it to every candidate's Similarity, so a run of about 2,000 candidates does not read
- * it 2,000 times. No Spring context runs here, so a Similarity that tried to read the map from storage would fail.
+ * it 2,000 times. Storage is empty here, so a Similarity that tried to read the map from it would fail.
  */
 class IDToEntityNameTest {
 
@@ -23,7 +24,7 @@ class IDToEntityNameTest {
 
 		similarity.useIDToEntityName(idToEntity);
 
-		assertThat(similarity.getIDToEntityName()).isEqualTo(idToEntity);
+		assertThat(similarity.getIDToEntityName(new InMemoryGridFsService())).isEqualTo(idToEntity);
 	}
 
 	@Test
@@ -32,6 +33,7 @@ class IDToEntityNameTest {
 		SimilarityScipy similarity = new SimilarityScipyAccessesAndRepository();
 		similarity.useIDToEntityName(Collections.singletonMap((short) 1, "Order"));
 
-		assertThatThrownBy(() -> similarity.getIDToEntityName().put((short) 2, "Customer")).isInstanceOf(UnsupportedOperationException.class);
+		assertThatThrownBy(() -> similarity.getIDToEntityName(new InMemoryGridFsService()).put((short) 2, "Customer"))
+				.isInstanceOf(UnsupportedOperationException.class);
 	}
 }

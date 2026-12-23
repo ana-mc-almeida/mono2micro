@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 
 import java.util.Map;
 
@@ -17,6 +18,9 @@ public class ClusterRepresentationService {
 
 	@Autowired
 	MetricsRecordService metricsRecordService;
+
+	@Autowired
+	GridFsService gridFsService;
 
 	/**
 	 * Sets up the new cluster representation's information blocks, has it measured whole, and saves it, its metrics record first (D-041).
@@ -62,7 +66,7 @@ public class ClusterRepresentationService {
 
 	public String getEdgeWeights(String clusterRepresentationId, String representationInfo) throws Exception {
 		ClusterRepresentation clusterView = getClusterRepresentationById(clusterRepresentationId);
-		return clusterView.getEdgeWeights(representationInfo);
+		return clusterView.getEdgeWeights(representationInfo, gridFsService);
 	}
 
 	public String getSearchItems(String clusterRepresentationId, String representationInfo) throws Exception {

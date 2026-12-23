@@ -42,9 +42,9 @@ public class SimilarityScipyClassVectorization extends SimilarityScipy {
 	}
 
 	public void generate(GridFsService gridFsService) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings();
-		Map<String, Short> entityToId = getEntityToId();
-		this.matchEntitiesTranslationIds(codeEmbeddings);
+		JSONObject codeEmbeddings = getCodeEmbeddings(gridFsService);
+		Map<String, Short> entityToId = getEntityToId(gridFsService);
+		this.matchEntitiesTranslationIds(codeEmbeddings, gridFsService);
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		this.computeClassesVectors(matrix, codeEmbeddings, entityToId);
@@ -160,14 +160,14 @@ public class SimilarityScipyClassVectorization extends SimilarityScipy {
 
 	@Override
 	public Set<String> generateMultipleMatrices(
-			GridFsService gridFsService,
 			Recommendation recommendation,
 			Set<Short> elements,
-			int totalNumberOfWeights
+			int totalNumberOfWeights,
+			GridFsService gridFsService
 	) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings();
-		Map<String, Short> entityToId = getEntityToId();
-		this.matchEntitiesTranslationIds(codeEmbeddings);
+		JSONObject codeEmbeddings = getCodeEmbeddings(gridFsService);
+		Map<String, Short> entityToId = getEntityToId(gridFsService);
+		this.matchEntitiesTranslationIds(codeEmbeddings, gridFsService);
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		this.computeClassesVectors(matrix, codeEmbeddings, entityToId);

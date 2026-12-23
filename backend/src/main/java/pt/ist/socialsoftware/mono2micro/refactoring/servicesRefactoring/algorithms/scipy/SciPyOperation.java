@@ -10,6 +10,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Par
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.AlgorithmOperation;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.Collections;
@@ -48,14 +49,14 @@ public class SciPyOperation extends AlgorithmOperation {
 	}
 
 	@Override
-	public ClusterRepresentation apply(Similarity input, ScriptsService scriptsService) throws Exception {
+	public ClusterRepresentation apply(Similarity input, GridFsService gridFsService, ScriptsService scriptsService) throws Exception {
 		SimilarityScipy similarity = (SimilarityScipy) input;
 		PartitionsClusterRepresentation output = new PartitionsClusterRepresentation(similarity);
 		output.setName(similarity.getName() + " " + cutType + Float.valueOf(cutValue).toString().replaceAll("\\.?0*$", ""));
 
 		JSONObject response = cut(similarity.getId(), similarity.getLinkageType(), scriptsService);
 		silhouetteScore = response.getDouble("silhouetteScore");
-		output.addClusters(new JSONObject(response.getString("clusters")), similarity.getIDToEntityName());
+		output.addClusters(new JSONObject(response.getString("clusters")), similarity.getIDToEntityName(gridFsService));
 		return output;
 	}
 

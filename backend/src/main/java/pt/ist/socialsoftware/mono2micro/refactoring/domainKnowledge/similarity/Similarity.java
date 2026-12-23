@@ -8,10 +8,11 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.io.IOException;
 import java.util.EnumMap;
@@ -143,17 +144,17 @@ public abstract class Similarity {
 	/** The description of this Similarity, by the request type of its own type. */
 	public abstract SimilarityDto toDto();
 
-	public abstract Map<Short, String> getIDToEntityName() throws IOException;
+	public abstract Map<Short, String> getIDToEntityName(GridFsService gridFsService) throws IOException;
 
 	/**
 	 * The distance between each two of the elements it compares, as the algorithm left them: one per pair, in the elements' order, so first those
 	 * between the first element and each later one, then the second's (D-054).
 	 */
-	public abstract List<Double> getDistancesBetweenElements() throws IOException;
+	public abstract List<Double> getDistancesBetweenElements(GridFsService gridFsService) throws IOException;
 
-	public abstract void generate(ScriptsService scriptsService) throws Exception;
+	public abstract void generate(GridFsService gridFsService, ScriptsService scriptsService) throws Exception;
 
-	public abstract void removeProperties();
+	public abstract void removeProperties(GridFsService gridFsService);
 
 	/** Whether this Similarity is the one {@code dto} requests, so that the request reuses it. */
 	public abstract boolean equalsDto(SimilarityDto dto);

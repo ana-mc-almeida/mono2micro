@@ -2,6 +2,7 @@ package pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.re
 
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.clusterRepresentation.ClusterRepresentationMetricCalculator;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 
 import java.util.List;
 import java.util.Set;
@@ -27,7 +28,7 @@ public abstract class RepresentationInformation {
 
 	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements) {}
 
-	public abstract String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws Exception;
+	public abstract String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws Exception;
 
 	public abstract String getSearchItems(ClusterRepresentation clusterRepresentation) throws Exception;
 

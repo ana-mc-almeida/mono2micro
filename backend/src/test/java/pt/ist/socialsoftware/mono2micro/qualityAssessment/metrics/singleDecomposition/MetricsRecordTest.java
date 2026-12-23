@@ -14,6 +14,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -328,7 +329,7 @@ class MetricsRecordTest {
 		}
 
 		@Override
-		public String getEdgeWeights(ClusterRepresentation clusterRepresentation) {
+		public String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) {
 			return "[]";
 		}
 

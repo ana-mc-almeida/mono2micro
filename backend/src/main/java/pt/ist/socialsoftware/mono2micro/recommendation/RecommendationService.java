@@ -18,9 +18,6 @@ import java.util.List;
 @Service
 public class RecommendationService {
 	@Autowired
-	ScriptsService scriptsService;
-
-	@Autowired
 	RecommendationRepository recommendationRepository;
 
 	@Autowired
@@ -34,6 +31,9 @@ public class RecommendationService {
 
 	@Autowired
 	EditingChainService editingChainService;
+
+	@Autowired
+	ScriptsService scriptsService;
 
 	/**
 	 * Returns the new recommendation of the requested kind on the software system, or the existing one equal to the request.
@@ -59,7 +59,7 @@ public class RecommendationService {
 		recommendation.setProfile(profileService.getScopingProfile(recommendationDto.getProfileId(), softwareSystemId, kind));
 		recommendationRepository.save(recommendation);
 
-		recommendation.generateRecommendation(recommendationRepository, scriptsService);
+		recommendation.generateRecommendation(gridFsService, recommendationRepository, scriptsService);
 		return RecommendationDtoFactory.getRecommendationDto(recommendation);
 	}
 
@@ -75,7 +75,7 @@ public class RecommendationService {
 						recommendation.getKindName()
 				),
 				clusterRepresentationNames,
-				editingChainService, scriptsService
+				gridFsService, editingChainService, scriptsService
 		);
 	}
 
@@ -90,7 +90,7 @@ public class RecommendationService {
 	}
 
 	public void deleteRecommendation(Recommendation recommendation) {
-		recommendation.deleteProperties();
+		recommendation.deleteProperties(gridFsService);
 		gridFsService.deleteFile(recommendation.getRecommendationResultName());
 		recommendationRepository.delete(recommendation);
 	}

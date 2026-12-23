@@ -17,8 +17,8 @@ import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
-import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,9 +27,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class SimilarityService {
-
-	@Autowired
-	ScriptsService scriptsService;
 
 	@Autowired
 	SimilarityRepository similarityRepository;
@@ -48,6 +45,9 @@ public class SimilarityService {
 
 	@Autowired
 	GridFsService gridFsService;
+
+	@Autowired
+	ScriptsService scriptsService;
 
 	@Autowired
 	AvailabilityContexts availabilityContexts;
@@ -119,7 +119,7 @@ public class SimilarityService {
 		Similarity similarity = similarityDto.newSimilarity(representations);
 		similarity.setProfile(profile);
 
-		similarity.generate(scriptsService);
+		similarity.generate(gridFsService, scriptsService);
 
 		similarityRepository.save(similarity);
 		return similarity;
@@ -139,7 +139,7 @@ public class SimilarityService {
 		for (ClusterRepresentation clusterRepresentation : clusterRepresentationRepository.findBySimilarityId(similarity.getId()))
 			clusterRepresentationService.deleteClusterRepresentation(clusterRepresentation);
 
-		similarity.removeProperties();
+		similarity.removeProperties(gridFsService);
 		similarityRepository.deleteById(similarity.getId());
 	}
 

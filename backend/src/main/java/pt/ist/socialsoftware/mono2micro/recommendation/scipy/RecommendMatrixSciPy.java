@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecord;
@@ -27,7 +26,6 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.k
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilaritySetting;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
-import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -36,6 +34,7 @@ import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationRepository;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
 
@@ -122,8 +121,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	@Override
-	public void deleteProperties() {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
+	public void deleteProperties(GridFsService gridFsService) {
 		gridFsService.deleteFiles(getSimilarityMatricesNames());
 	}
 
@@ -146,8 +144,11 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	private int getTotalNumberOfWeights() {
-		return getAggregationCriteria().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
-				Integer::sum);
+		return getAggregationCriteria().stream().reduce(
+				0,
+				(totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
+				Integer::sum
+		);
 	}
 
 	private List<String> getAllCriteriaTypes() {
@@ -160,16 +161,19 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	@Override
-	public void generateRecommendation(RecommendationRepository recommendationRepository, ScriptsService scriptsService) {
+	public void generateRecommendation(
+			GridFsService gridFsService,
+			RecommendationRepository recommendationRepository,
+			ScriptsService scriptsService
+	) {
 		// Executes the request in a fork to avoid blocking the user
 		ForkJoinPool.commonPool().submit(() -> {
 			try {
-				GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 				// One Similarity of this recommendation's own settings computes every candidate's matrix, named after this recommendation
 				SimilarityScipy matrices = (SimilarityScipy) candidateRequest(getAggregationCriteria()).newSimilarity(getRepresentations());
 				matrices.setId(getId());
 				matrices.setProfile(getProfile());
-				setSimilarityMatricesNames(matrices.generateMultipleMatrices(gridFsService, this, fillElements(gridFsService), getTotalNumberOfWeights()));
+				setSimilarityMatricesNames(matrices.generateMultipleMatrices(this, fillElements(gridFsService), getTotalNumberOfWeights(), gridFsService));
 				generateCandidates(gridFsService, scriptsService);
 
 				recommendationRepository.save(this);
@@ -185,7 +189,10 @@ public class RecommendMatrixSciPy extends Recommendation {
 	 * metrics to the result file. A candidate is measured with an unsaved Similarity of its own weights, whose id is its matrix's name, and neither
 	 * is kept: saving a candidate is {@link #createClusterRepresentations}.
 	 */
-	private void generateCandidates(GridFsService gridFsService, ScriptsService scriptsService) throws Exception {
+	private void generateCandidates(
+			GridFsService gridFsService,
+			ScriptsService scriptsService
+	) throws Exception {
 		JSONArray recommendationJSON = new JSONArray();
 
 		List<String> similarityMatricesNames = new ArrayList<>(getSimilarityMatricesNames());
@@ -202,20 +209,29 @@ public class RecommendMatrixSciPy extends Recommendation {
 		similarityMatricesNames.parallelStream().forEach(similarityMatrixName -> {
 			for (int numberOfClusters = MIN_CLUSTERS; numberOfClusters <= lastNumberOfClusters; numberOfClusters += CLUSTER_STEP) {
 				try {
-					addRecommendationToJSON(recommendationJSON, measureCandidate(similarityMatrixName, numberOfClusters, idToEntity, scriptsService));
+					addRecommendationToJSON(
+							recommendationJSON,
+							measureCandidate(
+									similarityMatrixName,
+									numberOfClusters,
+									idToEntity,
+									gridFsService,
+									scriptsService
+							)
+					);
 
 					System.out.println("Cluster representation " + recommendationJSON.length() + "/" + numberOfTotalSteps);
 
 					// Every 20 candidates, updates the recommendation results file
 					if (recommendationJSON.length() % 20 == 0)
-						setRecommendationResult(gridFsService, recommendationJSON);
+						setRecommendationResult(recommendationJSON, gridFsService);
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
 			}
 		});
 
-		setRecommendationResult(gridFsService, recommendationJSON);
+		setRecommendationResult(recommendationJSON, gridFsService);
 		setCompleted(true);
 	}
 
@@ -227,6 +243,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 			String similarityMatrixName,
 			int numberOfClusters,
 			Map<Short, String> idToEntity,
+			GridFsService gridFsService,
 			ScriptsService scriptsService
 	) throws Exception {
 		String[] weights = (similarityMatrixName + "," + numberOfClusters).split(",");
@@ -236,7 +253,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 		similarity.useIDToEntityName(idToEntity);
 
 		SciPyOperation cut = new SciPyOperation("N", numberOfClusters);
-		ClusterRepresentation candidate = cut.apply(similarity, scriptsService);
+		ClusterRepresentation candidate = cut.apply(similarity, gridFsService, scriptsService);
 		candidate.setName(similarityMatrixName + "," + numberOfClusters);
 		candidate.setup();
 		MetricsRecord metricsRecord = MetricsRecord.measured(candidate, cut.measuredByTheRun());
@@ -254,7 +271,7 @@ public class RecommendMatrixSciPy extends Recommendation {
 	}
 
 	// This function was created to be sure that no writes are made at the same time
-	private synchronized void setRecommendationResult(GridFsService gridFsService, JSONArray recommendationResult) {
+	private synchronized void setRecommendationResult(JSONArray recommendationResult, GridFsService gridFsService) {
 		gridFsService.replaceFile(new ByteArrayInputStream(recommendationResult.toString().getBytes()), getRecommendationResultName());
 	}
 
@@ -280,11 +297,10 @@ public class RecommendMatrixSciPy extends Recommendation {
 	public void createClusterRepresentations(
 			List<Similarity> similarities,
 			List<String> clusterRepresentationNames,
+			GridFsService gridFsService,
 			EditingChainService editingChainService,
 			ScriptsService scriptsService
 	) throws Exception {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-
 		for (String name : clusterRepresentationNames) {
 			String[] properties = name.split(",");
 
@@ -334,7 +350,8 @@ public class RecommendMatrixSciPy extends Recommendation {
 	 * The request for the Similarity a saved candidate with {@code localCriteria} is found or created with.
 	 *
 	 * @throws UnsupportedOperationException
-	 * for a kind whose candidates cannot be saved: a known defect inherited from upstream (Gap 9, D-027), fixed in Phase 2
+	 * for a kind whose candidates cannot be saved: a known defect
+	 * inherited from upstream (Gap 9, D-027), fixed in Phase 2
 	 */
 	public SimilarityDto getSimilarityInformationDto(List<AggregationCriterion> localCriteria) {
 		if (!SimilarityKind.getByName(getKindName()).savesRecommendationCandidates())

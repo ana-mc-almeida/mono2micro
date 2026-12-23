@@ -23,11 +23,21 @@ public abstract class AggregationCriterion {
 
 	public abstract void setWeightsFromArray(float[] weightsArray);
 
-	public abstract void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws Exception;
+	public abstract void fillMatrix(
+			Similarity similarity,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws Exception;
 
-	public abstract void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws Exception;
+	public abstract void fillMatrix(
+			Recommendation recommendation,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws Exception;
 
 	@Override
 	public abstract boolean equals(Object object);

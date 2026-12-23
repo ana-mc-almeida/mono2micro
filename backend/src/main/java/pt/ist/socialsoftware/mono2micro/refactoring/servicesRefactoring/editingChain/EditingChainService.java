@@ -21,8 +21,9 @@ import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
-import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -75,6 +76,9 @@ public class EditingChainService {
 	AvailabilityContexts availabilityContexts;
 
 	@Autowired
+	GridFsService gridFsService;
+
+	@Autowired
 	ScriptsService scriptsService;
 
 	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
@@ -111,7 +115,7 @@ public class EditingChainService {
 	 */
 	public ClusterRepresentation run(AlgorithmOperation operation, Similarity input) throws Exception {
 		AvailabilityCheck.requireAvailable(operation, availabilityContexts.contextOf(input.getSoftwareSystem().getId(), input));
-		ClusterRepresentation output = operation.apply(input, scriptsService);
+		ClusterRepresentation output = operation.apply(input, gridFsService, scriptsService);
 		output.setName(uniqueName(output.getName(), clusterRepresentationRepository.findNamesBySimilarityId(input.getId())));
 		clusterRepresentationService.setupClusterRepresentation(output, operation.measuredByTheRun());
 

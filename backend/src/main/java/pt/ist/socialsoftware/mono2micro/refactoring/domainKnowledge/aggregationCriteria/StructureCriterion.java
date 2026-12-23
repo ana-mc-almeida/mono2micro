@@ -107,24 +107,55 @@ public class StructureCriterion extends AggregationCriterion {
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException, JSONException {
-		fillMatrixFromStructure(gridFsService, similarity.getRepresentation(StructureRepresentation.class), similarity.getProfile(), rawMatrix, fillFromIndex);
+	public void fillMatrix(
+			Similarity similarity,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
+		fillMatrixFromStructure(
+				similarity.getRepresentation(StructureRepresentation.class),
+				similarity.getProfile(),
+				rawMatrix,
+				fillFromIndex,
+				gridFsService
+		);
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException, JSONException {
-		fillMatrixFromStructure(gridFsService, recommendation.getRepresentation(StructureRepresentation.class), recommendation.getProfile(), rawMatrix,
-				fillFromIndex);
+	public void fillMatrix(
+			Recommendation recommendation,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
+		fillMatrixFromStructure(
+				recommendation.getRepresentation(StructureRepresentation.class),
+				recommendation.getProfile(),
+				rawMatrix,
+				fillFromIndex,
+				gridFsService
+		);
 	}
 
-	/** Fills from the software system's Structure file, on the profile's entities; a null profile means all of them (D-017). */
-	private void fillMatrixFromStructure(GridFsService gridFsService, StructureRepresentation structure, Profile profile, float[][][] rawMatrix,
-			int fillFromIndex) throws IOException, JSONException {
+	/** Fills from the Structure file, on the profile's entities; a null profile means all of them (D-017). */
+	private void fillMatrixFromStructure(
+			StructureRepresentation structure,
+			Profile profile,
+			float[][][] rawMatrix,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
 		byte[] structureFile = IOUtils.toByteArray(gridFsService.getFile(structure.getId()));
-		fillRawMatrixFromStructures(rawMatrix, fillFromIndex, new ByteArrayInputStream(structureFile), Profile.unitsOf(profile, structure, structureFile),
-				getWeights());
+		fillRawMatrixFromStructures(
+				rawMatrix,
+				fillFromIndex,
+				new ByteArrayInputStream(structureFile),
+				Profile.unitsOf(profile, structure, structureFile),
+				getWeights()
+		);
 	}
 
 	public static void fillRawMatrixFromStructures(
@@ -141,7 +172,7 @@ public class StructureCriterion extends AggregationCriterion {
 		SimilarityStructureIterator iterador = new SimilarityStructureIterator(structureFile);
 		fillDataStructures(entities, entityFields, entitySubClasses, entitySuperClass, iterador, profileEntities);
 		filterEntities(entityFields, entities);
-		fillRawMatrix(rawMatrix, entities, entityFields, entitySubClasses, entitySuperClass, fillFromIndex, weights);
+		fillRawMatrix(rawMatrix, entities, fillFromIndex, entityFields, entitySubClasses, entitySuperClass, weights);
 	}
 
 	/* Filter out the primitive types and leave only the entities */
@@ -189,10 +220,10 @@ public class StructureCriterion extends AggregationCriterion {
 	public static void fillRawMatrix(
 			float[][][] rawMatrix,
 			Set<String> entities,
+			int fillFromIndex,
 			Map<String, List<FieldDto>> entityFields,
 			Map<String, List<String>> entitySubClasses,
 			Map<String, String> entitySuperClass,
-			int fillFromIndex,
 			float[] weights
 	) {
 		int i = 0;

@@ -117,14 +117,24 @@ public class FunctionalityVectorizationCallGraphCriterion extends AggregationCri
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException, JSONException {
+	public void fillMatrix(
+			Similarity similarity,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
 		throw new NotImplementedException("Not used");
 	}
 
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException, JSONException {
+	public void fillMatrix(
+			Recommendation recommendation,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
 		throw new NotImplementedException("Not used");
 	}
 
