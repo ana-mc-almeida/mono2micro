@@ -12,7 +12,10 @@ import { cardOf } from '../../../testing/screenReaders';
 // card a Similarity of its kind shows: so these are ticket 23's "screens unchanged"
 // check, and every difference from upstream is named by the ticket that made it.
 // Ticket 44: every body and Similarity carries its settings in one `settings` object,
-// keyed by the kind's setting (upstream: the fields tracesMaxLimit, traceType and depth).
+// keyed by the kind's setting (upstream: the fields tracesMaxLimit, traceType and depth),
+// and its criteria in `aggregationCriteria`, each type ending in _CRITERION (upstream:
+// weightsList and _WEIGHTS). A kind's description calls them `defaultCriteria` (ticket 23:
+// defaultWeights). The labels still say Weight (D-054).
 
 const AT = '/softwareSystems/sys1';
 const SIMILARITIES_URL = 'GET /softwareSystems/sys1/similarities';

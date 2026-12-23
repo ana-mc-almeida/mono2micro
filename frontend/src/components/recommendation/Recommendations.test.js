@@ -9,7 +9,10 @@ import { cardOf, tableRows } from '../../testing/screenReaders';
 // chosen by id, with "No profile" as the default. Ticket 23: the kind's default
 // weights come from its description (D-029), not from a per-type form. Ticket 29:
 // the backend paths say clusterRepresentation (upstream: decomposition), while
-// every label still says Decomposition (D-033).
+// every label still says Decomposition (D-033). Ticket 44: the request's criteria are in
+// `aggregationCriteria`, each type ending in _CRITERION (upstream: weightsList and _WEIGHTS),
+// and a kind's description calls them `defaultCriteria` (ticket 23: defaultWeights), while
+// the labels still say Weight (D-054). The request's trace fields stay flat, as upstream.
 const SOFTWARE_SYSTEM = { id: 'sys1', name: 'ldod', representations: [] };
 
 const KIND = 'Accesses and Repository';

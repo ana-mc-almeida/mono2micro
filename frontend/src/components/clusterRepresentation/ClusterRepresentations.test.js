@@ -8,7 +8,10 @@ import { cardOf } from '../../testing/screenReaders';
 // are cluster representations, made by an algorithm operation the Similarity
 // offers (D-013), through its own endpoint. Ticket 29: the screen's route and
 // the backend paths say clusterRepresentation (upstream: decomposition), while
-// every label still says Decomposition (D-033).
+// every label still says Decomposition (D-033). Ticket 44: a Similarity carries its
+// settings in one `settings` object (upstream: a field each), and its criteria in
+// `aggregationCriteria`, each type ending in _CRITERION (upstream: weightsList and
+// _WEIGHTS) (D-054).
 const SOFTWARE_SYSTEM = { id: 'sys1', name: 'ldod', representations: [] };
 
 const SIMILARITY = {
