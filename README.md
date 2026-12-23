@@ -57,7 +57,7 @@ Currently implemented for Spring-Boot monoliths that use FenixFramework and Spri
 	mvn clean install -DskipTests
 	java -Djava.security.egd=file:/dev/./urandom -jar ./target/mono2micro-0.0.1-SNAPSHOT.jar
 
-    mvn -Dmaven.test.skip=true package # If there are ContextManager issues when refreshing the context
+    mvn -Dmaven.test.skip=true package # To skip compiling the tests too
     java -jar ./target/mono2micro-0.0.1-SNAPSHOT.jar
 
 ### 3. To run the Fast API Server:

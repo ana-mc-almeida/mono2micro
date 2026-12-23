@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.BasicQuery;
 import org.springframework.data.mongodb.core.query.Update;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -19,11 +19,8 @@ import java.util.stream.Collectors;
  * the references to a cluster representation are eager (D-024), so loading an operation through them loads both its positions, each with its
  * Similarity and the Similarity's representations. Here the documents are read raw, with only the fields a walk needs, and a chain's edits are
  * found by the root id each one keeps, so a lookup costs the same few queries whatever the chain's length.
- *
- * <p>A {@code @Component}, not a {@code @Repository}: Spring proxies a {@code @Repository} class with CGLIB to translate its exceptions, and on
- * Java 17 that proxy fails in the application context a Similarity's creation starts.
  */
-@Component
+@Repository
 public class ChainEditRepository {
 
 	private static final String OPERATIONS = "operation";
