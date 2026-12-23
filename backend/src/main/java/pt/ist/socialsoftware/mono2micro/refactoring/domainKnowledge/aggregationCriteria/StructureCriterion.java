@@ -7,21 +7,16 @@ import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.AccessDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FieldDto;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 import pt.ist.socialsoftware.mono2micro.utils.Pair;
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
 
 @JsonTypeName(StructureCriterion.STRUCTURE_CRITERION)
 public class StructureCriterion extends AggregationCriterion {
@@ -110,25 +105,24 @@ public class StructureCriterion extends AggregationCriterion {
 				this.heritageWeight == criterion.getHeritageWeight();
 	}
 
+	/** Fills from the Structure file, on the profile's entities; a null profile means all of them (D-017). */
 	@Override
-	public void fillMatrix(GridFsService gridFsService, Similarity similarity, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException, JSONException {
-		fillMatrixFromStructure(gridFsService, similarity.getSoftwareSystem(), similarity.getProfile(), rawMatrix, fillFromIndex);
-	}
-
-	@Override
-	public void fillMatrix(GridFsService gridFsService, Recommendation recommendation, float[][][] rawMatrix, Set<Short> elements, int fillFromIndex)
-			throws IOException, JSONException {
-		fillMatrixFromStructure(gridFsService, recommendation.getSoftwareSystem(), recommendation.getProfile(), rawMatrix, fillFromIndex);
-	}
-
-	/** Fills from the software system's Structure file, on the profile's entities; a null profile means all of them (D-017). */
-	private void fillMatrixFromStructure(GridFsService gridFsService, SoftwareSystem softwareSystem, Profile profile, float[][][] rawMatrix,
-			int fillFromIndex) throws IOException, JSONException {
-		StructureRepresentation structure = (StructureRepresentation) Representation.ofSoftwareSystem(softwareSystem, STRUCTURE);
+	public void fillMatrix(
+			Similarity similarity,
+			float[][][] rawMatrix,
+			Set<Short> elements,
+			int fillFromIndex,
+			GridFsService gridFsService
+	) throws IOException, JSONException {
+		StructureRepresentation structure = similarity.getRepresentation(StructureRepresentation.class);
 		byte[] structureFile = IOUtils.toByteArray(gridFsService.getFile(structure.getId()));
-		fillRawMatrixFromStructures(rawMatrix, fillFromIndex, new ByteArrayInputStream(structureFile), Profile.unitsOf(profile, structure, structureFile),
-				getWeights());
+		fillRawMatrixFromStructures(
+				rawMatrix,
+				fillFromIndex,
+				new ByteArrayInputStream(structureFile),
+				Profile.unitsOf(similarity.getProfile(), structure, structureFile),
+				getWeights()
+		);
 	}
 
 	public static void fillRawMatrixFromStructures(
@@ -145,7 +139,7 @@ public class StructureCriterion extends AggregationCriterion {
 		SimilarityStructureIterator iterador = new SimilarityStructureIterator(structureFile);
 		fillDataStructures(entities, entityFields, entitySubClasses, entitySuperClass, iterador, profileEntities);
 		filterEntities(entityFields, entities);
-		fillRawMatrix(rawMatrix, entities, entityFields, entitySubClasses, entitySuperClass, fillFromIndex, weights);
+		fillRawMatrix(rawMatrix, entities, fillFromIndex, entityFields, entitySubClasses, entitySuperClass, weights);
 	}
 
 	/* Filter out the primitive types and leave only the entities */
@@ -193,10 +187,10 @@ public class StructureCriterion extends AggregationCriterion {
 	public static void fillRawMatrix(
 			float[][][] rawMatrix,
 			Set<String> entities,
+			int fillFromIndex,
 			Map<String, List<FieldDto>> entityFields,
 			Map<String, List<String>> entitySubClasses,
 			Map<String, String> entitySuperClass,
-			int fillFromIndex,
 			float[] weights
 	) {
 		int i = 0;

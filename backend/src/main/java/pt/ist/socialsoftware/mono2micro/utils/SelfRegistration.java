@@ -3,6 +3,7 @@ package pt.ist.socialsoftware.mono2micro.utils;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.core.type.filter.TypeFilter;
@@ -131,6 +132,8 @@ public final class SelfRegistration {
 
 	private static <T> List<Class<? extends T>> scanTypes(TypeFilter filter, Class<T> type) {
 		ClassPathScanningCandidateComponentProvider scanner = new ClassPathScanningCandidateComponentProvider(false);
+		// Not the thread's context class loader: in the packaged jar, a common-pool thread's does not see the application's classes.
+		scanner.setResourceLoader(new DefaultResourceLoader(SelfRegistration.class.getClassLoader()));
 		scanner.addIncludeFilter(filter);
 		List<Class<? extends T>> types = new ArrayList<>();
 		for (BeanDefinition candidate : scanner.findCandidateComponents(BASE_PACKAGE))

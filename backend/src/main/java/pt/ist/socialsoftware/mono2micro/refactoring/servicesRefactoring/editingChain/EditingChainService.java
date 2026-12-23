@@ -22,6 +22,9 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.S
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -73,6 +76,15 @@ public class EditingChainService {
 	@Autowired
 	AvailabilityContexts availabilityContexts;
 
+	@Autowired
+	FunctionalityService functionalityService;
+
+	@Autowired
+	GridFsService gridFsService;
+
+	@Autowired
+	ScriptsService scriptsService;
+
 	/** Every algorithm operation, offered or withheld for the Similarity, with what each failed: the derivation record (D-013). */
 	public DerivationRecord getAvailableAlgorithmOperations(String similarityId) {
 		Similarity similarity = similarityRepository.getById(similarityId);
@@ -107,7 +119,7 @@ public class EditingChainService {
 	 */
 	public ClusterRepresentation run(AlgorithmOperation operation, Similarity input) throws Exception {
 		AvailabilityCheck.requireAvailable(operation, availabilityContexts.contextOf(input.getSoftwareSystem().getId(), input));
-		ClusterRepresentation output = operation.apply(input);
+		ClusterRepresentation output = operation.apply(input, gridFsService, scriptsService);
 		output.setName(uniqueName(output.getName(), clusterRepresentationRepository.findNamesBySimilarityId(input.getId())));
 		clusterRepresentationService.setupClusterRepresentation(output, operation.measuredByTheRun());
 
@@ -132,7 +144,7 @@ public class EditingChainService {
 		ClusterRepresentation input = clusterRepresentationRepository.getById(edits.currentPosition(representationId));
 		AvailabilityCheck.requireAvailable(operation, availabilityContexts.contextOf(input.getSoftwareSystem().getId(), input));
 		MetricsRecord inputMetrics = metricsRecordService.recordOf(input.getId());
-		ClusterRepresentation output = operation.apply(input);
+		ClusterRepresentation output = operation.apply(input, gridFsService, functionalityService);
 		MetricsRecord outputMetrics = inputMetrics.copyFor(output);
 
 		edits.undoneFrom(input.getId()).ifPresent(undone -> deleteBranch(undone, edits));
@@ -198,7 +210,7 @@ public class EditingChainService {
 		ClusterRepresentation original = currentPosition(representationId);
 		MetricsRecord originalMetrics = metricsRecordService.upToDateMetricsOf(original);
 		SnapshotOperation operation = new SnapshotOperation();
-		ClusterRepresentation copy = operation.apply(original);
+		ClusterRepresentation copy = operation.apply(original, functionalityService);
 		copy.setName(uniqueName(copy.getName(), clusterRepresentationRepository.findNamesBySimilarityId(original.getSimilarity().getId())));
 
 		clusterRepresentationRepository.save(copy);

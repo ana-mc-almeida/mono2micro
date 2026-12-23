@@ -10,6 +10,8 @@ import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Collections;
 import java.util.List;
@@ -85,15 +87,15 @@ public abstract class ManualOperation extends Operation implements VariableFeatu
 	 * copied, and the failure propagates. That covers {@code java.lang.Error} too, which {@code ClusterRepresentation.getCluster} throws for a
 	 * cluster that does not exist.
 	 */
-	public ClusterRepresentation apply(ClusterRepresentation input) throws Exception {
-		ClusterRepresentation output = input.copy();
+	public ClusterRepresentation apply(ClusterRepresentation input, GridFsService gridFsService, FunctionalityService functionalityService) throws Exception {
+		ClusterRepresentation output = input.copy(functionalityService);
 		boolean edited = false;
 		try {
-			ManualOperationHandlers.scanned().apply(this, output);
+			ManualOperationHandlers.scanned().apply(this, output, functionalityService);
 			edited = true;
 		} finally {
 			if (!edited)
-				output.deleteProperties();
+				output.deleteProperties(gridFsService, functionalityService);
 		}
 		return output;
 	}

@@ -14,6 +14,9 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -291,18 +294,22 @@ class MetricsRecordTest {
 		}
 
 		@Override
-		public void deleteProperties() {}
+		public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {}
 
 		@Override
-		public void setup(ClusterRepresentation clusterRepresentation) {}
+		public void setup(ClusterRepresentation clusterRepresentation, GridFsService gridFsService, FunctionalityRepository functionalityRepository) {}
 
 		@Override
-		public void update(ClusterRepresentation clusterRepresentation) {
+		public void update(ClusterRepresentation clusterRepresentation, GridFsService gridFsService, FunctionalityRepository functionalityRepository) {
 			updates++;
 		}
 
 		@Override
-		public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {}
+		public void snapshot(
+				ClusterRepresentation snapshotClusterRepresentation,
+				ClusterRepresentation clusterRepresentation,
+				FunctionalityService functionalityService
+		) {}
 
 		@Override
 		public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
@@ -328,7 +335,7 @@ class MetricsRecordTest {
 		}
 
 		@Override
-		public String getEdgeWeights(ClusterRepresentation clusterRepresentation) {
+		public String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) {
 			return "[]";
 		}
 

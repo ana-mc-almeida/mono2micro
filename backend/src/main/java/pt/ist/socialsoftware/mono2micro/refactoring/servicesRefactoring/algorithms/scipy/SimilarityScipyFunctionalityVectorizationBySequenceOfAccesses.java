@@ -1,22 +1,17 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
-import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.utils.Acumulator;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 
 import java.io.ByteArrayInputStream;
@@ -24,9 +19,6 @@ import java.io.IOException;
 import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.FunctionalityVectorizationSequenceOfAccessesKind.SIMILARITY_SCIPY_FUNCTIONALITY_VECTORIZATION_SEQUENCE_ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.FunctionalityVectorizationSequenceOfAccessesCriterion.FUNCTIONALITY_VECTORIZATION_ACCESSES_CRITERION;
 
 public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses extends SimilarityScipy {
@@ -61,18 +53,17 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 				equalCriteria(similarityDto.getAggregationCriteria());
 	}
 
-	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(similarity.getSoftwareSystem());
-		JSONObject functionalityTraces = getFunctionalityTraces(similarity.getSoftwareSystem());
-		Map<String, Short> entityToId = getEntitiesNamesToIds(similarity.getSoftwareSystem());
+	public void generate(GridFsService gridFsService) throws Exception {
+		JSONObject codeEmbeddings = getCodeEmbeddings(gridFsService);
+		JSONObject functionalityTraces = getFunctionalityTraces(gridFsService);
+		Map<String, Short> entityToId = getEntityToId(gridFsService);
 
 		HashMap<String, Object> matrix = new HashMap<>();
 		List<HashMap> entitiesVectors = this.computeEntitiesVectors(codeEmbeddings, entityToId);
 		this.computeSequenceOfAccessesFunctionalityVectors(matrix, functionalityTraces, entitiesVectors);
 
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(similarity.getSoftwareSystem(),
-				ID_TO_ENTITY);
-		AccessesRepresentation accessesInfo = (AccessesRepresentation) Representation.ofSoftwareSystem(similarity.getSoftwareSystem(), ACCESSES);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
+		AccessesRepresentation accessesInfo = getRepresentation(AccessesRepresentation.class);
 		matrix.put("translationFileName", idToEntity.getId());
 		matrix.put("accessesFileName", accessesInfo.getId());
 
@@ -248,31 +239,17 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 		return getAggregationCriteria().stream().filter(criterion -> criterion.getType().equals(type)).findFirst().orElse(null);
 	}
 
-	private Map<String, Short> getEntitiesNamesToIds(SoftwareSystem softwareSystem) throws IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-
-		EntityToIDRepresentation entityToId = (EntityToIDRepresentation) Representation.ofSoftwareSystem(softwareSystem, ENTITY_TO_ID);
-		return new ObjectMapper().readValue(
-				gridFsService.getFileAsString(entityToId.getId()),
-				new TypeReference<Map<String, Short>>() {}
-		);
-	}
-
 	// FIXME: Maybe delete this method, since it's dead code
-	private Map<String, Short> getTranslationIdToEntity(SoftwareSystem softwareSystem) throws IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(softwareSystem, ID_TO_ENTITY);
+	private Map<String, Short> getTranslationIdToEntity(GridFsService gridFsService) throws IOException {
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
 		return new ObjectMapper().readValue(
 				gridFsService.getFileAsString(idToEntity.getId()),
 				new TypeReference<Map<Short, String>>() {}
 		);
 	}
 
-	private JSONObject getFunctionalityTraces(SoftwareSystem softwareSystem) throws IOException, JSONException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-
-		AccessesRepresentation accessesRepresentation = (AccessesRepresentation) Representation.ofSoftwareSystem(softwareSystem, ACCESSES);
+	private JSONObject getFunctionalityTraces(GridFsService gridFsService) throws IOException, JSONException {
+		AccessesRepresentation accessesRepresentation = getRepresentation(AccessesRepresentation.class);
 		return new JSONObject(
 				gridFsService.getFileAsString(accessesRepresentation.getId())
 		);
@@ -280,27 +257,34 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 
 	@Override
 	public Set<String> generateMultipleMatrices(
-			GridFsService gridFsService,
-			Recommendation recommendation,
 			Set<Short> elements,
-			int totalNumberOfWeights
+			GridFsService gridFsService
 	) throws Exception {
-		JSONObject codeEmbeddings = getCodeEmbeddings(recommendation.getSoftwareSystem());
-		JSONObject functionalityTraces = getFunctionalityTraces(recommendation.getSoftwareSystem());
-		Map<String, Short> entityToId = getEntitiesNamesToIds(recommendation.getSoftwareSystem());
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(),
-				ID_TO_ENTITY);
-		AccessesRepresentation accessesInfo = (AccessesRepresentation) Representation.ofSoftwareSystem(recommendation.getSoftwareSystem(),
-				ACCESSES);
+		JSONObject codeEmbeddings = getCodeEmbeddings(gridFsService);
+		JSONObject functionalityTraces = getFunctionalityTraces(gridFsService);
+		Map<String, Short> entityToId = getEntityToId(gridFsService);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
+		AccessesRepresentation accessesInfo = getRepresentation(AccessesRepresentation.class);
 
+		int totalNumberOfWeights = getTotalNumberOfWeights();
 		int[] weights = new int[totalNumberOfWeights];
 		weights[0] = INTERVAL;
 		int[] remainders = new int[totalNumberOfWeights];
 		remainders[0] = INTERVAL;
 
 		Set<String> similarityMatrices = new HashSet<>();
-		getMatrixCombinations(similarityMatrices, codeEmbeddings, functionalityTraces, idToEntity.getId(), accessesInfo.getId(), entityToId, weights,
-				remainders, 0);
+		getMatrixCombinations(
+				similarityMatrices,
+				codeEmbeddings,
+				functionalityTraces,
+				idToEntity.getId(),
+				accessesInfo.getId(),
+				entityToId,
+				weights,
+				remainders,
+				0,
+				gridFsService
+		);
 		return similarityMatrices;
 	}
 
@@ -313,22 +297,52 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 			Map<String, Short> entityToId,
 			int[] weights,
 			int[] remainders,
-			int i
+			int i,
+			GridFsService gridFsService
 	) throws Exception {
 		if (i + 1 == remainders.length) {
-			createAndWriteSimilarityMatrix(similarityMatrices, codeEmbeddings, functionalityTraces, weights, translationFileName, accessesFileName, entityToId);
+			createAndWriteSimilarityMatrix(
+					similarityMatrices,
+					codeEmbeddings,
+					functionalityTraces,
+					weights,
+					translationFileName,
+					accessesFileName,
+					entityToId,
+					gridFsService
+			);
 			return;
 		} else {
 			remainders[i + 1] = remainders[i] - weights[i];
 			weights[i + 1] = remainders[i + 1];
-			getMatrixCombinations(similarityMatrices, codeEmbeddings, functionalityTraces, translationFileName, accessesFileName, entityToId, weights,
-					remainders, i + 1);
+			getMatrixCombinations(
+					similarityMatrices,
+					codeEmbeddings,
+					functionalityTraces,
+					translationFileName,
+					accessesFileName,
+					entityToId,
+					weights,
+					remainders,
+					i + 1,
+					gridFsService
+			);
 		}
 
 		weights[i] = weights[i] - STEP;
 		if (weights[i] >= 0)
-			getMatrixCombinations(similarityMatrices, codeEmbeddings, functionalityTraces, translationFileName, accessesFileName, entityToId, weights,
-					remainders, i);
+			getMatrixCombinations(
+					similarityMatrices,
+					codeEmbeddings,
+					functionalityTraces,
+					translationFileName,
+					accessesFileName,
+					entityToId,
+					weights,
+					remainders,
+					i,
+					gridFsService
+			);
 	}
 
 	private void createAndWriteSimilarityMatrix(
@@ -338,7 +352,8 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 			int[] weights,
 			String translationFileName,
 			String accessesFileName,
-			Map<String, Short> entityToId
+			Map<String, Short> entityToId,
+			GridFsService gridFsService
 	) throws Exception {
 		float[] weightsAsFloats = new float[weights.length];
 		for (int i = 0; i < weights.length; i++)
@@ -362,7 +377,6 @@ public class SimilarityScipyFunctionalityVectorizationBySequenceOfAccesses exten
 			similarityMatrixName.append(",").append(getWeightAsString(weight));
 
 		similarityMatrices.add(similarityMatrixName.toString());
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		gridFsService.saveFile(new ByteArrayInputStream(matrixJSON.toString().getBytes()), similarityMatrixName.toString());
 	}
 

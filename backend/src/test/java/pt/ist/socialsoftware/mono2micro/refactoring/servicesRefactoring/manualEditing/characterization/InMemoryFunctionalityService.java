@@ -16,10 +16,9 @@ import java.util.TreeMap;
  * functionalities nowhere.
  *
  * <p>Needed because {@code AccessesInformation}'s two operation hooks,
- * {@code removeFunctionalitiesWithEntityIDs} and {@code renameClusterInFunctionalities}, both
- * open with {@code ContextManager.get().getBean(FunctionalityService.class)}. With this
- * installed through {@link StubContextManager}, the real {@code AccessesInformation} runs offline,
- * so a test can pin what each operation does to functionalities and their redesigns rather than
+ * {@code removeFunctionalitiesWithEntityIDs} and {@code renameClusterInFunctionalities}, are
+ * handed the {@code FunctionalityService} to read and save redesigns with. Handed this one, the
+ * real {@code AccessesInformation} runs offline, so a test can pin what each operation does to functionalities and their redesigns rather than
  * only which hook it called (that is {@code RecordingRepresentationInformation}'s job).
  *
  * <p>Redesigns are stored as the same JSON bytes production writes to GridFS, under the same file

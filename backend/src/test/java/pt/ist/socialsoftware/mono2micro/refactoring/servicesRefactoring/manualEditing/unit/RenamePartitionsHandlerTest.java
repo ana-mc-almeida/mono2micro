@@ -10,6 +10,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEd
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ClusterRepresentationSnapshot;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Collections;
@@ -17,6 +18,7 @@ import java.util.Collections;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture.rename;
+import static org.mockito.Mockito.mock;
 
 /**
  * {@code RenamePartitionsHandler} — renaming a cluster and the dependencies pointing at it.
@@ -221,12 +223,9 @@ class RenamePartitionsHandlerTest {
 	class RepresentationInformationHook {
 
 		/**
-		 * The production default, and the reason this suite can exist at all: with no
-		 * representation information attached, the handler's {@code forEach} body
-		 * never runs, so {@code AccessesInformation.renameClusterInFunctionalities} — which
-		 * opens with {@code ContextManager.get().getBean(FunctionalityService.class)} — is never
-		 * reached. A cluster representation carrying a real {@code AccessesInformation} could not be unit
-		 * tested at all.
+		 * With no representation information attached there is no functionality to rename. What
+		 * {@code AccessesInformation} does with the names is pinned by
+		 * {@code ManualOperationCharacterizationTest}.
 		 */
 		@Test
 		@DisplayName("does nothing when no representation information is attached")
@@ -265,6 +264,6 @@ class RenamePartitionsHandlerTest {
 
 	/** Runs the operation's handler on the cluster representation in place, as the editing chain does on its copy. */
 	private static void apply(ManualOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation, mock(FunctionalityService.class));
 	}
 }

@@ -6,7 +6,6 @@ import org.json.JSONException;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.representation.monolithRepresentation.MonolithRepresentation;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
@@ -51,13 +50,16 @@ public abstract class Representation {
 	}
 
 	/**
-	 * The representation of the given kind that a software system collected, or null if it has none. A software system
-	 * holds at most one per kind, and keeps no list of them: this is a repository query (D-016).
+	 * The representation of the given kind among those a Similarity or a recommendation reads. They hold one of each kind their Similarity kind
+	 * requires (D-016), so whatever computes a Similarity or sets up its cluster representations finds its input here, with no query.
+	 *
+	 * @throws IllegalStateException
+	 * if there is none: the Similarity kind does not require a representation that something reads for it
 	 */
-	public static Representation ofSoftwareSystem(SoftwareSystem softwareSystem, String type) {
-		return ContextManager.get().getBean(RepresentationRepository.class)
-				.findBySoftwareSystemIdAndType(softwareSystem.getId(), type)
-				.orElse(null);
+	public static <R extends Representation> R ofKind(Class<R> kind, List<? extends Representation> representations) {
+		return representations.stream().filter(kind::isInstance).map(kind::cast).findFirst()
+				.orElseThrow(() -> new IllegalStateException("No " + kind.getSimpleName() + " among the representations read: the Similarity kind "
+						+ "does not require it."));
 	}
 
 	/**

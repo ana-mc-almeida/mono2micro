@@ -3,6 +3,7 @@ package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 /**
  * A copy of an editing chain's current position, as the Snapshot button takes it: its clusters, functionalities, redesigns and graph layout, under
@@ -33,8 +34,8 @@ public class SnapshotOperation extends Operation {
 	 * A copy of {@code original} named "{@code <name> SNAPSHOT}", with its graph layout. As an edit does, it saves the copied functionalities and
 	 * redesigns but not the copy: the editing chain does, under a name its Similarity's other cluster representations do not use.
 	 */
-	public ClusterRepresentation apply(ClusterRepresentation original) throws Exception {
-		ClusterRepresentation copy = original.copy();
+	public ClusterRepresentation apply(ClusterRepresentation original, FunctionalityService functionalityService) throws Exception {
+		ClusterRepresentation copy = original.copy(functionalityService);
 		copy.setName(original.getName() + " SNAPSHOT");
 		copy.setGraphLayout(original.getGraphLayout());
 		return copy;

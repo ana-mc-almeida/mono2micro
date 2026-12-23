@@ -1,17 +1,11 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
-import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
-import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
 
 import java.io.ByteArrayInputStream;
@@ -19,7 +13,6 @@ import java.io.IOException;
 import java.util.*;
 
 import static pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.kinds.AccessesAndRepositoryKind.SIMILARITY_SCIPY_ACCESSES_REPOSITORY;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 
 public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 	private static final int INTERVAL = 100;
@@ -76,13 +69,13 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 	}
 
 	@Override
-	public void generate(GridFsService gridFsService, Similarity similarity) throws Exception {
-		Set<Short> elements = fillElements(gridFsService, similarity);
+	public void generate(GridFsService gridFsService) throws Exception {
+		Set<Short> elements = fillElements(gridFsService);
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), getTotalNumberOfWeights());
 
 		int fillFromIndex = 0;
 		for (AggregationCriterion criterion : getAggregationCriteria()) {
-			criterion.fillMatrix(gridFsService, similarity, rawMatrix, elements, fillFromIndex);
+			criterion.fillMatrix(this, rawMatrix, elements, fillFromIndex, gridFsService);
 			fillFromIndex += criterion.getNumberOfWeights();
 		}
 
@@ -90,15 +83,8 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 		gridFsService.saveFile(new ByteArrayInputStream(matrixJSON.toString().getBytes()), getId());
 	}
 
-	public Set<Short> fillElements(GridFsService gridFsService, Similarity similarity) throws IOException {
-		IDToEntityRepresentation idToEntityRepresentation = (IDToEntityRepresentation) Representation.ofSoftwareSystem(
-				similarity.getSoftwareSystem(),
-				ID_TO_ENTITY);
-		Map<Short, String> idToEntity = new ObjectMapper().readValue(
-				gridFsService.getFileAsString(idToEntityRepresentation.getId()),
-				new TypeReference<Map<Short, String>>() {}
-		);
-		return new TreeSet<>(idToEntity.keySet());
+	public Set<Short> fillElements(GridFsService gridFsService) throws IOException {
+		return new TreeSet<>(getIDToEntityName(gridFsService).keySet());
 	}
 
 	public float[][][] getEmptyRawMatrix(int numberOfEntities, int numberOfWeights) {
@@ -140,13 +126,14 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 	}
 
 	@Override
-	public Set<String> generateMultipleMatrices(GridFsService gridFsService, Recommendation recommendation, Set<Short> elements, int totalNumberOfWeights)
+	public Set<String> generateMultipleMatrices(Set<Short> elements, GridFsService gridFsService)
 			throws Exception {
+		int totalNumberOfWeights = getTotalNumberOfWeights();
 		float[][][] rawMatrix = getEmptyRawMatrix(elements.size(), totalNumberOfWeights);
 
 		int fillFromIndex = 0;
 		for (AggregationCriterion criterion : getAggregationCriteria()) {
-			criterion.fillMatrix(gridFsService, recommendation, rawMatrix, elements, fillFromIndex);
+			criterion.fillMatrix(this, rawMatrix, elements, fillFromIndex, gridFsService);
 			fillFromIndex += criterion.getNumberOfWeights();
 		}
 
@@ -156,7 +143,7 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 		remainders[0] = INTERVAL;
 
 		Set<String> similarityMatrices = new HashSet<>();
-		getMatrixCombinations(similarityMatrices, elements, rawMatrix, weights, remainders, 0);
+		getMatrixCombinations(similarityMatrices, elements, rawMatrix, weights, remainders, 0, gridFsService);
 		return similarityMatrices;
 	}
 
@@ -166,28 +153,31 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 			Set<Short> elements,
 			float[][][] rawMatrix,
 			int[] weights,
-			int[] remainders, int i
+			int[] remainders,
+			int i,
+			GridFsService gridFsService
 	)
 			throws Exception {
 		if (i + 1 == remainders.length) {
-			createAndWriteSimilarityMatrix(similarityMatrices, elements, rawMatrix, weights);
+			createAndWriteSimilarityMatrix(similarityMatrices, elements, rawMatrix, weights, gridFsService);
 			return;
 		} else {
 			remainders[i + 1] = remainders[i] - weights[i];
 			weights[i + 1] = remainders[i + 1];
-			getMatrixCombinations(similarityMatrices, elements, rawMatrix, weights, remainders, i + 1);
+			getMatrixCombinations(similarityMatrices, elements, rawMatrix, weights, remainders, i + 1, gridFsService);
 		}
 
 		weights[i] = weights[i] - STEP;
 		if (weights[i] >= 0)
-			getMatrixCombinations(similarityMatrices, elements, rawMatrix, weights, remainders, i);
+			getMatrixCombinations(similarityMatrices, elements, rawMatrix, weights, remainders, i, gridFsService);
 	}
 
 	private void createAndWriteSimilarityMatrix(
 			Set<String> similarityMatrices,
 			Set<Short> elements,
 			float[][][] rawMatrix,
-			int[] weights
+			int[] weights,
+			GridFsService gridFsService
 	) throws Exception {
 		float[] weightsAsFloats = new float[weights.length];
 		for (int i = 0; i < weights.length; i++)
@@ -200,7 +190,6 @@ public class SimilarityScipyAccessesAndRepository extends SimilarityScipy {
 			similarityMatrixName.append(",").append(getWeightAsString(weight));
 
 		similarityMatrices.add(similarityMatrixName.toString());
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
 		gridFsService.saveFile(new ByteArrayInputStream(matrixJSON.toString().getBytes()), similarityMatrixName.toString());
 	}
 

@@ -1,15 +1,12 @@
 package pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.data.annotation.Transient;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
-import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
@@ -18,13 +15,10 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.k
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.io.IOException;
 import java.util.*;
-
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.CodeEmbeddingsRepresentation.CODE_EMBEDDINGS;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.EntityToIDRepresentation.ENTITY_TO_ID;
-import static pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation.ID_TO_ENTITY;
 
 public abstract class SimilarityScipy extends Similarity {
 	// Used in Clustering Algorithm
@@ -58,23 +52,21 @@ public abstract class SimilarityScipy extends Similarity {
 	}
 
 	@Override
-	public Map<Short, String> getIDToEntityName() throws IOException {
+	public Map<Short, String> getIDToEntityName(GridFsService gridFsService) throws IOException {
 		if (idToEntityName != null)
 			return idToEntityName;
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		IDToEntityRepresentation idToEntity = (IDToEntityRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(), ID_TO_ENTITY);
+		IDToEntityRepresentation idToEntity = getRepresentation(IDToEntityRepresentation.class);
 		return new ObjectMapper().readValue(gridFsService.getFileAsString(idToEntity.getId()), new TypeReference<Map<Short, String>>() {});
 	}
 
-	public Map<String, Short> getEntityToId() throws IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		EntityToIDRepresentation entityToId = (EntityToIDRepresentation) Representation.ofSoftwareSystem(getSoftwareSystem(), ENTITY_TO_ID);
+	public Map<String, Short> getEntityToId(GridFsService gridFsService) throws IOException {
+		EntityToIDRepresentation entityToId = getRepresentation(EntityToIDRepresentation.class);
 		return new ObjectMapper().readValue(gridFsService.getFileAsString(entityToId.getId()), new TypeReference<Map<String, Short>>() {});
 	}
 
-	public void matchEntitiesTranslationIds(JSONObject codeEmbeddings)
+	public void matchEntitiesTranslationIds(JSONObject codeEmbeddings, GridFsService gridFsService)
 			throws JSONException, IOException {
-		Map<String, Short> translationEntityToIdJson = getEntityToId();
+		Map<String, Short> translationEntityToIdJson = getEntityToId(gridFsService);
 		JSONArray packages = codeEmbeddings.getJSONArray("packages");
 
 		for (int i = 0; i < packages.length(); i++) {
@@ -94,39 +86,33 @@ public abstract class SimilarityScipy extends Similarity {
 		}
 	}
 
-	public JSONObject getCodeEmbeddings(SoftwareSystem softwareSystem) throws IOException, JSONException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-
-		CodeEmbeddingsRepresentation codeEmbeddingsRepresentation = (CodeEmbeddingsRepresentation) Representation.ofSoftwareSystem(softwareSystem,
-				CODE_EMBEDDINGS);
+	public JSONObject getCodeEmbeddings(GridFsService gridFsService) throws IOException, JSONException {
+		CodeEmbeddingsRepresentation codeEmbeddingsRepresentation = getRepresentation(CodeEmbeddingsRepresentation.class);
 		JSONObject codeEmbeddings = new JSONObject(
 				gridFsService.getFileAsString(codeEmbeddingsRepresentation.getId())
 		);
 
-		this.matchEntitiesTranslationIds(codeEmbeddings);
+		this.matchEntitiesTranslationIds(codeEmbeddings, gridFsService);
 		return codeEmbeddings;
 	}
 
 	@Override
-	public void generate() throws Exception {
+	public void generate(GridFsService gridFsService, ScriptsService scriptsService) throws Exception {
 		// 1 - Generate Matrix
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		generate(gridFsService, this);
+		generate(gridFsService);
 
 		// 2 - Generate Dendrogram
-		this.dendrogram = new Dendrogram(getId(), getId(), getLinkageType());
+		this.dendrogram = new Dendrogram(getId(), getId(), getLinkageType(), scriptsService);
 	}
 
 	/** The dendrogram's cophenetic distances, which SciPy computed. */
 	@Override
-	public List<Double> getDistancesBetweenElements() throws IOException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
+	public List<Double> getDistancesBetweenElements(GridFsService gridFsService) throws IOException {
 		return new ObjectMapper().readValue(gridFsService.getFileAsString(dendrogram.getCopheneticDistanceName()), new TypeReference<List<Double>>() {});
 	}
 
 	@Override
-	public void removeProperties() {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
+	public void removeProperties(GridFsService gridFsService) {
 		gridFsService.deleteFile(dendrogram.getDendrogramName());
 		gridFsService.deleteFile(dendrogram.getCopheneticDistanceName());
 	}
@@ -150,8 +136,11 @@ public abstract class SimilarityScipy extends Similarity {
 	}
 
 	protected int getTotalNumberOfWeights() {
-		return getAggregationCriteria().stream().reduce(0, (totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
-				Integer::sum);
+		return getAggregationCriteria().stream().reduce(
+				0,
+				(totalNumberOfWeights, criterion) -> totalNumberOfWeights + criterion.getNumberOfWeights(),
+				Integer::sum
+		);
 	}
 
 	public String getLinkageType() {
@@ -166,8 +155,10 @@ public abstract class SimilarityScipy extends Similarity {
 		this.dendrogram = dendrogram;
 	}
 
-	public abstract void generate(GridFsService gridFsService, Similarity similarity) throws Exception;
+	public abstract void generate(GridFsService gridFsService) throws Exception;
 
-	public abstract Set<String> generateMultipleMatrices(GridFsService gridFsService, Recommendation recommendation, Set<Short> elements,
-			int totalNumberOfWeights) throws Exception;
+	public abstract Set<String> generateMultipleMatrices(
+			Set<Short> elements,
+			GridFsService gridFsService
+	) throws Exception;
 }

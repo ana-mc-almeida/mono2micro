@@ -9,6 +9,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEd
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandlers;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ClusterRepresentationSnapshot;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Arrays;
@@ -21,6 +22,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture.formCluster;
+import static org.mockito.Mockito.mock;
 
 /**
  * {@code FormClusterPartitionsHandler} — gathering entities from several clusters into a new one.
@@ -296,6 +298,6 @@ class FormClusterPartitionsHandlerTest {
 
 	/** Runs the operation's handler on the cluster representation in place, as the editing chain does on its copy. */
 	private static void apply(ManualOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation, mock(FunctionalityService.class));
 	}
 }

@@ -12,6 +12,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEd
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.transfer.TransferOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.utils.SelfRegistration;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,6 +22,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 /**
  * The handler registry (D-014): a manual operation finds its code by (operation, cluster representation kind), a kind without a handler falls back to its
@@ -54,10 +56,12 @@ public class ManualOperationHandlersTest {
 		}
 
 		@Override
-		public void apply(RenameOperation operation, CR clusterRepresentation) {
+		public void apply(RenameOperation operation, CR clusterRepresentation, FunctionalityService functionalityService) {
 			calls.add("apply " + operation.getClusterName() + " on " + clusterRepresentation.getClass().getSimpleName());
 		}
 	}
+
+	private final FunctionalityService functionalityService = mock(FunctionalityService.class);
 
 	private static RenameOperation rename(String clusterName) {
 		RenameOperation operation = new RenameOperation();
@@ -71,8 +75,8 @@ public class ManualOperationHandlersTest {
 		RecordingHandler<ChildPartitions> child = new RecordingHandler<>(ChildPartitions.class);
 		ManualOperationHandlers registry = new ManualOperationHandlers(Arrays.asList(partitions, child));
 
-		registry.apply(rename("C1"), new ChildPartitions());
-		registry.apply(rename("C2"), new PartitionsClusterRepresentation());
+		registry.apply(rename("C1"), new ChildPartitions(), functionalityService);
+		registry.apply(rename("C2"), new PartitionsClusterRepresentation(), functionalityService);
 
 		assertThat(child.calls).containsExactly("apply C1 on ChildPartitions");
 		assertThat(partitions.calls).containsExactly("apply C2 on PartitionsClusterRepresentation");
@@ -83,7 +87,7 @@ public class ManualOperationHandlersTest {
 		RecordingHandler<PartitionsClusterRepresentation> partitions = new RecordingHandler<>(PartitionsClusterRepresentation.class);
 		ManualOperationHandlers registry = new ManualOperationHandlers(Collections.singletonList(partitions));
 
-		registry.apply(rename("C1"), new ChildPartitions());
+		registry.apply(rename("C1"), new ChildPartitions(), functionalityService);
 
 		assertThat(partitions.calls).containsExactly("apply C1 on ChildPartitions");
 	}
@@ -92,7 +96,7 @@ public class ManualOperationHandlersTest {
 	public void anOperationWithNoHandlerUpTheHierarchyIsRefused() {
 		ManualOperationHandlers registry = new ManualOperationHandlers(Collections.singletonList(new RecordingHandler<>(ChildPartitions.class)));
 
-		assertThatThrownBy(() -> registry.apply(rename("C1"), new PartitionsClusterRepresentation()))
+		assertThatThrownBy(() -> registry.apply(rename("C1"), new PartitionsClusterRepresentation(), functionalityService))
 				.isInstanceOf(IllegalStateException.class)
 				.hasMessageContaining("RenameOperation")
 				.hasMessageContaining("PartitionsClusterRepresentation");

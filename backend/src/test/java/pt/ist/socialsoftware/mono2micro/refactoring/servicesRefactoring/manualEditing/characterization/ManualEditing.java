@@ -18,6 +18,9 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.RepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.AvailabilityContexts;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
+import pt.ist.socialsoftware.mono2micro.fixtures.InMemoryGridFsService;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -60,8 +63,11 @@ final class ManualEditing {
 	private final EditingChainService service = new EditingChainService();
 	private final String rootId;
 
-	/** The chain of {@code root}, whose metrics record is {@code rootMetrics}, as the algorithm run or the expert import saved it. */
-	ManualEditing(ClusterRepresentation root, MetricsRecord rootMetrics) {
+	/**
+	 * The chain of {@code root}, whose metrics record is {@code rootMetrics}, as the algorithm run or the expert import saved it, and whose
+	 * functionalities' redesigns {@code functionalityService} holds.
+	 */
+	ManualEditing(ClusterRepresentation root, MetricsRecord rootMetrics, FunctionalityService functionalityService) {
 		this.rootId = root.getId();
 		representations.put(rootId, root);
 		metricsRecords.put(rootId, rootMetrics);
@@ -124,6 +130,9 @@ final class ManualEditing {
 		ClusterRepresentationService clusterRepresentationService = new ClusterRepresentationService();
 		ReflectionTestUtils.setField(clusterRepresentationService, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(clusterRepresentationService, "metricsRecordService", metricsRecordService);
+		ReflectionTestUtils.setField(clusterRepresentationService, "functionalityService", functionalityService);
+		GridFsService gridFsService = new InMemoryGridFsService();
+		ReflectionTestUtils.setField(clusterRepresentationService, "gridFsService", gridFsService);
 
 		ReflectionTestUtils.setField(service, "clusterRepresentationRepository", clusterRepresentationRepository);
 		ReflectionTestUtils.setField(service, "operationRepository", operationRepository);
@@ -134,6 +143,8 @@ final class ManualEditing {
 		ReflectionTestUtils.setField(service, "availabilityContexts", new AvailabilityContexts(representationRepository));
 		ReflectionTestUtils.setField(service, "clusterRepresentationService", clusterRepresentationService);
 		ReflectionTestUtils.setField(service, "metricsRecordService", metricsRecordService);
+		ReflectionTestUtils.setField(service, "functionalityService", functionalityService);
+		ReflectionTestUtils.setField(service, "gridFsService", gridFsService);
 	}
 
 	ManualEditing merge(String cluster1, String cluster2, String newName) {

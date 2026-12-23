@@ -5,6 +5,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Par
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandler;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.stream.Collectors;
@@ -23,11 +24,13 @@ public class SplitPartitionsHandler implements ManualOperationHandler<SplitOpera
 	}
 
 	@Override
-	public void apply(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+	public void apply(SplitOperation operation, PartitionsClusterRepresentation clusterRepresentation, FunctionalityService functionalityService) {
 		split(operation, clusterRepresentation);
-		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				clusterRepresentation.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet())
-		)
+		clusterRepresentation.getRepresentationInformations().forEach(
+				representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+						clusterRepresentation.getCluster(operation.getNewCluster()).getElements().stream().map(Element::getId).collect(Collectors.toSet()),
+						functionalityService
+				)
 		);
 	}
 

@@ -10,6 +10,9 @@ import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowle
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingChain.EditingChainService;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -68,6 +71,16 @@ public abstract class Recommendation {
 		return representations;
 	}
 
+	/**
+	 * The representation of the given kind among those its Similarities read.
+	 *
+	 * @throws IllegalStateException
+	 * if its Similarity kind does not require one
+	 */
+	public <R extends Representation> R getRepresentation(Class<R> kind) {
+		return Representation.ofKind(kind, representations);
+	}
+
 	public void setRepresentations(List<Representation> representations) {
 		this.representations = representations;
 	}
@@ -90,7 +103,7 @@ public abstract class Recommendation {
 
 	public abstract String getType();
 
-	public abstract void deleteProperties();
+	public abstract void deleteProperties(GridFsService gridFsService);
 
 	public abstract boolean equalsDto(RecommendationDto dto);
 
@@ -110,11 +123,18 @@ public abstract class Recommendation {
 		isCompleted = completed;
 	}
 
-	public abstract void generateRecommendation(RecommendationRepository recommendationRepository);
+	public abstract void generateRecommendation(
+			GridFsService gridFsService,
+			RecommendationRepository recommendationRepository,
+			FunctionalityRepository functionalityRepository,
+			ScriptsService scriptsService
+	);
 
 	public abstract void createClusterRepresentations(
 			List<Similarity> similarities,
 			List<String> clusterRepresentationNames,
-			EditingChainService editingChainService
+			GridFsService gridFsService,
+			EditingChainService editingChainService,
+			ScriptsService scriptsService
 	) throws Exception;
 }

@@ -11,6 +11,7 @@ import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ClusterRepresentationFixture;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandlers;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Collections;
 import java.util.Map;
@@ -19,6 +20,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationFixture.transfer;
+import static org.mockito.Mockito.mock;
 
 /**
  * {@code TransferPartitionsHandler} — moving entities between two existing clusters.
@@ -269,6 +271,6 @@ class TransferPartitionsHandlerTest {
 
 	/** Runs the operation's handler on the cluster representation in place, as the editing chain does on its copy. */
 	private static void apply(ManualOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
-		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation);
+		ManualOperationHandlers.scanned().apply(operation, clusterRepresentation, mock(FunctionalityService.class));
 	}
 }

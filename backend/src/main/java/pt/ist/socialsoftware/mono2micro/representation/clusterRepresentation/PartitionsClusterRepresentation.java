@@ -7,6 +7,9 @@ import org.json.JSONObject;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.representationInformation.RepresentationInformation;
 import pt.ist.socialsoftware.mono2micro.granularity.DomainEntity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.*;
 
@@ -21,7 +24,11 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 	}
 
-	public PartitionsClusterRepresentation(PartitionsClusterRepresentation clusterRepresentation, String snapshotName) throws Exception {
+	public PartitionsClusterRepresentation(
+			PartitionsClusterRepresentation clusterRepresentation,
+			String snapshotName,
+			FunctionalityService functionalityService
+	) throws Exception {
 		this.type = PARTITIONS_CLUSTER_REPRESENTATION;
 		this.name = snapshotName;
 		setSimilarity(clusterRepresentation.getSimilarity());
@@ -30,7 +37,7 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 			addCluster(new PartitionCluster((PartitionCluster) cluster));
 		List<RepresentationInformation> representationInformations = clusterRepresentation.getSimilarity().informationBlocks();
 		for (RepresentationInformation representationInformation : representationInformations)
-			representationInformation.snapshot(this, clusterRepresentation);
+			representationInformation.snapshot(this, clusterRepresentation, functionalityService);
 	}
 
 	/**
@@ -56,25 +63,25 @@ public class PartitionsClusterRepresentation extends ClusterRepresentation {
 	}
 
 	@Override
-	public void setup() throws Exception {
+	public void setup(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception {
 		List<RepresentationInformation> representationInformations = getSimilarity().informationBlocks();
 		for (RepresentationInformation representationInformation : representationInformations)
-			representationInformation.setup(this);
+			representationInformation.setup(this, gridFsService, functionalityRepository);
 	}
 
 	@Override
-	public void update() throws Exception {
+	public void update(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception {
 		for (RepresentationInformation representationInformation : representationInformations)
-			representationInformation.update(this);
+			representationInformation.update(this, gridFsService, functionalityRepository);
 	}
 
 	@Override
-	public void deleteProperties() {
-		representationInformations.forEach(RepresentationInformation::deleteProperties);
+	public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {
+		representationInformations.forEach(representationInformation -> representationInformation.deleteProperties(gridFsService, functionalityService));
 	}
 
 	@Override
-	public ClusterRepresentation copy() throws Exception {
-		return new PartitionsClusterRepresentation(this, name);
+	public ClusterRepresentation copy(FunctionalityService functionalityService) throws Exception {
+		return new PartitionsClusterRepresentation(this, name, functionalityService);
 	}
 }

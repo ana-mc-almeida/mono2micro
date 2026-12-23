@@ -7,6 +7,8 @@ import pt.ist.socialsoftware.mono2micro.feature.VariableFeature;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.Operation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.util.Collections;
 import java.util.Map;
@@ -35,8 +37,10 @@ public abstract class AlgorithmOperation extends Operation implements VariableFe
 	/**
 	 * Clusters {@code input} into a new cluster representation measured with it, named after the Similarity and this operation's parameters. It
 	 * neither saves the output nor sets up its information blocks: the editing chain does, or a recommendation measures it without keeping it.
+	 *
+	 * <p>An algorithm that runs in the Python service reaches it through {@code scriptsService}; one that does not ignores it.
 	 */
-	public abstract ClusterRepresentation apply(Similarity input) throws Exception;
+	public abstract ClusterRepresentation apply(Similarity input, GridFsService gridFsService, ScriptsService scriptsService) throws Exception;
 
 	/**
 	 * What the last {@link #apply} measured of its output itself, by metric name, which the output's metrics record keeps beside the metrics Quality

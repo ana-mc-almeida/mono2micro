@@ -4,6 +4,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandler;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.util.Set;
@@ -22,11 +23,15 @@ public class RenamePartitionsHandler implements ManualOperationHandler<RenameOpe
 	}
 
 	@Override
-	public void apply(RenameOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+	public void apply(RenameOperation operation, PartitionsClusterRepresentation clusterRepresentation, FunctionalityService functionalityService) {
 		rename(operation.getClusterName(), operation.getNewClusterName(), clusterRepresentation);
 		clusterRepresentation.getRepresentationInformations()
-				.forEach(representationInformation -> representationInformation.renameClusterInFunctionalities(operation.getClusterName(),
-						operation.getNewClusterName())
+				.forEach(
+						representationInformation -> representationInformation.renameClusterInFunctionalities(
+								operation.getClusterName(),
+								operation.getNewClusterName(),
+								functionalityService
+						)
 				);
 	}
 

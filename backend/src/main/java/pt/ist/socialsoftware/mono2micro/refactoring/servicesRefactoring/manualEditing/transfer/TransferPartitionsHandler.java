@@ -5,6 +5,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Par
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionsClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEditing.ManualOperationHandler;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -24,11 +25,13 @@ public class TransferPartitionsHandler implements ManualOperationHandler<Transfe
 	}
 
 	@Override
-	public void apply(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation) {
+	public void apply(TransferOperation operation, PartitionsClusterRepresentation clusterRepresentation, FunctionalityService functionalityService) {
 		transfer(operation, clusterRepresentation);
-		clusterRepresentation.getRepresentationInformations().forEach(representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
-				Arrays.stream(operation.getEntities().split(",")).map(Short::valueOf).collect(Collectors.toSet())
-		)
+		clusterRepresentation.getRepresentationInformations().forEach(
+				representationInformation -> representationInformation.removeFunctionalitiesWithEntityIDs(
+						Arrays.stream(operation.getEntities().split(",")).map(Short::valueOf).collect(Collectors.toSet()),
+						functionalityService
+				)
 		);
 	}
 

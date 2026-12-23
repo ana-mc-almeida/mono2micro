@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pt.ist.socialsoftware.mono2micro.qualityAssessment.metrics.singleDecomposition.MetricsRecordService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.Map;
 
@@ -18,13 +21,22 @@ public class ClusterRepresentationService {
 	@Autowired
 	MetricsRecordService metricsRecordService;
 
+	@Autowired
+	FunctionalityService functionalityService;
+
+	@Autowired
+	FunctionalityRepository functionalityRepository;
+
+	@Autowired
+	GridFsService gridFsService;
+
 	/**
 	 * Sets up the new cluster representation's information blocks, has it measured whole, and saves it, its metrics record first (D-041).
 	 * {@code measuredByTheRun} is what the run that produced it measured itself, such as Silhouette Score, which the record keeps beside the
 	 * computed metrics.
 	 */
 	public void setupClusterRepresentation(ClusterRepresentation clusterRepresentation, Map<String, Object> measuredByTheRun) throws Exception {
-		clusterRepresentation.setup();
+		clusterRepresentation.setup(gridFsService, functionalityRepository);
 		metricsRecordService.measureNew(clusterRepresentation, measuredByTheRun);
 
 		clusterRepresentationRepository.save(clusterRepresentation);
@@ -40,7 +52,7 @@ public class ClusterRepresentationService {
 	 * through the REST API goes through the editing chain, which deletes the whole chain.
 	 */
 	public void deleteClusterRepresentation(ClusterRepresentation clusterRepresentation) {
-		clusterRepresentation.deleteProperties();
+		clusterRepresentation.deleteProperties(gridFsService, functionalityService);
 		metricsRecordService.deleteRecordOf(clusterRepresentation.getId());
 		clusterRepresentationRepository.deleteById(clusterRepresentation.getId());
 	}
@@ -62,7 +74,7 @@ public class ClusterRepresentationService {
 
 	public String getEdgeWeights(String clusterRepresentationId, String representationInfo) throws Exception {
 		ClusterRepresentation clusterView = getClusterRepresentationById(clusterRepresentationId);
-		return clusterView.getEdgeWeights(representationInfo);
+		return clusterView.getEdgeWeights(representationInfo, gridFsService);
 	}
 
 	public String getSearchItems(String clusterRepresentationId, String representationInfo) throws Exception {

@@ -9,6 +9,8 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.editingC
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.kind.SimilarityKind;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,6 +32,12 @@ public class RecommendationService {
 
 	@Autowired
 	EditingChainService editingChainService;
+
+	@Autowired
+	FunctionalityRepository functionalityRepository;
+
+	@Autowired
+	ScriptsService scriptsService;
 
 	/**
 	 * Returns the new recommendation of the requested kind on the software system, or the existing one equal to the request.
@@ -55,7 +63,7 @@ public class RecommendationService {
 		recommendation.setProfile(profileService.getScopingProfile(recommendationDto.getProfileId(), softwareSystemId, kind));
 		recommendationRepository.save(recommendation);
 
-		recommendation.generateRecommendation(recommendationRepository);
+		recommendation.generateRecommendation(gridFsService, recommendationRepository, functionalityRepository, scriptsService);
 		return RecommendationDtoFactory.getRecommendationDto(recommendation);
 	}
 
@@ -67,7 +75,7 @@ public class RecommendationService {
 		Recommendation recommendation = getRecommendationById(recommendationId);
 		recommendation.createClusterRepresentations(
 				similarityService.getSimilaritiesOfKind(recommendation.getSoftwareSystem().getId(), recommendation.getKindName()), clusterRepresentationNames,
-				editingChainService);
+				gridFsService, editingChainService, scriptsService);
 	}
 
 	public List<Recommendation> getRecommendations(String softwareSystemId) {
@@ -81,7 +89,7 @@ public class RecommendationService {
 	}
 
 	public void deleteRecommendation(Recommendation recommendation) {
-		recommendation.deleteProperties();
+		recommendation.deleteProperties(gridFsService);
 		gridFsService.deleteFile(recommendation.getRecommendationResultName());
 		recommendationRepository.delete(recommendation);
 	}

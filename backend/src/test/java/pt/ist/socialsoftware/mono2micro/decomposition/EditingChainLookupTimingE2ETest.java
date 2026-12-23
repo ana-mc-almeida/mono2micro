@@ -25,6 +25,7 @@ import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.manualEd
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -83,6 +84,9 @@ class EditingChainLookupTimingE2ETest {
 
 	@Autowired
 	private MetricsRecordService metricsRecordService;
+
+	@Autowired
+	private FunctionalityService functionalityService;
 
 	private final List<Runnable> cleanups = new ArrayList<>();
 
@@ -182,7 +186,7 @@ class EditingChainLookupTimingE2ETest {
 		ClusterRepresentation position = clusterRepresentationRepository.getById(rootId);
 		MetricsRecord rootMetrics = metricsRecordService.recordOf(rootId);
 		for (int i = 0; i < edits; i++) {
-			ClusterRepresentation next = position.copy();
+			ClusterRepresentation next = position.copy(functionalityService);
 			clusterRepresentationRepository.save(next);
 			metricsRecordService.save(rootMetrics.copyFor(next));
 			ManualOperation operation = rename("Cluster0", "Cluster0");

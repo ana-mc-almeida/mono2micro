@@ -11,7 +11,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
@@ -25,14 +24,12 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepres
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.FunctionalityTracesIterator;
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation.ACCESSES;
 
 public class AccessesInformation extends RepresentationInformation {
 	@DBRef(lazy = true)
@@ -41,18 +38,26 @@ public class AccessesInformation extends RepresentationInformation {
 	public AccessesInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation clusterRepresentation) throws Exception {
+	public void setup(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {
 		this.clusterRepresentationId = clusterRepresentation.getId();
 		clusterRepresentation.addRepresentationInformation(this);
-		setupFunctionalities(clusterRepresentation);
+		setupFunctionalities(clusterRepresentation, gridFsService, functionalityRepository);
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) throws IOException {
+	public void snapshot(
+			ClusterRepresentation snapshotClusterRepresentation,
+			ClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) throws IOException {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
 		AccessesInformation accessesInformation = clusterRepresentation.getRepresentationInformation(AccessesInformation.class);
-		copyFunctionalities(accessesInformation);
+		copyFunctionalities(accessesInformation, functionalityService);
 	}
 
 	@Override
@@ -61,8 +66,12 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation clusterRepresentation) throws Exception {
-		setupFunctionalities(clusterRepresentation);
+	public void update(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {
+		setupFunctionalities(clusterRepresentation, gridFsService, functionalityRepository);
 	}
 
 	@Override
@@ -83,10 +92,7 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void deleteProperties() {
-		FunctionalityService functionalityService = ContextManager.get().getBean(FunctionalityService.class);
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-
+	public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {
 		functionalityService.deleteFunctionalities(getFunctionalities().values());
 		gridFsService.deleteFile(getClusterRepresentationId() + "_refactorization");
 	}
@@ -124,12 +130,13 @@ public class AccessesInformation extends RepresentationInformation {
 	 * Creates, from the traces, each functionality of the Similarity's profile that it does not hold yet, with its default redesign, and saves it.
 	 * Each new one keeps its traces in memory, where its metrics record computes its metrics next (D-041): the traces are not stored.
 	 */
-	public void setupFunctionalities(ClusterRepresentation clusterRepresentation) throws Exception {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		FunctionalityRepository functionalityRepository = ContextManager.get().getBean(FunctionalityRepository.class);
-
+	public void setupFunctionalities(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {
 		Similarity similarity = clusterRepresentation.getSimilarity();
-		AccessesRepresentation accesses = (AccessesRepresentation) Representation.ofSoftwareSystem(clusterRepresentation.getSoftwareSystem(), ACCESSES);
+		AccessesRepresentation accesses = similarity.getRepresentation(AccessesRepresentation.class);
 		byte[] accessesFile = IOUtils.toByteArray(gridFsService.getFile(accesses.getId()));
 		Set<String> profileFunctionalities = Profile.unitsOf(similarity.getProfile(), accesses, accessesFile);
 
@@ -199,8 +206,8 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
-		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements();
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws JSONException, IOException {
+		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements(gridFsService);
 
 		ArrayList<Short> entities = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
@@ -295,8 +302,7 @@ public class AccessesInformation extends RepresentationInformation {
 		return searchItems.toString();
 	}
 
-	public void copyFunctionalities(AccessesInformation accessesInformation) throws IOException {
-		FunctionalityService functionalityService = ContextManager.get().getBean(FunctionalityService.class);
+	public void copyFunctionalities(AccessesInformation accessesInformation, FunctionalityService functionalityService) throws IOException {
 		for (Functionality functionality : accessesInformation.getFunctionalities().values()) {
 			Functionality snapshotFunctionality = new Functionality(functionality);
 			snapshotFunctionality.setFunctionalityRedesignNameUsedForMetrics(functionality.getFunctionalityRedesignNameUsedForMetrics());
@@ -313,9 +319,7 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void renameClusterInFunctionalities(String clusterName, String newName) {
-		FunctionalityService functionalityService = ContextManager.get().getBean(FunctionalityService.class);
-
+	public void renameClusterInFunctionalities(String clusterName, String newName, FunctionalityService functionalityService) {
 		// Change functionalities
 		getFunctionalities().forEach((s, functionality) -> {
 			Set<Short> entities = functionality.getEntitiesPerCluster().get(clusterName);
@@ -343,8 +347,7 @@ public class AccessesInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements) {
-		FunctionalityService functionalityService = ContextManager.get().getBean(FunctionalityService.class);
+	public void removeFunctionalitiesWithEntityIDs(Set<Short> elements, FunctionalityService functionalityService) {
 		for (Short entityId : elements)
 			functionalityService.deleteFunctionalities(removeFunctionalityWithEntity(entityId));
 	}

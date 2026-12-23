@@ -12,7 +12,6 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.PartitionCluster;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
-import pt.ist.socialsoftware.mono2micro.fileManager.ContextManager;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
@@ -27,15 +26,12 @@ import pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepre
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 import pt.ist.socialsoftware.mono2micro.utils.SimilarityStructureIterator;
 
-import pt.ist.socialsoftware.mono2micro.representation.Representation;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static org.jgrapht.Graphs.successorListOf;
-import static pt.ist.socialsoftware.mono2micro.representation.analytical.StructureRepresentation.STRUCTURE;
 
 public class StructureInformation extends RepresentationInformation {
 	private Map<String, ArrayList<String>> entitiesContained = new HashMap<>();
@@ -45,14 +41,22 @@ public class StructureInformation extends RepresentationInformation {
 	public StructureInformation() {}
 
 	@Override
-	public void setup(ClusterRepresentation clusterRepresentation) throws IOException, JSONException {
+	public void setup(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws IOException, JSONException {
 		this.clusterRepresentationId = clusterRepresentation.getId();
 		clusterRepresentation.addRepresentationInformation(this);
-		setupEntities(clusterRepresentation);
+		setupEntities(clusterRepresentation, gridFsService);
 	}
 
 	@Override
-	public void snapshot(ClusterRepresentation snapshotClusterRepresentation, ClusterRepresentation clusterRepresentation) {
+	public void snapshot(
+			ClusterRepresentation snapshotClusterRepresentation,
+			ClusterRepresentation clusterRepresentation,
+			FunctionalityService functionalityService
+	) {
 		this.clusterRepresentationId = snapshotClusterRepresentation.getId();
 		snapshotClusterRepresentation.addRepresentationInformation(this);
 		StructureInformation structureInformation = clusterRepresentation.getRepresentationInformation(StructureInformation.class);
@@ -66,7 +70,11 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void update(ClusterRepresentation clusterRepresentation) throws Exception {}
+	public void update(
+			ClusterRepresentation clusterRepresentation,
+			GridFsService gridFsService,
+			FunctionalityRepository functionalityRepository
+	) throws Exception {}
 
 	@Override
 	public List<ClusterRepresentationMetricCalculator> getClusterRepresentationMetrics() {
@@ -86,7 +94,7 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public void deleteProperties() {}
+	public void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService) {}
 
 	public Map<String, ArrayList<String>> getEntitiesContained() {
 		return entitiesContained;
@@ -112,12 +120,9 @@ public class StructureInformation extends RepresentationInformation {
 		this.totalEntities = totalEntities;
 	}
 
-	private void setupEntities(ClusterRepresentation clusterRepresentation) throws IOException, JSONException {
-		GridFsService gridFsService = ContextManager.get().getBean(GridFsService.class);
-		StructureRepresentation structureRepresentation = (StructureRepresentation) Representation.ofSoftwareSystem(
-				clusterRepresentation.getSoftwareSystem(),
-				STRUCTURE);
-		String structureFile = gridFsService.getFileAsString(structureRepresentation.getId());
+	private void setupEntities(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws IOException, JSONException {
+		StructureRepresentation structure = clusterRepresentation.getSimilarity().getRepresentation(StructureRepresentation.class);
+		String structureFile = gridFsService.getFileAsString(structure.getId());
 		Map<String, Object> jsonData = new ObjectMapper().readValue(
 				structureFile,
 				new TypeReference<Map<String, Object>>() {}
@@ -126,9 +131,6 @@ public class StructureInformation extends RepresentationInformation {
 		Map<String, ArrayList<String>> entitiesContainedMap = mapEntitiesContained(jsonData);
 
 		/* Filter out all the primitive types */
-		StructureRepresentation structure = (StructureRepresentation) Representation.ofSoftwareSystem(
-				clusterRepresentation.getSimilarity().getSoftwareSystem(),
-				STRUCTURE);
 		Set<String> entities = Profile.unitsOf(clusterRepresentation.getSimilarity().getProfile(), structure, structureFile.getBytes(StandardCharsets.UTF_8));
 		filterEntities(entitiesContainedMap, entities);
 
@@ -211,14 +213,14 @@ public class StructureInformation extends RepresentationInformation {
 	}
 
 	@Override
-	public String getEdgeWeights(ClusterRepresentation clusterRepresentation) throws JSONException, IOException {
+	public String getEdgeWeights(ClusterRepresentation clusterRepresentation, GridFsService gridFsService) throws JSONException, IOException {
 
-		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements();
+		List<Double> distances = clusterRepresentation.getSimilarity().getDistancesBetweenElements(gridFsService);
 
 		ArrayList<Short> entitiesShorts = new ArrayList<>(clusterRepresentation.getEntityIDToClusterName().keySet());
 
 		JSONArray edgesJSON = new JSONArray();
-		Map<Short, String> id2entity = clusterRepresentation.getSimilarity().getIDToEntityName();
+		Map<Short, String> id2entity = clusterRepresentation.getSimilarity().getIDToEntityName(gridFsService);
 		ArrayList<String> entitiesStrings = new ArrayList<>();
 		for (short id : entitiesShorts) {
 			entitiesStrings.add(id2entity.get(id));

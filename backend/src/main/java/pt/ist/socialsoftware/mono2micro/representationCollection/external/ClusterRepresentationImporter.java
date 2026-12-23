@@ -8,6 +8,7 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.Clu
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentationService;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityRepository;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 
 import javax.management.openmbean.KeyAlreadyExistsException;
 import java.nio.charset.StandardCharsets;
@@ -32,6 +33,9 @@ public class ClusterRepresentationImporter implements ExternalImporter {
 
 	@Autowired
 	ClusterRepresentationService clusterRepresentationService;
+
+	@Autowired
+	GridFsService gridFsService;
 
 	@Override
 	public Set<String> kinds() {
@@ -62,7 +66,7 @@ public class ClusterRepresentationImporter implements ExternalImporter {
 		clusterRepresentation.setName(name);
 		clusterRepresentation.setExpert(true);
 		JSONObject clusters = new JSONObject(new String(expertFile.getContent(), StandardCharsets.UTF_8)).getJSONObject("clusters");
-		clusterRepresentation.addClusters(clusters, similarity.getIDToEntityName());
+		clusterRepresentation.addClusters(clusters, similarity.getIDToEntityName(gridFsService));
 
 		clusterRepresentationService.setupClusterRepresentation(clusterRepresentation, Collections.emptyMap());
 	}

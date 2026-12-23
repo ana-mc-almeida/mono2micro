@@ -5,6 +5,9 @@ import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.rep
 import pt.ist.socialsoftware.mono2micro.granularity.Element;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.Similarity;
+import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
+import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityService;
 
 import java.util.*;
 
@@ -60,18 +63,18 @@ public abstract class ClusterRepresentation extends Representation {
 		return Arrays.asList(this, similarity);
 	}
 
-	public abstract void setup() throws Exception;
+	public abstract void setup(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception;
 
-	public abstract void update() throws Exception;
+	public abstract void update(GridFsService gridFsService, FunctionalityRepository functionalityRepository) throws Exception;
 
-	public abstract void deleteProperties();
+	public abstract void deleteProperties(GridFsService gridFsService, FunctionalityService functionalityService);
 
 	/**
 	 * A new cluster representation with a new id, its own copy of every cluster, and the same name and Similarity, but no graph layout.
 	 * Its information blocks are copied too, functionalities and redesigns included, with new ids; the copied functionalities and redesigns are
 	 * saved.
 	 */
-	public abstract ClusterRepresentation copy() throws Exception;
+	public abstract ClusterRepresentation copy(FunctionalityService functionalityService) throws Exception;
 
 	@Override
 	public String getType() {
@@ -182,9 +185,9 @@ public abstract class ClusterRepresentation extends Representation {
 		return entityIDToClusterName;
 	}
 
-	public String getEdgeWeights(String representationInfo) throws Exception {
+	public String getEdgeWeights(String representationInfo, GridFsService gridFsService) throws Exception {
 		RepresentationInformation representationInformation = getRepresentationInformationByName(representationInfo);
-		return representationInformation.getEdgeWeights(this);
+		return representationInformation.getEdgeWeights(this, gridFsService);
 	}
 
 	public String getSearchItems(String representationInfo) throws Exception {

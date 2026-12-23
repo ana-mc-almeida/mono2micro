@@ -52,9 +52,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * implementation is the net and should survive that refactor untouched; the service
  * implementation is a diagnostic that localizes failures. See {@link DecompositionPipeline}.
  *
- * <p><b>Requires the real stack.</b> Mocking is impractical here: {@code ContextManager}
- * builds a second ApplicationContext that domain objects fetch beans from, so {@code @MockBean}
- * is invisible below the service layer, and clustering genuinely happens in the Python service.
+ * <p><b>Requires the real stack.</b> The clusters are the answer under test, and the
+ * Python service computes them, from the matrix the backend leaves in GridFS.
  *
  * <pre>
  * docker compose up -d mongo scripts
