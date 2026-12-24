@@ -101,6 +101,9 @@ public abstract class Recommendation {
 
 	public abstract String getType();
 
+	/** The description of this recommendation the API answers with. */
+	public abstract RecommendationDto toDto();
+
 	public abstract void deleteProperties(GridFsService gridFsService);
 
 	public abstract boolean equalsDto(RecommendationDto dto);

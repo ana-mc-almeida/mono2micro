@@ -24,15 +24,9 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 	public RecommendMatrixSciPyDto() {}
 
 	public RecommendMatrixSciPyDto(RecommendMatrixSciPy recommendation) {
-		this.setType(recommendation.getType());
-		this.setId(recommendation.getId());
-		this.setSoftwareSystemId(recommendation.getSoftwareSystem().getId());
-		this.setKindName(recommendation.getKindName());
-		this.setName(recommendation.getName());
-		copyProfile(recommendation.getProfile());
+		super(recommendation);
 		this.linkageType = recommendation.getLinkageType();
 		this.tracesMaxLimit = recommendation.getTracesMaxLimit();
-		this.setCompleted(recommendation.isCompleted());
 		this.traceType = recommendation.getTraceType();
 		this.aggregationCriteria = recommendation.getAggregationCriteria();
 	}

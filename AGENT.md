@@ -446,14 +446,14 @@ computation and its information blocks read.
 
 ## Extension points
 
-Three factories still dispatch on a type string: `RecommendationDtoFactory`,
-`ClusterRepresentationDtoFactory` and `ComparisonToolResponseFactory`. A monolith
-representation needs none: every kind is sent as one `MonolithRepresentationDto`.
-`RepresentationInfoDtoFactory` picks an information block's DTO by the block's class
-(D-050). The other axes register themselves:
-Similarity types through their request DTOs, algorithm operations, representation kinds,
-aggregation criteria and exports by the self-registration scan, manual operations through the
-`ManualOperationHandlers` registry (D-014), and importers as Spring components (D-045).
+Two factories still dispatch on a type string: `ClusterRepresentationDtoFactory` and
+`ComparisonToolResponseFactory`. A monolith representation needs none: every kind is sent as
+one `MonolithRepresentationDto`. `RepresentationInfoDtoFactory` picks an information
+block's DTO by the block's class (D-050). The other axes register themselves:
+Similarity and recommendation types through their request DTOs, algorithm operations,
+representation kinds, aggregation criteria and exports by the self-registration scan, manual
+operations through the `ManualOperationHandlers` registry (D-014), and importers as Spring
+components (D-045).
 
 The Python side documents its own seam in `scripts/main.py`:
 

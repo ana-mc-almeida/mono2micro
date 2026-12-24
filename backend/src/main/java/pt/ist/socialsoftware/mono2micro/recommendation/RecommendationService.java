@@ -59,7 +59,7 @@ public class RecommendationService {
 		Recommendation existingRecommendation = softwareSystemRecommendations.stream()
 				.filter(recommendation -> recommendation.equalsDto(recommendationDto)).findFirst().orElse(null);
 		if (existingRecommendation != null)
-			return RecommendationDtoFactory.getRecommendationDto(existingRecommendation);
+			return existingRecommendation.toDto();
 
 		Recommendation recommendation = recommendationDto.newRecommendation(representations);
 		recommendation.setName(firstFreeName(recommendation.getKindName(), softwareSystemRecommendations));
@@ -67,7 +67,7 @@ public class RecommendationService {
 		recommendationRepository.save(recommendation);
 
 		recommendation.generateRecommendation(gridFsService, recommendationRepository, functionalityRepository, scriptsService);
-		return RecommendationDtoFactory.getRecommendationDto(recommendation);
+		return recommendation.toDto();
 	}
 
 	/** The kind's name and the first number none of the software system's recommendations has. */

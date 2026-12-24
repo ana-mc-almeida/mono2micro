@@ -10,7 +10,8 @@ import java.util.List;
 
 /**
  * A request for a recommendation, and the description of one. Its subclasses are JSON subtypes by their {@code @JsonTypeName}, found by the
- * self-registration scan (D-019 point 8), and each creates the recommendation of its type.
+ * self-registration scan (D-019 point 8), and each creates the recommendation of its type, so a new type registers itself: no factory lists the
+ * types.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", visible = true)
 public abstract class RecommendationDto {
@@ -25,12 +26,18 @@ public abstract class RecommendationDto {
 	String profileId;
 	String profileName;
 
-	public String getType() {
-		return type;
-	}
+	protected RecommendationDto() {}
 
-	public void setType(String type) {
-		this.type = type;
+	/** Describes what every recommendation holds: its id, software system, kind, name, profile and whether it is completed. */
+	protected RecommendationDto(Recommendation recommendation) {
+		this.type = recommendation.getType();
+		this.id = recommendation.getId();
+		this.softwareSystemId = recommendation.getSoftwareSystem().getId();
+		this.kindName = recommendation.getKindName();
+		this.name = recommendation.getName();
+		this.isCompleted = recommendation.isCompleted();
+		this.profileId = Profile.idOf(recommendation.getProfile());
+		this.profileName = Profile.nameOf(recommendation.getProfile());
 	}
 
 	/**
@@ -60,10 +67,12 @@ public abstract class RecommendationDto {
 		return Collections.emptyList();
 	}
 
-	/** Not a setter, so that a request's JSON never binds to it. */
-	protected void copyProfile(Profile profile) {
-		this.profileId = Profile.idOf(profile);
-		this.profileName = Profile.nameOf(profile);
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
 	}
 
 	public String getId() {

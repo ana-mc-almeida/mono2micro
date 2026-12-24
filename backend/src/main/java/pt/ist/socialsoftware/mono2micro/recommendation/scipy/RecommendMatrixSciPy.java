@@ -71,6 +71,11 @@ public class RecommendMatrixSciPy extends Recommendation {
 		return RECOMMEND_MATRIX_SCIPY;
 	}
 
+	@Override
+	public RecommendationDto toDto() {
+		return new RecommendMatrixSciPyDto(this);
+	}
+
 	public boolean requiresClusterTypeConversion() {
 		return SimilarityKind.getByName(getKindName()).requiresClusterTypeConversion();
 	}

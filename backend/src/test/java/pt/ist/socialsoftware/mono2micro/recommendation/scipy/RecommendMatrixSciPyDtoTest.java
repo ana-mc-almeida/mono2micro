@@ -9,19 +9,21 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 
 import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
 import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationDto;
+import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.expertKnowledge.profile.Profile;
 import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 /**
- * The JSON a recommendation is requested with. The request finds its class by its type through the self-registration scan and creates its
- * recommendation (D-030).
+ * The JSON a recommendation is requested and answered with. The request finds its class by its type through the self-registration scan and
+ * creates its recommendation, which describes itself (D-030).
  */
 class RecommendMatrixSciPyDtoTest {
 
@@ -61,6 +63,31 @@ class RecommendMatrixSciPyDtoTest {
 	@Test
 	void aNewRecommendationIsNotCompletedWhateverItsRequestSays() throws Exception {
 		assertThat(requested().isCompleted()).isFalse();
+	}
+
+	@Test
+	void theResponseDescribesTheRecommendation() throws Exception {
+		Recommendation recommendation = requested();
+		Profile profile = new Profile("Generic", Collections.emptySet(), representations.get(0));
+		recommendation.setName("Accesses |  Recommendation 1");
+		recommendation.setProfile(profile);
+
+		JsonNode response = mapper.readTree(mapper.writeValueAsString(recommendation.toDto()));
+
+		assertThat(response.fieldNames()).containsExactlyInAnyOrder("type", "id", "softwareSystemId", "kindName", "name", "completed",
+				"profileId", "profileName", "linkageType", "traceType", "tracesMaxLimit", "aggregationCriteria");
+		assertThat(response.get("type").asText()).isEqualTo("RECOMMEND_MATRIX_SCIPY");
+		assertThat(response.get("id").asText()).isEqualTo(recommendation.getId());
+		assertThat(response.get("softwareSystemId")).isEqualTo(mapper.valueToTree(softwareSystem.getId()));
+		assertThat(response.get("kindName").asText()).isEqualTo("Accesses");
+		assertThat(response.get("name").asText()).isEqualTo("Accesses |  Recommendation 1");
+		assertThat(response.get("completed").asBoolean()).isFalse();
+		assertThat(response.get("profileId")).isEqualTo(mapper.valueToTree(profile.getId()));
+		assertThat(response.get("profileName").asText()).isEqualTo("Generic");
+		assertThat(response.get("linkageType").asText()).isEqualTo("average");
+		assertThat(response.get("traceType").asText()).isEqualTo("LONGEST");
+		assertThat(response.get("tracesMaxLimit").asInt()).isEqualTo(7);
+		assertThat(response.get("aggregationCriteria").get(0).get("type").asText()).isEqualTo("ACCESSES_CRITERION");
 	}
 
 	/** Which the endpoint answers with 400. */
