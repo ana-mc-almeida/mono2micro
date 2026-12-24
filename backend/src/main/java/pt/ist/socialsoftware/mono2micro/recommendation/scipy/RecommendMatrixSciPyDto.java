@@ -12,9 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
-
-@JsonTypeName(RECOMMEND_MATRIX_SCIPY)
+@JsonTypeName("RECOMMEND_MATRIX_SCIPY")
 public class RecommendMatrixSciPyDto extends RecommendationDto {
 	private String linkageType;
 	private Constants.TraceType traceType;

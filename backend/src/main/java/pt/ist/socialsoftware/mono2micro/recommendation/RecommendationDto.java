@@ -13,9 +13,8 @@ import java.util.List;
  * self-registration scan (D-019 point 8), and each creates the recommendation of its type, so a new type registers itself: no factory lists the
  * types.
  */
-@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", visible = true)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 public abstract class RecommendationDto {
-	String type;
 	String id;
 	String softwareSystemId;
 	/** The name of the Similarity kind whose weights it explores. */
@@ -30,7 +29,6 @@ public abstract class RecommendationDto {
 
 	/** Describes what every recommendation holds: its id, software system, kind, name, profile and whether it is completed. */
 	protected RecommendationDto(Recommendation recommendation) {
-		this.type = recommendation.getType();
 		this.id = recommendation.getId();
 		this.softwareSystemId = recommendation.getSoftwareSystem().getId();
 		this.kindName = recommendation.getKindName();
@@ -65,14 +63,6 @@ public abstract class RecommendationDto {
 	/** The types of the weights the request explores, in order, which must be the ones its kind is computed with (D-013). */
 	public List<String> criteriaTypes() {
 		return Collections.emptyList();
-	}
-
-	public String getType() {
-		return type;
-	}
-
-	public void setType(String type) {
-		this.type = type;
 	}
 
 	public String getId() {

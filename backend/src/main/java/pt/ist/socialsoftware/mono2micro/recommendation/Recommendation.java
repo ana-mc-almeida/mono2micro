@@ -99,8 +99,6 @@ public abstract class Recommendation {
 		return Profile.idOf(profile);
 	}
 
-	public abstract String getType();
-
 	/** The description of this recommendation the API answers with. */
 	public abstract RecommendationDto toDto();
 

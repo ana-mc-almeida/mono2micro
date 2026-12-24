@@ -23,7 +23,7 @@ import pt.ist.socialsoftware.mono2micro.softwareSystem.SoftwareSystem;
 
 /**
  * The JSON a recommendation is requested and answered with. The request finds its class by its type through the self-registration scan and
- * creates its recommendation, which describes itself (D-030).
+ * creates its recommendation, which describes itself (D-030), so nothing else names the type.
  */
 class RecommendMatrixSciPyDtoTest {
 
@@ -88,6 +88,12 @@ class RecommendMatrixSciPyDtoTest {
 		assertThat(response.get("traceType").asText()).isEqualTo("LONGEST");
 		assertThat(response.get("tracesMaxLimit").asInt()).isEqualTo(7);
 		assertThat(response.get("aggregationCriteria").get(0).get("type").asText()).isEqualTo("ACCESSES_CRITERION");
+	}
+
+	/** Read from the raw text, since parsing keeps only the last of two equal fields. */
+	@Test
+	void theResponseWritesItsTypeOnce() throws Exception {
+		assertThat(mapper.writeValueAsString(requested().toDto())).containsOnlyOnce("\"RECOMMEND_MATRIX_SCIPY\"");
 	}
 
 	/** Which the endpoint answers with 400. */

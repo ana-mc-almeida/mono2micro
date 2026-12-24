@@ -38,8 +38,6 @@ import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationRepository;
 import pt.ist.socialsoftware.mono2micro.refactoring.functionalityRefactoring.FunctionalityRepository;
 import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 
-import static pt.ist.socialsoftware.mono2micro.recommendation.RecommendationsType.RECOMMEND_MATRIX_SCIPY;
-
 public class RecommendMatrixSciPy extends Recommendation {
 	private static final int MIN_CLUSTERS = 3, CLUSTER_STEP = 1;
 	/**
@@ -65,10 +63,6 @@ public class RecommendMatrixSciPy extends Recommendation {
 		this.linkageType = dto.getLinkageType();
 		this.aggregationCriteria = dto.getAggregationCriteria();
 		this.similarityMatricesNames = new HashSet<>();
-	}
-
-	public String getType() {
-		return RECOMMEND_MATRIX_SCIPY;
 	}
 
 	@Override
