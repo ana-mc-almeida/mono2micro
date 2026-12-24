@@ -19,7 +19,6 @@ import {SimilarityFactory} from "../models/similarity/SimilarityFactory";
 import {ClusterRepresentationFactory} from "../models/clusterRepresentations/ClusterRepresentationFactory";
 import ClusterRepresentation from "../models/clusterRepresentations/ClusterRepresentation";
 import SoftwareSystem from "../models/softwareSystem/SoftwareSystem";
-import {RecommendationFactory} from "../models/recommendation/RecommendationFactory";
 import Recommendation from "../models/recommendation/Recommendation";
 import Representation from "../models/representation/Representation";
 import {availableNames, DerivationRecord} from "../models/feature/DerivationRecord";
@@ -59,7 +58,7 @@ export class APIService {
         requestedRecommendation: Recommendation
     ) {
         return this.axios.put("recommendation/createRecommendation", requestedRecommendation)
-            .then((response) => {return RecommendationFactory.getRecommendation(response.data)});
+            .then((response) => {return new Recommendation(response.data)});
     }
 
     getRecommendationResult(

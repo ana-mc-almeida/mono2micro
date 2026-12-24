@@ -9,7 +9,6 @@ import filterFactory, {numberFilter} from "react-bootstrap-table2-filter";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import {Modal, ModalBody, ModalFooter, ModalTitle} from "react-bootstrap";
 import BootstrapTable from "react-bootstrap-table-next";
-import {RecommendationType} from "../../../models/recommendation/RecommendationTypes";
 import {ProfileSelect} from "../../profile/ProfileSelect";
 import {TraceType} from "../../../type-declarations/types";
 import {KIND_NOT_LOADED} from "../../similarity/forms/similarityCreationStatus";
@@ -124,7 +123,7 @@ export const RecommendMatrixSciPy = ({softwareSystemId, kind, onClusterRepresent
         setLoading(true);
 
         service.recommendation({
-            type: RecommendationType.RECOMMEND_MATRIX_SCIPY,
+            type: "RECOMMEND_MATRIX_SCIPY",
             softwareSystemId,
             kindName: kind,
             aggregationCriteria,
