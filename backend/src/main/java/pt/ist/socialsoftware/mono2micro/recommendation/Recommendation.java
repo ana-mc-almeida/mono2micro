@@ -35,6 +35,16 @@ public abstract class Recommendation {
 	String recommendationResultName;
 	boolean isCompleted; // true when all the cluster representations are calculated
 
+	protected Recommendation() {}
+
+	/** A new recommendation of a kind over the representations the kind reads, not yet completed. Its caller sets its name and profile. */
+	protected Recommendation(String kindName, List<Representation> representations) {
+		this.softwareSystem = Representation.softwareSystemOf(representations); // refuses none, or a mix of software systems
+		this.kindName = kindName;
+		this.representations = representations;
+		this.recommendationResultName = id + "_recommendationResult";
+	}
+
 	public String getId() {
 		return id;
 	}
@@ -55,16 +65,8 @@ public abstract class Recommendation {
 		return softwareSystem;
 	}
 
-	public void setSoftwareSystem(SoftwareSystem softwareSystem) {
-		this.softwareSystem = softwareSystem;
-	}
-
 	public String getKindName() {
 		return kindName;
-	}
-
-	public void setKindName(String kindName) {
-		this.kindName = kindName;
 	}
 
 	public List<Representation> getRepresentations() {
@@ -79,10 +81,6 @@ public abstract class Recommendation {
 	 */
 	public <R extends Representation> R getRepresentation(Class<R> kind) {
 		return Representation.ofKind(kind, representations);
-	}
-
-	public void setRepresentations(List<Representation> representations) {
-		this.representations = representations;
 	}
 
 	public List<String> getRepresentationIds() {
@@ -109,10 +107,6 @@ public abstract class Recommendation {
 
 	public String getRecommendationResultName() {
 		return recommendationResultName;
-	}
-
-	public void setRecommendationResultName(String recommendationResultName) {
-		this.recommendationResultName = recommendationResultName;
 	}
 
 	public boolean isCompleted() {

@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.similarity.SimilarityDto;
@@ -76,10 +78,11 @@ class RecommendationCharacterizationTest {
 	}
 
 	private static RecommendMatrixSciPy recommendation(String kindName) {
-		RecommendMatrixSciPy recommendation = new RecommendMatrixSciPy();
-		recommendation.setKindName(kindName);
-		recommendation.setSoftwareSystem(new SoftwareSystem("system"));
-		recommendation.setRepresentations(Arrays.asList(new IDToEntityRepresentation(), new AccessesRepresentation()));
-		return recommendation;
+		RecommendMatrixSciPyDto request = new RecommendMatrixSciPyDto();
+		request.setKindName(kindName);
+		SoftwareSystem softwareSystem = new SoftwareSystem("system");
+		List<Representation> representations = Arrays.asList(new IDToEntityRepresentation(), new AccessesRepresentation());
+		representations.forEach(representation -> representation.setSoftwareSystem(softwareSystem));
+		return new RecommendMatrixSciPy(request, representations);
 	}
 }

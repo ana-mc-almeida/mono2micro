@@ -38,8 +38,8 @@ format-apply:
 
 # Import hygiene, reported and never rewritten. Exits 0 even with findings, so
 # it can never block you — read the output. Deliberately not part of
-# format-check: Spotless can only fix, and imports are a judgement call (the
-# *Factory classes' static wildcards are intentional and are not reported).
+# format-check: Spotless can only fix, and imports are a judgement call
+# (static wildcards are allowed and are not reported).
 #
 # `checkstyle:checkstyle`, NOT `checkstyle:check`. The `check` goal only counts
 # violations at or above <violationSeverity> (error), and checkstyle-imports.xml

@@ -25,12 +25,8 @@
 
 	<module name="TreeWalker">
 		<!--
-			76 of the 1665 imports in backend/src are wildcards, across 59 files,
-			all in src/main. Ten of them are `import static` in the *Factory
-			classes (SimilarityScipyFactory, RecommendationFactory, Strategy,
-			...), which pull in type-string constants on purpose - that is the
-			registry pattern the codebase is built on, so static wildcards are
-			allowed and only regular ones are reported.
+			Only regular wildcards are reported. Static ones are allowed: they
+			suit a class that uses many constants of one other class.
 		-->
 		<module name="AvoidStarImport">
 			<property name="allowStaticMemberImports" value="true"/>

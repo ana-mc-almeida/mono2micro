@@ -2,8 +2,10 @@ package pt.ist.socialsoftware.mono2micro.recommendation.scipy;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
+import pt.ist.socialsoftware.mono2micro.recommendation.Recommendation;
 import pt.ist.socialsoftware.mono2micro.recommendation.RecommendationDto;
 import pt.ist.socialsoftware.mono2micro.refactoring.domainKnowledge.aggregationCriteria.AggregationCriterion;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.utils.Constants;
 
 import java.util.Collections;
@@ -33,6 +35,11 @@ public class RecommendMatrixSciPyDto extends RecommendationDto {
 		this.setCompleted(recommendation.isCompleted());
 		this.traceType = recommendation.getTraceType();
 		this.aggregationCriteria = recommendation.getAggregationCriteria();
+	}
+
+	@Override
+	public Recommendation newRecommendation(List<Representation> representations) {
+		return new RecommendMatrixSciPy(this, representations);
 	}
 
 	@Override

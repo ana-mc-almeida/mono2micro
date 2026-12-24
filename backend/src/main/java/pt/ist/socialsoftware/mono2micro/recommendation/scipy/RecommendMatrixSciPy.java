@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.clusterRepresentation.ClusterRepresentation;
 import pt.ist.socialsoftware.mono2micro.fileManager.GridFsService;
 import pt.ist.socialsoftware.mono2micro.JsonSubtypeConfiguration;
@@ -57,11 +58,11 @@ public class RecommendMatrixSciPy extends Recommendation {
 
 	public RecommendMatrixSciPy() {}
 
-	public RecommendMatrixSciPy(RecommendMatrixSciPyDto dto) {
+	public RecommendMatrixSciPy(RecommendMatrixSciPyDto dto, List<Representation> representations) {
+		super(dto.getKindName(), representations);
 		this.tracesMaxLimit = dto.getTracesMaxLimit();
 		this.traceType = dto.getTraceType();
 		this.linkageType = dto.getLinkageType();
-		this.setCompleted(dto.isCompleted());
 		this.aggregationCriteria = dto.getAggregationCriteria();
 		this.similarityMatricesNames = new HashSet<>();
 	}
@@ -78,24 +79,12 @@ public class RecommendMatrixSciPy extends Recommendation {
 		return tracesMaxLimit;
 	}
 
-	public void setTracesMaxLimit(int tracesMaxLimit) {
-		this.tracesMaxLimit = tracesMaxLimit;
-	}
-
 	public Constants.TraceType getTraceType() {
 		return traceType;
 	}
 
-	public void setTraceType(Constants.TraceType traceType) {
-		this.traceType = traceType;
-	}
-
 	public String getLinkageType() {
 		return linkageType;
-	}
-
-	public void setLinkageType(String linkageType) {
-		this.linkageType = linkageType;
 	}
 
 	public Set<String> getSimilarityMatricesNames() {

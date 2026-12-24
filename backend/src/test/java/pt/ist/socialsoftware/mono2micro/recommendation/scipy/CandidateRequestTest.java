@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import pt.ist.socialsoftware.mono2micro.representation.Representation;
 import pt.ist.socialsoftware.mono2micro.representation.analytical.AccessesRepresentation;
 import pt.ist.socialsoftware.mono2micro.representation.entityDictionary.IDToEntityRepresentation;
 import pt.ist.socialsoftware.mono2micro.refactoring.servicesRefactoring.algorithms.scipy.SimilarityScipyFunctionalityVectorizationByCallGraph;
@@ -55,13 +56,14 @@ class CandidateRequestTest {
 	@ParameterizedTest(name = "an Accesses recommendation's request carries its settings and the candidate's weights")
 	@MethodSource("accesses")
 	void theRequestCarriesTheSettingsAndTheCandidatesWeights(String kindName) {
-		RecommendMatrixSciPy recommendation = recommendation(kindName);
-		recommendation.setLinkageType("average");
-		recommendation.setTraceType(Constants.TraceType.LONGEST);
-		recommendation.setTracesMaxLimit(7);
+		RecommendMatrixSciPyDto recommendationRequest = requestOf(kindName);
+		recommendationRequest.setLinkageType("average");
+		recommendationRequest.setTraceType(Constants.TraceType.LONGEST);
+		recommendationRequest.setTracesMaxLimit(7);
 		List<AggregationCriterion> criteria = Collections.singletonList(new AccessesCriterion(10, 20, 30, 40));
 
-		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation.candidateRequest(criteria);
+		SimilarityScipyAccessesAndRepositoryDto request = (SimilarityScipyAccessesAndRepositoryDto) recommendation(recommendationRequest)
+				.candidateRequest(criteria);
 
 		assertThat(request.getLinkageType()).isEqualTo("average");
 		assertThat(request.getSettings()).containsOnly(entry(SimilaritySetting.TRACES_MAX_LIMIT, 7), entry(SimilaritySetting.TRACE_TYPE, "LONGEST"));
@@ -76,10 +78,10 @@ class CandidateRequestTest {
 	}
 
 	private static Map<SimilaritySetting, Object> settingsOfACandidate(String kindName) {
-		RecommendMatrixSciPy recommendation = recommendation(kindName);
-		recommendation.setTraceType(Constants.TraceType.LONGEST);
-		recommendation.setTracesMaxLimit(7);
-		return recommendation.candidateRequest(Collections.emptyList()).getSettings();
+		RecommendMatrixSciPyDto recommendationRequest = requestOf(kindName);
+		recommendationRequest.setTraceType(Constants.TraceType.LONGEST);
+		recommendationRequest.setTracesMaxLimit(7);
+		return recommendation(recommendationRequest).candidateRequest(Collections.emptyList()).getSettings();
 	}
 
 	/**
@@ -106,10 +108,19 @@ class CandidateRequestTest {
 	}
 
 	private static RecommendMatrixSciPy recommendation(String kindName) {
-		RecommendMatrixSciPy recommendation = new RecommendMatrixSciPy();
-		recommendation.setKindName(kindName);
-		recommendation.setSoftwareSystem(new SoftwareSystem("system"));
-		recommendation.setRepresentations(Arrays.asList(new IDToEntityRepresentation(), new AccessesRepresentation()));
-		return recommendation;
+		return recommendation(requestOf(kindName));
+	}
+
+	private static RecommendMatrixSciPyDto requestOf(String kindName) {
+		RecommendMatrixSciPyDto request = new RecommendMatrixSciPyDto();
+		request.setKindName(kindName);
+		return request;
+	}
+
+	private static RecommendMatrixSciPy recommendation(RecommendMatrixSciPyDto request) {
+		SoftwareSystem softwareSystem = new SoftwareSystem("system");
+		List<Representation> representations = Arrays.asList(new IDToEntityRepresentation(), new AccessesRepresentation());
+		representations.forEach(representation -> representation.setSoftwareSystem(softwareSystem));
+		return new RecommendMatrixSciPy(request, representations);
 	}
 }

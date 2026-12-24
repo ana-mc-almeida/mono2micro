@@ -275,8 +275,8 @@ make lint-imports    # Checkstyle import report; never fails, read the output
 
 `lint-imports` uses `checkstyle:checkstyle`, **not** `checkstyle:check`: every rule in
 `checkstyle-imports.xml` is a `warning`, and `check` counts only errors, so it reports
-"0 violations" while the report lists them all. The static wildcard imports in the
-`*Factory` classes are intentional and are not reported.
+"0 violations" while the report lists them all. Static wildcard imports are
+allowed and are not reported.
 
 ## CI
 
@@ -446,11 +446,11 @@ computation and its information blocks read.
 
 ## Extension points
 
-Four factories still dispatch on a type string: `RecommendationFactory`,
-`RecommendationDtoFactory`, `ClusterRepresentationDtoFactory` and
-`ComparisonToolResponseFactory`. A monolith representation needs none: every kind is sent as
-one `MonolithRepresentationDto`. `RepresentationInfoDtoFactory` picks an information
-block's DTO by the block's class (D-050). The other axes register themselves:
+Three factories still dispatch on a type string: `RecommendationDtoFactory`,
+`ClusterRepresentationDtoFactory` and `ComparisonToolResponseFactory`. A monolith
+representation needs none: every kind is sent as one `MonolithRepresentationDto`.
+`RepresentationInfoDtoFactory` picks an information block's DTO by the block's class
+(D-050). The other axes register themselves:
 Similarity types through their request DTOs, algorithm operations, representation kinds,
 aggregation criteria and exports by the self-registration scan, manual operations through the
 `ManualOperationHandlers` registry (D-014), and importers as Spring components (D-045).

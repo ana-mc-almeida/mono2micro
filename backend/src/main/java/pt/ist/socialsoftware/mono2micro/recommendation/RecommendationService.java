@@ -15,6 +15,8 @@ import pt.ist.socialsoftware.mono2micro.scripts.ScriptsService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class RecommendationService {
@@ -59,12 +61,24 @@ public class RecommendationService {
 		if (existingRecommendation != null)
 			return RecommendationDtoFactory.getRecommendationDto(existingRecommendation);
 
-		Recommendation recommendation = RecommendationFactory.getRecommendation(representations, softwareSystemRecommendations, recommendationDto);
+		Recommendation recommendation = recommendationDto.newRecommendation(representations);
+		recommendation.setName(firstFreeName(recommendation.getKindName(), softwareSystemRecommendations));
 		recommendation.setProfile(profileService.getScopingProfile(recommendationDto.getProfileId(), softwareSystemId, kind));
 		recommendationRepository.save(recommendation);
 
 		recommendation.generateRecommendation(gridFsService, recommendationRepository, functionalityRepository, scriptsService);
 		return RecommendationDtoFactory.getRecommendationDto(recommendation);
+	}
+
+	/** The kind's name and the first number none of the software system's recommendations has. */
+	private static String firstFreeName(String kindName, List<Recommendation> softwareSystemRecommendations) {
+		Set<String> takenNames = softwareSystemRecommendations.stream().map(Recommendation::getName).collect(Collectors.toSet());
+		int i = 0;
+		String name;
+		do {
+			name = kindName + " |  Recommendation " + ++i;
+		} while (takenNames.contains(name));
+		return name;
 	}
 
 	/**
